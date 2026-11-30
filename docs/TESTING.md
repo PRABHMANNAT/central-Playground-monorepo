@@ -18,4 +18,10 @@ Run `TEST_BASE_URL=http://localhost:5175 npm run test:scheduling` against a runn
 6. Simulate network loss, restore it and observe reconnection. End the meeting; verify everyone leaves and future tokens fail. Download the recap and inspect ratings/notes/markers.
 7. On public infrastructure, repeat from two unrelated networks and a mobile network. Local/native tests do not prove restrictive-network TURN/TLS or mobile hardware behavior.
 
+### Phone camera stability
+
+Phones use 640×360 camera capture at 15 fps and a single outgoing video encoding. Desktop capture remains 720p with simulcast. The same phone profile applies in the device preview, on joining with video enabled, and when enabling the camera later in a call. Preview captures are serialized and released on replacement or leaving the preview, including permission requests that resolve late. Camera permission or device failures should show an error while keeping the meeting connected.
+
+On a physical iPhone with Safari and an Android phone with Chrome, join a deployed HTTPS meeting with a second participant. Test joining with video already enabled, enabling it after joining, switching cameras, and toggling it repeatedly. Keep a call running for at least ten minutes with both cameras on. Confirm the other participant receives video, no camera capture remains after leaving, and denying camera permission leaves the audio meeting usable. Browser device emulation and synthetic media checks do not reproduce phone memory pressure or native camera drivers.
+
 Docker Compose, DNS, public TLS, provider quotas and parent-site SSO require deployment-owner infrastructure. Document which tests actually ran; do not label configuration files as a verified public deployment.

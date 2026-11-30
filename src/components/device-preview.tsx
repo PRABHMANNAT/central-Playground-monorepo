@@ -3,13 +3,19 @@ import { useEffect, useRef, useState } from 'react';
 import { Video, Mic, MicOff, VideoOff, SlidersHorizontal } from 'lucide-react';
 import { meetingAvatarSrc, type MeetingAvatar } from '@/lib/meeting-avatars';
 import { useToast } from './providers';
+import { isMobileCameraDevice, previewCameraConstraints } from '@/lib/camera-profile';
+import { PreviewMedia } from '@/lib/preview-media';
 export type Devices = { audio: boolean; video: boolean; audioId: string; videoId: string };
 export function DevicePreview({
   avatar,
   onChange,
+  onBusyChange,
+  disabled = false,
 }: {
   avatar?: MeetingAvatar;
   onChange: (value: Devices) => void;
+  onBusyChange?: (busy: boolean) => void;
+  disabled?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null),
     stream = useRef<MediaStream | null>(null);
@@ -22,28 +28,41 @@ export function DevicePreview({
     [devices, setDevices] = useState<MediaDeviceInfo[]>([]),
     [busy, setBusy] = useState(false);
   const [level, setLevel] = useState(0);
+  const [mediaOwner] = useState(
+    () => new PreviewMedia((constraints) => navigator.mediaDevices.getUserMedia(constraints)),
+  );
+  const changing = useRef(false);
   const toast = useToast();
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
+    const video = ref.current;
     return () => {
       mounted.current = false;
-      stream.current?.getTracks().forEach((t) => t.stop());
+      mediaOwner.stop();
+      stream.current = null;
+      if (video) video.srcObject = null;
     };
-  }, []);
+  }, [mediaOwner]);
   useEffect(() => {
     onChange(settings);
   }, [settings, onChange]);
+  useEffect(() => {
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
   async function enable(next: Devices) {
+    if (disabled || changing.current) return;
+    changing.current = true;
     setBusy(true);
-    stream.current?.getTracks().forEach((t) => t.stop());
+    mediaOwner.stop();
     stream.current = null;
+    if (ref.current) ref.current.srcObject = null;
     try {
       if (!next.audio && !next.video) {
         setSettings(next);
         return;
       }
-      const media = await navigator.mediaDevices.getUserMedia({
+      const media = await mediaOwner.replace({
         audio: next.audio
           ? {
               echoCancellation: true,
@@ -51,29 +70,26 @@ export function DevicePreview({
               deviceId: next.audioId ? { exact: next.audioId } : undefined,
             }
           : false,
-        video: next.video
-          ? {
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
-              deviceId: next.videoId ? { exact: next.videoId } : undefined,
-            }
-          : false,
+        video: next.video ? previewCameraConstraints(isMobileCameraDevice(), next.videoId) : false,
       });
-      if (!mounted.current) {
-        media.getTracks().forEach((t) => t.stop());
-        return;
-      }
+      if (!media || !mounted.current) return;
       stream.current = media;
       if (ref.current) ref.current.srcObject = media;
-      setDevices(await navigator.mediaDevices.enumerateDevices());
       setSettings(next);
+      // Some mobile browsers allow capture but restrict device enumeration.
+      const available = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+      if (mounted.current) setDevices(available);
     } catch (e) {
+      mediaOwner.stop();
+      stream.current = null;
+      if (!mounted.current) return;
       setSettings({ ...next, audio: false, video: false });
       toast(
         'Could not access that device. Check browser permissions, or join with your camera and microphone off.',
       );
     } finally {
-      setBusy(false);
+      changing.current = false;
+      if (mounted.current) setBusy(false);
     }
   }
   useEffect(() => {
@@ -118,7 +134,7 @@ export function DevicePreview({
         <div className="preview-controls">
           <button
             className={'control ' + (!settings.audio ? 'off' : '')}
-            disabled={busy}
+            disabled={busy || disabled}
             aria-label={settings.audio ? 'Turn microphone off' : 'Turn microphone on'}
             onClick={() => enable({ ...settings, audio: !settings.audio })}
           >
@@ -126,7 +142,7 @@ export function DevicePreview({
           </button>
           <button
             className={'control ' + (!settings.video ? 'off' : '')}
-            disabled={busy}
+            disabled={busy || disabled}
             aria-label={settings.video ? 'Turn camera off' : 'Turn camera on'}
             onClick={() => enable({ ...settings, video: !settings.video })}
           >
@@ -134,7 +150,7 @@ export function DevicePreview({
           </button>
           <button
             className="control"
-            disabled={busy}
+            disabled={busy || disabled}
             aria-label="Enable camera and microphone"
             title="Enable camera and microphone"
             onClick={() => enable({ ...settings, audio: true, video: true })}
@@ -147,6 +163,7 @@ export function DevicePreview({
         <label>
           Microphone
           <select
+            disabled={busy || disabled}
             aria-label="Microphone device"
             value={settings.audioId}
             onChange={(e) => enable({ ...settings, audioId: e.target.value, audio: true })}
@@ -164,6 +181,7 @@ export function DevicePreview({
         <label>
           Camera
           <select
+            disabled={busy || disabled}
             aria-label="Camera device"
             value={settings.videoId}
             onChange={(e) => enable({ ...settings, videoId: e.target.value, video: true })}

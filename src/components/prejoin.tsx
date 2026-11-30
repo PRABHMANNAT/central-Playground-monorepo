@@ -36,6 +36,7 @@ export function Prejoin({
     [error, setError] = useState(''),
     [waiting, setWaiting] = useState(false),
     [busy, setBusy] = useState(false),
+    [previewBusy, setPreviewBusy] = useState(false),
     [devices, setDevices] = useState<Devices>({
       audio: false,
       video: false,
@@ -65,7 +66,7 @@ export function Prejoin({
         .then((i) => {
           if (!active) return;
           setInfo(i);
-          if (i.status === 'admitted') {
+          if (i.status === 'admitted' && !previewBusy) {
             setWaiting(false);
             onJoin(devices);
           }
@@ -82,7 +83,7 @@ export function Prejoin({
       active = false;
       clearInterval(t);
     };
-  }, [waiting, id, onJoin, devices]);
+  }, [waiting, id, onJoin, devices, previewBusy]);
   return (
     <div className="meeting-entry">
       <Header />
@@ -104,7 +105,14 @@ export function Prejoin({
           {!info?.ended && <p>Device check</p>}
         </div>
         <div className="prejoin-grid" data-ended={info?.ended}>
-          {!info?.ended && <DevicePreview avatar={avatar} onChange={onDevices} />}
+          {!info?.ended && (
+            <DevicePreview
+              avatar={avatar}
+              onChange={onDevices}
+              onBusyChange={setPreviewBusy}
+              disabled={busy}
+            />
+          )}
           <section className="join-card">
             <h2>
               {info?.ended ? 'Meeting ended' : waiting ? 'Waiting for the host' : 'Your details'}
@@ -131,6 +139,7 @@ export function Prejoin({
                 className="stack"
                 onSubmit={async (e) => {
                   e.preventDefault();
+                  if (previewBusy || busy) return;
                   setBusy(true);
                   setError('');
                   try {
@@ -160,7 +169,7 @@ export function Prejoin({
                   />
                 </label>
                 <PrejoinAvatarPicker avatar={avatar} onChange={onAvatarChange} disabled={busy} />
-                <button className="button primary full" disabled={busy || !info}>
+                <button className="button primary full" disabled={busy || previewBusy || !info}>
                   {busy
                     ? 'Joining…'
                     : needsApproval

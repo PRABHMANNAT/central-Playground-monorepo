@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   LiveKitRoom,
@@ -11,7 +11,13 @@ import {
   useRoomContext,
   useParticipants,
 } from '@livekit/components-react';
-import { Track, VideoPresets, ConnectionState } from 'livekit-client';
+import { Track, ConnectionState } from 'livekit-client';
+import {
+  cameraCaptureOptions,
+  cameraRoomOptions,
+  isCameraDeviceError,
+  isMobileCameraDevice,
+} from '@/lib/camera-profile';
 import {
   Mic,
   MicOff,
@@ -77,6 +83,20 @@ export default function Meeting({
     [error, setError] = useState(''),
     [attempt, setAttempt] = useState(0);
   const router = useRouter();
+  const toast = useToast();
+  // Meeting mounts only in the browser. Keep the room profile stable for its lifetime.
+  const [mobile] = useState(isMobileCameraDevice);
+  const [roomOptions] = useState(() => cameraRoomOptions(mobile));
+  const onRoomError = useCallback(
+    (error: Error) => {
+      if (isCameraDeviceError(error)) {
+        toast(
+          'Could not start your camera or microphone. You can stay in the meeting and try again.',
+        );
+      } else setError(error.message);
+    },
+    [toast],
+  );
   useEffect(() => {
     let active = true;
     request<{ url: string; token: string }>(`/api/meetings/${id}/token`, { avatar })
@@ -133,18 +153,9 @@ export default function Meeting({
             }
           : false
       }
-      video={
-        devices.video
-          ? { deviceId: devices.videoId || undefined, resolution: VideoPresets.h720.resolution }
-          : false
-      }
-      options={{
-        adaptiveStream: true,
-        dynacast: true,
-        publishDefaults: { simulcast: true },
-        videoCaptureDefaults: { resolution: VideoPresets.h720.resolution },
-      }}
-      onError={(e) => setError(e.message)}
+      video={devices.video ? cameraCaptureOptions(mobile, devices.videoId) : false}
+      options={roomOptions}
+      onError={onRoomError}
       onDisconnected={() => router.push(meetingPath(id, true) + '?notes=download')}
     >
       <MeetingInterior id={id} />
@@ -169,6 +180,8 @@ function MeetingInterior({ id }: { id: string }) {
     [pinnedTrack, setPinnedTrack] = useState<string | null>(null),
     [now, setNow] = useState(Date.now());
   const participants = useParticipants();
+  const cameraChanging = useRef(false);
+  const [cameraBusy, setCameraBusy] = useState(false);
   const sharedSearchId = data?.meeting.state.browserSearch?.id;
   useEffect(() => {
     if (sharedSearchId) setPanel('browser');
@@ -220,10 +233,18 @@ function MeetingInterior({ id }: { id: string }) {
       .setMicrophoneEnabled(!local.isMicrophoneEnabled)
       .catch((e) => toast(e.message));
   }, [local.localParticipant, local.isMicrophoneEnabled, toast]);
-  const camera = useCallback(() => {
-    void local.localParticipant
-      .setCameraEnabled(!local.isCameraEnabled)
-      .catch((e) => toast(e.message));
+  const camera = useCallback(async () => {
+    if (cameraChanging.current) return;
+    cameraChanging.current = true;
+    setCameraBusy(true);
+    try {
+      await local.localParticipant.setCameraEnabled(!local.isCameraEnabled);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not change the camera.');
+    } finally {
+      cameraChanging.current = false;
+      setCameraBusy(false);
+    }
   }, [local.localParticipant, local.isCameraEnabled, toast]);
   const toggleScreenShare = useCallback(
     async (surface?: 'window' | 'browser') => {
@@ -497,6 +518,7 @@ function MeetingInterior({ id }: { id: string }) {
               className={'control ' + (!local.isCameraEnabled ? 'off' : '')}
               aria-label={local.isCameraEnabled ? 'Turn camera off' : 'Turn camera on'}
               title="Camera · V"
+              disabled={cameraBusy}
               onClick={camera}
             >
               {local.isCameraEnabled ? <Video /> : <VideoOff />}
