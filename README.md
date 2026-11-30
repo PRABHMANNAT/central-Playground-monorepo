@@ -16,6 +16,10 @@ Start a video call from your browser, invite people with a link, and keep the di
 | **Work together**        | Use chat, reactions, raised hands, shared notes, a whiteboard, polls, action items with owners and due dates, a decision log, and a product review brief.         |
 | **Follow up**            | Review notes and timestamped feedback, rate the meeting, and download a Markdown summary.                                                                         |
 
+### Schedule a meeting
+
+On the homepage, choose **Schedule**, enter your name and meeting name, then pick a future date and time in your device's time zone. **Schedule meeting** saves the meeting and gives you an invite link to share. Upcoming meetings appear on the homepage in date order, with a copy-link control. Invite previews show the scheduled time in each guest's time zone. You can join early to check devices; the waiting room remains on by default.
+
 ### Meeting tools
 
 Hover over **More tools** or tap it to open the menu. **Countdown** lets the host start, pause and resume a room-wide timer. **Bookmarks** saves labeled timestamps in the recap and downloadable summary. Action items, Decision log and Product review are under **More options**.

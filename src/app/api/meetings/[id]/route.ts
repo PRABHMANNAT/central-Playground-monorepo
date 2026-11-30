@@ -16,6 +16,7 @@ export const GET = (_req: Request, { params }: { params: Promise<{ id: string }>
     return {
       id,
       title: room.title,
+      scheduledAt: room.scheduled_at ? Number(room.scheduled_at) : null,
       ended: room.ended,
       locked: room.locked,
       lobby: room.lobby,

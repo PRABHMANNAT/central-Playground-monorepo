@@ -179,6 +179,8 @@
   align-items: center;
   gap: 7px;
   flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
   min-height: 44px;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -187,6 +189,37 @@
   font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
+}
+.schedule-date-time {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.schedule-date-time label,
+.schedule-date-time input {
+  min-width: 0;
+  width: 100%;
+}
+.schedule-fields p,
+.schedule-confirmation p {
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.schedule-confirmation h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.history-section .history-recent-heading {
+  margin-top: 24px;
 }
 .launch-tabs button[aria-pressed='false']:hover {
   color: var(--ink);
@@ -433,6 +466,23 @@
   }
   .launch-card input {
     font-size: 16px;
+  }
+  .launch-tabs button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 2px;
+    white-space: normal;
+    font-size: 11px;
+  }
+  .schedule-date-time {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .history-row {
+    flex-wrap: wrap;
+    padding-block: 12px;
+  }
+  .history-info {
+    min-width: 120px;
   }
   .history-empty {
     min-height: 176px;

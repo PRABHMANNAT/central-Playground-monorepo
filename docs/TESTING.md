@@ -8,6 +8,8 @@ With Next.js at http://localhost:3000 and LiveKit at ws://localhost:7880, run `n
 
 ## Browser acceptance
 
+Run `TEST_BASE_URL=http://localhost:5175 npm run test:scheduling` against a running local app (PowerShell: `$env:TEST_BASE_URL='http://localhost:5175'; npm run test:scheduling`). It checks schedule persistence, date validation, chronological upcoming meetings, private history, invite previews and early joining with the waiting room. It ends the test meetings afterward. In the browser, also schedule a meeting, copy its invite, reload to confirm persistence, and check the Schedule form at desktop and 390px widths.
+
 1. Load the homepage at desktop and 390px mobile width. Check horizontal overflow, keyboard focus, both themes, motion preference and navigation.
 2. Create a room, inspect preview, test permission denial, join muted and confirm connected status. On a real device, deliberately grant mic/camera access and check selection, echo cancellation and track cleanup on leave.
 3. Join from another browser/device/session. The host must admit it before token issuance. Test denial, reconnect, room lock and removal.

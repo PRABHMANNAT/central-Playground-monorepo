@@ -14,6 +14,12 @@ export const credentials = z.object({
 export const roomInput = z.object({
   title: z.string().trim().min(1).max(100),
   lobby: z.boolean().default(true),
+  scheduledAt: z
+    .number()
+    .int()
+    .max(8640000000000000)
+    .refine((value) => value > Date.now(), 'Choose a future date and time.')
+    .optional(),
 });
 export const safeUrl = z.union([
   z.literal(''),

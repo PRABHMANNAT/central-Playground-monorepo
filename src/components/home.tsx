@@ -9,6 +9,7 @@ import type { Person } from '@/lib/types';
 export function Home() {
   const [person, setPerson] = useState<Person | null>(null);
   const [loading, setLoading] = useState(true);
+  const [meetingsVersion, setMeetingsVersion] = useState(0);
   useEffect(() => {
     let active = true;
     request<{ person: Person | null }>('/api/session')
@@ -29,11 +30,15 @@ export function Home() {
       <main id="main" className="home-main">
         <div className="home-heading">
           <h1>Meet with your team.</h1>
-          <p>Start a video call or join one with a link.</p>
+          <p>Start a video call, schedule one for later, or join with a link.</p>
         </div>
         <div className="meetings-workspace">
-          <MeetingForm person={person} onChange={setPerson} />
-          <History personId={person?.id} sessionLoading={loading} />
+          <MeetingForm
+            person={person}
+            onChange={setPerson}
+            onScheduled={() => setMeetingsVersion((value) => value + 1)}
+          />
+          <History personId={person?.id} sessionLoading={loading} version={meetingsVersion} />
         </div>
       </main>
       <footer className="footer">

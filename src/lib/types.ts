@@ -22,6 +22,7 @@ export type Meeting = {
   host: string;
   created: number;
   ended: boolean;
+  scheduled_at?: number | null;
   locked: boolean;
   lobby: boolean;
   revision: number;

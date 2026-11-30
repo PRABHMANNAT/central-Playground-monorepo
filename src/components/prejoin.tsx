@@ -17,6 +17,7 @@ type Info = {
   lobby: boolean;
   host: boolean;
   status: string;
+  scheduledAt: number | null;
 };
 export function Prejoin({
   id,
@@ -88,6 +89,18 @@ export function Prejoin({
       <main className="prejoin-main" id="main">
         <div className="prejoin-heading">
           <h1>{info?.title || 'Meeting preview'}</h1>
+          {info?.scheduledAt && (
+            <p>
+              Scheduled for{' '}
+              <time dateTime={new Date(info.scheduledAt).toISOString()}>
+                {new Date(info.scheduledAt).toLocaleString(undefined, {
+                  dateStyle: 'full',
+                  timeStyle: 'short',
+                })}
+              </time>{' '}
+              · {Intl.DateTimeFormat().resolvedOptions().timeZone}
+            </p>
+          )}
           {!info?.ended && <p>Device check</p>}
         </div>
         <div className="prejoin-grid" data-ended={info?.ended}>

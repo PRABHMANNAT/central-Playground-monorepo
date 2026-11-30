@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest';
+import { test, expect, vi } from 'vitest';
 import { actionInput, credentials, roomInput, safeUrl } from '../../src/lib/schemas';
 test('invalid review protocols never become clickable product links', () => {
   for (const url of ['javascript:alert(1)', 'data:text/html,evil', 'http://example.com'])
@@ -39,4 +39,21 @@ test('account and room creation enforce usable limits', () => {
   expect(credentials.safeParse({ email: 'bad', password: 'short' }).success).toBe(false);
   expect(roomInput.safeParse({ title: '   ' }).success).toBe(false);
   expect(roomInput.parse({ title: '  Test  ' }).title).toBe('Test');
+});
+
+test('scheduled meetings require a future, finite timestamp and immediate meetings stay valid', () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-11-30T10:00:00Z'));
+  try {
+    const now = Date.now();
+    expect(roomInput.parse({ title: 'Now' }).scheduledAt).toBeUndefined();
+    expect(roomInput.parse({ title: 'Later', scheduledAt: now + 3600000 }).scheduledAt).toBe(
+      now + 3600000,
+    );
+    for (const scheduledAt of [now - 1, now, NaN, Infinity, 8640000000000001, 'tomorrow', null]) {
+      expect(roomInput.safeParse({ title: 'Invalid schedule', scheduledAt }).success).toBe(false);
+    }
+  } finally {
+    vi.useRealTimers();
+  }
 });
