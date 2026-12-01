@@ -689,26 +689,6 @@
   padding: 8px 0;
   font-size: 12px;
 }
-.room-connect {
-  min-height: 100dvh;
-  background: var(--paper);
-  color: var(--ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 24px;
-  padding: 30px;
-  text-align: center;
-}
-.room-connect p {
-  font-size: 13px;
-  max-width: 480px;
-}
-.room-connect .button {
-  background: #f5f1e4;
-  color: #123b3f;
-}
 @media (max-width: 1000px) {
   .room-title {
     display: none;

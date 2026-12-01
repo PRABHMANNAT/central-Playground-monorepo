@@ -36,7 +36,7 @@ export function Prejoin({
   id: string;
   avatar?: MeetingAvatar;
   onAvatarChange: (avatar?: MeetingAvatar) => void;
-  onJoin: (devices: Devices) => void;
+  onJoin: (devices: Devices, roomTitle: string) => void;
 }) {
   const [info, setInfo] = useState<Info | null>(null),
     [name, setName] = useState<string | null>(null),
@@ -91,7 +91,7 @@ export function Prejoin({
           setInfo(i);
           if (i.status === 'admitted' && !previewBusy) {
             setWaiting(false);
-            onJoin(devices);
+            onJoin(devices, i.title);
           }
           if (i.status === 'denied' || i.ended) {
             setWaiting(false);
@@ -199,7 +199,7 @@ export function Prejoin({
                       `/api/meetings/${id}/join`,
                       { avatar: avatar ?? null },
                     );
-                    if (status === 'admitted') onJoin(devices);
+                    if (status === 'admitted') onJoin(devices, info.title);
                     else setWaiting(true);
                   } catch (e) {
                     setError((e as Error).message);

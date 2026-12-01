@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import {
   Download,
   Star,
-  ArrowLeft,
   Check,
   NotebookPen,
   AudioLines,
@@ -17,14 +16,14 @@ import {
   MessageSquare,
   CheckCheck,
   ChevronDown,
-  CalendarDays,
   LoaderCircle,
 } from 'lucide-react';
 import { request, downloadSummary } from '@/lib/client';
 import { ActionList, DecisionList } from './panels/outcomes';
 import { LocalRecordingList } from './local-recording-list';
 import { BookmarkList } from './panels/bookmarks';
-import { Header } from './header';
+import { PreparingRecap } from './meeting-transition';
+import { RecapHeader, RecapTopbar } from './recap-frame';
 import { Avatar } from './avatar';
 import { useToast } from './providers';
 import type { Snapshot } from '@/lib/types';
@@ -106,54 +105,19 @@ export function Recap({ id }: { id: string }) {
     data && !durationUnavailable
       ? duration(((endTime ?? data.serverTime) - data.meeting.created) / 1000)
       : '—';
-  const currentDate = new Date(today);
+  const currentDate = data ? new Date(today) : undefined;
 
   return (
     <div className="meeting-entry recap-page">
-      <Header
-        showTheme={false}
-        showMeetings={false}
-        action={
-          data && (
-            <time className="recap-header-date" dateTime={currentDate.toISOString()}>
-              {currentDate.toLocaleDateString(undefined, {
-                weekday: 'short',
-                month: 'short',
-                day: 'numeric',
-              })}
-            </time>
-          )
-        }
-      />
+      <RecapHeader date={currentDate} />
       <main className="recap" id="main">
-        <div className="recap-topbar">
-          <a href="/meetings" className="recap-back">
-            <ArrowLeft size={16} aria-hidden="true" /> Back to meetings
-          </a>
-          {data && (
-            <span className="recap-date" aria-label="Current date">
-              <CalendarDays size={17} aria-hidden="true" />
-              <span>
-                <small>Today</small>
-                <time dateTime={currentDate.toISOString()}>
-                  {currentDate.toLocaleDateString(undefined, {
-                    month: 'long',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })}
-                </time>
-              </span>
-            </span>
-          )}
-        </div>
+        <RecapTopbar date={currentDate} />
         {error ? (
           <p role="alert" className="error-message">
             {error}
           </p>
         ) : !data ? (
-          <p className="empty-state" role="status">
-            Loading your meeting recap…
-          </p>
+          <PreparingRecap />
         ) : (
           <>
             <section className="recap-overview" aria-label="Meeting overview">

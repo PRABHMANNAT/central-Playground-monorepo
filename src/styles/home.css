@@ -65,7 +65,7 @@
 .header-actions .icon-button {
   flex-shrink: 0;
 }
-:is(.home-page, .meeting-entry, .meeting-shell, .room-connect) {
+:is(.home-page, .meeting-entry, .meeting-shell) {
   --mint: var(--paper-2);
   --media-off: #ff9fae;
   --leave-bg: #b61930;
@@ -82,7 +82,7 @@
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 }
-:root[data-theme='dark'] :is(.home-page, .meeting-entry, .meeting-shell, .room-connect) {
+:root[data-theme='dark'] :is(.home-page, .meeting-entry, .meeting-shell) {
   --media-off: #a5162c;
   --leave-bg: #ff9fae;
   --leave-fg: #260309;

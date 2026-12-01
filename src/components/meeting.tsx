@@ -1,5 +1,13 @@
 'use client';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import { useRouter } from 'next/navigation';
 import {
   LiveKitRoom,
@@ -68,6 +76,8 @@ import { MeetingConfetti } from './meeting-confetti';
 import { Shortcuts } from './shortcuts';
 import { Dialog } from './dialog';
 import { LeaveMeetingDialog } from './leave-meeting-dialog';
+import { JoiningMeeting } from './meeting-transition';
+import { RecapLoadingScreen } from './recap-frame';
 import { MeetingDeviceSelect } from './meeting-device-select';
 import { CameraBackground } from './camera-background';
 import type { Devices } from './device-preview';
@@ -79,19 +89,42 @@ const persistentPanels: Panel[] = ['browser', 'chat', 'notes', 'polls'];
 export default function Meeting({
   id,
   devices,
+  roomTitle,
   avatar,
   onBack,
 }: {
   id: string;
   devices: Devices;
+  roomTitle: string;
   avatar?: MeetingAvatar;
   onBack: () => void;
 }) {
   const [connection, setConnection] = useState<{ url: string; token: string } | null>(null),
     [error, setError] = useState(''),
     [attempt, setAttempt] = useState(0);
+  const [hasJoined, setHasJoined] = useState(false);
+  const [openingRecap, startRecapTransition] = useTransition();
+  const recapRequested = useRef(false);
   const router = useRouter();
   const toast = useToast();
+  const openRecap = useCallback(() => {
+    if (recapRequested.current) return;
+    recapRequested.current = true;
+    startRecapTransition(() => router.push(meetingPath(id, true)));
+  }, [id, router]);
+  useEffect(() => {
+    if (!openingRecap) recapRequested.current = false;
+  }, [openingRecap]);
+  const onConnected = useCallback(() => setHasJoined(true), []);
+  const onDisconnected = useCallback(
+    (reason?: DisconnectReason) => {
+      if (reason === DisconnectReason.PARTICIPANT_REMOVED) {
+        toast('The host removed you from this meeting.');
+        router.replace('/');
+      } else openRecap();
+    },
+    [openRecap, router, toast],
+  );
   // Meeting mounts only in the browser. Keep the room profile stable for its lifetime.
   const [mobile] = useState(isMobileCameraDevice);
   const [roomOptions] = useState(() => cameraRoomOptions(mobile));
@@ -120,66 +153,55 @@ export default function Meeting({
   }, [id, avatar, attempt]);
   const retry = () => {
     setConnection(null);
+    setHasJoined(false);
     setError('');
     setAttempt((v) => v + 1);
   };
+  if (openingRecap) return <RecapLoadingScreen />;
   if (error)
-    return (
-      <div className="room-connect">
-        <h1>Unable to connect</h1>
-        <p role="alert">{error}</p>
-        <button className="button" onClick={retry}>
-          Try again
-        </button>
-        <button className="text-button" onClick={onBack}>
-          Back to device preview
-        </button>
-      </div>
-    );
-  if (!connection)
-    return (
-      <div className="room-connect">
-        <LoaderCircle className="spin" />
-        <h2>Connecting…</h2>
-        <p>Connecting securely to your meeting.</p>
-        <button className="text-button" onClick={onBack}>
-          Back to preview
-        </button>
-      </div>
-    );
+    return <JoiningMeeting roomTitle={roomTitle} onBack={onBack} error={error} onRetry={retry} />;
   return (
-    <LiveKitRoom
-      token={connection.token}
-      serverUrl={connection.url}
-      connect
-      audio={
-        devices.audio
-          ? {
-              deviceId: devices.audioId || undefined,
-              echoCancellation: true,
-              noiseSuppression: true,
-            }
-          : false
-      }
-      video={devices.video ? cameraCaptureOptions(mobile, devices.videoId) : false}
-      options={roomOptions}
-      onError={onRoomError}
-      onDisconnected={(reason) => {
-        if (reason === DisconnectReason.PARTICIPANT_REMOVED) {
-          toast('The host removed you from this meeting.');
-          router.replace('/');
-        } else router.push(meetingPath(id, true) + '?notes=download');
-      }}
-    >
-      <MeetingInterior id={id} />
-      <RoomAudioRenderer />
-    </LiveKitRoom>
+    <>
+      {!hasJoined && <JoiningMeeting roomTitle={roomTitle} onBack={onBack} />}
+      {connection && (
+        <LiveKitRoom
+          hidden={!hasJoined}
+          token={connection.token}
+          serverUrl={connection.url}
+          connect
+          audio={
+            devices.audio
+              ? {
+                  deviceId: devices.audioId || undefined,
+                  echoCancellation: true,
+                  noiseSuppression: true,
+                }
+              : false
+          }
+          video={devices.video ? cameraCaptureOptions(mobile, devices.videoId) : false}
+          options={roomOptions}
+          onError={onRoomError}
+          onConnected={onConnected}
+          onDisconnected={onDisconnected}
+        >
+          <MeetingInterior id={id} active={hasJoined} openRecap={openRecap} />
+          <RoomAudioRenderer />
+        </LiveKitRoom>
+      )}
+    </>
   );
 }
-function MeetingInterior({ id }: { id: string }) {
+function MeetingInterior({
+  id,
+  active,
+  openRecap,
+}: {
+  id: string;
+  active: boolean;
+  openRecap: () => void;
+}) {
   const { data, error, act } = useRoomState(id),
     toast = useToast(),
-    router = useRouter(),
     room = useRoomContext();
   const [panel, setPanel] = useState<Panel | null>(null),
     [browserTab, setBrowserTab] = useState<BrowserTabId>('browse'),
@@ -385,8 +407,9 @@ function MeetingInterior({ id }: { id: string }) {
       setHandBusy(false);
     }
   }, [send, raised, data, handSounds.prepare]);
-  const keys = useMemo(
-    () => ({
+  const keys = useMemo((): Record<string, () => void> => {
+    if (!active) return {};
+    return {
       m: mic,
       v: camera,
       s: screen,
@@ -394,16 +417,15 @@ function MeetingInterior({ id }: { id: string }) {
       c: () => toggle('chat'),
       '?': () => setShortcuts(true),
       escape: () => setPanel(null),
-    }),
-    [mic, camera, screen, hand, toggle],
-  );
+    };
+  }, [active, mic, camera, screen, hand, toggle]);
   useShortcuts(keys);
   useEffect(() => {
     if (data?.meeting.ended) {
       void room.disconnect();
-      router.push(meetingPath(id, true) + '?notes=download');
+      openRecap();
     }
-  }, [data?.meeting.ended, room, router, id]);
+  }, [data?.meeting.ended, room, openRecap]);
   useEffect(() => {
     if (error.includes('admit') || error.includes('access')) void room.disconnect();
   }, [error, room]);
@@ -458,7 +480,7 @@ function MeetingInterior({ id }: { id: string }) {
     else mobileMoreTrigger.current?.focus();
   }
   return (
-    <main className="meeting-shell" id="main">
+    <main className="meeting-shell" id={active ? 'main' : undefined}>
       <header className="room-header">
         <Brand />
         <div className="room-title">
@@ -1021,13 +1043,13 @@ function MeetingInterior({ id }: { id: string }) {
         onLeave={async () => {
           await Promise.all([speech.stop(), recording.stop()]);
           void room.disconnect();
-          router.push(meetingPath(id, true) + '?notes=download');
+          openRecap();
         }}
         onEnd={async () => {
           await Promise.all([speech.stop(), recording.stop()]);
           if (await send({ type: 'end' })) {
             void room.disconnect();
-            router.push(meetingPath(id, true) + '?notes=download');
+            openRecap();
             return true;
           }
           return false;
