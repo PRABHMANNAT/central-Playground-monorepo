@@ -4,9 +4,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  AppWindow,
+  ChevronRight,
   ExternalLink,
   Globe,
-  Link2,
   MonitorUp,
   Plus,
   RefreshCw,
@@ -14,16 +15,17 @@ import {
   Share2,
   X,
 } from 'lucide-react';
-import { browserDestination } from '@/lib/browser-destination';
-import { maxBrowserUrl, parseBrowserUrl } from '@/lib/browser-url';
+import { browserDestination, resolveBrowserInput } from '@/lib/browser-destination';
+import { maxBrowserUrl, opensInBrowserTab, parseBrowserUrl } from '@/lib/browser-url';
 import type { SharedState } from '@/lib/types';
 import { BrowserSearchPanel } from './browser-search';
+import { BrowserPresentDialog } from './browser-present-dialog';
 import { BrowserAnnotations } from './browser-annotations';
 import { WikipediaResults } from './wikipedia-results';
 import type { PanelProps } from './types';
 
 const maxTabs = 5;
-export type BrowserTabId = number | 'shared';
+export type BrowserTabId = number | 'shared' | 'browse';
 export type BrowserControls = {
   selected: BrowserTabId;
   select: (id: BrowserTabId) => void;
@@ -58,15 +60,7 @@ export function BrowserPanel({
   const [pending, setPending] = useState(false);
   const [choosingTab, setChoosingTab] = useState(false);
   const [address, setAddress] = useState('');
-  const [showLinks, setShowLinks] = useState(
-    visible && controls.selected === 'shared' && !!data.meeting.state.browser,
-  );
-  const destination = browserDestination(address);
-  const [windows, setWindows] = useState(false);
-  const [preferWindow, setPreferWindow] = useState(false);
-  useEffect(() => {
-    setWindows(/Windows/i.test(navigator.userAgent));
-  }, []);
+  const [presentationOptions, setPresentationOptions] = useState(false);
   const nextId = useRef(2);
   const lastPersonal = useRef(1);
   const shared = data.meeting.state.browser;
@@ -80,13 +74,29 @@ export function BrowserPanel({
   const canStop = host || shared?.sharedBy === data.me.id;
 
   useEffect(() => {
-    if (selected !== 'shared') lastPersonal.current = selected;
-    else if (!hasSharedPage) select(returnTab);
+    if (typeof selected === 'number') lastPersonal.current = selected;
+    else if (selected === 'shared' && !hasSharedPage) select(returnTab);
   }, [selected, hasSharedPage, returnTab, select]);
 
-  useEffect(() => {
-    if (visible && selected === 'shared' && hasSharedPage) setShowLinks(true);
-  }, [visible, selected, hasSharedPage]);
+  const browsing = selected === 'browse';
+  const activeTab = tabs.find((tab) => tab.id === selectedId);
+  const tabEntry = activeTab?.history[activeTab.index];
+  const presentationUrl = browsing
+    ? browserDestination(address)
+    : following
+      ? shared.url
+      : browserDestination(tabEntry?.value ?? '');
+
+  async function chooseSurface(surface: 'browser' | 'window') {
+    if (choosingTab) return;
+    setChoosingTab(true);
+    setPresentationOptions(false);
+    try {
+      await present(surface);
+    } finally {
+      setChoosingTab(false);
+    }
+  }
 
   function closeTab(id: number) {
     const index = tabs.findIndex((tab) => tab.id === id);
@@ -104,20 +114,40 @@ export function BrowserPanel({
     }
   }
 
+  async function sharePage(url: string) {
+    if (await share(url)) select('shared');
+  }
+
   function updateTab(id: number, update: (tab: Tab) => Tab) {
     setTabs((items) => items.map((tab) => (tab.id === id ? update(tab) : tab)));
   }
 
   return (
     <div className="stack browser-panel">
-      <section className="browser-launch" aria-label="Shared browser tools">
+      <div className="browser-views" role="group" aria-label="Browser view">
+        <button type="button" aria-pressed={browsing} onClick={() => select('browse')}>
+          <Globe size={15} /> Browse
+        </button>
+        <button
+          type="button"
+          aria-pressed={!browsing}
+          onClick={() => {
+            if (browsing) select(shared ? 'shared' : returnTab);
+          }}
+        >
+          <AppWindow size={15} /> Meeting tabs
+        </button>
+      </div>
+      <section className="browser-launch" aria-label="Browse the web" hidden={!browsing}>
         <BrowserSearchPanel
           data={data}
           host={host}
           send={send}
           address={address}
+          shareExternalPage={sharePage}
+          sharingPage={pending}
           setAddress={setAddress}
-          visible={visible}
+          visible={visible && browsing}
           renderPage={(url) => (
             <PagePreview
               url={url}
@@ -125,12 +155,7 @@ export function BrowserPanel({
                 <button
                   className="button secondary small"
                   disabled={pending}
-                  onClick={async () => {
-                    if (await share(url)) {
-                      select('shared');
-                      setShowLinks(true);
-                    }
-                  }}
+                  onClick={() => void sharePage(url)}
                 >
                   <Share2 size={14} /> Share page
                 </button>
@@ -138,106 +163,9 @@ export function BrowserPanel({
             />
           )}
         />
-        <details className="browser-window-options">
-          <summary>
-            <MonitorUp size={16} /> {presenting ? 'Presenting a window' : 'Present a tab or window'}
-          </summary>
-          <div className="browser-launch-actions">
-            <button
-              className="button secondary"
-              disabled={!destination}
-              onClick={() => {
-                if (!destination) return;
-                setPreferWindow(false);
-                window.open(
-                  destination,
-                  '_blank',
-                  'noopener,noreferrer,popup,width=1100,height=760',
-                );
-              }}
-            >
-              <ExternalLink size={15} /> Open window
-            </button>
-            {windows && (
-              <button
-                type="button"
-                className="button secondary"
-                disabled={!destination}
-                onClick={() => {
-                  if (!destination) return;
-                  setPreferWindow(true);
-                  window.location.href =
-                    'meet-helium://open/?url=' + encodeURIComponent(destination);
-                }}
-              >
-                Open in Helium
-              </button>
-            )}
-          </div>
-          <details className="helium-help">
-            <summary>Browse with ad blocking</summary>
-            <p>
-              {windows ? (
-                <>
-                  Set up the{' '}
-                  <a
-                    href="https://github.com/PRABHMANNAT/playground-meet#helium-browser"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Windows launcher
-                  </a>{' '}
-                  to open links directly in Helium.
-                </>
-              ) : (
-                <>
-                  Open the meeting in{' '}
-                  <a href="https://helium.computer/" target="_blank" rel="noreferrer">
-                    Helium
-                  </a>{' '}
-                  to use its built-in ad blocker.
-                </>
-              )}
-            </p>
-          </details>
-          <div className="browser-broadcast">
-            <div>
-              <MonitorUp size={20} />
-              <h3>{presenting ? 'Presenting to everyone' : 'Present to everyone'}</h3>
-            </div>
-            <p>
-              {presenting
-                ? 'The meeting can see your selected tab or window.'
-                : preferWindow
-                  ? 'Select the Helium window in the sharing picker.'
-                  : 'Choose a tab or window. Everyone sees the page as you browse.'}
-            </p>
-            <button
-              className="button primary"
-              disabled={choosingTab}
-              onClick={async () => {
-                setChoosingTab(true);
-                try {
-                  await present(preferWindow ? 'window' : 'browser');
-                } finally {
-                  setChoosingTab(false);
-                }
-              }}
-            >
-              {presenting ? 'Stop presenting' : 'Choose tab or window'}
-            </button>
-          </div>
-        </details>
       </section>
-      <button
-        className="browser-link-tools"
-        aria-expanded={showLinks}
-        onClick={() => setShowLinks(!showLinks)}
-      >
-        <Link2 size={16} /> Links & annotations <span>{showLinks ? '−' : '+'}</span>
-      </button>
-      {showLinks && (
-        <div className="stack">
+      {!browsing && (
+        <div className="stack browser-workspace">
           <div className="browser-tabs" role="group" aria-label="Browser tabs">
             {shared && (
               <div className="browser-tab" data-selected={following}>
@@ -316,6 +244,7 @@ export function BrowserPanel({
             <div key={tab.id} hidden={selectedId !== tab.id}>
               <PersonalTab
                 tab={tab}
+                visible={visible && selectedId === tab.id}
                 navigate={(next) =>
                   updateTab(tab.id, (item) => {
                     const history = [...item.history.slice(0, item.index + 1), next].slice(-50);
@@ -337,12 +266,37 @@ export function BrowserPanel({
           ))}
         </div>
       )}
+      <button
+        type="button"
+        className="browser-present-action"
+        disabled={choosingTab}
+        onClick={() => (presenting ? void chooseSurface('browser') : setPresentationOptions(true))}
+      >
+        <span className="browser-present-symbol">
+          <MonitorUp size={20} />
+        </span>
+        <span>
+          <strong>{presenting ? 'Stop presenting' : 'Present a tab or window'}</strong>
+          <small>
+            {presenting ? 'Your screen is live' : 'Share your live view with the meeting'}
+          </small>
+        </span>
+        <ChevronRight size={16} />
+      </button>
+      {presentationOptions && visible && (
+        <BrowserPresentDialog
+          destination={presentationUrl}
+          close={() => setPresentationOptions(false)}
+          present={chooseSurface}
+        />
+      )}
     </div>
   );
 }
 
 function PersonalTab({
   tab,
+  visible,
   navigate,
   move,
   shared,
@@ -351,6 +305,7 @@ function PersonalTab({
   follow,
 }: {
   tab: Tab;
+  visible: boolean;
   navigate: (next: Destination) => void;
   move: (offset: number) => void;
   shared: SharedState['browser'];
@@ -381,12 +336,16 @@ function PersonalTab({
 
   function submit() {
     if (!query) return;
-    const hasScheme = /^[a-z][\w+.-]*:/i.test(query);
-    if (hasScheme || /^[^\s/]+\.[^\s/]+(?:\/\S*)?$/.test(query)) {
-      const url = parseBrowserUrl(hasScheme ? query : 'https://' + query);
-      if (url) open({ kind: 'page', value: url.href });
-      else setError('Enter a public HTTPS page URL.');
-    } else open({ kind: 'search', value: query });
+    const target = resolveBrowserInput(query);
+    if (!target) {
+      setError('Enter a website address or a search topic.');
+      return;
+    }
+    open(
+      target.kind === 'page'
+        ? { kind: 'page', value: target.url }
+        : { kind: 'search', value: query },
+    );
   }
 
   return (
@@ -398,7 +357,7 @@ function PersonalTab({
           submit();
         }}
       >
-        <label htmlFor={inputId}>Page address or search</label>
+        <label htmlFor={inputId}>Address or Wikipedia topic</label>
         <div className="browser-address">
           <input
             id={inputId}
@@ -414,67 +373,69 @@ function PersonalTab({
             <Search size={15} /> Go
           </button>
         </div>
-        <div className="browser-row" role="group" aria-label="Page navigation">
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Back"
-            title="Back"
-            disabled={tab.index <= 0}
-            onClick={() => step(-1)}
-          >
-            <ArrowLeft size={16} />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Forward"
-            title="Forward"
-            disabled={tab.index >= tab.history.length - 1}
-            onClick={() => step(1)}
-          >
-            <ArrowRight size={16} />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Reload"
-            title="Reload"
-            disabled={!entry}
-            onClick={() => entry && open(entry)}
-          >
-            <RefreshCw size={16} />
-          </button>
-          {query && (
-            <a
-              className="text-button"
-              href={'https://duckduckgo.com/?q=' + encodeURIComponent(query)}
-              target="_blank"
-              rel="noopener noreferrer"
+        {entry && (
+          <div className="browser-row" role="group" aria-label="Page navigation">
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Back"
+              title="Back"
+              disabled={tab.index <= 0}
+              onClick={() => step(-1)}
             >
-              Search web <ExternalLink size={13} />
-            </a>
-          )}
-        </div>
+              <ArrowLeft size={16} />
+            </button>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Forward"
+              title="Forward"
+              disabled={tab.index >= tab.history.length - 1}
+              onClick={() => step(1)}
+            >
+              <ArrowRight size={16} />
+            </button>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Reload"
+              title="Reload"
+              disabled={!entry}
+              onClick={() => entry && open(entry)}
+            >
+              <RefreshCw size={16} />
+            </button>
+            {entry.kind === 'search' && (
+              <a
+                className="text-button"
+                href={'https://duckduckgo.com/?q=' + encodeURIComponent(entry.value)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Search web <ExternalLink size={13} />
+              </a>
+            )}
+          </div>
+        )}
       </form>
       {error && (
         <p className="error-message" role="alert">
           {error}
         </p>
       )}
-      {entry?.kind === 'search' && (
+      {visible && entry?.kind === 'search' && (
         <WikipediaResults
           key={entry.value + ':' + revision}
           query={entry.value}
           open={(url) => open({ kind: 'page', value: url })}
         />
       )}
-      {entry?.kind === 'page' && (
+      {visible && entry?.kind === 'page' && (
         <PagePreview
           key={entry.value + ':' + revision}
           url={entry.value}
           action={
-            shared?.url === entry.value ? (
+            !parseBrowserUrl(entry.value) ? null : shared?.url === entry.value ? (
               <button className="button secondary small" onClick={follow}>
                 <Share2 size={14} /> View shared page
               </button>
@@ -482,18 +443,15 @@ function PersonalTab({
               <button
                 className="button primary small"
                 disabled={pending}
-                onClick={() => void share(entry.value)}
+                onClick={async () => {
+                  if (await share(entry.value)) follow();
+                }}
               >
                 <Share2 size={14} /> Share page
               </button>
             )
           }
         />
-      )}
-      {!entry && (
-        <p className="panel-helper browser-empty">
-          <Globe size={20} /> Enter a public HTTPS address or search Wikipedia.
-        </p>
       )}
     </div>
   );
@@ -512,12 +470,11 @@ function PagePreview({
   send?: PanelProps['send'];
   action?: React.ReactNode;
 }) {
-  const target = parseBrowserUrl(url);
-  if (!target) return <p className="error-message">This page address is unavailable.</p>;
-  const externalOnly =
-    ['github.com', 'www.github.com'].includes(target.hostname) ||
-    (['google.com', 'www.google.com'].includes(target.hostname) &&
-      ['/', '/search', '/webhp'].includes(target.pathname));
+  const destination = resolveBrowserInput(url);
+  if (destination?.kind !== 'page')
+    return <p className="error-message">This page address is unavailable.</p>;
+  const target = new URL(destination.url);
+  const externalOnly = !parseBrowserUrl(url) || opensInBrowserTab(target);
   const frame = (
     <iframe
       title={'Preview of ' + target.hostname}
@@ -537,14 +494,15 @@ function PagePreview({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open in tab <ExternalLink size={14} />
+            Open in new tab <ExternalLink size={14} />
           </a>
           {action}
         </div>
       </div>
       {externalOnly ? (
         <p className="panel-helper browser-empty">
-          Open this site in a tab, then use Choose tab or window to present it.
+          Open this site in a new tab. To show it live, use Choose tab or window in presentation
+          options.
         </p>
       ) : (
         <>
@@ -560,10 +518,7 @@ function PagePreview({
           ) : (
             frame
           )}
-          <p className="panel-helper">
-            If the preview is blank, use Open in tab. For annotations, keep the same scroll
-            position.
-          </p>
+          <p className="panel-helper">If the page doesn’t load here, open it in a new tab.</p>
         </>
       )}
     </section>

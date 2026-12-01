@@ -21,3 +21,12 @@ export function parseBrowserUrl(value: string): URL | null {
     return null;
   }
 }
+
+/** Some common destinations provide dedicated embeds rather than a preview of their normal pages. */
+export function opensInBrowserTab(url: URL) {
+  return (
+    ['github.com', 'www.github.com'].includes(url.hostname) ||
+    (['google.com', 'www.google.com'].includes(url.hostname) &&
+      ['/', '/search', '/webhp'].includes(url.pathname))
+  );
+}

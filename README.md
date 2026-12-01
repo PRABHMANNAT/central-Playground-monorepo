@@ -32,17 +32,17 @@ In **Polls**, the host can open a question with two to six answers. Participants
 
 ### Search and browse together
 
-In **More tools → Shared browser**, enter a query and choose **Search**. Your browser sends it to Mwmbl and shows a private preview. Choose **Share to all** to show the same results inside everyone’s meeting, including people who join later. The presenter or host can choose **Stop sharing**. Opening a result previews it for you.
+Open **Shared browser → Browse** to enter a website or search topic. **Open in new tab** opens a website directly on your device. **Preview** opens a public HTTPS link inside Meet when the site allows embedding. **Search** shows private Mwmbl results. Open any result in a new tab, or choose **Share to all** to share the list with the room. Clearing the address shows your four most recent entries for this call.
 
-To present a live website, expand **Present a tab or window**. Use **Open window**, return to Meet, select **Choose tab or window**, and pick the surface to present. Participants see the live page as you scroll, type and navigate. **Stop presenting** ends the stream. Protected media and operating-system capture restrictions can limit what the browser shares.
+Use **Meeting tabs** for personal tab history, Wikipedia searches, and shared page annotations. **Share page** makes a link available to everyone. The host or presenter can stop sharing it.
 
-**Links & annotations** opens the link workspace. Participants can follow the meeting’s shared URL and draw together on pages that permit embedding.
+Select **Present a tab or window → Choose tab or window** to show your live view as you browse. **Stop presenting** ends the stream. The presentation dialog’s **Browser options** can open the current address in a separate window or in Helium on Windows.
 
 ### Helium browser
 
 **Open in Helium** launches a separate Windows browser window with Helium’s built-in ad blocking. On the presenter’s Windows PC, run `npm run setup:helium` once from this checkout with Node installed. Setup downloads the official x64 or ARM64 portable release, verifies its SHA-256 digest, and registers the `meet-helium` URL handler for that Windows user. Run it again to install the latest release. When presenting from a different browser, select the Helium **window** in the capture picker.
 
-On macOS or Linux, open the meeting in Helium and use **Open window**. Other participants can watch in their own browsers. [Helium project and official downloads](https://github.com/imputnet/helium)
+On macOS or Linux, open the meeting in Helium and use **Open separate window**. Other participants can watch in their own browsers. [Helium project and official downloads](https://github.com/imputnet/helium)
 
 ### Choose a camera background
 

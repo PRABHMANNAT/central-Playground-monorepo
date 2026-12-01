@@ -1,10 +1,20 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ChevronRight, Globe, Search, Share2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  ChevronRight,
+  Clock3,
+  ExternalLink,
+  Globe,
+  Search,
+  Share2,
+  X,
+} from 'lucide-react';
 import { resolveBrowserInput } from '@/lib/browser-destination';
 import { maxSearchQuery, searchWeb, type BrowserSearch } from '@/lib/browser-search';
-import { parseBrowserUrl } from '@/lib/browser-url';
+import { opensInBrowserTab, parseBrowserUrl } from '@/lib/browser-url';
 import type { PanelProps } from './types';
 
 type Preview = { search: BrowserSearch } | { url: string };
@@ -15,10 +25,14 @@ export function BrowserSearchPanel({
   send,
   address,
   setAddress,
+  sharingPage,
+  shareExternalPage,
   renderPage,
   visible,
 }: PanelProps & {
   address: string;
+  sharingPage: boolean;
+  shareExternalPage: (url: string) => Promise<void>;
   setAddress: (address: string) => void;
   renderPage: (url: string) => ReactNode;
   visible: boolean;
@@ -29,6 +43,9 @@ export function BrowserSearchPanel({
   const [busy, setBusy] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [recent, setRecent] = useState<string[]>([]);
+  const input = useRef<HTMLInputElement>(null);
+  const external = useRef<HTMLAnchorElement>(null);
   const current = useRef<AbortController | null>(null);
   useEffect(() => () => current.current?.abort(), []);
   useEffect(() => {
@@ -38,6 +55,19 @@ export function BrowserSearchPanel({
   const query = address.trim();
   const destination = resolveBrowserInput(query);
   const isSearch = destination?.kind === 'search';
+  const publicPage = destination?.kind === 'page' ? parseBrowserUrl(destination.url) : null;
+
+  function remember() {
+    setRecent((items) => [query, ...items.filter((item) => item !== query)].slice(0, 4));
+  }
+
+  function changeAddress(value: string) {
+    setAddress(value);
+    current.current?.abort();
+    setBusy(false);
+    setError('');
+    if (!value.trim()) setPreview(null);
+  }
 
   async function browse() {
     current.current?.abort();
@@ -45,6 +75,7 @@ export function BrowserSearchPanel({
     setError('');
     setBusy(false);
     if (!destination) return;
+    remember();
     setPrivateFor(shared?.id ?? null);
     setPreview(null);
     if (!isSearch) {
@@ -67,7 +98,8 @@ export function BrowserSearchPanel({
       );
       if (!controller.signal.aborted) setPreview({ search });
     } catch {
-      if (!controller.signal.aborted) setError('Search is unavailable. Try again.');
+      if (!controller.signal.aborted)
+        setError('Search is unavailable. Open the search in a new tab or try again.');
     } finally {
       if (!controller.signal.aborted) setBusy(false);
     }
@@ -86,25 +118,110 @@ export function BrowserSearchPanel({
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          void browse();
+          if (destination?.kind === 'page') external.current?.click();
+          else void browse();
         }}
       >
         <label htmlFor="browser-launch-address">Website or search</label>
         <div className="browser-query-field">
+          <Search size={17} aria-hidden="true" />
           <input
             id="browser-launch-address"
+            ref={input}
             value={address}
             maxLength={2000}
-            placeholder="Enter an address or search the web"
+            placeholder="Website or search terms"
             autoComplete="off"
             spellCheck={false}
-            onChange={(event) => setAddress(event.target.value)}
+            autoCapitalize="none"
+            onChange={(event) => changeAddress(event.target.value)}
           />
-          <button className="button primary small" disabled={!destination}>
-            <Search size={15} /> {isSearch || !query ? 'Search' : 'Preview'}
-          </button>
+          {!!address && (
+            <button
+              type="button"
+              aria-label="Clear address"
+              onClick={() => {
+                changeAddress('');
+                input.current?.focus();
+              }}
+            >
+              <X size={15} />
+            </button>
+          )}
+        </div>
+        <div className="browser-query-actions">
+          {destination?.kind === 'page' ? (
+            <>
+              <a
+                ref={external}
+                className="button primary"
+                href={destination.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={remember}
+              >
+                Open in new tab <ArrowUpRight size={16} />
+              </a>
+              {publicPage &&
+                (opensInBrowserTab(publicPage) ? (
+                  <button
+                    className="button secondary"
+                    type="button"
+                    disabled={sharingPage}
+                    onClick={() => void shareExternalPage(publicPage.href)}
+                  >
+                    Share link <Share2 size={14} />
+                  </button>
+                ) : (
+                  <button className="button secondary" type="button" onClick={() => void browse()}>
+                    Preview
+                  </button>
+                ))}
+            </>
+          ) : (
+            <>
+              <button className="button primary" disabled={!destination || busy}>
+                {busy ? 'Searching…' : 'Search'} <Search size={15} />
+              </button>
+              {destination && (
+                <a
+                  className="button secondary"
+                  href={destination.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={remember}
+                >
+                  Search in new tab <ArrowUpRight size={14} />
+                </a>
+              )}
+            </>
+          )}
         </div>
       </form>
+      {!query && !showShared && recent.length > 0 && (
+        <section className="browser-recent" aria-label="Recent addresses and searches">
+          <header>
+            <strong>Recent</strong>
+            <button type="button" onClick={() => setRecent([])}>
+              Clear history
+            </button>
+          </header>
+          {recent.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => {
+                setAddress(item);
+                input.current?.focus();
+              }}
+            >
+              <Clock3 size={14} />
+              <span>{item}</span>
+              <ArrowUpRight size={13} />
+            </button>
+          ))}
+        </section>
+      )}
       {query && !destination && (
         <p className="error-message" role="alert">
           Enter a website address or search words.
@@ -116,9 +233,9 @@ export function BrowserSearchPanel({
         </p>
       )}
       {busy && (
-        <p className="panel-helper" role="status">
+        <span className="sr-only" role="status">
           Searching the web…
-        </p>
+        </span>
       )}
       {shared && !showShared && (
         <button className="text-button" onClick={() => setPrivateFor(null)}>
@@ -231,6 +348,16 @@ function SearchList({
                 </strong>
                 {result.snippet && <span>{result.snippet}</span>}
               </button>
+              <a
+                className="browser-hit-external"
+                href={result.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={'Open ' + result.title + ' in a new tab'}
+                title="Open in new tab"
+              >
+                <ExternalLink size={15} />
+              </a>
             </li>
           ))}
         </ol>

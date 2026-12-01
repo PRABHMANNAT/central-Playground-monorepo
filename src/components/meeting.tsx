@@ -183,7 +183,7 @@ function MeetingInterior({ id }: { id: string }) {
     router = useRouter(),
     room = useRoomContext();
   const [panel, setPanel] = useState<Panel | null>(null),
-    [browserTab, setBrowserTab] = useState<BrowserTabId>(1),
+    [browserTab, setBrowserTab] = useState<BrowserTabId>('browse'),
     [boardOpen, setBoardOpen] = useState(false),
     [boardExpanded, setBoardExpanded] = useState(false),
     [reactions, setReactions] = useState(false),
@@ -221,7 +221,10 @@ function MeetingInterior({ id }: { id: string }) {
   const sharedNoteOwner = data?.meeting.state.liveNote?.owner;
   const meId = data?.me.id;
   useEffect(() => {
-    if (sharedSearchId) setPanel('browser');
+    if (sharedSearchId) {
+      setBrowserTab('browse');
+      setPanel('browser');
+    }
   }, [sharedSearchId]);
   useEffect(() => {
     if (sharedNoteId && meId && sharedNoteOwner !== meId) setPanel('notes');
@@ -506,7 +509,7 @@ function MeetingInterior({ id }: { id: string }) {
                   <button
                     className="gallery-button"
                     onClick={() => {
-                      setBrowserTab('shared');
+                      setBrowserTab(sharedSearchId ? 'browse' : 'shared');
                       setPanel('browser');
                     }}
                   >

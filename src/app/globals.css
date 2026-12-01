@@ -18,6 +18,7 @@
 @import '../styles/smartphone.css';
 @import '../styles/meeting-feedback.css';
 @import '../styles/call-settings.css';
+@import '../styles/shared-browser.css';
 
 @font-face {
   font-family: Manrope;

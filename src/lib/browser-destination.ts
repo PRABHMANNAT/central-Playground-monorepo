@@ -12,7 +12,10 @@ export function resolveBrowserInput(
     return { kind: 'search', url: 'https://duckduckgo.com/?q=' + encodeURIComponent(value) };
   }
   try {
-    const url = new URL(/^https?:/i.test(value) ? value : 'https://' + value);
+    const local = /^(?:localhost|127\.0\.0\.1|\[::1\])(?=[:/?#]|$)/i.test(value);
+    const url = new URL(
+      /^https?:\/\//i.test(value) ? value : (local ? 'http://' : 'https://') + value,
+    );
     return url.hostname && !url.username && !url.password ? { kind: 'page', url: url.href } : null;
   } catch {
     return null;

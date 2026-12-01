@@ -1,5 +1,5 @@
 'use client';
-import { Bookmark, MessageSquareText, NotebookPen, X } from 'lucide-react';
+import { Bookmark, PanelsTopLeft, MessageSquareText, NotebookPen, X } from 'lucide-react';
 import type { TranscriptControls } from '@/hooks/use-transcript';
 import type { CaptionTranslation } from '@/hooks/use-caption-translation';
 import { TranscriptPanel } from './transcript';
@@ -62,6 +62,11 @@ export function SidePanel({
     <aside className="room-panel" aria-label={titles[panel]} data-panel={panel} hidden={hidden}>
       <div className="panel-heading">
         <h2>
+          {panel === 'browser' && (
+            <span className="browser-heading-symbol">
+              <PanelsTopLeft size={19} strokeWidth={1.7} aria-hidden="true" />
+            </span>
+          )}
           {panel === 'chat' && (
             <span className="chat-symbol">
               <MessageSquareText strokeWidth={1.65} size={20} aria-hidden="true" />
