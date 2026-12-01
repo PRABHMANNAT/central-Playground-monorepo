@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Video, Mic, MicOff, VideoOff, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, LockKeyhole, Mic, MicOff, Video, VideoOff } from 'lucide-react';
 import { meetingAvatarSrc, type MeetingAvatar } from '@/lib/meeting-avatars';
 import { useToast } from './providers';
 import { isMobileCameraDevice, previewCameraConstraints } from '@/lib/camera-profile';
@@ -18,6 +18,7 @@ export function DevicePreview({
   disabled?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null),
+    deviceSettings = useRef<HTMLDetailsElement>(null),
     stream = useRef<MediaStream | null>(null);
   const [settings, setSettings] = useState<Devices>({
       audio: false,
@@ -34,6 +35,10 @@ export function DevicePreview({
   const changing = useRef(false);
   const toast = useToast();
   const mounted = useRef(true);
+  useEffect(() => {
+    if (window.matchMedia('(min-width: 721px)').matches && deviceSettings.current)
+      deviceSettings.current.open = true;
+  }, []);
   useEffect(() => {
     mounted.current = true;
     const video = ref.current;
@@ -109,7 +114,7 @@ export function DevicePreview({
     };
   }, [settings]);
   return (
-    <div className="device-preview">
+    <section className="device-preview" aria-label="Camera and microphone preview">
       <div className="preview-stage" data-live={settings.video}>
         <video ref={ref} autoPlay playsInline muted className={settings.video ? '' : 'hidden'} />
         {!settings.video && (
@@ -122,91 +127,125 @@ export function DevicePreview({
               />
             ) : (
               <div className="preview-orbit">
-                <VideoOff size={29} strokeWidth={1.5} aria-hidden="true" />
+                <VideoOff size={28} aria-hidden="true" />
               </div>
             )}
             <h3>Camera is off</h3>
+            <p>
+              {avatar
+                ? 'Others will see your avatar.'
+                : 'Turn on your camera to check your framing.'}
+            </p>
           </div>
         )}
         <div className="preview-label">
-          <span className="pulse-dot" /> Camera preview
+          <span aria-hidden="true" /> Camera preview
         </div>
+      </div>
+      <div className="preview-toolbar">
         <div className="preview-controls">
           <button
-            className={'control ' + (!settings.audio ? 'off' : '')}
+            type="button"
+            className="preview-toggle"
+            data-enabled={settings.audio}
             disabled={busy || disabled}
-            aria-label={settings.audio ? 'Turn microphone off' : 'Turn microphone on'}
+            aria-label={
+              settings.audio ? 'Mic on, turn microphone off' : 'Mic off, turn microphone on'
+            }
             onClick={() => enable({ ...settings, audio: !settings.audio })}
           >
-            {settings.audio ? <Mic /> : <MicOff />}
+            {settings.audio ? (
+              <Mic size={18} aria-hidden="true" />
+            ) : (
+              <MicOff size={18} aria-hidden="true" />
+            )}
+            {settings.audio ? 'Mic on' : 'Mic off'}
           </button>
           <button
-            className={'control ' + (!settings.video ? 'off' : '')}
+            type="button"
+            className="preview-toggle"
+            data-enabled={settings.video}
             disabled={busy || disabled}
-            aria-label={settings.video ? 'Turn camera off' : 'Turn camera on'}
+            aria-label={
+              settings.video ? 'Camera on, turn camera off' : 'Camera off, turn camera on'
+            }
             onClick={() => enable({ ...settings, video: !settings.video })}
           >
-            {settings.video ? <Video /> : <VideoOff />}
-          </button>
-          <button
-            className="control"
-            disabled={busy || disabled}
-            aria-label="Enable camera and microphone"
-            title="Enable camera and microphone"
-            onClick={() => enable({ ...settings, audio: true, video: true })}
-          >
-            <SlidersHorizontal size={18} />
+            {settings.video ? (
+              <Video size={18} aria-hidden="true" />
+            ) : (
+              <VideoOff size={18} aria-hidden="true" />
+            )}
+            {settings.video ? 'Camera on' : 'Camera off'}
           </button>
         </div>
+        <span className="preview-privacy">
+          <LockKeyhole size={13} aria-hidden="true" /> Private preview
+        </span>
       </div>
-      <div className="device-selectors">
-        <label>
-          Microphone
-          <select
-            disabled={busy || disabled}
-            aria-label="Microphone device"
-            value={settings.audioId}
-            onChange={(e) => enable({ ...settings, audioId: e.target.value, audio: true })}
+      <details className="device-settings" ref={deviceSettings}>
+        <summary>
+          Device settings <ChevronDown size={16} aria-hidden="true" />
+        </summary>
+        <div className="device-selectors">
+          {(
+            [
+              ['audio', 'audioinput', 'Microphone', Mic, settings.audioId],
+              ['video', 'videoinput', 'Camera', Video, settings.videoId],
+            ] as const
+          ).map(([kind, deviceKind, label, Icon, value]) => (
+            <label key={kind}>
+              {label}
+              <span className="device-select">
+                <Icon className="device-select-icon" size={17} aria-hidden="true" />
+                <select
+                  disabled={busy || disabled}
+                  aria-label={`${label} device`}
+                  value={value}
+                  onChange={(e) =>
+                    enable({ ...settings, [`${kind}Id`]: e.target.value, [kind]: true })
+                  }
+                >
+                  <option value="">System default</option>
+                  {devices
+                    .filter((d) => d.kind === deviceKind)
+                    .map((d) => (
+                      <option value={d.deviceId} key={d.deviceId}>
+                        {d.label || label}
+                      </option>
+                    ))}
+                </select>
+                <ChevronDown className="device-select-chevron" size={15} aria-hidden="true" />
+              </span>
+            </label>
+          ))}
+        </div>
+        {settings.audio && (
+          <div
+            className="mic-meter"
+            role="meter"
+            aria-label="Microphone input level"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.min(Math.round(level * 100), 100)}
           >
-            <option value="">System default</option>
-            {devices
-              .filter((d) => d.kind === 'audioinput')
-              .map((d) => (
-                <option value={d.deviceId} key={d.deviceId}>
-                  {d.label || 'Microphone'}
-                </option>
-              ))}
-          </select>
-        </label>
-        <label>
-          Camera
-          <select
-            disabled={busy || disabled}
-            aria-label="Camera device"
-            value={settings.videoId}
-            onChange={(e) => enable({ ...settings, videoId: e.target.value, video: true })}
-          >
-            <option value="">System default</option>
-            {devices
-              .filter((d) => d.kind === 'videoinput')
-              .map((d) => (
-                <option value={d.deviceId} key={d.deviceId}>
-                  {d.label || 'Camera'}
-                </option>
-              ))}
-          </select>
-        </label>
-      </div>
-      <div
-        className="mic-meter"
-        role="meter"
-        aria-label="Microphone input level"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.min(Math.round(level * 100), 100)}
-      >
-        <span style={{ width: Math.min(level * 100, 100) + '%' }} />
-      </div>
-    </div>
+            <span style={{ width: Math.min(level * 100, 100) + '%' }} />
+          </div>
+        )}
+        {(!settings.audio || !settings.video) && (
+          <div className="device-settings-actions">
+            <button
+              type="button"
+              className="prejoin-text-action"
+              disabled={busy || disabled}
+              aria-label="Enable both camera and microphone"
+              onClick={() => enable({ ...settings, audio: true, video: true })}
+            >
+              Enable both
+            </button>
+          </div>
+        )}
+      </details>
+    </section>
   );
 }
