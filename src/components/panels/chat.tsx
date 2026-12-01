@@ -278,7 +278,7 @@ export function ChatPanel({ data, send }: PanelProps) {
       if (!clipboard.files.length && !clipboard.text)
         setUploadStatus('Copy text or an image first.');
     } catch {
-      setUploadStatus('Use Paste in the message field, or press Ctrl+V (⌘V on Mac).');
+      setUploadStatus('');
     } finally {
       setBusy(false);
       requestAnimationFrame(() => editor.current?.focus());
