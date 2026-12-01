@@ -1,8 +1,9 @@
 'use client';
 import { useState } from 'react';
+import { ArrowRight, Eye, EyeOff, KeyRound, LogOut, UserRound, UserRoundPlus } from 'lucide-react';
 import { Dialog } from './dialog';
+import { Avatar } from './avatar';
 import { request } from '@/lib/client';
-import { useToast } from './providers';
 import type { Person } from '@/lib/types';
 export function Account({
   person,
@@ -11,92 +12,192 @@ export function Account({
   person: Person | null;
   onChange: (p: Person | null) => void;
 }) {
-  const [open, setOpen] = useState(false),
-    [register, setRegister] = useState(false),
-    [busy, setBusy] = useState(false);
-  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [register, setRegister] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [error, setError] = useState('');
   return (
     <>
-      <button className="button small secondary" onClick={() => setOpen(true)}>
-        {person?.account ? person.name : 'Sign in'}
+      <button
+        className="button small secondary account-trigger"
+        onClick={() => {
+          setError('');
+          setVisible(false);
+          setRegister(false);
+          setOpen(true);
+        }}
+      >
+        {person?.account ? (
+          <UserRound size={16} aria-hidden="true" />
+        ) : (
+          <KeyRound size={16} aria-hidden="true" />
+        )}
+        <span>{person?.account ? person.name : 'Sign in'}</span>
       </button>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
-        title={person?.account ? 'Your account' : register ? 'Create an account' : 'Sign in'}
+        className="account-dialog"
+        title={person?.account ? 'Your account' : register ? 'Create an account' : 'Welcome back'}
       >
+        <div className="account-symbol" aria-hidden="true">
+          {person?.account ? (
+            <Avatar name={person.name} />
+          ) : register ? (
+            <UserRoundPlus size={25} />
+          ) : (
+            <KeyRound size={25} />
+          )}
+        </div>
         {person?.account ? (
-          <>
-            <p>You’re signed in as {person.name}.</p>
+          <div className="stack account-content">
+            <p className="account-description">
+              Signed in as <strong>{person.name}</strong>.
+            </p>
+            {error && (
+              <p role="alert" className="account-error">
+                {error}
+              </p>
+            )}
             <button
-              className="button secondary"
+              className="button secondary full"
+              disabled={busy}
               onClick={async () => {
+                if (busy) return;
+                setBusy(true);
                 try {
                   await request('/api/session', undefined, 'DELETE');
                   onChange(null);
                   setOpen(false);
                 } catch (e) {
-                  toast((e as Error).message);
+                  setError((e as Error).message);
+                } finally {
+                  setBusy(false);
                 }
               }}
             >
-              Sign out
+              <LogOut size={16} aria-hidden="true" /> {busy ? 'Signing out…' : 'Sign out'}
             </button>
-          </>
+          </div>
         ) : (
           <form
-            className="stack"
+            className="stack account-form"
+            key={register ? 'register' : 'login'}
+            aria-busy={busy}
             onSubmit={async (e) => {
               e.preventDefault();
+              if (busy) return;
               setBusy(true);
+              setError('');
               const f = new FormData(e.currentTarget);
+              const identifier = String(f.get('identifier')).trim();
               try {
-                const r = await request<{ person: Person }>('/api/auth', {
+                const result = await request<{ person: Person }>('/api/auth', {
                   mode: register ? 'register' : 'login',
-                  email: f.get('email'),
+                  ...(!register && identifier.includes('@')
+                    ? { email: identifier }
+                    : { username: identifier }),
                   password: f.get('password'),
-                  ...(register ? { name: f.get('name') } : {}),
                 });
-                onChange(r.person);
+                onChange(result.person);
                 setOpen(false);
               } catch (e) {
-                toast((e as Error).message);
+                setError((e as Error).message);
               } finally {
                 setBusy(false);
               }
             }}
           >
-            <p className="muted">
-              Save your meeting history across devices. You can also start instantly as a guest.
+            <p className="account-description">
+              {register
+                ? 'Keep your meetings together with a username and password.'
+                : 'Sign in to find your meetings across devices.'}
             </p>
-            {register && (
-              <label>
-                Your name
-                <input name="name" required maxLength={60} autoComplete="name" />
-              </label>
-            )}
             <label>
-              Email
-              <input name="email" type="email" required autoComplete="email" />
+              {register ? 'Username' : 'Username or email'}
+              <input
+                name="identifier"
+                aria-label={register ? 'Username' : 'Username or email'}
+                autoFocus
+                data-autofocus
+                required
+                maxLength={register ? 30 : 254}
+                minLength={register ? 3 : 1}
+                pattern={register ? '[a-zA-Z0-9][a-zA-Z0-9_.-]*' : undefined}
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder={register ? 'Choose a username' : 'Enter your username or email'}
+                readOnly={busy}
+                aria-describedby={register ? 'username-hint' : undefined}
+              />
+              {register && (
+                <small id="username-hint">
+                  3–30 letters, numbers, dots, underscores or hyphens.
+                </small>
+              )}
             </label>
             <label>
               Password
-              <input
-                name="password"
-                type="password"
-                required
-                minLength={12}
-                maxLength={128}
-                autoComplete={register ? 'new-password' : 'current-password'}
-              />
-              <small>At least 12 characters.</small>
+              <span className="account-password">
+                <input
+                  name="password"
+                  aria-label="Password"
+                  type={visible ? 'text' : 'password'}
+                  required
+                  minLength={12}
+                  maxLength={128}
+                  readOnly={busy}
+                  autoComplete={register ? 'new-password' : 'current-password'}
+                  placeholder={register ? 'Create a password' : 'Enter your password'}
+                  aria-describedby={register ? 'password-hint' : undefined}
+                />
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={visible ? 'Hide password' : 'Show password'}
+                  aria-pressed={visible}
+                  onClick={() => setVisible(!visible)}
+                >
+                  {visible ? (
+                    <EyeOff size={18} aria-hidden="true" />
+                  ) : (
+                    <Eye size={18} aria-hidden="true" />
+                  )}
+                </button>
+              </span>
+              {register && <small id="password-hint">At least 12 characters.</small>}
             </label>
-            <button className="button primary" disabled={busy}>
-              {busy ? 'One moment…' : register ? 'Create account' : 'Sign in'}
+            {error && (
+              <p role="alert" className="account-error">
+                {error}
+              </p>
+            )}
+            <button className="button primary full" disabled={busy}>
+              {busy
+                ? register
+                  ? 'Creating account…'
+                  : 'Signing in…'
+                : register
+                  ? 'Create account'
+                  : 'Sign in'}
+              <ArrowRight size={17} aria-hidden="true" />
             </button>
-            <button type="button" className="text-button" onClick={() => setRegister(!register)}>
-              {register ? 'Already have an account? Sign in' : 'New here? Create an account'}
-            </button>
+            <p className="account-switch">
+              {register ? 'Already have an account?' : 'New to Playground?'}{' '}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setRegister(!register);
+                  setVisible(false);
+                  setError('');
+                }}
+              >
+                {register ? 'Sign in' : 'Create an account'}
+              </button>
+            </p>
           </form>
         )}
       </Dialog>

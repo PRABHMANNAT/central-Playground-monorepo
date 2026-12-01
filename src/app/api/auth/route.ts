@@ -2,7 +2,7 @@ import { api, body, sameOrigin } from '@/lib/http';
 import { credentials } from '@/lib/schemas';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { createSession, revokeSession, currentPerson } from '@/lib/session';
-import { query } from '@/lib/db';
+import { query, transaction } from '@/lib/db';
 import { opaqueId, digest } from '@/lib/ids';
 import { limit } from '@/lib/rate-limit';
 import { invariant } from '@/lib/errors';
@@ -11,41 +11,49 @@ export const POST = (req: Request) =>
     sameOrigin(req);
     const raw = await body(req);
     const input = credentials.parse(raw);
-    await limit('auth:' + digest(input.email), 10);
+    const identifier = input.username ?? input.email!;
+    await limit('auth:' + digest(identifier), 10);
     await limit('auth-global', 200);
-    const [user] = await query<{ id: string; name: string; password: string }>(
-      'SELECT id,name,password FROM people WHERE email=$1',
-      [input.email],
-    );
     if (raw.mode === 'register') {
-      invariant(!user, 409, 'Unable to create this account. Try signing in.');
-      invariant(input.name, 400, 'Enter your name.');
+      const name = input.name ?? input.username;
+      invariant(name, 400, 'Enter your name.');
       const previous = await currentPerson();
       const id = previous && !previous.account ? previous.id : opaqueId();
       const hash = await hashPassword(input.password);
-      if (previous && !previous.account) {
-        await query('UPDATE people SET email=$1,password=$2,name=$3,account=TRUE WHERE id=$4', [
-          input.email,
-          hash,
-          input.name,
-          id,
-        ]);
-      } else {
-        await query('INSERT INTO people(id,name,email,password,account) VALUES($1,$2,$3,$4,TRUE)', [
-          id,
-          input.name,
-          input.email,
-          hash,
-        ]);
+      try {
+        await transaction(async (db) => {
+          if (previous && !previous.account) {
+            const result = await db.query(
+              'UPDATE people SET email=$1,username=$2,password=$3,name=$4,account=TRUE WHERE id=$5 AND NOT account RETURNING id',
+              [input.email ?? null, input.username ?? null, hash, name, id],
+            );
+            invariant(result.rows.length, 409, 'This account was already created. Try signing in.');
+          } else {
+            await db.query(
+              'INSERT INTO people(id,name,email,username,password,account) VALUES($1,$2,$3,$4,$5,TRUE)',
+              [id, name, input.email ?? null, input.username ?? null, hash],
+            );
+          }
+        });
+      } catch (error) {
+        if (error && typeof error === 'object' && 'code' in error && error.code === '23505')
+          invariant(false, 409, 'That username or email is already in use. Try signing in.');
+        throw error;
       }
       await revokeSession();
       await createSession(id);
-      return { person: { id, name: input.name, account: true } };
+      return { person: { id, name, account: true } };
     }
+    const [user] = await query<{ id: string; name: string; password: string }>(
+      input.username
+        ? 'SELECT id,name,password FROM people WHERE lower(username)=$1'
+        : 'SELECT id,name,password FROM people WHERE email=$1',
+      [identifier],
+    );
     invariant(
       user && (await verifyPassword(input.password, user.password || '')),
       401,
-      'Email or password is incorrect.',
+      'Username or password is incorrect.',
     );
     await revokeSession();
     await createSession(user.id);

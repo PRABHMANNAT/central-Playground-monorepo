@@ -3,14 +3,28 @@ import { z } from 'zod';
 import { maxBrowserUrl, parseBrowserUrl } from './browser-url';
 import { maxSearchQuery, maxSearchResults } from './browser-search';
 export const displayName = z.string().trim().min(1).max(60);
-export const credentials = z.object({
-  email: z
-    .email()
-    .max(254)
-    .transform((v) => v.toLowerCase()),
-  password: z.string().min(12).max(128),
-  name: displayName.optional(),
-});
+export const username = z
+  .string()
+  .trim()
+  .min(3, 'Use at least 3 characters.')
+  .max(30, 'Use at most 30 characters.')
+  .regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/, 'Use letters, numbers, dots, underscores or hyphens.')
+  .transform((value) => value.toLowerCase());
+export const credentials = z
+  .object({
+    username: username.optional(),
+    email: z
+      .email()
+      .max(254)
+      .transform((value) => value.toLowerCase())
+      .optional(),
+    password: z.string().min(12, 'Use at least 12 characters for your password.').max(128),
+    name: displayName.optional(),
+  })
+  .refine(
+    (value) => Boolean(value.username) !== Boolean(value.email),
+    'Enter a username or email.',
+  );
 export const roomInput = z.object({
   title: z.string().trim().min(1).max(100),
   lobby: z.boolean().default(true),

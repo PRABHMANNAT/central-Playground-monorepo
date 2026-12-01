@@ -26,7 +26,7 @@ export function Home() {
   }, []);
   return (
     <div className="home-page">
-      <Header action={<Account person={person} onChange={setPerson} />} />
+      <Header showTheme={false} action={<Account person={person} onChange={setPerson} />} />
       <main id="main" className="home-main">
         <div className="home-heading">
           <h1>Meet with your team.</h1>
@@ -41,13 +41,6 @@ export function Home() {
           <History personId={person?.id} sessionLoading={loading} version={meetingsVersion} />
         </div>
       </main>
-      <footer className="footer">
-        <span>Playground Meet</span>
-        <a href="/privacy">Privacy</a>
-        <a href="https://tryplayground.net" target="_blank" rel="noreferrer">
-          Go to Playground ↗
-        </a>
-      </footer>
     </div>
   );
 }

@@ -57,3 +57,25 @@ test('scheduled meetings require a future, finite timestamp and immediate meetin
     vi.useRealTimers();
   }
 });
+
+test('usernames normalize case and remain distinct from legacy email credentials', () => {
+  expect(
+    credentials.parse({ username: ' Sam.Chen_2 ', password: 'a long enough password' }).username,
+  ).toBe('sam.chen_2');
+  expect(
+    credentials.parse({ email: 'SAM@example.test', password: 'a long enough password' }).email,
+  ).toBe('sam@example.test');
+  for (const username of ['ab', 'a'.repeat(31), 'sam chen', '@sam', 'sam@example.test']) {
+    expect(credentials.safeParse({ username, password: 'a long enough password' }).success).toBe(
+      false,
+    );
+  }
+  expect(
+    credentials.safeParse({
+      username: 'sam',
+      email: 'sam@example.test',
+      password: 'a long enough password',
+    }).success,
+  ).toBe(false);
+  expect(credentials.safeParse({ password: 'a long enough password' }).success).toBe(false);
+});

@@ -10,6 +10,7 @@
 @import '../styles/notes.css';
 @import '../styles/meeting-chat.css';
 @import '../styles/fullscreen.css';
+@import '../styles/home-premium.css';
 
 @font-face {
   font-family: Manrope;
