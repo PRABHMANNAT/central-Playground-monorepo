@@ -90,6 +90,10 @@ In **Chat**, choose **Everyone** or an admitted participant under **Send to**. S
 
 Open **More tools → Whiteboard** to draw on the meeting’s fullscreen canvas. Choose **Share to all** to present it alongside participant video. Admitted participants can draw together, see who is drawing, undo their own marks, and export the saved artwork as a landscape PDF. The presenter or host can stop presenting, and the host can clear the canvas.
 
+The canvas includes a whole-mark **Eraser**, 12 standard ink colors and a **Custom color** picker. **Shapes** offers rectangles, rounded rectangles, ellipses, triangles, diamonds, hexagons, parallelograms, arrows, double arrows and elbow connectors. Place multiline labels with **Text**, or insert a flowchart, decision tree or mind map from **Diagrams**. **Select and move** drags a mark or an entire inserted diagram. Use **Snap** for a 24-unit grid, and hold **Shift** while drawing for square shapes, circles or aligned lines.
+
+Undo and redo apply to your own marks; an inserted diagram counts as one operation. Anyone admitted can erase shared marks, up to 50 per gesture. The person who made the latest erasure can restore it with **Undo last erasure**, preserving the original authors. Clearing the board resets that recovery and redo history. PDFs include colored shapes and Unicode labels, with all-marks, current-view and custom-area export options. With the canvas focused, use **P** for pen, **H** for pan, **E** for eraser, **V** for select and move, **T** for text and **L** for line; arrow keys pan and plus/minus zoom.
+
 ## Run locally
 
 Install Node.js 22 or later and a [local LiveKit server](https://docs.livekit.io/transport/self-hosting/local/).

@@ -19,7 +19,7 @@ export function pickStroke(strokes: Stroke[], point: Point, radius: number) {
     const points = paperPoints(stroke),
       first = points[0],
       last = points.at(-1)!;
-    if (stroke.text || (points.length > 3 && first[0] === last[0] && first[1] === last[1])) {
+    if (stroke.text) {
       const xs = points.map((p) => p[0]),
         ys = points.map((p) => p[1]);
       if (
@@ -29,6 +29,19 @@ export function pickStroke(strokes: Stroke[], point: Point, radius: number) {
         point[1] <= Math.max(...ys)
       )
         return true;
+    }
+    if (points.length > 3 && Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-6) {
+      let inside = false;
+      for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+        const a = points[i],
+          b = points[j];
+        if (
+          a[1] > point[1] !== b[1] > point[1] &&
+          point[0] < ((b[0] - a[0]) * (point[1] - a[1])) / (b[1] - a[1]) + a[0]
+        )
+          inside = !inside;
+      }
+      if (inside) return true;
     }
     return hitStroke(stroke, point, radius);
   });

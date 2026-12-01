@@ -1,5 +1,6 @@
 import { test, expect } from 'vitest';
-import { hitStroke } from '../../src/lib/board-hit-test';
+import { hitStroke, pickStroke } from '../../src/lib/board-hit-test';
+import { drawingPoints } from '../../src/lib/board-geometry';
 import { stroke } from '../../src/lib/actions/stroke';
 import { clearBoard } from '../../src/lib/actions/clear-board';
 import { context } from './fixtures';
@@ -31,6 +32,54 @@ test('eraser sweeps hit crossings, thin lines and dots without touching distant 
       1,
     ),
   ).toBe(true);
+});
+
+test('text labels can be erased by a sweep and selected above overlapping shapes', () => {
+  const label = {
+    id: crypto.randomUUID(),
+    author: 'guest',
+    color: '#9333EA',
+    world: true,
+    text: 'Review',
+    fontSize: 24,
+    points: [
+      [20, 20],
+      [120, 60],
+    ],
+  };
+  expect(hitStroke(label, [140, 40], 2, [0, 40])).toBe(true);
+  expect(hitStroke(label, [140, 80], 2, [0, 80])).toBe(false);
+  const box = {
+    ...label,
+    id: crypto.randomUUID(),
+    text: undefined,
+    points: [
+      [0, 0],
+      [150, 0],
+      [150, 100],
+      [0, 100],
+      [0, 0],
+    ],
+  };
+  expect(pickStroke([box, label], [50, 35], 2)?.id).toBe(label.id);
+  expect(pickStroke([box, label], [50, 85], 2)?.id).toBe(box.id);
+});
+
+test('closed shape selection tolerates floating point closure without selecting empty corners', () => {
+  for (const tool of ['ellipse', 'diamond', 'triangle'] as const) {
+    const mark = {
+      id: crypto.randomUUID(),
+      author: 'guest',
+      color: '#2563EB',
+      world: true,
+      points: drawingPoints(tool, [
+        [-100, -100],
+        [100, 100],
+      ]),
+    };
+    expect(pickStroke([mark], [0, 0], 2)?.id).toBe(mark.id);
+    expect(pickStroke([mark], [-95, -95], 2)).toBeUndefined();
+  }
 });
 test('shared erasure is reversible by its actor, preserves authors and cannot cross a clear epoch', async () => {
   const c = context(),

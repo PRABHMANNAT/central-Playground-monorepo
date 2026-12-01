@@ -502,7 +502,7 @@
     min-height: 42px;
     padding: 6px;
   }
-  .board-tools button span {
+  .board-tools > button > span {
     display: none;
   }
   .board-tools {
@@ -594,7 +594,7 @@
   font-size: 11px;
 }
 .board-shapes .board-popover-body {
-  width: 290px;
+  width: min(290px, calc(100% - 20px));
 }
 .board-shape-grid button[aria-pressed='true'] {
   background: #e9e9e2;
@@ -690,6 +690,9 @@
     min-width: 40px;
     min-height: 42px;
     padding: 6px;
+  }
+  .board-tools {
+    flex-basis: 100%;
   }
   .board-tools > button > span,
   .board-shapes > summary > span {

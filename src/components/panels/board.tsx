@@ -107,6 +107,7 @@ export function BoardPanel({
   const [redo, setRedo] = useState<Stroke[][]>([]);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [template, setTemplate] = useState<DiagramTemplate>('flow');
+  const [templateError, setTemplateError] = useState('');
   const [snap, setSnap] = useState(false);
   const active = useRef<Draft | null>(null);
   const [tool, setTool] = useState<BoardTool | 'hand' | 'eraser' | 'text' | 'select'>('pen'),
@@ -124,6 +125,7 @@ export function BoardPanel({
   const [exportError, setExportError] = useState('');
   const [labelPoint, setLabelPoint] = useState<Point | null>(null);
   const [labelText, setLabelText] = useState('');
+  const [labelError, setLabelError] = useState('');
   const [fontSize, setFontSize] = useState(24);
   function cancelSelection() {
     drag.current = null;
@@ -578,6 +580,7 @@ export function BoardPanel({
               viewport.interacting.current = false;
               setLabelPoint(position(e));
               setLabelText('');
+              setLabelError('');
               return;
             }
             if (selecting || tool === 'hand' || tool === 'eraser' || e.button === 1) {
@@ -728,7 +731,10 @@ export function BoardPanel({
             aria-label="Diagram templates"
             title="Diagram templates"
             disabled={locked || selecting}
-            onClick={() => setTemplateOpen(true)}
+            onClick={() => {
+              setTemplateError('');
+              setTemplateOpen(true);
+            }}
           >
             <Workflow size={17} />
             <span>Diagrams</span>
@@ -868,6 +874,7 @@ export function BoardPanel({
             event.preventDefault();
             if (!labelPoint || busy) return;
             setBusy(true);
+            setLabelError('');
             try {
               if (
                 await send({
@@ -884,7 +891,10 @@ export function BoardPanel({
               ) {
                 setLabelPoint(null);
                 setRedo([]);
-              }
+                setLastMove(null);
+              } else setLabelError('Could not save this label. Your text is still here to retry.');
+            } catch {
+              setLabelError('Could not save this label. Your text is still here to retry.');
             } finally {
               setBusy(false);
             }
@@ -896,6 +906,7 @@ export function BoardPanel({
               aria-label="Label text"
               data-autofocus
               required
+              disabled={busy}
               maxLength={240}
               value={labelText}
               onChange={(event) => setLabelText(event.target.value)}
@@ -908,6 +919,7 @@ export function BoardPanel({
             Text size
             <select
               aria-label="Text size"
+              disabled={busy}
               value={fontSize}
               onChange={(event) => setFontSize(Number(event.target.value))}
             >
@@ -918,8 +930,9 @@ export function BoardPanel({
               ))}
             </select>
           </label>
+          {labelError && <p role="alert">{labelError}</p>}
           <div className="board-dialog-actions">
-            <button type="button" onClick={() => setLabelPoint(null)}>
+            <button type="button" disabled={busy} onClick={() => setLabelPoint(null)}>
               Cancel
             </button>
             <button
@@ -943,7 +956,7 @@ export function BoardPanel({
         title="Insert a diagram"
         dismissible={!busy}
       >
-        <fieldset className="board-template-options">
+        <fieldset className="board-template-options" disabled={busy}>
           <legend>Start with a layout</legend>
           {diagramTemplates.map((item) => (
             <label key={item.id}>
@@ -960,13 +973,17 @@ export function BoardPanel({
             </label>
           ))}
         </fieldset>
+        {templateError && <p role="alert">{templateError}</p>}
         <div className="board-dialog-actions">
-          <button onClick={() => setTemplateOpen(false)}>Cancel</button>
+          <button disabled={busy} onClick={() => setTemplateOpen(false)}>
+            Cancel
+          </button>
           <button
             className="board-primary"
             disabled={busy}
             onClick={() =>
               void act(async () => {
+                setTemplateError('');
                 const diagram = createDiagram(
                   template,
                   [view.x + view.width / 2, view.y + view.height / 2],
@@ -975,11 +992,13 @@ export function BoardPanel({
                 if (await send({ type: 'board-insert', epoch, ...diagram })) {
                   setTemplateOpen(false);
                   setRedo([]);
+                  setLastMove(null);
                   viewport.fit([
                     ...state.strokes,
                     ...diagram.marks.map((mark) => ({ ...mark, world: true, author: me.id })),
                   ]);
-                }
+                } else
+                  setTemplateError('Could not insert this diagram. Try again or clear some marks.');
               })
             }
           >
