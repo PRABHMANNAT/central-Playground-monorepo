@@ -1,6 +1,14 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, CalendarDays, Link2, LoaderCircle, ShieldCheck, Check } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarDays,
+  Link2,
+  LoaderCircle,
+  ShieldCheck,
+  Check,
+  Video,
+} from 'lucide-react';
 import { request } from '@/lib/client';
 import { meetingPath, meetingInviteUrl } from '@/lib/meeting-links';
 import { Header } from './header';
@@ -94,28 +102,33 @@ export function Prejoin({
   }, [waiting, id, onJoin, devices, previewBusy]);
   return (
     <div className="meeting-entry prejoin-shell">
-      <Header showTheme={false} />
-      <main className="prejoin-main" id="main">
-        <header className="prejoin-heading">
-          <div className="prejoin-heading-content">
-            <h1>{info?.title || 'Meeting preview'}</h1>
-            {info?.scheduledAt ? (
-              <p className="prejoin-schedule">
-                <CalendarDays size={16} aria-hidden="true" />
-                <span>
-                  Scheduled for{' '}
-                  <time dateTime={new Date(info.scheduledAt).toISOString()}>
-                    {new Date(info.scheduledAt).toLocaleString(undefined, {
-                      dateStyle: 'full',
-                      timeStyle: 'short',
-                    })}
-                  </time>{' '}
-                  · {Intl.DateTimeFormat().resolvedOptions().timeZone}
-                </span>
-              </p>
-            ) : null}
+      <Header
+        showTheme={false}
+        context={
+          <div className="prejoin-meeting-context">
+            <Video size={19} aria-hidden="true" />
+            <div>
+              <h1>{info?.title || 'Meeting preview'}</h1>
+              {info?.scheduledAt ? (
+                <p className="prejoin-schedule">
+                  <CalendarDays size={16} aria-hidden="true" />
+                  <span>
+                    Scheduled for{' '}
+                    <time dateTime={new Date(info.scheduledAt).toISOString()}>
+                      {new Date(info.scheduledAt).toLocaleString(undefined, {
+                        dateStyle: 'full',
+                        timeStyle: 'short',
+                      })}
+                    </time>{' '}
+                    · {Intl.DateTimeFormat().resolvedOptions().timeZone}
+                  </span>
+                </p>
+              ) : null}
+            </div>
           </div>
-        </header>
+        }
+      />
+      <main className="prejoin-main" id="main">
         <div className="prejoin-grid" data-preview={showPreview}>
           {showPreview && (
             <DevicePreview
