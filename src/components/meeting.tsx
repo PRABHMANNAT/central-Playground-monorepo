@@ -754,21 +754,19 @@ function MeetingInterior({ id }: { id: string }) {
                 </button>
                 <span>Camera</span>
               </div>
-              <div
-                className={
-                  'toolbar-tool desktop-call-action ' + (local.isScreenShareEnabled ? 'active' : '')
-                }
+              <button
+                className="control dock-action desktop-call-action"
+                type="button"
+                data-sharing={local.isScreenShareEnabled}
+                aria-label={local.isScreenShareEnabled ? 'Stop sharing screen' : 'Share screen'}
+                title={local.isScreenShareEnabled ? 'Stop sharing screen · S' : 'Share screen · S'}
+                onClick={screen}
               >
-                <button
-                  className="control"
-                  aria-label={local.isScreenShareEnabled ? 'Stop sharing screen' : 'Share screen'}
-                  title="Share screen · S"
-                  onClick={screen}
-                >
-                  <ScreenShare />
-                </button>
-                <span>Share screen</span>
-              </div>
+                <ScreenShare aria-hidden="true" />
+                <span className="dock-caption">
+                  {local.isScreenShareEnabled ? 'Stop sharing' : 'Share screen'}
+                </span>
+              </button>
             </div>
             <button
               className="control danger leave-call"
@@ -779,19 +777,18 @@ function MeetingInterior({ id }: { id: string }) {
               <Phone aria-hidden="true" />
             </button>
             <div className="dock-wing">
-              <div className="toolbar-tool desktop-call-action">
-                <button
-                  className="control"
-                  aria-label="Send a reaction"
-                  ref={reactionTrigger}
-                  title="Send a reaction"
-                  aria-expanded={reactions}
-                  onClick={() => setReactions((v) => !v)}
-                >
-                  <Smile />
-                </button>
-                <span>React</span>
-              </div>
+              <button
+                className="control dock-action desktop-call-action"
+                type="button"
+                aria-label="Send a reaction"
+                ref={reactionTrigger}
+                title="Send a reaction"
+                aria-expanded={reactions}
+                onClick={() => setReactions((v) => !v)}
+              >
+                <Smile aria-hidden="true" />
+                <span className="dock-caption">React</span>
+              </button>
               <button
                 className="control dock-action hand-control desktop-call-action"
                 type="button"
