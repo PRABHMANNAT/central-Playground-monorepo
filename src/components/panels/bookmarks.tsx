@@ -1,6 +1,8 @@
 'use client';
 import { useState } from 'react';
-import { BookmarkPlus, X } from 'lucide-react';
+import { BookmarkPlus, Download, X } from 'lucide-react';
+import { downloadSummary } from '@/lib/client';
+import { useToast } from '../providers';
 import { duration } from '@/lib/format';
 import type { SharedState } from '@/lib/types';
 import type { PanelProps } from './types';
@@ -43,6 +45,7 @@ export function BookmarkList({
 }
 
 export function BookmarksPanel({ data, send, host }: PanelProps) {
+  const toast = useToast();
   const [label, setLabel] = useState('');
   const [busy, setBusy] = useState(false);
   const entries = data.meeting.state.bookmarks ?? [];
@@ -73,7 +76,7 @@ export function BookmarksPanel({ data, send, host }: PanelProps) {
           <input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            placeholder="Optional label"
+            placeholder="e.g. Launch date agreed"
             maxLength={160}
           />
         </label>
@@ -82,7 +85,8 @@ export function BookmarksPanel({ data, send, host }: PanelProps) {
         </button>
       </form>
       <p className="panel-helper">
-        Everyone can see these timestamps in the meeting and its recap.
+        Save the current meeting time with an optional label. Everyone can see it here and in the
+        recap.
       </p>
       <BookmarkList
         entries={entries}
@@ -90,6 +94,12 @@ export function BookmarksPanel({ data, send, host }: PanelProps) {
         canRemove={(author) => host || author === data.me.id}
         onRemove={(id) => void send({ type: 'remove-bookmark', id })}
       />
+      <button
+        className="button secondary"
+        onClick={() => void downloadSummary(data.meeting.id).catch((e) => toast(e.message))}
+      >
+        <Download size={16} /> Download summary
+      </button>
     </div>
   );
 }
