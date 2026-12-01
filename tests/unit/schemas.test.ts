@@ -16,6 +16,16 @@ test('unbounded or unknown commands cannot enter room state', () => {
   ])
     expect(actionInput.safeParse(command).success).toBe(false);
 });
+
+test('meeting feedback accepts an optional comment up to 125 characters', () => {
+  expect(actionInput.safeParse({ type: 'rating', rating: 5, text: '' }).success).toBe(true);
+  expect(actionInput.safeParse({ type: 'rating', rating: 4, text: 'x'.repeat(125) }).success).toBe(
+    true,
+  );
+  expect(actionInput.safeParse({ type: 'rating', rating: 4, text: 'x'.repeat(126) }).success).toBe(
+    false,
+  );
+});
 test('shared browser accepts only public-looking HTTPS URLs or a stop request', () => {
   for (const url of [
     'javascript:alert(1)',

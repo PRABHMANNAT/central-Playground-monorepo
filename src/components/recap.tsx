@@ -31,6 +31,7 @@ import type { Snapshot } from '@/lib/types';
 import { finalCaptionWindow, transcriptHighlights } from '@/lib/transcript';
 import { duration } from '@/lib/format';
 import { downloadTranscript } from '@/lib/transcript-download';
+import { feedbackCharacterLimit } from '@/lib/rating-feedback';
 export function Recap({ id }: { id: string }) {
   const [data, setData] = useState<Snapshot | null>(null),
     [error, setError] = useState(''),
@@ -44,6 +45,12 @@ export function Recap({ id }: { id: string }) {
   const [downloading, setDownloading] = useState(false);
   const [exporting, setExporting] = useState<'txt' | 'pdf' | null>(null);
   const [finalizing, setFinalizing] = useState(false);
+  const [feedback, setFeedback] = useState('');
+  const [today, setToday] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setToday(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
   useEffect(() => {
     setDownloadStatus('');
     const url = new URL(location.href);
@@ -103,22 +110,25 @@ export function Recap({ id }: { id: string }) {
 
   return (
     <div className="meeting-entry recap-page">
-      <Header showTheme={false} />
+      <Header showTheme={false} showMeetings={false} />
       <main className="recap" id="main">
         <div className="recap-topbar">
           <a href="/meetings" className="recap-back">
             <ArrowLeft size={16} aria-hidden="true" /> Back to meetings
           </a>
           {data && (
-            <span className="recap-date">
-              <CalendarDays size={14} aria-hidden="true" />
-              <time dateTime={new Date(data.meeting.created).toISOString()}>
-                {new Date(data.meeting.created).toLocaleDateString(undefined, {
-                  month: 'long',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
-              </time>
+            <span className="recap-date" aria-label="Current date">
+              <CalendarDays size={17} aria-hidden="true" />
+              <span>
+                <small>Today</small>
+                <time dateTime={new Date(today).toISOString()}>
+                  {new Date(today).toLocaleDateString(undefined, {
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })}
+                </time>
+              </span>
             </span>
           )}
         </div>
@@ -361,13 +371,12 @@ export function Recap({ id }: { id: string }) {
                       e.currentTarget.querySelector<HTMLButtonElement>('.stars button')?.focus();
                       return;
                     }
-                    const f = new FormData(e.currentTarget);
                     setSaving(true);
                     try {
                       await request(`/api/meetings/${id}/actions`, {
                         type: 'rating',
                         rating,
-                        text: String(f.get('feedback')),
+                        text: feedback,
                       });
                       setSaved(true);
                     } catch (e) {
@@ -440,17 +449,28 @@ export function Recap({ id }: { id: string }) {
                     </p>
                   </div>
                   <label className="recap-feedback-field">
-                    <span>
+                    <span className="recap-feedback-label">
                       Feedback <span className="recap-feedback-optional">Optional</span>
                     </span>
-                    <textarea
-                      name="feedback"
-                      maxLength={1000}
-                      placeholder="What worked well? What could be better?"
-                      rows={3}
-                      disabled={saving}
-                      onChange={() => setSaved(false)}
-                    />
+                    <span className="recap-feedback-editor">
+                      <textarea
+                        name="feedback"
+                        aria-label="Feedback"
+                        aria-describedby="recap-feedback-count"
+                        maxLength={feedbackCharacterLimit}
+                        value={feedback}
+                        placeholder="What worked well? What could be better?"
+                        rows={3}
+                        disabled={saving}
+                        onChange={(event) => {
+                          setFeedback(event.target.value);
+                          setSaved(false);
+                        }}
+                      />
+                      <span className="recap-feedback-count" id="recap-feedback-count">
+                        {feedback.length} / {feedbackCharacterLimit}
+                      </span>
+                    </span>
                   </label>
                   <div className="recap-feedback-footer">
                     {saved ? (

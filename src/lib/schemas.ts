@@ -2,6 +2,7 @@ import { validReaction } from './reaction-library';
 import { z } from 'zod';
 import { maxBrowserUrl, parseBrowserUrl } from './browser-url';
 import { maxSearchQuery, maxSearchResults } from './browser-search';
+import { feedbackCharacterLimit } from './rating-feedback';
 export const displayName = z.string().trim().min(1).max(60);
 export const username = z
   .string()
@@ -246,7 +247,7 @@ export const actionInput = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('rating'),
     rating: z.number().int().min(1).max(5),
-    text: z.string().max(1000),
+    text: z.string().max(feedbackCharacterLimit),
   }),
   z.object({ type: z.literal('admit'), memberId: z.string().max(80) }),
   z.object({ type: z.literal('remove'), memberId: z.string().max(80) }),

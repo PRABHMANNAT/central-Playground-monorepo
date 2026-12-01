@@ -5,18 +5,22 @@ export function Header({
   action,
   context,
   showTheme = true,
+  showMeetings = true,
 }: {
   action?: React.ReactNode;
   context?: React.ReactNode;
   showTheme?: boolean;
+  showMeetings?: boolean;
 }) {
   return (
     <header className="site-header">
       <Brand />
       {context}
-      <nav className="header-links" aria-label="Main navigation">
-        <Link href="/meetings">Meetings</Link>
-      </nav>
+      {showMeetings && (
+        <nav className="header-links" aria-label="Main navigation">
+          <Link href="/meetings">Meetings</Link>
+        </nav>
+      )}
       <div className="header-actions">
         {showTheme && <ThemeToggle />}
         {action}
