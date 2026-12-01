@@ -151,7 +151,11 @@ export function Recap({ id }: { id: string }) {
                 <div className="recap-heading">
                   <span className="recap-status">
                     <CheckCheck size={15} aria-hidden="true" />
-                    {data.meeting.ended ? 'Meeting ended' : 'You left the meeting'}
+                    {data.meeting.state.lifecycle?.endedAutomatically
+                      ? 'Meeting ended automatically'
+                      : data.meeting.ended
+                        ? 'Meeting ended'
+                        : 'You left the meeting'}
                   </span>
                   <h1>Meeting recap</h1>
                   <p>{data.meeting.title}</p>

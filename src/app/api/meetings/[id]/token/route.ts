@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { api, body, sameOrigin } from '@/lib/http';
 import { requirePerson } from '@/lib/session';
-import { getRoom } from '@/lib/authorization';
+import { authorize } from '@/lib/authorization';
 import { transaction } from '@/lib/db';
 import { invariant } from '@/lib/errors';
 import type { Meeting } from '@/lib/types';
 import { mediaToken } from '@/lib/livekit';
 import { limit } from '@/lib/rate-limit';
+import { pendingConnectionWindow, recoverMeetingStart } from '@/lib/meeting-lifecycle';
 import { isMeetingAvatar, type MeetingAvatar } from '@/lib/meeting-avatars';
 
 const tokenInput = z.object({
@@ -19,7 +20,7 @@ export const POST = (req: Request, { params }: { params: Promise<{ id: string }>
     const p = await requirePerson();
     const { id } = await params;
     await limit('token:' + p.id, 30);
-    await getRoom(id);
+    await recoverMeetingStart(await authorize(id, p));
     const avatar = req.body ? tokenInput.parse(await body(req)).avatar : undefined;
     return transaction(async (db) => {
       const {
@@ -33,6 +34,19 @@ export const POST = (req: Request, { params }: { params: Promise<{ id: string }>
         [id, p.id],
       );
       invariant(member?.status === 'admitted', 403, 'The host must admit you first.');
-      return mediaToken(id, p.id, p.name, avatar);
+      const token = await mediaToken(id, p.id, p.name, avatar);
+      const now = Date.now();
+      const lifecycle = room.state.lifecycle ?? { startedAt: now };
+      lifecycle.pendingTokens = Object.fromEntries(
+        Object.entries(lifecycle.pendingTokens ?? {}).filter(([, until]) => until > now),
+      );
+      lifecycle.pendingTokens[p.id] = now + pendingConnectionWindow;
+      lifecycle.checkedAt = 0;
+      room.state.lifecycle = lifecycle;
+      await db.query('UPDATE rooms SET state=$1,revision=revision+1 WHERE id=$2', [
+        JSON.stringify(room.state),
+        id,
+      ]);
+      return token;
     });
   });

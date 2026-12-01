@@ -60,7 +60,16 @@ export type Decision = {
   recordedBy: string;
   created: number;
 };
+export type MeetingLifecycle = {
+  startedAt: number;
+  soloEndsAt?: number;
+  checkedAt?: number;
+  pendingTokens?: Record<string, number>;
+  endedAutomatically?: boolean;
+  mediaClosed?: boolean;
+};
 export type SharedState = {
+  lifecycle?: MeetingLifecycle;
   bookmarks?: { id: string; label: string; created: number; author: string; name: string }[];
   actionItems?: ActionItem[];
   decisions?: Decision[];

@@ -1,8 +1,13 @@
 import type { Handler } from './context';
-export const end: Handler = async ({ room }) => {
+import type { Meeting } from '../types';
+
+export function endMeeting(room: Meeting, now = Date.now()) {
   room.ended = true;
-  room.state.transcriptClosedAt = Date.now();
+  room.state.transcriptClosedAt = now;
   room.state.boardPresenter = null;
   room.state.boardPreviews = {};
   room.state.browser = null;
+}
+export const end: Handler = async ({ room }) => {
+  endMeeting(room);
 };

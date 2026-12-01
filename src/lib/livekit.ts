@@ -17,12 +17,13 @@ export function mediaConfig() {
     throw new HttpError(503, 'Production calling needs secure LiveKit credentials.');
   return { url, key, secret };
 }
-export function roomService() {
+export function roomService(requestTimeout?: number) {
   const { url, key, secret } = mediaConfig();
   return new RoomServiceClient(
     process.env.LIVEKIT_INTERNAL_URL || url.replace(/^ws/, 'http'),
     key,
     secret,
+    { requestTimeout },
   );
 }
 export async function mediaToken(

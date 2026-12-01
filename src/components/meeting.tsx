@@ -48,6 +48,7 @@ import { useRoomState } from '@/hooks/use-room-state';
 import { useShortcuts } from '@/hooks/use-shortcuts';
 import { Brand } from './brand';
 import { FullscreenHeader } from './fullscreen-header';
+import { MeetingEndNotice } from './meeting-end-notice';
 import { MeetingTools, type MeetingTool } from './meeting-tools';
 import { useToast } from './providers';
 import { VideoTile } from './video-tile';
@@ -304,6 +305,11 @@ function MeetingInterior({ id }: { id: string }) {
   useEffect(() => {
     if (error.includes('admit') || error.includes('access')) void room.disconnect();
   }, [error, room]);
+  const soloEndsAt =
+    !data?.meeting.ended && participants.length <= 1
+      ? data?.meeting.state.lifecycle?.soloEndsAt
+      : undefined;
+  const serverNow = now + (data?.clockOffset ?? 0);
   const presenterId = data?.meeting.state.boardPresenter?.id;
   const showBoard = !!data && (boardOpen || !!presenterId);
   useLayoutEffect(() => {
@@ -399,6 +405,9 @@ function MeetingInterior({ id }: { id: string }) {
       )}
       <StartAudio label="Click to enable meeting audio" className="button primary" />
       <div className="live-stage">
+        {soloEndsAt && !isExpanded && !boardExpanded ? (
+          <MeetingEndNotice endsAt={soloEndsAt} now={serverNow} />
+        ) : null}
         <div className="room-body">
           <dialog
             ref={workspace}
@@ -419,6 +428,9 @@ function MeetingInterior({ id }: { id: string }) {
               setBoardExpanded(false);
             }}
           >
+            {soloEndsAt && boardExpanded && !isExpanded ? (
+              <MeetingEndNotice endsAt={soloEndsAt} now={serverNow} />
+            ) : null}
             <h2 className="sr-only">In this meeting</h2>
             <div className="stage-heading">
               <div className="stage-actions">
@@ -501,6 +513,9 @@ function MeetingInterior({ id }: { id: string }) {
                   exitRef={exitFullscreen}
                 />
               )}
+              {soloEndsAt && isExpanded ? (
+                <MeetingEndNotice endsAt={soloEndsAt} now={serverNow} />
+              ) : null}
               {visibleTracks.map((t) => (
                 <VideoTile
                   key={trackKey(t)}
@@ -571,7 +586,15 @@ function MeetingInterior({ id }: { id: string }) {
           <div className="call-clock" data-connected={connection === ConnectionState.Connected}>
             <i aria-hidden="true" />
             <span>{connection === ConnectionState.Connected ? 'In call' : connection}</span>
-            <time>{duration((now - (data?.meeting.created || now)) / 1000)}</time>
+            <time>
+              {duration(
+                (serverNow -
+                  (data?.meeting.state.lifecycle?.startedAt ??
+                    data?.meeting.created ??
+                    serverNow)) /
+                  1000,
+              )}
+            </time>
           </div>
           <div className="call-dock">
             <div className="toolbar-tool">

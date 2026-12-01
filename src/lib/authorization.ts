@@ -1,4 +1,5 @@
 import { query } from './db';
+import { reconcileMeeting } from './meeting-lifecycle';
 import { invariant } from './errors';
 import { validMeetingId } from './ids';
 import type { Meeting, Member, Person } from './types';
@@ -6,7 +7,7 @@ export async function getRoom(id: string) {
   invariant(validMeetingId(id), 404, 'Meeting not found.');
   const [room] = await query<Meeting>('SELECT * FROM rooms WHERE id=$1', [id]);
   invariant(room, 404, 'Meeting not found.');
-  return { ...room, created: Number(room.created) };
+  return reconcileMeeting({ ...room, created: Number(room.created) });
 }
 export async function authorize(id: string, person: Person, host = false, allowEnded = false) {
   const room = await getRoom(id);
