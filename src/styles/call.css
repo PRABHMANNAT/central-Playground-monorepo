@@ -1199,9 +1199,16 @@
 }
 .confetti-sparkle {
   position: absolute;
-  right: -1px;
+  right: -2px;
   top: 0;
   color: #fff;
+}
+.confetti-cone {
+  filter: drop-shadow(0 1px 1px #0004);
+}
+.meeting-shell .sticker-quick .confetti-cone {
+  width: 28px;
+  height: 28px;
 }
 @keyframes confetti-button-invite {
   0%,
@@ -1290,16 +1297,10 @@
 .sticker-filter {
   justify-content: space-between;
 }
-.sticker-pack-control {
-  display: grid;
-  align-items: center;
-  position: relative;
-  min-width: 0;
-  max-width: 68%;
-}
-.meeting-shell .sticker-picker .pin-mode,
-.sticker-pack-control select {
+.meeting-shell .sticker-picker .pin-mode {
   min-height: 44px;
+  min-width: 89px;
+  padding-inline: 12px;
   border: 1px solid #282828;
   border-radius: 12px;
   background: linear-gradient(160deg, #383838, #171717 72%);
@@ -1311,9 +1312,132 @@
     650 12px/1.3 Manrope,
     sans-serif;
 }
-.meeting-shell .sticker-picker .pin-mode {
-  min-width: 89px;
-  padding-inline: 12px;
+.sticker-collection {
+  min-width: 0;
+  max-width: 72%;
+}
+.meeting-shell .sticker-picker .sticker-collection-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 10px;
+  border: 1px solid #3c3c3c;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #363636, #181818 75%);
+  color: white;
+  box-shadow:
+    inset 0 1px #ffffff20,
+    0 2px 4px #0002;
+}
+.sticker-collection-trigger > img {
+  flex: none;
+  object-fit: contain;
+  border-radius: 5px;
+}
+.sticker-filter .sticker-collection-trigger > span {
+  min-width: 0;
+  color: white;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 650;
+}
+.sticker-collection-trigger > svg {
+  margin-left: auto;
+  transition: transform 160ms ease;
+}
+.sticker-collection-trigger[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.meeting-shell .sticker-collection-menu {
+  position: fixed;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #484848;
+  border-radius: 16px;
+  color: #fff;
+  background: #202020;
+  box-shadow:
+    0 12px 36px #0006,
+    inset 0 1px #ffffff12;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #626262 #202020;
+}
+.sticker-collection-menu:popover-open {
+  animation: collection-menu-enter 140ms ease-out both;
+}
+.meeting-shell .sticker-picker .sticker-collection-menu button {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px;
+  border-radius: 10px;
+  color: #fff;
+  background: transparent;
+  text-align: left;
+}
+.sticker-collection-menu button > img {
+  object-fit: contain;
+  border-radius: 6px;
+}
+.sticker-filter .sticker-collection-menu button > span {
+  justify-self: stretch;
+  color: #f8f8f8;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sticker-collection-menu button small {
+  display: block;
+  margin-top: 3px;
+  color: #b4b4b0;
+  font-size: 11px;
+}
+.meeting-shell
+  .sticker-picker
+  .sticker-collection-menu
+  button:is(:hover, :focus-visible, [aria-selected='true']) {
+  background: #383838;
+  outline: none;
+}
+.meeting-shell .sticker-picker .sticker-collection-menu button:focus-visible {
+  box-shadow: inset 0 0 0 1px #93938b;
+}
+.meeting-shell .sticker-picker .sticker-collection-trigger:hover {
+  background: linear-gradient(155deg, #464646, #282828 75%);
+}
+.meeting-shell .sticker-picker .sticker-collection-trigger:active {
+  transform: scale(0.985);
+}
+@keyframes collection-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticker-collection-menu:popover-open {
+    animation: none;
+  }
+  .sticker-collection-trigger > svg {
+    transition: none;
+  }
+  .meeting-shell .sticker-picker .sticker-collection-trigger:active {
+    transform: none;
+  }
 }
 @media (max-width: 360px) {
   .meeting-shell .sticker-picker .pin-mode {
@@ -1324,72 +1448,7 @@
     font-size: 14px;
   }
 }
-.sticker-pack-control select {
-  width: 100%;
-  appearance: none;
-  color-scheme: dark;
-  cursor: pointer;
-  padding: 0 32px;
-  text-overflow: ellipsis;
-}
-.sticker-pack-control > svg {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  color: #efefef;
-}
-.sticker-pack-control > svg:first-child {
-  left: 11px;
-}
-.sticker-pack-control > svg:last-child {
-  right: 10px;
-}
-.sticker-pack-control select:open + svg {
-  transform: rotate(180deg);
-}
-.sticker-pack-control option {
-  color: white;
-  background: #202020;
-}
-@supports (appearance: base-select) {
-  .sticker-pack-control select,
-  .sticker-pack-control select::picker(select) {
-    appearance: base-select;
-  }
-  .sticker-pack-control select {
-    align-items: center;
-  }
-  .sticker-pack-control select::picker-icon {
-    display: none;
-  }
-  .sticker-pack-control select::picker(select) {
-    margin-block: 4px;
-    max-height: min(48dvh, 320px);
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: 4px;
-    border: 1px solid #494949;
-    border-radius: 12px;
-    color: white;
-    background: #202020;
-    box-shadow: 0 8px 24px #0004;
-  }
-  .sticker-pack-control option {
-    min-height: 36px;
-    padding: 6px 10px;
-    border-radius: 7px;
-    font-size: 12px;
-  }
-  .sticker-pack-control option:is(:checked, :hover, :focus-visible) {
-    background: #393939;
-  }
-  .sticker-pack-control option::checkmark {
-    order: 1;
-    margin-left: auto;
-  }
-}
-.meeting-shell .sticker-picker .pin-mode:hover,
-.sticker-pack-control select:hover {
+.meeting-shell .sticker-picker .pin-mode:hover {
   background: linear-gradient(160deg, #454545, #252525 72%);
 }
 .meeting-shell .sticker-picker .pin-mode:active {
@@ -1758,7 +1817,7 @@
   outline-offset: -2px;
 }
 .meeting-shell .sticker-picker .pin-mode:focus-visible,
-.sticker-pack-control select:focus-visible {
+.sticker-collection-trigger:focus-visible {
   outline: 2px solid #747474;
   outline-offset: 2px;
 }

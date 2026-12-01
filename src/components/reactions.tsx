@@ -12,8 +12,7 @@ import {
   Terminal,
   X,
   PartyPopper,
-  Sparkles,
-  ChevronDown,
+  Sparkle,
   ChevronRight,
 } from 'lucide-react';
 import {
@@ -27,6 +26,7 @@ import {
   studioGroups,
 } from '@/lib/reaction-library';
 import type { Event } from '@/lib/types';
+import { StickerCollectionPicker } from './sticker-collection-picker';
 const studioFilters = ['All', 'Tech figures', 'World leaders'] as const;
 type StudioFilter = (typeof studioFilters)[number];
 const searchAliases: Record<string, string> = {
@@ -124,26 +124,17 @@ export function StickerLibrary({
         />
       </label>
       <div className="sticker-filter">
-        <div className="sticker-pack-control">
-          <Library size={15} aria-hidden="true" />
-          <select
-            aria-label="Sticker pack"
-            value={pack}
-            onChange={(e) => {
-              setPack(e.target.value);
-              setSearch('');
-            }}
-          >
-            {Object.keys(packs).map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-          <ChevronDown size={14} aria-hidden="true" />
-        </div>
+        <StickerCollectionPicker
+          value={pack}
+          onChange={(value) => {
+            setPack(value);
+            setSearch('');
+          }}
+        />
         <span>{editing ? favorites.length + '/6 pinned' : visible.length + ' stickers'}</span>
       </div>
       {pack === 'Studio stickers' && !query && (
-        <div className="studio-filters" role="group" aria-label="Studio sticker categories">
+        <div className="studio-filters" role="group" aria-label="Portrait categories">
           {studioFilters.map((filter) => (
             <button
               key={filter}
@@ -308,8 +299,19 @@ export function ReactionPicker({
               onClick={() => onSend('🎉')}
             >
               <span className="confetti-emblem" aria-hidden="true">
-                <PartyPopper size={24} />
-                <Sparkles className="confetti-sparkle" size={11} />
+                <PartyPopper
+                  className="confetti-cone"
+                  size={28}
+                  strokeWidth={1.65}
+                  fill="currentColor"
+                  fillOpacity={0.14}
+                />
+                <Sparkle
+                  className="confetti-sparkle"
+                  size={10}
+                  strokeWidth={1.8}
+                  fill="currentColor"
+                />
               </span>
             </button>
             {favorites.map((id) => (
