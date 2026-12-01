@@ -12,6 +12,10 @@ import {
   Terminal,
   X,
   PartyPopper,
+  Sparkles,
+  Pause,
+  Play,
+  ChevronRight,
 } from 'lucide-react';
 import {
   defaultFavorites,
@@ -193,6 +197,7 @@ export function ReactionPicker({
 }) {
   const [favorites, setFavorites] = useState(defaultFavorites);
   const [library, setLibrary] = useState(false);
+  const [animated, setAnimated] = useState(true);
 
   const [editing, setEditing] = useState(false);
 
@@ -220,6 +225,7 @@ export function ReactionPicker({
   useEffect(() => {
     try {
       setFavorites(readFavorites(localStorage.getItem('meet-reactions-v1')));
+      setAnimated(localStorage.getItem('meet-reaction-button-motion') !== 'off');
     } catch {}
   }, []);
   function toggle(id: string) {
@@ -237,6 +243,7 @@ export function ReactionPicker({
       tabIndex={-1}
       className={'reactions-menu sticker-picker' + (library ? ' expanded' : '')}
       aria-label="Reaction picker"
+      data-animated={animated}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation();
@@ -262,6 +269,26 @@ export function ReactionPicker({
           </button>
         )}
         <strong>{library ? 'Sticker library' : 'Quick reactions'}</strong>
+        {!library && (
+          <button
+            type="button"
+            className="reaction-motion-toggle"
+            aria-label={animated ? 'Pause button animations' : 'Resume button animations'}
+            title={animated ? 'Pause button animations' : 'Resume button animations'}
+            onClick={() => {
+              setAnimated(!animated);
+              try {
+                localStorage.setItem('meet-reaction-button-motion', animated ? 'off' : 'on');
+              } catch {}
+            }}
+          >
+            {animated ? (
+              <Pause size={13} aria-hidden="true" />
+            ) : (
+              <Play size={13} aria-hidden="true" />
+            )}
+          </button>
+        )}
         {library && (
           <button className="pin-mode" aria-pressed={editing} onClick={() => setEditing(!editing)}>
             <Pin size={13} />
@@ -285,11 +312,15 @@ export function ReactionPicker({
           <div className="sticker-quick">
             <button
               className="confetti-trigger"
+              type="button"
               title="Celebrate with confetti"
               aria-label="Celebrate with confetti"
               onClick={() => onSend('🎉')}
             >
-              <PartyPopper size={24} aria-hidden="true" />
+              <span className="confetti-emblem" aria-hidden="true">
+                <PartyPopper size={24} />
+                <Sparkles className="confetti-sparkle" size={11} />
+              </span>
             </button>
             {favorites.map((id) => (
               <button
@@ -302,8 +333,10 @@ export function ReactionPicker({
               </button>
             ))}
           </div>
-          <button className="library-switch" onClick={() => setLibrary(true)}>
-            <Library size={16} /> Explore {Object.keys(reactionNames).length} stickers
+          <button type="button" className="library-switch" onClick={() => setLibrary(true)}>
+            <Library size={16} aria-hidden="true" />
+            <span>Explore {Object.keys(reactionNames).length} stickers</span>
+            <ChevronRight size={14} aria-hidden="true" />
           </button>
         </>
       )}
