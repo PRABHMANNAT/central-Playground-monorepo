@@ -493,7 +493,7 @@ function MeetingInterior({ id }: { id: string }) {
                     id: trackKey(t),
                     label:
                       (t.participant.name || 'Guest') +
-                      (t.source === Track.Source.ScreenShare ? ' - Screen share' : ' - Camera') +
+                      (t.source === Track.Source.ScreenShare ? ' · Screen share' : ' · Camera') +
                       (t.participant.isLocal ? ' (you)' : ''),
                   }))}
                   onSelect={setExpandedTrack}
