@@ -1,3 +1,4 @@
+import { ServerError } from 'livekit-server-sdk';
 import { transaction } from './db';
 import { finalCaptionWindow } from './transcript';
 import { getRoom } from './authorization';
@@ -8,6 +9,7 @@ import type { Action } from './schemas';
 import type { Meeting, Person } from './types';
 export async function dispatch(id: string, person: Person, action: Action) {
   await getRoom(id);
+  let disconnectTarget = false;
   await transaction(async (db) => {
     const {
       rows: [room],
@@ -39,15 +41,19 @@ export async function dispatch(id: string, person: Person, action: Action) {
       );
       if (existing.rows.length) return;
     }
-    if (action.type === 'mute') {
+    if (action.type === 'mute' || action.type === 'remove') {
       const {
         rows: [target],
-      } = await db.query('SELECT person FROM members WHERE room=$1 AND person=$2 AND status=$3', [
-        id,
-        action.memberId,
-        'admitted',
-      ]);
-      invariant(target, 404, 'Participant not found.');
+      } = await db.query<{ status: string }>(
+        'SELECT status FROM members WHERE room=$1 AND person=$2',
+        [id, action.memberId],
+      );
+      invariant(
+        target && (action.type === 'remove' || target.status === 'admitted'),
+        404,
+        'Participant not found.',
+      );
+      disconnectTarget = action.type === 'remove' && target.status !== 'waiting';
     }
     await handlers[action.type]({ db, room, person }, action);
     await db.query(
@@ -75,17 +81,25 @@ export async function dispatch(id: string, person: Person, action: Action) {
     );
   });
   let warning: string | undefined;
-  if (['remove', 'mute', 'end'].includes(action.type)) {
+  if (disconnectTarget || action.type === 'mute' || action.type === 'end') {
     try {
       const service = roomService();
       if (action.type === 'end') await service.deleteRoom(id);
       if (action.type === 'remove') {
-        await service.updateParticipant(id, action.memberId, undefined, {
-          canPublish: false,
-          canSubscribe: false,
-          canPublishData: false,
-        });
-        await service.removeParticipant(id, action.memberId);
+        try {
+          await service.updateParticipant(id, action.memberId, undefined, {
+            canPublish: false,
+            canSubscribe: false,
+            canPublishData: false,
+          });
+        } catch {
+          // The disconnect can still succeed if the permissions update failed.
+        }
+        try {
+          await service.removeParticipant(id, action.memberId);
+        } catch (error) {
+          if (!(error instanceof ServerError && error.code === 'not_found')) throw error;
+        }
       }
       if (action.type === 'mute') {
         const p = await service.getParticipant(id, action.memberId);

@@ -48,3 +48,47 @@
   line-height: 1.35;
   color: var(--muted);
 }
+.people-list .member-actions {
+  gap: 4px;
+}
+.people-list .member-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 36px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 650;
+}
+.people-list .member-action svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.8;
+}
+.people-list .member-action.admit {
+  background: linear-gradient(155deg, #394b42, #1d382b);
+  color: white;
+  border-color: #30483a;
+}
+.people-list .member-action.decline,
+.people-list .member-action.remove {
+  color: #8a2832;
+  background: #fff2f1;
+  border-color: #e9c9ca;
+}
+.people-list .member-action.remove {
+  width: auto;
+  padding-inline: 7px;
+}
+.people-list .member-action:enabled:hover {
+  filter: brightness(0.94);
+}
+.member-remove-dialog h2 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

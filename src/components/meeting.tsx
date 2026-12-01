@@ -11,7 +11,7 @@ import {
   useRoomContext,
   useParticipants,
 } from '@livekit/components-react';
-import { Track, ConnectionState } from 'livekit-client';
+import { Track, ConnectionState, DisconnectReason } from 'livekit-client';
 import {
   cameraCaptureOptions,
   cameraRoomOptions,
@@ -165,7 +165,12 @@ export default function Meeting({
       video={devices.video ? cameraCaptureOptions(mobile, devices.videoId) : false}
       options={roomOptions}
       onError={onRoomError}
-      onDisconnected={() => router.push(meetingPath(id, true) + '?notes=download')}
+      onDisconnected={(reason) => {
+        if (reason === DisconnectReason.PARTICIPANT_REMOVED) {
+          toast('The host removed you from this meeting.');
+          router.replace('/');
+        } else router.push(meetingPath(id, true) + '?notes=download');
+      }}
     >
       <MeetingInterior id={id} />
       <RoomAudioRenderer />
