@@ -1092,7 +1092,7 @@
 }
 .sticker-quick {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
 }
 .meeting-shell .sticker-quick button {
@@ -1104,6 +1104,14 @@
 }
 .meeting-shell .sticker-quick button:hover {
   transform: translateY(-2px);
+}
+.meeting-shell .sticker-quick .confetti-trigger {
+  background: #eee5f7;
+  color: #735394;
+  border: 1px solid #d8c8e8;
+}
+.meeting-shell .sticker-quick .confetti-trigger:hover {
+  background: #e5d6f2;
 }
 .meeting-shell .sticker-quick button:active {
   transform: scale(0.92);

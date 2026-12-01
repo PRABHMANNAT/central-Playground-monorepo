@@ -1,7 +1,18 @@
 'use client';
 import type { CSSProperties } from 'react';
 import { useEffect, useState, useRef } from 'react';
-import { Library, Check, Search, Pin, ArrowLeft, Rocket, Flame, Terminal, X } from 'lucide-react';
+import {
+  Library,
+  Check,
+  Search,
+  Pin,
+  ArrowLeft,
+  Rocket,
+  Flame,
+  Terminal,
+  X,
+  PartyPopper,
+} from 'lucide-react';
 import {
   defaultFavorites,
   reactionNames,
@@ -268,6 +279,14 @@ export function ReactionPicker({
       ) : (
         <>
           <div className="sticker-quick">
+            <button
+              className="confetti-trigger"
+              title="Celebrate with confetti"
+              aria-label="Celebrate with confetti"
+              onClick={() => onSend('🎉')}
+            >
+              <PartyPopper size={24} aria-hidden="true" />
+            </button>
             {favorites.map((id) => (
               <button
                 key={id}
@@ -275,7 +294,7 @@ export function ReactionPicker({
                 aria-label={'React with ' + reactionNames[id]}
                 onClick={() => onSend(id)}
               >
-                <ReactionIcon emoji={id} size={43} />
+                <ReactionIcon emoji={id} size={38} />
               </button>
             ))}
           </div>
@@ -291,7 +310,7 @@ export function Reactions({ events, now }: { events: Event[]; now: number }) {
   return (
     <div className="sticker-flight-zone" aria-live="polite" aria-label="Meeting reactions">
       {events
-        .filter((e) => e.kind === 'reaction' && now - e.created < 4800)
+        .filter((e) => e.kind === 'reaction' && e.payload.emoji !== '🎉' && now - e.created < 4800)
         .slice(-8)
         .map((e) => {
           const id = String(e.payload.emoji);

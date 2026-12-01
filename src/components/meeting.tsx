@@ -57,6 +57,7 @@ import { SidePanel } from './panels';
 import type { BrowserTabId } from './panels/browser';
 import type { Panel } from './panels/types';
 import { ReactionPicker, Reactions } from './reactions';
+import { MeetingConfetti } from './meeting-confetti';
 import { Shortcuts } from './shortcuts';
 import { Dialog } from './dialog';
 import { MediaDeviceSelect } from '@livekit/components-react';
@@ -548,7 +549,7 @@ function MeetingInterior({ id }: { id: string }) {
                 />
               ))}
             </dialog>
-            {data && <Reactions events={data.events} now={now} />}
+            {data && <Reactions events={data.events} now={serverNow} />}
             {panel !== 'transcript' && translation.language !== 'en' && translation.live && (
               <div className="live-translation" role="status">
                 <strong>{translation.live.speaker}</strong>
@@ -598,6 +599,13 @@ function MeetingInterior({ id }: { id: string }) {
             onClose={() => setReactions(false)}
           />
         )}
+        <MeetingConfetti
+          events={data?.events}
+          now={serverNow}
+          target={
+            isExpanded ? videoGrid.current : showBoard && boardExpanded ? workspace.current : null
+          }
+        />
         <footer className="room-toolbar" aria-label="Meeting controls">
           <div className="call-clock" data-connected={connection === ConnectionState.Connected}>
             <i aria-hidden="true" />
