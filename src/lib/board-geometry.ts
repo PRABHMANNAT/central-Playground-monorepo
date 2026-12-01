@@ -11,9 +11,14 @@ export type BoardTool =
   | 'hexagon'
   | 'rounded'
   | 'parallelogram'
+  | 'trapezoid'
+  | 'chevron'
+  | 'document'
+  | 'database'
   | 'arrow'
   | 'double-arrow'
-  | 'connector';
+  | 'connector'
+  | 'step-connector';
 export type Point = [number, number];
 export const boardGrid = 24;
 export function snapPoint(point: Point, step = boardGrid): Point {
@@ -28,7 +33,7 @@ export function constrainEndpoint(
   if (!shift || tool === 'pen') return end;
   const dx = end[0] - start[0],
     dy = end[1] - start[1];
-  if (['line', 'arrow', 'double-arrow', 'connector'].includes(tool)) {
+  if (['line', 'arrow', 'double-arrow', 'connector', 'step-connector'].includes(tool)) {
     const angle = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI) / 4,
       length = Math.hypot(dx, dy);
     return [start[0] + Math.cos(angle) * length, start[1] + Math.sin(angle) * length];
@@ -39,9 +44,18 @@ export function constrainEndpoint(
 export function drawingPoints(tool: BoardTool, points: Point[]): Point[] {
   const first = points[0],
     last = points[points.length - 1];
-  if (tool === 'arrow' || tool === 'double-arrow' || tool === 'connector') {
-    const route: Point[] =
-      tool === 'connector' ? [first, [last[0], first[1]], last] : [first, last];
+  if (
+    tool === 'arrow' ||
+    tool === 'double-arrow' ||
+    tool === 'connector' ||
+    tool === 'step-connector'
+  ) {
+    let route: Point[] = [first, last];
+    if (tool === 'connector') route = [first, [last[0], first[1]], last];
+    if (tool === 'step-connector') {
+      const midX = (first[0] + last[0]) / 2;
+      route = [first, [midX, first[1]], [midX, last[1]], last];
+    }
     const from = route.slice(0, -1).findLast((p) => p[0] !== last[0] || p[1] !== last[1]) ?? first;
     const head = arrowHead(from, last);
     return tool === 'double-arrow'
@@ -61,6 +75,33 @@ export function drawingPoints(tool: BoardTool, points: Point[]): Point[] {
           y + h / 2 + (Math.sin((i * Math.PI) / 32) * h) / 2,
         ] as Point,
     );
+  if (tool === 'document') {
+    const wave = h * 0.12;
+    const edge = Array.from({ length: 17 }, (_, i): Point => {
+      const t = i / 16;
+      return [x + w * (1 - t), y + h - wave + wave * Math.sin(t * Math.PI * 2)];
+    });
+    return [[x, y], [x + w, y], ...edge, [x, y]];
+  }
+  if (tool === 'database') {
+    const rx = w / 2;
+    const ry = Math.min(h * 0.16, w * 0.2);
+    const top = y + ry;
+    function arc(cy: number, start: number, end: number) {
+      return Array.from({ length: 17 }, (_, i): Point => {
+        const angle = start + ((end - start) * i) / 16;
+        return [x + rx + Math.cos(angle) * rx, cy + Math.sin(angle) * ry];
+      });
+    }
+    const rim = arc(top, Math.PI, 0);
+    // Retrace the inner rim so it does not split the outline for hit testing.
+    return [
+      ...arc(top, Math.PI, 2 * Math.PI),
+      ...arc(y + h - ry, 0, Math.PI),
+      ...rim,
+      ...rim.slice(0, -1).reverse(),
+    ];
+  }
   const polygons: Partial<Record<BoardTool, Point[]>> = {
     triangle: [
       [0.5, 0],
@@ -86,6 +127,20 @@ export function drawingPoints(tool: BoardTool, points: Point[]): Point[] {
       [1, 0],
       [0.8, 1],
       [0, 1],
+    ],
+    trapezoid: [
+      [0, 0],
+      [1, 0],
+      [0.9, 1],
+      [0.1, 1],
+    ],
+    chevron: [
+      [0, 0],
+      [0.58, 0],
+      [1, 0.5],
+      [0.58, 1],
+      [0, 1],
+      [0.42, 0.5],
     ],
   };
   const polygon = polygons[tool];

@@ -5,6 +5,7 @@ import {
   constrainEndpoint,
   type BoardTool,
 } from '../../src/lib/board-geometry';
+import { pickStroke } from '../../src/lib/board-hit-test';
 test('grid snapping and Shift constraints work in negative canvas space', () => {
   expect(snapPoint([-37, 37])).toEqual([-48, 48]);
   expect(constrainEndpoint('ellipse', [0, 0], [-30, 80], true)).toEqual([-80, 80]);
@@ -13,7 +14,7 @@ test('grid snapping and Shift constraints work in negative canvas space', () => 
   expect(constrainEndpoint('arrow', [0, 0], [0, 0], true)).toEqual([0, 0]);
 });
 test('arrows and elbow connectors keep both endpoints and produce finite geometry even for clicks', () => {
-  for (const tool of ['arrow', 'double-arrow', 'connector'] as BoardTool[]) {
+  for (const tool of ['arrow', 'double-arrow', 'connector', 'step-connector'] as BoardTool[]) {
     for (const end of [
       [150, 200],
       [0, 0],
@@ -31,6 +32,17 @@ test('arrows and elbow connectors keep both endpoints and produce finite geometr
       [150, 200],
     ])[1],
   ).toEqual([150, 20]);
+  expect(
+    drawingPoints('step-connector', [
+      [10, 20],
+      [150, 200],
+    ]).slice(0, 4),
+  ).toEqual([
+    [10, 20],
+    [80, 20],
+    [80, 200],
+    [150, 200],
+  ]);
 });
 test('closed shapes support reversed drags, stay inside their bounds and close their outlines', () => {
   for (const tool of [
@@ -40,6 +52,10 @@ test('closed shapes support reversed drags, stay inside their bounds and close t
     'hexagon',
     'rounded',
     'parallelogram',
+    'trapezoid',
+    'chevron',
+    'document',
+    'database',
   ] as BoardTool[]) {
     const points = drawingPoints(tool, [
       [300, 240],
@@ -55,4 +71,19 @@ test('closed shapes support reversed drags, stay inside their bounds and close t
     expect(points[0][0]).toBeCloseTo(points.at(-1)![0]);
     expect(points[0][1]).toBeCloseTo(points.at(-1)![1]);
   }
+});
+test('the database outline can be selected from the cap and body', () => {
+  const mark = {
+    id: 'database',
+    author: 'host',
+    color: '#171717',
+    world: true,
+    points: drawingPoints('database', [
+      [0, 0],
+      [120, 160],
+    ]),
+  };
+  expect(pickStroke([mark], [60, 12], 0)).toBe(mark);
+  expect(pickStroke([mark], [60, 80], 0)).toBe(mark);
+  expect(pickStroke([mark], [130, 80], 0)).toBeUndefined();
 });
