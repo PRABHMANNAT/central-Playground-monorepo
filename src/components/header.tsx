@@ -15,7 +15,7 @@ export function Header({
       <Brand />
       {context}
       <nav className="header-links" aria-label="Main navigation">
-        <Link href="/">Meetings</Link>
+        <Link href="/meetings">Meetings</Link>
       </nav>
       <div className="header-actions">
         {showTheme && <ThemeToggle />}

@@ -1,21 +1,17 @@
 import { api, body, sameOrigin } from '@/lib/http';
 import { requirePerson } from '@/lib/session';
 import { roomInput } from '@/lib/schemas';
-import { query, transaction } from '@/lib/db';
+import { transaction } from '@/lib/db';
 import { meetingId } from '@/lib/ids';
 import { limit } from '@/lib/rate-limit';
 import { emptyState } from '@/lib/types';
 import { reconcileListedMeetings } from '@/lib/meeting-lifecycle';
-export const GET = () =>
+import { listMeetingHistory } from '@/lib/meeting-history';
+export const GET = (req: Request) =>
   api(async () => {
     const p = await requirePerson();
     await reconcileListedMeetings(p.id);
-    return {
-      meetings: await query(
-        'SELECT r.id,r.title,r.created,r.ended,r.host,r.scheduled_at AS "scheduledAt" FROM rooms r JOIN members m ON m.room=r.id WHERE m.person=$1 AND m.status=$2 ORDER BY CASE WHEN NOT r.ended AND r.scheduled_at>$3 THEN 0 ELSE 1 END, CASE WHEN NOT r.ended AND r.scheduled_at>$3 THEN r.scheduled_at END ASC, r.created DESC LIMIT 30',
-        [p.id, 'admitted', Date.now()],
-      ),
-    };
+    return listMeetingHistory(p.id, new URL(req.url).searchParams);
   });
 export const POST = (req: Request) =>
   api(async () => {

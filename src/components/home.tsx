@@ -1,29 +1,13 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Header } from './header';
 import { Account } from './account';
 import { MeetingForm } from './meeting-form';
 import { History } from './history';
-import { request } from '@/lib/client';
-import type { Person } from '@/lib/types';
+import { useSession } from '@/hooks/use-session';
 export function Home() {
-  const [person, setPerson] = useState<Person | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { person, setPerson, loading } = useSession();
   const [meetingsVersion, setMeetingsVersion] = useState(0);
-  useEffect(() => {
-    let active = true;
-    request<{ person: Person | null }>('/api/session')
-      .then((r) => {
-        if (active) setPerson(r.person);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
   return (
     <div className="home-page">
       <Header showTheme={false} action={<Account person={person} onChange={setPerson} />} />
