@@ -37,16 +37,6 @@ export function BoardColorPicker({
             </button>
           ))}
         </div>
-        <label className="board-custom-color">
-          Custom color
-          <input
-            type="color"
-            aria-label="Custom ink color"
-            value={color}
-            disabled={disabled}
-            onChange={(event) => onChange(event.target.value)}
-          />
-        </label>
       </div>
     </details>
   );

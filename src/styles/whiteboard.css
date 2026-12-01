@@ -364,24 +364,6 @@
   outline: 2px solid #a3a39a;
   outline-offset: -1px;
 }
-.board-custom-color {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid #eee;
-  font-size: 12px;
-}
-.board-custom-color input {
-  width: 42px;
-  height: 32px;
-  padding: 2px;
-  border: 1px solid #ddd;
-  border-radius: 7px;
-  background: #fff;
-}
 .board-history {
   display: flex;
   align-items: center;
