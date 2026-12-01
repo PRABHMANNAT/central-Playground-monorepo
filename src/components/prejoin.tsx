@@ -197,7 +197,7 @@ export function Prejoin({
                     await request('/api/session', { name: displayName });
                     const { status } = await request<{ status: string }>(
                       `/api/meetings/${id}/join`,
-                      {},
+                      { avatar: avatar ?? null },
                     );
                     if (status === 'admitted') onJoin(devices);
                     else setWaiting(true);

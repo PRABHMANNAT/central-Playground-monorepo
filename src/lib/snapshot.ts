@@ -4,7 +4,7 @@ import type { Person, Member, Event, Snapshot } from './types';
 export async function snapshot(id: string, p: Person): Promise<Snapshot> {
   const meeting = await authorize(id, p, false, true);
   const members = await query<Member>(
-    'SELECT p.id,p.name,m.status,m.hand,m.joined FROM members m JOIN people p ON p.id=m.person WHERE m.room=$1 ORDER BY m.joined LIMIT 100',
+    'SELECT p.id,p.name,m.avatar,m.status,m.hand,m.joined FROM members m JOIN people p ON p.id=m.person WHERE m.room=$1 ORDER BY m.joined LIMIT 100',
     [id],
   );
   const events = await query<Event>(

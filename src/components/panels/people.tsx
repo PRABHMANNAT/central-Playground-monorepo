@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { PanelProps } from './types';
 import { Avatar } from '../avatar';
+import { meetingAvatarAttribute } from '@/lib/meeting-avatars';
 import { Dialog } from '../dialog';
 import { useParticipants } from '@livekit/components-react';
 export function PeoplePanel({ data, send, host }: PanelProps) {
@@ -75,7 +76,15 @@ export function PeoplePanel({ data, send, host }: PanelProps) {
           <div className="people-list">
             {members.map((m) => (
               <div className="member" key={m.id}>
-                <Avatar name={m.name} status={byIdentity.has(m.id) ? 'online' : 'away'} />
+                <Avatar
+                  name={m.name}
+                  avatar={
+                    byIdentity.get(m.id)?.attributes[meetingAvatarAttribute] ||
+                    m.avatar ||
+                    undefined
+                  }
+                  status={byIdentity.has(m.id) ? 'online' : 'away'}
+                />
                 <div className="member-info">
                   <strong>
                     {m.name}

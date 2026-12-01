@@ -2,6 +2,7 @@ import type { BrowserSearch } from './browser-search';
 
 export type Person = { id: string; name: string; account: boolean };
 export type Member = {
+  avatar?: string | null;
   id: string;
   name: string;
   status: 'waiting' | 'admitted' | 'denied';

@@ -1,15 +1,22 @@
-import { api, sameOrigin } from '@/lib/http';
+import { z } from 'zod';
+import { isMeetingAvatar, type MeetingAvatar } from '@/lib/meeting-avatars';
+import { api, body, sameOrigin } from '@/lib/http';
 import { requirePerson } from '@/lib/session';
 import { transaction } from '@/lib/db';
 import { getRoom } from '@/lib/authorization';
 import { invariant } from '@/lib/errors';
 import { limit } from '@/lib/rate-limit';
 import type { Meeting } from '@/lib/types';
+const joinInput = z.object({
+  avatar: z.custom<MeetingAvatar>(isMeetingAvatar, 'Choose an avatar from the list.').nullish(),
+});
+
 export const POST = (req: Request, { params }: { params: Promise<{ id: string }> }) =>
   api(async () => {
     sameOrigin(req);
     const p = await requirePerson();
     const { id } = await params;
+    const { avatar } = req.body ? joinInput.parse(await body(req)) : { avatar: undefined };
     await getRoom(id);
     await limit('join:' + p.id, 30);
     return transaction(async (db) => {
@@ -24,6 +31,14 @@ export const POST = (req: Request, { params }: { params: Promise<{ id: string }>
         [id, p.id],
       );
       invariant(m?.status !== 'denied', 403, 'The host has declined your request.');
+      if (m && avatar !== undefined) {
+        const updated = await db.query(
+          'UPDATE members SET avatar=$3 WHERE room=$1 AND person=$2 AND avatar IS DISTINCT FROM $3 RETURNING person',
+          [id, p.id, avatar],
+        );
+        if (updated.rows.length && m.status === 'admitted')
+          await db.query('UPDATE rooms SET revision=revision+1 WHERE id=$1', [id]);
+      }
       if (m?.status === 'admitted') return { status: 'admitted' };
       invariant(!r.locked, 423, 'This meeting is locked.');
       const {
@@ -34,8 +49,8 @@ export const POST = (req: Request, { params }: { params: Promise<{ id: string }>
       invariant(m || Number(count.total) < 25, 409, 'This room has reached its 25-person limit.');
       const status = r.lobby ? 'waiting' : 'admitted';
       await db.query(
-        'INSERT INTO members(room,person,status,joined) VALUES($1,$2,$3,$4) ON CONFLICT(room,person) DO NOTHING',
-        [id, p.id, status, Date.now()],
+        'INSERT INTO members(room,person,status,joined,avatar) VALUES($1,$2,$3,$4,$5) ON CONFLICT(room,person) DO NOTHING',
+        [id, p.id, status, Date.now(), avatar ?? null],
       );
       await db.query('UPDATE rooms SET revision=revision+1 WHERE id=$1', [id]);
       return { status: m?.status || status };

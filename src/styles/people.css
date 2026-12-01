@@ -136,3 +136,28 @@
 .people-settings .toggle-row span {
   flex: 1;
 }
+.meeting-shell .people-list .member .avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--avatar-bg);
+  color: var(--avatar-fg);
+  font:
+    750 13px/1 Manrope,
+    sans-serif;
+  letter-spacing: -0.035em;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--avatar-fg) 18%, transparent);
+}
+.meeting-shell .people-list .member .avatar:not(:has(img)) {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--avatar-bg) 55%, white),
+    var(--avatar-bg) 65%
+  );
+}
+.people-list .avatar-status {
+  width: 11px;
+  height: 11px;
+  right: -1px;
+  bottom: -1px;
+}
