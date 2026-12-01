@@ -272,8 +272,7 @@
   padding-top: 15px;
   border-top: 1px solid #ebebeb;
 }
-.calendarFooter button,
-.minuteShortcuts button {
+.calendarFooter button {
   min-height: 44px;
   padding: 7px 11px;
   border: 1px solid #292929;
@@ -286,8 +285,7 @@
   font-size: 11px;
   font-weight: 600;
 }
-.calendarFooter button:hover,
-.minuteShortcuts button:hover {
+.calendarFooter button:hover {
   background: linear-gradient(150deg, #454545, #292929);
   border-color: #424242;
   box-shadow:
@@ -389,24 +387,6 @@
   box-shadow:
     inset 0 1px #ffffff25,
     0 2px 4px #0001;
-}
-.minuteShortcuts {
-  display: flex;
-  justify-content: center;
-  gap: 7px;
-  margin-top: 17px;
-}
-.minuteShortcuts button {
-  min-width: 49px;
-  font-variant-numeric: tabular-nums;
-}
-.minuteShortcuts button[aria-pressed='true'] {
-  border-color: #292929;
-  background: #fff;
-  color: #202020;
-  box-shadow:
-    inset 0 0 0 1px #292929,
-    0 2px 4px #0000000c;
 }
 .zone {
   margin: 15px 0;

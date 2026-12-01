@@ -471,18 +471,6 @@ function TimePanel({
         <TimeColumn label="Minute" values={minutes} value={minute} onChange={setMinute} />
         <TimeColumn label="Period" values={periods} value={period} onChange={setPeriod} />
       </div>
-      <div className={styles.minuteShortcuts} aria-label="Quick minutes">
-        {[0, 15, 30, 45].map((value) => (
-          <button
-            type="button"
-            key={value}
-            aria-pressed={minute === value}
-            onClick={() => setMinute(value)}
-          >
-            :{String(value).padStart(2, '0')}
-          </button>
-        ))}
-      </div>
       <p className={styles.zone}>Your time zone · {zone}</p>
       <button type="button" className={styles.confirm} onClick={() => onSelect(selected)}>
         <Check size={17} aria-hidden="true" />
