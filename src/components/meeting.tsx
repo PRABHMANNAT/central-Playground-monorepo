@@ -183,6 +183,7 @@ function MeetingInterior({ id }: { id: string }) {
   const videoGrid = useRef<HTMLDialogElement>(null);
   const workspace = useRef<HTMLDialogElement>(null);
   const exitFullscreen = useRef<HTMLButtonElement>(null);
+  const reactionTrigger = useRef<HTMLButtonElement>(null);
   const participants = useParticipants();
   const cameraChanging = useRef(false);
   const [cameraBusy, setCameraBusy] = useState(false);
@@ -595,6 +596,7 @@ function MeetingInterior({ id }: { id: string }) {
             onSend={(emoji) => {
               void send({ type: 'reaction', emoji });
               setReactions(false);
+              reactionTrigger.current?.focus();
             }}
             onClose={() => setReactions(false)}
           />
@@ -665,6 +667,19 @@ function MeetingInterior({ id }: { id: string }) {
               </button>
               <span>Camera</span>
             </div>
+            <div className="toolbar-tool">
+              <button
+                className="control dock-settings"
+                title="Device settings"
+                aria-label="Device settings"
+                aria-haspopup="dialog"
+                aria-expanded={settings}
+                onClick={() => setSettings(true)}
+              >
+                <Settings2 aria-hidden="true" />
+              </button>
+              <span>Device settings</span>
+            </div>
             <div className={'toolbar-tool ' + (local.isScreenShareEnabled ? 'active' : '')}>
               <button
                 className="control"
@@ -680,6 +695,7 @@ function MeetingInterior({ id }: { id: string }) {
               <button
                 className="control"
                 aria-label="Send a reaction"
+                ref={reactionTrigger}
                 title="Send a reaction"
                 aria-expanded={reactions}
                 onClick={() => setReactions((v) => !v)}
@@ -698,7 +714,9 @@ function MeetingInterior({ id }: { id: string }) {
               aria-busy={handBusy}
               onClick={hand}
             >
-              <Hand key={String(raised)} aria-hidden="true" />
+              <span className="control-symbol hand-symbol" key={String(raised)} aria-hidden="true">
+                <Hand />
+              </span>
               <span>{raised ? 'Lower hand' : 'Raise hand'}</span>
             </button>
             <button
@@ -734,14 +752,6 @@ function MeetingInterior({ id }: { id: string }) {
               <Phone aria-hidden="true" />
             </button>
           </div>
-          <button
-            className="stage-settings"
-            title="Device settings"
-            aria-label="Device settings"
-            onClick={() => setSettings(true)}
-          >
-            <Settings2 size={17} />
-          </button>
         </footer>
       </div>
       <Dialog

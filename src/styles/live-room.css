@@ -407,8 +407,7 @@
 .meeting-shell .call-dock .toolbar-tool > span {
   display: none;
 }
-.meeting-shell .call-dock .control,
-.meeting-shell .stage-settings {
+.meeting-shell .call-dock .control {
   display: grid;
   place-items: center;
   width: 46px;
@@ -552,7 +551,7 @@
   color: #322817;
   box-shadow: inset 0 1px #fff8;
 }
-.meeting-shell .hand-control[aria-pressed='true'] svg {
+.meeting-shell .hand-control[aria-pressed='true'] .hand-symbol {
   transform-origin: 65% 85%;
   animation: hand-greeting 650ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
@@ -591,13 +590,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .meeting-shell .hand-control[aria-pressed='true'] svg {
+  .meeting-shell .hand-control[aria-pressed='true'] .hand-symbol {
     animation: none;
   }
 }
 .meeting-shell .call-dock .control:hover,
-.meeting-shell .call-dock .active .control,
-.meeting-shell .stage-settings:hover {
+.meeting-shell .call-dock .active .control {
   background: #ffffff24;
   opacity: 1;
 }
@@ -619,14 +617,11 @@
   transform: rotate(135deg);
   fill: currentColor;
 }
-.meeting-shell .stage-settings {
-  justify-self: end;
-  width: 44px;
-  background: #ffffff0c;
-  border: 1px solid #ffffff1c;
-  border-radius: 15px;
+.meeting-shell .call-dock .dock-settings svg {
+  width: 19px;
+  height: 19px;
 }
-.live-stage :is(.call-dock, .tile-actions, .stage-settings):focus-visible,
+.live-stage :is(.call-dock, .tile-actions):focus-visible,
 .live-stage :is(.control, .tile-actions button):focus-visible {
   outline: 3px solid #b6b6b6;
   outline-offset: 2px;
@@ -760,11 +755,6 @@
     padding: 4px 6px;
     gap: 2px;
   }
-  .meeting-shell .stage-settings {
-    height: 32px;
-    width: 44px;
-    border-radius: 20px;
-  }
   .meeting-shell .call-dock .control {
     width: clamp(34px, 10vw, 46px);
   }
@@ -788,6 +778,25 @@
   }
   .meeting-shell .room-title h1 {
     font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .call-dock {
+    display: grid;
+    grid-template-columns: repeat(4, 44px);
+    gap: 4px;
+    padding: 6px;
+    border-radius: 24px;
+  }
+  .meeting-shell .call-dock .control {
+    width: 44px;
+    min-width: 44px;
+  }
+  .meeting-shell .call-dock .leave-call {
+    margin-left: 0;
+  }
+  .meeting-shell .reactions-menu {
+    bottom: 126px;
   }
 }
 .meeting-end-notice {
