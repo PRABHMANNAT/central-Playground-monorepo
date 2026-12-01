@@ -1,5 +1,5 @@
 'use client';
-import { Volume2, VolumeX, X } from 'lucide-react';
+import { Bookmark, MessageCircleMore, NotebookPen, Volume2, VolumeX, X } from 'lucide-react';
 import type { TranscriptControls } from '@/hooks/use-transcript';
 import type { CaptionTranslation } from '@/hooks/use-caption-translation';
 import { TranscriptPanel } from './transcript';
@@ -39,6 +39,7 @@ const titles = {
 export function SidePanel({
   panel,
   onClose,
+  onSelect,
   hidden,
   now,
   speech,
@@ -55,13 +56,35 @@ export function SidePanel({
   hidden?: boolean;
   now: number;
   onClose: () => void;
+  onSelect: (panel: 'bookmarks', keyboard: boolean) => void;
 }) {
   const Content =
     panel === 'transcript' || panel === 'browser' || panel === 'timer' ? null : panels[panel];
   return (
     <aside className="room-panel" aria-label={titles[panel]} data-panel={panel} hidden={hidden}>
       <div className="panel-heading">
-        <h2>{titles[panel]}</h2>
+        <h2>
+          {panel === 'chat' && (
+            <span className="chat-symbol">
+              <MessageCircleMore size={19} aria-hidden="true" />
+            </span>
+          )}
+          {panel === 'notes' && (
+            <span className="notes-symbol">
+              <NotebookPen size={18} aria-hidden="true" />
+            </span>
+          )}
+          {titles[panel]}
+        </h2>
+        {panel === 'notes' && (
+          <button
+            className="related-tool"
+            type="button"
+            onClick={(event) => onSelect('bookmarks', event.detail === 0)}
+          >
+            <Bookmark size={14} aria-hidden="true" /> Bookmarks
+          </button>
+        )}
         {panel === 'polls' && (
           <button
             className="icon-button poll-sound"

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { LockKeyhole, Users, Radio, NotebookPen } from 'lucide-react';
+import { LockKeyhole, Users, Radio, Volume2, VolumeX } from 'lucide-react';
+import { useNoteSounds } from '@/hooks/use-note-sounds';
 import type { PanelProps } from './types';
 import { LiveNoteEditor } from './live-note-editor';
 import { SavedMeetingNotes } from './saved-meeting-notes';
@@ -15,6 +16,7 @@ function stored(key: string) {
 
 export function NotesPanel(props: PanelProps) {
   const { data, send, host } = props;
+  const sounds = useNoteSounds();
   const { liveNote: live, notesVersion } = data.meeting.state;
   const key = 'meet-private-note:' + data.meeting.id + ':' + data.me.id;
   const [draft, setDraft] = useState(() => stored(key) ?? '');
@@ -45,25 +47,33 @@ export function NotesPanel(props: PanelProps) {
     if (owner && live) remember(live.text);
   }, [owner, live?.id, live?.text]);
   async function share() {
+    const acknowledge = sounds.prepare('share');
     setBusy(true);
     try {
-      if (await send({ type: 'note-share', text: draft })) setView('meeting');
+      if (await send({ type: 'note-share', text: draft })) {
+        setView('meeting');
+        acknowledge?.();
+      }
     } finally {
       setBusy(false);
     }
   }
   async function stop() {
     if (!live) return;
+    const acknowledge = sounds.prepare('stop');
     setBusy(true);
     try {
-      if (await send({ type: 'note-stop', id: live.id })) setView('private');
+      if (await send({ type: 'note-stop', id: live.id })) {
+        setView('private');
+        acknowledge?.();
+      }
     } finally {
       setBusy(false);
     }
   }
   return (
     <div className="notebook">
-      <div className="note-audience" aria-label="Note audience" role="group">
+      <div className="note-audience" data-shared={shared} aria-label="Note audience" role="group">
         <button
           aria-pressed={!shared}
           disabled={busy}
@@ -73,10 +83,11 @@ export function NotesPanel(props: PanelProps) {
         </button>
         <button
           aria-pressed={shared}
+          aria-label={live ? 'Meeting note' : 'Share with everyone'}
           disabled={busy}
           onClick={() => (live ? setView('meeting') : void share())}
         >
-          <Users size={15} /> {live ? 'Meeting' : 'Share with everyone'}
+          <Users size={15} /> {live ? 'Meeting note' : 'Share to all'}
         </button>
       </div>
       {!shared && recovery !== null && (
@@ -97,9 +108,8 @@ export function NotesPanel(props: PanelProps) {
         </div>
       )}
       <section className="note-sheet">
-        <header>
-          <NotebookPen size={17} />
-          <h3>{shared ? live.name + '’s note' : 'My note'}</h3>
+        <header key={shared ? live.id : 'private'}>
+          <h3>{shared ? (owner ? 'My shared note' : live.name + '’s note') : 'My note'}</h3>
         </header>
         {live && (
           <div className="live-note-body" hidden={!shared}>
@@ -120,7 +130,7 @@ export function NotesPanel(props: PanelProps) {
           <textarea
             className="notebook-input"
             aria-label="My private note"
-            placeholder="Start writing…"
+            placeholder="Write a private note…"
             value={draft}
             maxLength={20000}
             onChange={(e) => remember(e.target.value)}
@@ -131,21 +141,23 @@ export function NotesPanel(props: PanelProps) {
         <label className="note-access">
           <input
             type="checkbox"
+            role="switch"
             checked={requestedAccess ?? live.editable}
             disabled={busy}
             onChange={async (e) => {
               const editable = e.target.checked;
+              const acknowledge = sounds.prepare('access');
               setRequestedAccess(editable);
               setBusy(true);
               try {
-                await send({ type: 'note-access', id: live.id, editable });
+                if (await send({ type: 'note-access', id: live.id, editable })) acknowledge?.();
               } finally {
                 setRequestedAccess(null);
                 setBusy(false);
               }
             }}
-          />{' '}
-          Allow others to edit
+          />
+          <span>Allow others to edit</span>
         </label>
       )}
       <div className="note-foot">
@@ -162,6 +174,16 @@ export function NotesPanel(props: PanelProps) {
             Stop sharing
           </button>
         )}
+        <button
+          className="note-sound"
+          type="button"
+          aria-label="Note sounds"
+          aria-pressed={sounds.enabled}
+          title={sounds.enabled ? 'Mute note sounds' : 'Enable note sounds'}
+          onClick={sounds.toggle}
+        >
+          {sounds.enabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
+        </button>
       </div>
       {(notesVersion > 0 || !!stored('meet-notes:' + data.meeting.id + ':' + data.me.id)) && (
         <details className="previous-note">

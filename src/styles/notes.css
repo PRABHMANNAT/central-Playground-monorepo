@@ -1,0 +1,253 @@
+.meeting-shell .room-panel[data-panel='notes'] {
+  --note-shell: #f3f3f1;
+  --note-paper: #fff;
+  --note-ink: #20201f;
+  --note-muted: #646460;
+  --note-line: #d9d9d5;
+  --note-rule: #ecece8;
+  --note-track: #e6e6e2;
+  color: var(--note-ink);
+  background: var(--note-shell);
+  border-color: var(--note-line);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+:root[data-theme='dark'] .room-panel[data-panel='notes'] {
+  --note-shell: #1c1c1b;
+  --note-paper: #272726;
+  --note-ink: #f3f3f0;
+  --note-muted: #b6b6b0;
+  --note-line: #424240;
+  --note-rule: #363635;
+  --note-track: #151515;
+}
+.room-panel[data-panel='notes'] svg {
+  stroke-width: 1.65;
+}
+.meeting-shell [data-panel='notes'] .panel-heading {
+  padding: 14px 15px;
+  gap: 6px;
+  border-color: var(--note-line);
+  background: var(--note-paper);
+}
+.meeting-shell [data-panel='notes'] .panel-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font:
+    680 20px/1.2 Manrope,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.notes-symbol {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--note-ink);
+  color: var(--note-paper);
+}
+[data-panel='notes'] .related-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  margin: 0 0 0 auto;
+  padding-inline: 9px;
+  border-color: var(--note-line);
+  color: var(--note-ink);
+  background: transparent;
+}
+[data-panel='notes'] .panel-heading .icon-button {
+  width: 34px;
+  height: 34px;
+}
+.meeting-shell [data-panel='notes'] .panel-content {
+  padding: 14px;
+}
+.notebook {
+  gap: 12px;
+}
+.notebook .note-audience {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  background: var(--note-track);
+  border: 0;
+  border-radius: 12px;
+}
+.note-audience::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / 2);
+  border-radius: 9px;
+  background: var(--note-paper);
+  box-shadow: 0 1px 3px #0002;
+}
+.note-audience[data-shared='true']::before {
+  transform: translateX(100%);
+}
+.notebook .note-audience button {
+  min-height: 36px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+  color: var(--note-muted);
+}
+.notebook .note-audience button[aria-pressed='true'] {
+  color: var(--note-ink);
+}
+.notebook .note-sheet {
+  gap: 8px;
+  padding: 18px 15px 14px;
+  border: 1px solid var(--note-line);
+  border-radius: 15px;
+  background: var(--note-paper);
+  box-shadow: 0 2px 4px #00000005;
+}
+.notebook .note-sheet:focus-within {
+  border-color: var(--note-muted);
+}
+.notebook .note-sheet header {
+  padding: 0;
+  border: 0;
+}
+.notebook .note-sheet h3 {
+  font:
+    650 20px/1.35 Manrope,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.meeting-shell [data-panel='notes'] .panel-content .notebook-input {
+  min-height: 112px;
+  padding: 0 1px;
+  color: var(--note-ink);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 28px;
+  border-radius: 0;
+  box-shadow: none;
+  background: repeating-linear-gradient(transparent 0 27px, var(--note-rule) 27px 28px) local;
+}
+.notebook .notebook-input::placeholder {
+  color: var(--note-muted);
+  opacity: 1;
+}
+.notebook .notebook-input:focus-visible {
+  outline: 0;
+}
+.notebook .note-sync {
+  padding-top: 9px;
+  color: var(--note-muted);
+}
+.meeting-shell .notebook .note-access {
+  justify-content: space-between;
+  padding: 3px 2px;
+  cursor: pointer;
+}
+.meeting-shell .notebook .note-access input {
+  order: 1;
+  flex: none;
+  appearance: none;
+  width: 34px;
+  height: 21px;
+  padding: 2px;
+  border-radius: 12px;
+  border: 1px solid var(--note-line);
+  background: var(--note-track);
+  cursor: pointer;
+}
+.note-access input::before {
+  content: '';
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--note-paper);
+  box-shadow: 0 1px 3px #0003;
+}
+.meeting-shell .notebook .note-access input:checked {
+  background: var(--note-ink);
+  border-color: var(--note-ink);
+}
+.note-access input:checked::before {
+  transform: translateX(13px);
+}
+.notebook .note-foot {
+  gap: 6px;
+  padding: 0;
+  border: 0;
+}
+.notebook .note-foot span {
+  flex: 1;
+  color: var(--note-muted);
+  line-height: 1.4;
+}
+.notebook .note-foot .text-button {
+  font-size: 12px;
+}
+.note-sound {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--note-line);
+  border-radius: 50%;
+  background: var(--note-paper);
+  color: var(--note-ink);
+}
+.note-sound[aria-pressed='false'] {
+  color: var(--note-muted);
+  background: transparent;
+}
+[data-panel='notes'] :is(button, input):focus-visible {
+  outline: 2px solid var(--note-ink);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room-panel[data-panel='notes']:not([hidden]) {
+    animation: notes-appear 180ms ease-out both;
+  }
+  .note-audience::before,
+  .note-access input::before {
+    transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .note-sheet header {
+    animation: notes-title 150ms ease-out both;
+  }
+  .note-sound:active {
+    transform: scale(0.94);
+  }
+}
+@keyframes notes-appear {
+  from {
+    opacity: 0;
+    translate: 8px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes notes-title {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 720px) {
+  .meeting-shell [data-panel='notes'] .panel-content .notebook-input {
+    font-size: 16px;
+  }
+  .notebook .note-audience button,
+  .notebook .note-access {
+    min-height: 40px;
+  }
+}
