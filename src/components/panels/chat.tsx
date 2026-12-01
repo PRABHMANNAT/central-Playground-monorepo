@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { attachmentProblem, fileSize, attachmentChunkBytes } from '@/lib/attachments';
 import { readChatClipboard, copyChatImage } from '@/lib/chat-clipboard';
-import { meetingAvatarAttribute } from '@/lib/meeting-avatars';
+import { isMeetingAvatar, meetingAvatarAttribute } from '@/lib/meeting-avatars';
 import type { PanelProps } from './types';
 import { Avatar } from '../avatar';
 import { Dialog } from '../dialog';
@@ -31,6 +31,8 @@ import { ReactionIcon, StickerLibrary } from '../reactions';
 import { ChatLocationDialog, mapLink, type ChatLocation } from './chat-location';
 
 type SharedImage = { url: string; filename: string };
+const messageGroupGap = 5 * 60_000;
+
 function DraftImage({
   file,
   remove,
@@ -130,9 +132,13 @@ function ChatAttachment({
 export function ChatPanel({ data, send }: PanelProps) {
   const audienceId = useId();
   const participants = useParticipants();
-  const avatarsByAuthor = new Map(
-    participants.map(({ identity, attributes }) => [identity, attributes[meetingAvatarAttribute]]),
+  const avatarsByAuthor = new Map<string, string | undefined>(
+    data.members.map(({ id, avatar }) => [id, avatar ?? undefined]),
   );
+  for (const { identity, attributes } of participants) {
+    const avatar = attributes[meetingAvatarAttribute];
+    if (isMeetingAvatar(avatar)) avatarsByAuthor.set(identity, avatar);
+  }
   const [recipient, setRecipient] = useState('');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -407,34 +413,79 @@ export function ChatPanel({ data, send }: PanelProps) {
             </small>
           </div>
         )}
-        {thread.map((e) => {
+        {thread.map((e, index) => {
+          const previous = thread[index - 1];
+          const continued =
+            previous?.actor === e.actor && e.created - previous.created < messageGroupGap;
+          const mine = e.actor === data.me.id;
           const preview =
             e.kind === 'attachment' && e.payload.preview === undefined
               ? previewFromName(String(e.payload.filename))
               : e.payload.preview;
           const kind = preview === 'image' || preview === 'video' ? preview : null;
           const isImage = e.kind === 'attachment' && kind === 'image';
+          const isText =
+            e.kind !== 'attachment' && typeof e.payload.sticker !== 'string' && !e.payload.location;
+          const messageText = e.payload.text;
+          const created = new Date(e.created);
+          const time = (
+            <time dateTime={created.toISOString()}>
+              {created.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </time>
+          );
           return (
             <article
               className={
-                'chat-message' +
-                (e.actor === data.me.id ? ' mine' : '') +
-                (isImage ? ' chat-image-message' : '')
+                'chat-message' + (mine ? ' mine' : '') + (isImage ? ' chat-image-message' : '')
               }
-              aria-label={isImage ? 'Image from ' + e.name : undefined}
+              data-continued={continued}
+              aria-label={
+                isImage ? 'Image from ' + e.name : continued ? 'Message from ' + e.name : undefined
+              }
               key={e.id}
             >
-              {!isImage && (
-                <header>
-                  <Avatar name={e.name} avatar={avatarsByAuthor.get(e.actor)} />
-                  <strong>{e.actor === data.me.id ? 'You' : e.name}</strong>
-                  <time>
-                    {new Date(e.created).toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </time>
-                  {typeof e.payload.text === 'string' && (
+              {!continued && <Avatar name={e.name} avatar={avatarsByAuthor.get(e.actor)} />}
+              <div className="chat-message-body">
+                {!continued && <strong className="chat-sender">{mine ? 'You' : e.name}</strong>}
+                <div className="chat-message-row">
+                  {e.kind === 'attachment' ? (
+                    <ChatAttachment
+                      payload={e.payload}
+                      baseUrl={attachmentUrl}
+                      kind={kind}
+                      openImage={(next) => {
+                        setCopyStatus('');
+                        setImage(next);
+                      }}
+                    />
+                  ) : typeof e.payload.sticker === 'string' ? (
+                    <div
+                      className="chat-sticker-message"
+                      role="img"
+                      aria-label={stickerLabel(e.payload.sticker)}
+                    >
+                      <ReactionIcon emoji={e.payload.sticker} size={96} />
+                    </div>
+                  ) : e.payload.location ? (
+                    <a
+                      className="chat-map"
+                      href={mapLink(e.payload.location as ChatLocation)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MapPin size={19} />
+                      <span>
+                        {(e.payload.location as ChatLocation).label}
+                        <small>Open in OpenStreetMap</small>
+                      </span>
+                      <ExternalLink size={14} />
+                    </a>
+                  ) : (
+                    <p>
+                      <span>{String(messageText)}</span> {time}
+                    </p>
+                  )}
+                  {isText && typeof messageText === 'string' && (
                     <button
                       type="button"
                       className="chat-copy-message"
@@ -442,53 +493,19 @@ export function ChatPanel({ data, send }: PanelProps) {
                       title="Copy message"
                       onClick={async () => {
                         try {
-                          await navigator.clipboard.writeText(String(e.payload.text));
+                          await navigator.clipboard.writeText(messageText);
                           setUploadStatus('Message copied.');
                         } catch {
                           setUploadStatus('Select the message and use Copy.');
                         }
                       }}
                     >
-                      <Copy size={14} />
+                      <Copy size={13} aria-hidden="true" />
                     </button>
                   )}
-                </header>
-              )}
-              {e.kind === 'attachment' ? (
-                <ChatAttachment
-                  payload={e.payload}
-                  baseUrl={attachmentUrl}
-                  kind={kind}
-                  openImage={(next) => {
-                    setCopyStatus('');
-                    setImage(next);
-                  }}
-                />
-              ) : typeof e.payload.sticker === 'string' ? (
-                <div
-                  className="chat-sticker-message"
-                  role="img"
-                  aria-label={stickerLabel(e.payload.sticker)}
-                >
-                  <ReactionIcon emoji={e.payload.sticker} size={96} />
                 </div>
-              ) : e.payload.location ? (
-                <a
-                  className="chat-map"
-                  href={mapLink(e.payload.location as ChatLocation)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MapPin size={19} />
-                  <span>
-                    {(e.payload.location as ChatLocation).label}
-                    <small>Open in OpenStreetMap</small>
-                  </span>
-                  <ExternalLink size={14} />
-                </a>
-              ) : (
-                <p>{String(e.payload.text)}</p>
-              )}
+                {!isText && time}
+              </div>
             </article>
           );
         })}
