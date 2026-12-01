@@ -80,14 +80,10 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.prejoin-heading :is(.prejoin-step, .prejoin-schedule) {
+.prejoin-heading .prejoin-schedule {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.prejoin-heading .prejoin-step {
-  font-size: 11px;
-  color: #b8b8b8;
 }
 .prejoin-grid {
   display: grid;
@@ -177,23 +173,29 @@
 .preview-name {
   max-width: 100%;
   overflow-wrap: anywhere;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  line-height: 1.4;
 }
 .preview-placeholder h3 {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 7px;
-  font-size: 11px;
+  margin-top: 10px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: #ffffff08;
+  font-size: 12px;
   font-weight: 450;
   color: #bbb;
 }
 .preview-placeholder p {
-  margin-top: 8px;
-  color: #999;
-  font-size: 11px;
+  margin-top: 10px;
+  color: #aaa;
+  max-width: 260px;
+  font-size: 12px;
+  line-height: 1.6;
 }
 .preview-toolbar {
   display: flex;
@@ -204,7 +206,12 @@
 }
 .preview-controls {
   display: flex;
-  gap: 8px;
+  gap: 5px;
+  padding: 5px;
+  background: #181818;
+  border: 1px solid #ffffff12;
+  border-radius: 99px;
+  box-shadow: inset 0 1px #ffffff05;
 }
 .preview-toggle,
 .prejoin-text-action {
@@ -221,8 +228,28 @@
   font-size: 12px;
   font-weight: 550;
   transition:
-    background 160ms,
-    transform 160ms;
+    background 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+.preview-toggle {
+  min-height: 44px;
+  background: #292929;
+  border-color: #ffffff12;
+  box-shadow: inset 0 1px #ffffff08;
+}
+.preview-toggle svg,
+.join-card .button svg,
+.invite-box svg {
+  transition: transform 180ms ease;
+}
+.preview-toggle:hover:enabled {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px #0003;
+}
+.preview-toggle:hover:enabled svg {
+  transform: scale(1.08);
 }
 .preview-toggle[data-enabled='true'] {
   background: #eaeaea;
@@ -240,18 +267,22 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
-  color: #999;
+  font-size: 11px;
+  color: #aaa;
 }
 .device-settings {
-  border-top: 1px solid var(--line);
-  padding-top: 6px;
+  padding: 4px;
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+  background: #151515;
 }
 .device-settings > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 40px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: 550;
   list-style: none;
@@ -260,17 +291,26 @@
 .device-settings > summary::-webkit-details-marker {
   display: none;
 }
-.device-settings > summary svg {
-  color: #999;
-  transition: transform 160ms;
+.device-settings > summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
 }
-.device-settings[open] > summary svg {
+.device-settings > summary:hover {
+  background: #ffffff06;
+}
+.device-settings > summary svg {
+  color: #bbb;
+  transition: transform 180ms ease;
+}
+.device-settings[open] > summary .device-settings-chevron {
   transform: rotate(180deg);
 }
 .device-selectors {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  padding: 10px;
 }
 .device-selectors label {
   min-width: 0;
@@ -346,6 +386,8 @@
   padding: clamp(24px, 3vw, 36px);
   border-radius: 22px;
   background: #fafafa;
+  border: 1px solid #fff;
+  box-shadow: 0 12px 40px #0002;
   color: var(--ink);
   color-scheme: light;
 }
@@ -393,9 +435,25 @@
 }
 .join-card .primary:hover:enabled,
 .join-card a.primary:hover {
-  background: #363636;
+  background: #303030;
+  box-shadow: 0 6px 16px #0002;
+  transform: translateY(-2px);
   filter: none;
 }
+.join-card .primary:hover:enabled svg {
+  transform: translateX(3px);
+}
+.join-card .stack > label input {
+  transition:
+    box-shadow 180ms,
+    border-color 180ms;
+}
+.join-card .stack > label input:focus-visible {
+  outline: none;
+  border-color: #777;
+  box-shadow: 0 0 0 3px #1717170d;
+}
+
 .join-card .stack > .primary {
   margin-top: 8px;
 }
@@ -415,7 +473,24 @@
 }
 .invite-box > button {
   width: 100%;
+  min-height: 46px;
+  border: 1px solid #dedede;
+  border-radius: 13px;
+  background: #fff;
   font-size: 12px;
+}
+.invite-box > button:hover:enabled {
+  background: #f3f3f3;
+  border-color: #bbb;
+  transform: translateY(-2px);
+  box-shadow: 0 3px 8px #00000008;
+}
+.invite-box > button:hover:enabled svg {
+  transform: rotate(-8deg);
+}
+.invite-box > button:active:enabled {
+  transform: scale(0.98);
+  box-shadow: none;
 }
 .waiting-state {
   display: grid;
@@ -440,21 +515,37 @@
 }
 .prejoin-avatar-picker {
   min-width: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--paper-2);
+  border-radius: 13px;
+  background: #f4f4f4;
 }
 .prejoin-avatar-picker summary {
   display: flex;
   align-items: center;
   gap: 9px;
-  min-height: 44px;
-  padding: 6px 10px;
+  min-height: 52px;
+  padding: 8px 12px;
   border-radius: inherit;
   cursor: pointer;
   list-style: none;
   font-size: 13px;
-  font-weight: 620;
+  font-weight: 500;
+}
+.prejoin-avatar-picker summary {
+  transition: background 180ms;
+}
+.prejoin-avatar-picker summary:hover {
+  background: #eaeaea;
+}
+.avatar-picker-default {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #e1e1e1;
 }
 .prejoin-avatar-picker summary::-webkit-details-marker {
   display: none;
@@ -478,19 +569,59 @@
   padding: 0 9px 9px;
   border: 0;
 }
+.avatar-collection-select {
+  position: relative;
+  margin-top: 4px;
+}
+.avatar-collection-select > svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #777;
+}
 .prejoin-avatar-picker select {
+  display: block;
+  appearance: none;
+  width: 100%;
   min-height: 44px;
-  padding: 6px 8px;
-  font-size: 16px;
+  padding: 9px 36px 9px 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+  color: #222;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.prejoin-avatar-picker select:hover {
+  border-color: #aaa;
 }
 .prejoin-avatar-options {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
   gap: 6px;
   max-height: 208px;
   overflow: auto;
-  margin-top: 7px;
-  padding: 4px;
+  margin-top: 10px;
+  padding: 4px 6px 4px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #bdbdbd transparent;
+  overscroll-behavior: contain;
+}
+.prejoin-avatar-options::-webkit-scrollbar {
+  width: 5px;
+}
+.prejoin-avatar-options::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: #bdbdbd;
+}
+.prejoin-avatar-options::-webkit-scrollbar-track {
+  background: transparent;
+}
+.prejoin-avatar-options::-webkit-scrollbar-button {
+  display: none;
 }
 .prejoin-avatar-options label {
   position: relative;
@@ -512,6 +643,18 @@
   border-radius: 8px;
   background: var(--surface);
   font-size: 10px;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.prejoin-avatar-options label:hover > span {
+  transform: translateY(-2px);
+  border-color: #bdbdbd;
+  box-shadow: 0 3px 6px #0001;
+}
+.prejoin-avatar-options label:active > span {
+  transform: scale(0.94);
 }
 .prejoin-avatar-options input:checked + span {
   border-color: var(--blue);
@@ -534,7 +677,8 @@
 }
 .preview-toggle:active:enabled,
 .join-card .primary:active:enabled {
-  transform: scale(0.98);
+  transform: scale(0.96);
+  box-shadow: none;
 }
 
 @media (max-width: 720px) {
@@ -582,8 +726,11 @@
   .prejoin-shell .header-links {
     display: none;
   }
+  .preview-toolbar {
+    flex-wrap: wrap;
+  }
   .preview-privacy {
-    font-size: 9px;
+    font-size: 11px;
     gap: 4px;
   }
   .preview-toggle {
@@ -601,14 +748,16 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .preview-toggle,
-  .prejoin-text-action,
-  .join-card .button,
-  .mic-meter span {
-    transition: none;
+  .prejoin-shell *,
+  .prejoin-shell *::before,
+  .prejoin-shell *::after {
+    transition: none !important;
   }
-  .preview-toggle:active:enabled,
-  .join-card .primary:active:enabled {
-    transform: none;
+  .prejoin-shell :is(button, a, label):is(:hover, :active) {
+    transform: none !important;
+  }
+  .prejoin-shell :is(button, a):hover svg,
+  .prejoin-avatar-options label:is(:hover, :active) > span {
+    transform: none !important;
   }
 }

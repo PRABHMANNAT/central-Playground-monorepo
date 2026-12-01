@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, CalendarDays, Link2, LoaderCircle, ShieldCheck, Video } from 'lucide-react';
+import { ArrowRight, CalendarDays, Link2, LoaderCircle, ShieldCheck, Check } from 'lucide-react';
 import { request } from '@/lib/client';
 import { meetingPath, meetingInviteUrl } from '@/lib/meeting-links';
 import { Header } from './header';
@@ -33,6 +33,7 @@ export function Prejoin({
   const [info, setInfo] = useState<Info | null>(null),
     [name, setName] = useState<string | null>(null),
     [error, setError] = useState(''),
+    [copied, setCopied] = useState(false),
     [waiting, setWaiting] = useState(false),
     [busy, setBusy] = useState(false),
     [previewBusy, setPreviewBusy] = useState(false),
@@ -97,11 +98,6 @@ export function Prejoin({
       <main className="prejoin-main" id="main">
         <header className="prejoin-heading">
           <div className="prejoin-heading-content">
-            {showPreview && (
-              <p className="prejoin-step">
-                <Video size={16} aria-hidden="true" /> Pre-call lobby
-              </p>
-            )}
             <h1>{info?.title || 'Meeting preview'}</h1>
             {info?.scheduledAt ? (
               <p className="prejoin-schedule">
@@ -230,14 +226,22 @@ export function Prejoin({
                 <button
                   className="prejoin-text-action"
                   type="button"
-                  onClick={() =>
-                    navigator.clipboard
-                      .writeText(meetingInviteUrl(id, location.origin))
-                      .then(() => toast('Meeting link copied.'))
-                      .catch(() => toast('Copy the meeting URL from your address bar.'))
-                  }
+                  aria-label="Copy invite link"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(meetingInviteUrl(id, location.origin));
+                      setCopied(true);
+                    } catch {
+                      toast('Copy the meeting URL from your address bar.');
+                    }
+                  }}
                 >
-                  <Link2 size={17} aria-hidden="true" /> Copy invite link
+                  {copied ? (
+                    <Check size={17} aria-hidden="true" />
+                  ) : (
+                    <Link2 size={17} aria-hidden="true" />
+                  )}
+                  <span aria-live="polite">{copied ? 'Link copied' : 'Copy invite link'}</span>
                 </button>
               </div>
             )}

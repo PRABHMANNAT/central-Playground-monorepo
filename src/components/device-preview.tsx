@@ -1,6 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, LockKeyhole, Mic, MicOff, Video, VideoOff } from 'lucide-react';
+import {
+  ChevronDown,
+  LockKeyhole,
+  Mic,
+  MicOff,
+  Video,
+  VideoOff,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { meetingAvatarSrc, type MeetingAvatar } from '@/lib/meeting-avatars';
 import { useToast } from './providers';
 import { Avatar } from './avatar';
@@ -21,7 +29,6 @@ export function DevicePreview({
   disabled?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null),
-    deviceSettings = useRef<HTMLDetailsElement>(null),
     stream = useRef<MediaStream | null>(null);
   const [settings, setSettings] = useState<Devices>({
       audio: false,
@@ -38,10 +45,6 @@ export function DevicePreview({
   const changing = useRef(false);
   const toast = useToast();
   const mounted = useRef(true);
-  useEffect(() => {
-    if (window.matchMedia('(min-width: 721px)').matches && deviceSettings.current)
-      deviceSettings.current.open = true;
-  }, []);
   useEffect(() => {
     mounted.current = true;
     const video = ref.current;
@@ -138,7 +141,7 @@ export function DevicePreview({
             <p>
               {avatar
                 ? 'Others will see your avatar.'
-                : 'Turn on your camera to check your framing.'}
+                : 'Your camera stays off until you turn it on.'}
             </p>
           </div>
         )}
@@ -152,6 +155,7 @@ export function DevicePreview({
             type="button"
             className="preview-toggle"
             data-enabled={settings.audio}
+            aria-pressed={settings.audio}
             disabled={busy || disabled}
             aria-label={
               settings.audio ? 'Mic on, turn microphone off' : 'Mic off, turn microphone on'
@@ -169,6 +173,7 @@ export function DevicePreview({
             type="button"
             className="preview-toggle"
             data-enabled={settings.video}
+            aria-pressed={settings.video}
             disabled={busy || disabled}
             aria-label={
               settings.video ? 'Camera on, turn camera off' : 'Camera off, turn camera on'
@@ -187,9 +192,12 @@ export function DevicePreview({
           <LockKeyhole size={13} aria-hidden="true" /> Private preview
         </span>
       </div>
-      <details className="device-settings" ref={deviceSettings}>
+      <details className="device-settings">
         <summary>
-          Device settings <ChevronDown size={16} aria-hidden="true" />
+          <span>
+            <SlidersHorizontal size={17} aria-hidden="true" /> Device settings
+          </span>{' '}
+          <ChevronDown className="device-settings-chevron" size={16} aria-hidden="true" />
         </summary>
         <div className="device-selectors">
           {(

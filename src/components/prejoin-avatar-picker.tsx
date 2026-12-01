@@ -1,6 +1,6 @@
 'use client';
 import { useId, useState } from 'react';
-import { ChevronDown, UserRound } from 'lucide-react';
+import { ChevronDown, CircleUserRound } from 'lucide-react';
 import { avatarCollections, meetingAvatarSrc, type MeetingAvatar } from '@/lib/meeting-avatars';
 
 export function PrejoinAvatarPicker({
@@ -24,22 +24,31 @@ export function PrejoinAvatarPicker({
   return (
     <details className="prejoin-avatar-picker">
       <summary>
-        {avatar ? <img src={meetingAvatarSrc(avatar)} alt="" /> : <UserRound size={18} />}
+        {avatar ? (
+          <img src={meetingAvatarSrc(avatar)} alt="" />
+        ) : (
+          <span className="avatar-picker-default">
+            <CircleUserRound size={21} aria-hidden="true" />
+          </span>
+        )}
         <span>{avatar ? 'Change avatar' : 'Choose an avatar (optional)'}</span>
         <ChevronDown className="avatar-picker-chevron" size={16} />
       </summary>
       <fieldset disabled={disabled} aria-label="Meeting avatar">
-        <select
-          aria-label="Avatar collection"
-          value={collectionIndex}
-          onChange={(e) => setCollectionIndex(Number(e.target.value))}
-        >
-          {avatarCollections.map(({ id, label }, index) => (
-            <option key={id} value={index}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <div className="avatar-collection-select">
+          <select
+            aria-label="Avatar collection"
+            value={collectionIndex}
+            onChange={(e) => setCollectionIndex(Number(e.target.value))}
+          >
+            {avatarCollections.map(({ id, label }, index) => (
+              <option key={id} value={index}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={16} aria-hidden="true" />
+        </div>
         <div className="prejoin-avatar-options">
           <label title="Default avatar">
             <input
@@ -50,7 +59,7 @@ export function PrejoinAvatarPicker({
               onChange={() => onChange()}
             />
             <span>
-              <UserRound size={19} /> Default
+              <CircleUserRound size={25} aria-hidden="true" /> Default
             </span>
           </label>
           {choices.map(({ id, label }) => (
