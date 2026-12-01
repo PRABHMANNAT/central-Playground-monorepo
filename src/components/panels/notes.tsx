@@ -34,6 +34,9 @@ export function NotesPanel(props: PanelProps) {
   }
   const owner = live?.owner === data.me.id;
   const shared = !!live && (owner || view === 'meeting');
+  useEffect(() => {
+    if (live?.id && !owner) setView('meeting');
+  }, [live?.id, owner]);
   function remember(text: string) {
     setDraft(text);
     try {
@@ -164,7 +167,11 @@ export function NotesPanel(props: PanelProps) {
         <span>
           {shared ? <Radio size={14} /> : <LockKeyhole size={13} />}{' '}
           {shared
-            ? 'Visible to everyone'
+            ? owner
+              ? 'Visible to everyone'
+              : live.editable
+                ? 'Changes sync to everyone'
+                : 'Only the author can edit'
             : storedHere
               ? 'Private to this tab'
               : 'Available until this panel closes'}

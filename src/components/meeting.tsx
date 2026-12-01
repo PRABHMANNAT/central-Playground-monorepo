@@ -34,7 +34,6 @@ import {
   LoaderCircle,
   Settings2,
   LayoutGrid,
-  NotebookPen,
   Globe,
 } from 'lucide-react';
 import { request } from '@/lib/client';
@@ -186,9 +185,15 @@ function MeetingInterior({ id }: { id: string }) {
   const cameraChanging = useRef(false);
   const [cameraBusy, setCameraBusy] = useState(false);
   const sharedSearchId = data?.meeting.state.browserSearch?.id;
+  const sharedNoteId = data?.meeting.state.liveNote?.id;
+  const sharedNoteOwner = data?.meeting.state.liveNote?.owner;
+  const meId = data?.me.id;
   useEffect(() => {
     if (sharedSearchId) setPanel('browser');
   }, [sharedSearchId]);
+  useEffect(() => {
+    if (sharedNoteId && meId && sharedNoteOwner !== meId) setPanel('notes');
+  }, [sharedNoteId, sharedNoteOwner, meId]);
   const recording = useMeetingRecording(room, id, toast);
   const recorders = participants.filter((p) => p.attributes.localRecording === 'on');
 
@@ -452,18 +457,6 @@ function MeetingInterior({ id }: { id: string }) {
                 )}
               </div>
             </div>
-            {data?.meeting.state.liveNote && (
-              <section className="stage-note" aria-label="Shared live note">
-                <header>
-                  <NotebookPen size={16} />
-                  <strong>{data.meeting.state.liveNote.name}’s note</strong>
-                  <span>Live</span>
-                </header>
-                <p tabIndex={0}>
-                  {data.meeting.state.liveNote.text || 'Waiting for the first line…'}
-                </p>
-              </section>
-            )}
             {showBoard && data && (
               <BoardPanel
                 data={data}

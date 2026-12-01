@@ -33,7 +33,6 @@
   min-height: 160px;
 }
 .note-sheet header,
-.stage-note header,
 .note-foot,
 .note-foot span {
   display: flex;
@@ -102,32 +101,6 @@
   width: 16px;
   height: 16px;
   accent-color: var(--ink);
-}
-.stage-note {
-  padding: 14px 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  min-height: 0;
-}
-.stage-note header span {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 12px;
-}
-.stage-note header strong {
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
-}
-.stage-note p {
-  margin: 8px 0 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  overflow-y: auto;
-  max-height: min(20dvh, 200px);
-  font-size: 15px;
-  line-height: 1.65;
 }
 .poll-desk,
 .poll-compose,
@@ -433,18 +406,6 @@
 .helium-help a {
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-.call-area[data-board-open='true']:has(> .stage-note) {
-  grid-template-rows: auto minmax(0, 1fr);
-}
-.call-area[data-board-open='true'] > .stage-note {
-  grid-column: 1 / -1;
-  grid-row: 1;
-}
-.meeting-shell
-  .call-area[data-board-open='true']:has(> .stage-note)
-  > :is(.board-studio, .video-grid) {
-  grid-row: 2;
 }
 .room-panel[data-panel='browser'] .panel-heading,
 .room-panel[data-panel='notes'] .panel-heading,

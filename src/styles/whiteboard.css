@@ -479,20 +479,11 @@
   .board-people b {
     display: none;
   }
-  .meeting-shell .call-area[data-board-open='true']:has(> .stage-note) {
-    grid-template-rows: auto minmax(0, 1fr) 56px;
-  }
-  .meeting-shell .call-area[data-board-open='true']:has(> .stage-note) > .video-grid:not([open]) {
-    grid-row: 3;
-  }
 }
 
 .meeting-shell .call-area[data-board-solo='true'] {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-}
-.meeting-shell .call-area[data-board-solo='true']:has(> .stage-note) {
-  grid-template-rows: auto minmax(0, 1fr);
 }
 .meeting-shell .call-area[data-board-solo='true'] > .video-grid:not([open]) {
   display: none;

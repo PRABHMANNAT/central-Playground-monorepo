@@ -4,7 +4,7 @@ import { invariant } from '../errors';
 export const notes: Handler = async ({ room, person }, a) => {
   const current = room.state.liveNote;
   if (a.type === 'note-share') {
-    invariant(!current, 409, 'A note is already on stage.');
+    invariant(!current, 409, 'A meeting note is already being shared.');
     room.state.liveNote = {
       id: randomUUID(),
       owner: person.id,
@@ -16,7 +16,7 @@ export const notes: Handler = async ({ room, person }, a) => {
     return;
   }
   if (a.type === 'note-edit' || a.type === 'note-access' || a.type === 'note-stop') {
-    invariant(current?.id === a.id, 409, 'This note is no longer on stage.');
+    invariant(current?.id === a.id, 409, 'This note is no longer being shared.');
     const owner = current.owner === person.id;
     if (a.type === 'note-edit') {
       invariant(owner || current.editable, 403, 'The presenter has limited editing.');
