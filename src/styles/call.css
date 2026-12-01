@@ -1113,7 +1113,8 @@
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(110deg, transparent 38%, #ffffff30 50%, transparent 62%);
-  animation: sticker-action-shine 5.2s ease-in-out infinite;
+  opacity: 0;
+  animation: sticker-action-shine 4.2s ease-in-out;
 }
 .meeting-shell .sticker-picker .library-switch:hover {
   background: linear-gradient(155deg, #444, #252525 75%);
@@ -1125,6 +1126,22 @@
 }
 .meeting-shell .sticker-picker .library-switch:active {
   transform: scale(0.98);
+}
+.meeting-shell .sticker-picker .library-switch:where(:hover, :focus-visible)::after {
+  animation: sticker-action-shine-hover 700ms ease-out;
+}
+@keyframes sticker-action-shine-hover {
+  from {
+    opacity: 0;
+    transform: translateX(-115%);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(115%);
+  }
 }
 @keyframes sticker-action-shine {
   0%,
@@ -1157,21 +1174,22 @@
 }
 .meeting-shell .sticker-quick .confetti-trigger {
   overflow: hidden;
-  border: 1px solid #d7bb83;
-  background: linear-gradient(145deg, #fff9e8, #ecd7aa);
-  color: #6a4b1f;
+  border: 1px solid #393939;
+  background: linear-gradient(145deg, #363636, #151515 80%);
+  color: #fff;
   box-shadow:
-    inset 0 1px #fff,
-    0 2px 5px #9d75271a;
+    inset 0 1px #ffffff30,
+    0 2px 5px #0003;
 }
 .meeting-shell .sticker-quick .confetti-trigger::before {
   content: '';
   position: absolute;
   inset: 3px;
-  border: 1px solid #c4a363;
+  border: 1px solid #ffffff80;
   border-radius: 7px;
   pointer-events: none;
-  animation: confetti-button-glow 3.6s ease-in-out infinite;
+  opacity: 0.15;
+  animation: confetti-button-glow 3.6s ease-in-out;
 }
 .confetti-emblem {
   position: relative;
@@ -1180,13 +1198,13 @@
   width: 30px;
   height: 32px;
   transform-origin: 50% 75%;
-  animation: confetti-button-invite 3.6s ease-in-out infinite;
+  animation: confetti-button-invite 3.6s ease-in-out;
 }
 .confetti-sparkle {
   position: absolute;
   right: -1px;
   top: 0;
-  color: #9b762f;
+  color: #fff;
 }
 @keyframes confetti-button-invite {
   0%,
@@ -1211,16 +1229,11 @@
     opacity: 0.8;
   }
 }
-.meeting-shell .sticker-quick .confetti-trigger:hover {
-  background: linear-gradient(145deg, #fff7db, #e6ca8d);
+.meeting-shell .sticker-quick .confetti-trigger:is(:hover, :focus-visible) {
+  background: linear-gradient(145deg, #444, #252525 80%);
   box-shadow:
-    inset 0 1px #fff,
-    0 3px 8px #9d752733;
-}
-.sticker-picker[data-animated='false'] .confetti-emblem,
-.sticker-picker[data-animated='false'] .confetti-trigger::before,
-.sticker-picker[data-animated='false'] .library-switch::after {
-  animation-play-state: paused;
+    inset 0 1px #ffffff4d,
+    0 3px 8px #0004;
 }
 .meeting-shell .sticker-quick button:active {
   transform: scale(0.92);
@@ -1231,11 +1244,6 @@
 }
 .meeting-shell .sticker-heading {
   gap: 4px;
-}
-.meeting-shell .sticker-heading .reaction-motion-toggle {
-  min-width: 30px;
-  min-height: 36px;
-  color: #777;
 }
 .meeting-shell .sticker-picker:not(.expanded) .sticker-heading strong {
   font-size: 14px;
@@ -1257,9 +1265,6 @@
   .meeting-shell .sticker-quick .confetti-trigger::before,
   .meeting-shell .sticker-picker .library-switch::after {
     animation: none;
-  }
-  .meeting-shell .sticker-heading .reaction-motion-toggle {
-    display: none;
   }
 }
 .meeting-shell label.sticker-search {

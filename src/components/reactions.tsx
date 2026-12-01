@@ -13,8 +13,6 @@ import {
   X,
   PartyPopper,
   Sparkles,
-  Pause,
-  Play,
   ChevronRight,
 } from 'lucide-react';
 import {
@@ -197,7 +195,6 @@ export function ReactionPicker({
 }) {
   const [favorites, setFavorites] = useState(defaultFavorites);
   const [library, setLibrary] = useState(false);
-  const [animated, setAnimated] = useState(true);
 
   const [editing, setEditing] = useState(false);
 
@@ -225,7 +222,6 @@ export function ReactionPicker({
   useEffect(() => {
     try {
       setFavorites(readFavorites(localStorage.getItem('meet-reactions-v1')));
-      setAnimated(localStorage.getItem('meet-reaction-button-motion') !== 'off');
     } catch {}
   }, []);
   function toggle(id: string) {
@@ -243,7 +239,6 @@ export function ReactionPicker({
       tabIndex={-1}
       className={'reactions-menu sticker-picker' + (library ? ' expanded' : '')}
       aria-label="Reaction picker"
-      data-animated={animated}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation();
@@ -269,26 +264,6 @@ export function ReactionPicker({
           </button>
         )}
         <strong>{library ? 'Sticker library' : 'Quick reactions'}</strong>
-        {!library && (
-          <button
-            type="button"
-            className="reaction-motion-toggle"
-            aria-label={animated ? 'Pause button animations' : 'Resume button animations'}
-            title={animated ? 'Pause button animations' : 'Resume button animations'}
-            onClick={() => {
-              setAnimated(!animated);
-              try {
-                localStorage.setItem('meet-reaction-button-motion', animated ? 'off' : 'on');
-              } catch {}
-            }}
-          >
-            {animated ? (
-              <Pause size={13} aria-hidden="true" />
-            ) : (
-              <Play size={13} aria-hidden="true" />
-            )}
-          </button>
-        )}
         {library && (
           <button className="pin-mode" aria-pressed={editing} onClick={() => setEditing(!editing)}>
             <Pin size={13} />

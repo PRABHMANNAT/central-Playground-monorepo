@@ -190,21 +190,6 @@
 .notebook .note-foot .text-button {
   font-size: 12px;
 }
-.note-sound {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--note-line);
-  border-radius: 50%;
-  background: var(--note-paper);
-  color: var(--note-ink);
-}
-.note-sound[aria-pressed='false'] {
-  color: var(--note-muted);
-  background: transparent;
-}
 [data-panel='notes'] :is(button, input):focus-visible {
   outline: 2px solid var(--note-ink);
   outline-offset: 1px;
@@ -219,9 +204,6 @@
   }
   .note-sheet header {
     animation: notes-title 150ms ease-out both;
-  }
-  .note-sound:active {
-    transform: scale(0.94);
   }
 }
 @keyframes notes-appear {

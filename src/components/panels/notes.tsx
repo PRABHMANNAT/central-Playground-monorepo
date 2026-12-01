@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { LockKeyhole, Users, Radio, Volume2, VolumeX } from 'lucide-react';
+import { LockKeyhole, Users, Radio } from 'lucide-react';
 import { useNoteSounds } from '@/hooks/use-note-sounds';
 import type { PanelProps } from './types';
 import { LiveNoteEditor } from './live-note-editor';
@@ -181,16 +181,6 @@ export function NotesPanel(props: PanelProps) {
             Stop sharing
           </button>
         )}
-        <button
-          className="note-sound"
-          type="button"
-          aria-label="Note sounds"
-          aria-pressed={sounds.enabled}
-          title={sounds.enabled ? 'Mute note sounds' : 'Enable note sounds'}
-          onClick={sounds.toggle}
-        >
-          {sounds.enabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
-        </button>
       </div>
       {(notesVersion > 0 || !!stored('meet-notes:' + data.meeting.id + ':' + data.me.id)) && (
         <details className="previous-note">
