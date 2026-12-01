@@ -22,6 +22,7 @@ import {
   RotateCcw,
   Redo2,
   Type,
+  Workflow,
 } from 'lucide-react';
 import {
   drawingPoints,
@@ -43,6 +44,7 @@ import { BoardShapePicker } from '../board-shape-picker';
 import { hitStroke } from '@/lib/board-hit-test';
 import { BoardInk as Ink } from '../board-ink';
 import { labelPoints } from '@/lib/board-label';
+import { createDiagram, diagramTemplates, type DiagramTemplate } from '@/lib/board-templates';
 
 type Draft = {
   id: string;
@@ -81,7 +83,9 @@ export function BoardPanel({
   } | null>(null);
   const erased = useRef(new Set<string>());
   const [erasing, setErasing] = useState<string[]>([]);
-  const [redo, setRedo] = useState<Stroke[]>([]);
+  const [redo, setRedo] = useState<Stroke[][]>([]);
+  const [templateOpen, setTemplateOpen] = useState(false);
+  const [template, setTemplate] = useState<DiagramTemplate>('flow');
   const active = useRef<Draft | null>(null);
   const [tool, setTool] = useState<BoardTool | 'hand' | 'eraser' | 'text'>('pen'),
     [width, setWidth] = useState(4),
@@ -461,6 +465,7 @@ export function BoardPanel({
               }
               return;
             }
+            if (tool === 'text') return;
             const d = {
               id: crypto.randomUUID(),
               pointer: e.pointerId,
@@ -565,6 +570,15 @@ export function BoardPanel({
           </select>
           <BoardShapePicker tool={tool} onChange={setTool} disabled={selecting || locked} />
           <BoardColorPicker color={color} onChange={setColor} disabled={selecting || locked} />
+          <button
+            aria-label="Diagram templates"
+            title="Diagram templates"
+            disabled={locked || selecting}
+            onClick={() => setTemplateOpen(true)}
+          >
+            <Workflow size={17} />
+            <span>Diagrams</span>
+          </button>
         </div>
         <div className="board-history" role="group" aria-label="Edit history">
           {state.boardErasure?.actor === me.id && (
@@ -585,7 +599,14 @@ export function BoardPanel({
               mine &&
               void act(async () => {
                 if (await send({ type: 'board-undo', id: mine.id }))
-                  setRedo((items) => [...items.slice(-19), mine]);
+                  setRedo((items) => [
+                    ...items.slice(-19),
+                    mine.groupId
+                      ? state.strokes.filter(
+                          (s) => s.groupId === mine.groupId && s.author === me.id,
+                        )
+                      : [mine],
+                  ]);
               })
             }
           >
@@ -597,20 +618,37 @@ export function BoardPanel({
             disabled={!redo.length || locked}
             onClick={() =>
               void act(async () => {
-                const mark = redo.at(-1)!;
+                const marks = redo.at(-1)!,
+                  mark = marks[0];
                 if (
-                  await send({
-                    type: 'stroke',
-                    id: mark.id,
-                    color: mark.color,
-                    world: mark.world,
-                    wide: mark.wide,
-                    width: mark.width,
-                    text: mark.text,
-                    fontSize: mark.fontSize,
-                    points: mark.points as Point[],
-                    epoch,
-                  })
+                  await send(
+                    marks.length > 1
+                      ? {
+                          type: 'board-insert',
+                          groupId: mark.groupId!,
+                          epoch,
+                          marks: marks.map((s) => ({
+                            id: s.id,
+                            color: s.color,
+                            width: s.width ?? 4,
+                            points: s.points as Point[],
+                            text: s.text,
+                            fontSize: s.fontSize,
+                          })),
+                        }
+                      : {
+                          type: 'stroke',
+                          id: mark.id,
+                          color: mark.color,
+                          world: mark.world,
+                          wide: mark.wide,
+                          width: mark.width,
+                          text: mark.text,
+                          fontSize: mark.fontSize,
+                          points: mark.points as Point[],
+                          epoch,
+                        },
+                  )
                 )
                   setRedo((items) => items.slice(0, -1));
               })
@@ -728,6 +766,56 @@ export function BoardPanel({
             </button>
           </div>
         </form>
+      </Dialog>
+      <Dialog
+        open={templateOpen}
+        onClose={() => setTemplateOpen(false)}
+        title="Insert a diagram"
+        dismissible={!busy}
+      >
+        <fieldset className="board-template-options">
+          <legend>Start with a layout</legend>
+          {diagramTemplates.map((item) => (
+            <label key={item.id}>
+              <input
+                type="radio"
+                name="diagram-template"
+                checked={template === item.id}
+                onChange={() => setTemplate(item.id)}
+              />
+              <span>
+                <strong>{item.name}</strong>
+                <small>{item.description}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <div className="board-dialog-actions">
+          <button onClick={() => setTemplateOpen(false)}>Cancel</button>
+          <button
+            className="board-primary"
+            disabled={busy}
+            onClick={() =>
+              void act(async () => {
+                const diagram = createDiagram(
+                  template,
+                  [view.x + view.width / 2, view.y + view.height / 2],
+                  color,
+                );
+                if (await send({ type: 'board-insert', epoch, ...diagram })) {
+                  setTemplateOpen(false);
+                  setRedo([]);
+                  viewport.fit([
+                    ...state.strokes,
+                    ...diagram.marks.map((mark) => ({ ...mark, world: true, author: me.id })),
+                  ]);
+                }
+              })
+            }
+          >
+            Insert diagram
+          </button>
+        </div>
       </Dialog>
       <Dialog open={exportOpen} onClose={() => setExportOpen(false)} title="Export whiteboard">
         <fieldset className="board-export-options">

@@ -39,6 +39,7 @@ export const handlers: Record<Action['type'], Handler> = {
   'board-undo': stroke,
   'board-erase': stroke,
   'board-restore': stroke,
+  'board-insert': stroke,
   'clear-board': clearBoard,
   timer,
   'timer-control': timer,

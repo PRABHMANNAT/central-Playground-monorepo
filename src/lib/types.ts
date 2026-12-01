@@ -36,6 +36,7 @@ export type Poll = {
   closed: boolean;
 };
 export type Stroke = {
+  groupId?: string;
   text?: string;
   fontSize?: number;
   id: string;

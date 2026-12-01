@@ -133,6 +133,24 @@ export const actionInput = z.discriminatedUnion('type', [
   z.object({ type: z.literal('board-share'), active: z.boolean() }),
   z.object({ type: z.literal('board-undo'), id: z.uuid() }),
   z.object({
+    type: z.literal('board-insert'),
+    epoch: z.number().int().nonnegative(),
+    groupId: z.uuid(),
+    marks: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+          width: z.number().int().min(1).max(12),
+          points: z.array(boardPoint).min(2).max(500),
+          text: z.string().trim().min(1).max(80).optional(),
+          fontSize: z.number().int().min(12).max(64).optional(),
+        }),
+      )
+      .min(1)
+      .max(20),
+  }),
+  z.object({
     type: z.literal('board-erase'),
     ids: z.array(z.uuid()).min(1).max(50),
     epoch: z.number().int().nonnegative(),

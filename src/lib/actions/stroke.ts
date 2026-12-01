@@ -2,6 +2,29 @@ import type { Handler } from './context';
 import { invariant } from '../errors';
 export const stroke: Handler = async ({ room, person }, a) => {
   const state = room.state;
+  if (a.type === 'board-insert') {
+    invariant(a.epoch === (state.boardEpoch ?? 0), 409, 'The whiteboard changed. Try again.');
+    const ids = new Set(a.marks.map((mark) => mark.id));
+    invariant(ids.size === a.marks.length, 400, 'Diagram marks need unique identifiers.');
+    const existing = state.strokes.filter((mark) => ids.has(mark.id));
+    if (existing.length === a.marks.length) return;
+    invariant(existing.length === 0, 409, 'Part of this diagram already exists.');
+    invariant(
+      state.strokes.length + a.marks.length <= 500,
+      409,
+      'Not enough room for this diagram.',
+    );
+    state.strokes.push(
+      ...a.marks.map((mark) => ({
+        ...mark,
+        world: true,
+        groupId: a.groupId,
+        author: person.id,
+        name: person.name,
+      })),
+    );
+    return;
+  }
   if (a.type === 'board-erase' || a.type === 'board-restore') {
     invariant(a.epoch === (state.boardEpoch ?? 0), 409, 'The whiteboard changed. Try again.');
     if (a.type === 'board-erase') {
@@ -48,7 +71,12 @@ export const stroke: Handler = async ({ room, person }, a) => {
     const index = state.strokes.findIndex((s) => s.id === a.id);
     if (index === -1) return;
     invariant(state.strokes[index].author === person.id, 403, 'You can undo your own marks.');
-    state.strokes.splice(index, 1);
+    const mark = state.strokes[index];
+    if (mark.groupId)
+      state.strokes = state.strokes.filter(
+        (other) => other.groupId !== mark.groupId || other.author !== person.id,
+      );
+    else state.strokes.splice(index, 1);
     return;
   }
   if (a.type === 'board-preview') {

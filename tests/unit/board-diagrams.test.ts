@@ -1,0 +1,45 @@
+import { test, expect } from 'vitest';
+import { createDiagram, diagramTemplates } from '../../src/lib/board-templates';
+import { stroke } from '../../src/lib/actions/stroke';
+import { context } from './fixtures';
+import { actionInput } from '../../src/lib/schemas';
+test('templates insert atomically, preserve authenticated authorship and undo as one group', async () => {
+  for (const template of diagramTemplates) {
+    const c = context(),
+      diagram = createDiagram(template.id, [800, 450], '#2563EB'),
+      action = actionInput.parse({ type: 'board-insert', epoch: 0, ...diagram });
+    await stroke(c, action);
+    await stroke(c, action);
+    expect(c.room.state.strokes).toHaveLength(diagram.marks.length);
+    expect(
+      c.room.state.strokes.every((s) => s.author === 'guest' && s.groupId === diagram.groupId),
+    ).toBe(true);
+    await stroke(c, { type: 'board-undo', id: diagram.marks[0].id });
+    expect(c.room.state.strokes).toHaveLength(0);
+  }
+});
+test('diagram batches reject duplicate identifiers, stale canvases and overflow before changing state', async () => {
+  const c = context(),
+    diagram = createDiagram('flow', [0, 0], '#171717');
+  await expect(stroke(c, { type: 'board-insert', epoch: 1, ...diagram })).rejects.toThrow();
+  await expect(
+    stroke(c, {
+      type: 'board-insert',
+      epoch: 0,
+      ...diagram,
+      marks: [diagram.marks[0], diagram.marks[0]],
+    }),
+  ).rejects.toThrow();
+  expect(c.room.state.strokes).toHaveLength(0);
+  c.room.state.strokes = Array.from({ length: 499 }, () => ({
+    id: crypto.randomUUID(),
+    author: 'other',
+    color: '#171717',
+    points: [
+      [0, 0],
+      [1, 1],
+    ],
+  }));
+  await expect(stroke(c, { type: 'board-insert', epoch: 0, ...diagram })).rejects.toThrow();
+  expect(c.room.state.strokes).toHaveLength(499);
+});
