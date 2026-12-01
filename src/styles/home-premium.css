@@ -261,17 +261,43 @@
   background: #8e8e8e;
 }
 .home-page .history-action {
-  min-width: 44px;
-  padding: 6px 0 6px 8px;
+  justify-content: center;
+  min-width: 108px;
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid #ededed;
+  border-radius: 99px;
+  background: #ededed;
+  color: #202020;
   font-size: 11px;
-  gap: 9px;
+  font-weight: 600;
+  gap: 8px;
+  transition:
+    background 180ms,
+    border-color 180ms,
+    transform 180ms;
+}
+.home-page .history-row[data-kind='ended'] .history-action {
+  border-color: #ffffff20;
+  background: #232323;
+  color: #ddd;
 }
 .home-page .history-action svg {
   transition: transform 180ms;
 }
 .home-page .history-action:hover {
   text-decoration: none;
+  background: #fff;
+  color: #111;
+  transform: translateY(-1px);
+}
+.home-page .history-row[data-kind='ended'] .history-action:hover {
+  background: #333;
+  border-color: #ffffff45;
   color: #fff;
+}
+.home-page .history-action:active {
+  transform: scale(0.97);
 }
 .home-page .history-action:hover svg {
   transform: translateX(3px);
@@ -281,7 +307,17 @@
   height: 44px;
 }
 .home-page .history-actions {
-  gap: 3px;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.home-page .history-actions .icon-button {
+  border: 1px solid #ffffff18;
+  border-radius: 50%;
+  color: #bbb;
+}
+.home-page .history-actions .icon-button:hover {
+  background: #2b2b2b;
+  color: #fff;
 }
 .home-page .history-empty {
   min-height: 290px;
@@ -551,6 +587,22 @@
   }
   .account-dialog .dialog-card {
     padding: 26px 22px;
+  }
+}
+@media (max-width: 560px) {
+  .home-page .history-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 10px 12px;
+    padding-block: 16px;
+  }
+  .home-page .history-info {
+    min-width: 0;
+  }
+  .home-page .history-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+    flex-wrap: wrap;
   }
 }
 @media (prefers-reduced-motion: reduce) {

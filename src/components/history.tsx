@@ -1,7 +1,15 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CalendarClock, Clock, NotebookText, Link2, Video } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CalendarClock,
+  Clock,
+  NotebookText,
+  Link2,
+  Video,
+} from 'lucide-react';
 import { request } from '@/lib/client';
 import { meetingPath, meetingInviteUrl } from '@/lib/meeting-links';
 import { useToast } from './providers';
@@ -68,8 +76,12 @@ function MeetingRows({ items }: { items: Recent[] }) {
               aria-label={`${item.ended ? 'View recap for' : 'Join'} ${item.title}`}
               href={meetingPath(item.id, item.ended)}
             >
-              {item.ended ? 'View recap' : 'Join'}
-              <ArrowRight size={15} />
+              <span>{item.ended ? 'View recap' : 'Join'}</span>
+              {item.ended ? (
+                <ArrowUpRight size={15} aria-hidden="true" />
+              ) : (
+                <ArrowRight size={15} aria-hidden="true" />
+              )}
             </Link>
           </div>
         </article>
