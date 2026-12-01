@@ -1,146 +1,447 @@
 # Playground Meet
 
-Start a video call from your browser, invite people with a link, and keep the discussion and feedback in one place. Playground Meet pairs LiveKit calls with a shared browser, notes, a whiteboard, and an exportable meeting recap.
+A browser meeting room for up to 25 people. Start a call with a link, sketch on the same whiteboard, vote on a question, and leave with a downloadable record of what the group agreed. Guests can join with just a display name.
 
-[**Open Playground Meet**](https://playground-meet.vercel.app/) · [Run locally](#run-locally) · [Deploy on Vercel](docs/VERCEL.md) · [MIT license](LICENSE)
+[**Open Playground Meet**](https://playground-meet.vercel.app/) · [**Host your first meeting**](#host-your-first-meeting) · [**Run locally**](#run-locally) · [**Deploy**](#deploy-and-verify)
 
-![Playground Meet homepage with controls to start or join a meeting and a recent meetings panel](docs/assets/home.jpg)
+![Two participants in the Wayfinding workshop with the meeting tools expanded on the right and the call controls below](docs/assets/guide/gallery.webp)
 
-## What you can do
+## Find a feature
 
-| Feature                  | What it does                                                                                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Start or join a call** | Create a meeting as a guest, share its invite link, and check your camera and microphone before joining. Sign in to keep meeting history across devices.          |
-| **Run the meeting**      | Admit guests from the waiting room, lock the room, moderate participants, or end the call for everyone. Share your screen and pin a participant in your own view. |
-| **Browse together**      | Search privately, then show the results to everyone inside Meet. Present a browser window live or share an annotated link.                                        |
-| **Work together**        | Use chat, reactions, raised hands, shared notes, a whiteboard, polls, action items with owners and due dates, a decision log, and a product review brief.         |
-| **Follow up**            | Review notes and timestamped feedback, rate the meeting, and download a Markdown summary.                                                                         |
+| Before the call                                                  | In the room                                                                                                                           | After the call                                      |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| [Start, join or schedule](#host-your-first-meeting)              | [Call controls and mobile layout](#find-your-way-around-the-room)                                                                     | [Leave or end a meeting](#leave-and-open-the-recap) |
+| [Accounts and meeting history](#find-a-meeting-again)            | [People and host controls](#admit-and-manage-people) · [Reactions](#react-or-request-to-speak)                                        | [Recap and downloads](#read-and-export-the-results) |
+| [Camera, microphone and avatars](#check-your-devices-and-avatar) | [Chat and files](#send-a-message-file-or-location) · [Notes and bookmarks](#write-notes-and-bookmark-a-moment) · [Polls](#run-a-poll) | [What gets saved](#where-your-meeting-data-goes)    |
+| [Local setup](#run-locally)                                      | [Whiteboard](#draw-and-diagram-together) · [Shared browser](#browse-and-present-together)                                             | [Troubleshooting](#troubleshooting)                 |
+| [Deployment and tests](#deploy-and-verify)                       | [Captions and translation](#read-live-captions) · [Local recording](#record-a-meeting-locally)                                        | [Project guides](#project-guides)                   |
+
+The screenshots follow a fictional **Wayfinding workshop**. Mira hosts and Alex joins as a guest. Open any screenshot on GitHub to see the controls at full size.
+
+## Host your first meeting
+
+1. Choose **New meeting**, enter your name and a meeting name, then select **Start meeting**.
+2. On the preview screen, check your devices and select **Join meeting**. You can join with both the microphone and camera off.
+3. Select **Invite people** in the room header to copy the link. A guest can open it directly or use **Join with link** on the home page and paste the invite or meeting code.
+4. The waiting room is on by default. When the guest selects **Ask to join**, open the participant count in the room header and choose **Admit** beside their name.
+
+![Home page with New meeting, Schedule and Join with link beside upcoming and recent meetings](docs/assets/guide/home.webp)
 
 ### Schedule a meeting
 
-On the homepage, choose **Schedule**, enter your name and meeting name, then pick a future date and time in your device's time zone. **Schedule meeting** saves the meeting and gives you an invite link to share. Upcoming meetings appear on the homepage in date order, with a copy-link control. Invite previews show the scheduled time in each guest's time zone. You can join early to check devices; the waiting room remains on by default.
+Choose **Schedule**, enter the meeting name, and pick a future date and time. The form shows the host’s time zone. Guests see the scheduled time in their own time zone. Select **Schedule meeting**, then **Copy invite link** to send it to your guests. They can open the link early to check their devices.
 
-### Meeting tools
+| Set the date and time                                                                                    | Copy the invitation                                                                                          |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| ![Schedule form with the meeting name, date, time and host’s time zone](docs/assets/guide/schedule.webp) | ![Meeting scheduled confirmation with the start time and Copy invite link](docs/assets/guide/scheduled.webp) |
 
-Hover over **More tools** or tap it to open the menu. **Countdown** lets the host start, pause and resume a room-wide timer. **Bookmarks** saves labeled timestamps in the recap and downloadable summary. Action items, Decision log and Product review are under **More options**.
+<details>
+<summary>See the calendar and the guest’s join form</summary>
 
-### Notes and polls
+| Pick a day                                                                                                        | Join an existing room                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| ![Date picker with month navigation, calendar days, Today and Tomorrow](docs/assets/guide/schedule-calendar.webp) | ![Join with link form accepting a meeting link or code and a display name](docs/assets/guide/join-link.webp) |
 
-Open **More tools → Notes** to write privately in the current tab. **Share with everyone** puts a live copy on the meeting stage. One person presents a note at a time. The presenter can switch on **Allow others to edit**. **Only me** withdraws the presenter’s note and keeps a private copy. A host can also stop a presentation. Notes still shared when the meeting ends appear in the recap. Older saved meeting notes remain available separately.
+</details>
 
-In **Polls**, the host can open a question with two to six answers. Participants can change their votes until the host closes the poll. The speaker button controls that participant’s sounds for opening, vote confirmation and closing.
+### Find a meeting again
 
-### Search and browse together
+Choose **View all** beside meeting history to open **Your meetings**. Search by title and filter by **Upcoming**, **Available** or **Ended**. Upcoming rows let you copy an invite. Available rooms let you join again. Ended rooms link to their recap. On a phone, tap the history heading on the home page to expand recent rooms.
 
-Open **Shared browser → Browse** to enter a website or search topic. **Open in new tab** opens a website directly on your device. **Preview** opens a public HTTPS link inside Meet when the site allows embedding. **Search** shows private Mwmbl results. Open any result in a new tab, or choose **Share to all** to share the list with the room. Clearing the address shows your four most recent entries for this call.
+![Your meetings with status filters, search, a scheduled meeting, an available workshop and an ended room](docs/assets/guide/history.webp)
 
-Use **Meeting tabs** for personal tab history, Wikipedia searches, and shared page annotations. **Share page** makes a link available to everyone. The host or presenter can stop sharing it.
+**Guest or account?** A guest’s history belongs to their browser session, which lasts seven days. To keep access across devices, choose **Sign in → Create an account** from that same session before it expires. Registration carries its meetings into the account. Return with your username and password. Operators can also connect a parent Playground app through signed single sign-on. [Playground SSO setup](docs/INTEGRATION.md)
 
-Select **Present a tab or window → Choose tab or window** to show your live view as you browse. **Stop presenting** ends the stream. The presentation dialog’s **Browser options** can open the current address in a separate window or in Helium on Windows.
+<details>
+<summary>See sign-in, registration and phone history</summary>
+
+| Sign in                                                                                             | Create an account                                                                                   |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| ![Sign-in dialog with username, password and account creation link](docs/assets/guide/account.webp) | ![Registration form with username and password visibility control](docs/assets/guide/register.webp) |
+
+After you sign in, select your name in the header to open **Your account** or sign out.
+
+![Signed-in account dialog with the option to sign out](docs/assets/guide/profile.webp)
+
+![Expanded meeting history on a narrow phone screen](docs/assets/guide/phone-home.webp)
+
+</details>
+
+### Check your devices and avatar
+
+Use the controls beneath **Camera preview** to test the microphone and camera. **Device settings** lets you choose the input when multiple devices are available. Open **Choose an avatar** to browse portrait collections or use your initials. Your portrait appears in camera-off tiles, the People panel and the recap roster.
+
+![Prejoin screen showing Mira’s camera-off avatar, microphone and camera controls, and Join meeting](docs/assets/guide/preview.webp)
+
+In a call, open **Device settings → Background**. Turn on your camera and choose **Blur**, **Linen**, **Loft** or **Atrium**. Check the preview and select **Original** to restore the camera image. Background processing runs on your device and requires WebGL 2 and a compatible browser video pipeline. The same dialog has the **Speaking request chime** switch.
+
+| Pick a portrait before joining                                                                   | Change devices or the camera background during a call                                                                                 |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| ![3D Studio avatar collection with the selected portrait marked](docs/assets/guide/avatars.webp) | ![Device settings with microphone and camera selectors, five background choices and the chime switch](docs/assets/guide/devices.webp) |
+
+## Find your way around the room
+
+| Where to look                  | What you can do                                                                                                                                                                                                       |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Header**                     | Open the participant count to see People, copy the invite, or open the recording indicator to see who is recording.                                                                                                   |
+| **Bottom toolbar**             | Toggle mic or camera, share your screen, react, request to speak, record, change devices or leave. The red phone opens the leave confirmation.                                                                        |
+| **Right-hand tools**           | Expand the arrow to reveal labels for **Chat**, **Whiteboard**, **Notes**, **Polls**, **Transcript** and **Shared browser**. Select a tool to open it.                                                                |
+| **Participant or screen tile** | Reveal the tile controls to pin it in your view, open fullscreen or use picture-in-picture for a live video track in a supported browser. The fullscreen picker switches between people and screen shares.            |
+| **Phone toolbar**              | **Chat** has its own button. **More meeting controls** opens two rows, one for meeting panels and one for sharing, reactions, speaking requests, recording and devices. Capture options depend on the mobile browser. |
+
+| Switch the focused tile                                                                                        | Find the tools on a phone                                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Fullscreen participant tile with a menu for choosing another participant](docs/assets/guide/fullscreen.webp) | ![Phone meeting tools in two rows with Board, Notes, Polls, Transcript, Browser, Share, React, Speak, Record and Devices](docs/assets/guide/mobile-tools.webp) |
+
+### Admit and manage people
+
+**People** separates waiting guests from admitted participants. As host, use the check mark to admit a guest and the cross to decline. For an admitted participant, **Mute** silences their microphone and **Remove** opens a confirmation. A muted participant can turn their microphone on again.
+
+Expand **Host controls** to toggle the waiting room for new requests or **Lock meeting** to stop new people joining. Previously admitted participants can reconnect. A guest awaiting admission can return to preview. After admission, the joining screen connects them to the call.
+
+| Guest waiting for admission                                                                  | Host admitting the guest                                                                                                        |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| ![Guest waiting for the host with Back to preview available](docs/assets/guide/waiting.webp) | ![People panel showing Alex waiting, admit and decline controls, and the waiting room switch](docs/assets/guide/admission.webp) |
+
+<details>
+<summary>See the admitted roster and the connection screen</summary>
+
+![People panel after admission with host and guest portraits, moderation buttons and host controls](docs/assets/guide/people.webp)
+
+![Joining the meeting status screen with the workshop title and Back to preview](docs/assets/guide/connecting.webp)
+
+</details>
+
+### React or request to speak
+
+**React** opens your pinned reactions and a confetti button. A reaction appears briefly over the call. **Explore stickers** opens the searchable library. Switch collections to browse 3D portraits, city postcards or illustrated reactions. The portrait collection has **Tech figures** and **World leaders** filters. Use **Edit pins** to keep up to six favorites in this browser. [Artwork credits](public/reactions/credits.html)
+
+**Request to speak** puts a request on your tile and beside your name in People. Select **Cancel request** when you’re finished. Participants can control the chime in their own device settings.
+
+| Send a quick reaction                                                                                      | Browse or pin stickers                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| ![Quick reactions with confetti, pinned stickers and the library button](docs/assets/guide/reactions.webp) | ![Sticker library with a collection selector, portrait filters, search and Edit pins](docs/assets/guide/stickers.webp) |
+
+<details>
+<summary>See how a speaking request appears to others</summary>
+
+![Alex’s camera-off tile with a Wants to speak indicator](docs/assets/guide/speak.webp)
+
+</details>
+
+## Send a message, file or location
+
+Open **Chat** and check **Send to** before sending. **Everyone** posts to the room. Choosing an admitted person opens a direct conversation. Within the app, only the sender and recipient can access that thread and its attachments.
+
+| Room conversation                                                                                       | Direct conversation                                                                                   |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| ![Everyone chat with two speakers, a location card and the composer tools](docs/assets/guide/chat.webp) | ![Direct chat with Alex selected and a message addressed to Mira](docs/assets/guide/direct-chat.webp) |
+
+| Composer action | How it works                                                                                                                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Message**     | Type and use the send arrow. Use the copy control on a text message to copy it.                                                                                                                                                      |
+| **Stickers**    | Search or browse the library. Pick a sticker to send it to the current conversation.                                                                                                                                                 |
+| **Location**    | Type a place or address, or choose **Use my current location** and grant browser permission. Review it and choose **Send location**.                                                                                                 |
+| **Files**       | Choose one or more files, or drop them on the panel. They upload to the selected conversation, up to 200 MB each. Recipients can download them. Supported images and videos have inline previews.                                    |
+| **Paste**       | Paste text or an image into the composer with the keyboard, or use **Paste** where clipboard access is supported. Pasted images appear in a draft so you can remove one before sending. Open a received image to enlarge or copy it. |
+
+<details>
+<summary>See location sharing and the image viewer</summary>
+
+| Choose a place                                                                                                                    | Inspect a shared image                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| ![Location dialog with a place field, current location option and separate Send location button](docs/assets/guide/location.webp) | ![A chat attachment opened at full size with the Copy image control](docs/assets/guide/image-viewer.webp) |
+
+</details>
+
+## Write notes and bookmark a moment
+
+1. Open **Notes**. Under **Only me**, write a draft private to this tab.
+2. Choose **Share to all** to show your note to participants. One person shares a live note at a time. Enable **Allow others to edit** if you want to write together.
+3. **Stop sharing** withdraws the note. The author keeps their private text. A host can also stop a shared note. Leave it shared at meeting end if you want it included in the recap. Older meetings may also show **Saved meeting notes**.
+4. For a timestamp, choose **Bookmarks** in the Notes header. Enter an optional label and select **Bookmark this moment**. Everyone can see it. Its author or the host can remove it. Bookmarks appear in the recap and Markdown export.
+
+| A shared working note                                                                                 | A bookmarked decision                                                                                                          |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| ![Mira’s shared route-planning note with collaborative editing enabled](docs/assets/guide/notes.webp) | ![Bookmarks panel with the timestamped East entrance selected bookmark and summary download](docs/assets/guide/bookmarks.webp) |
+
+## Run a poll
+
+The host opens **Polls → Create a poll**, enters a question with **two to six choices**, then selects **Open poll**. The Polls panel opens for other participants already in the call. Each participant gets one vote and can change it while the poll is open.
+
+The check mark identifies your answer. Each answer row fills to its percentage of the votes. **Close poll** freezes the result. The Markdown summary includes the counts for each choice.
+
+| Compose a question                                                                                           | Read the live result                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| ![Host drafting a poll with two route choices and an Add choice control](docs/assets/guide/create-poll.webp) | ![Open poll with two votes split equally between the routes and the host’s selected answer checked](docs/assets/guide/poll.webp) |
+
+<details>
+<summary>See a closed poll</summary>
+
+![Closed ballot showing the final vote percentages and Final results](docs/assets/guide/closed-poll.webp)
+
+</details>
+
+## Draw and diagram together
+
+Open **Whiteboard** to draw on the room’s shared canvas. **Share to all** puts the board on everyone’s stage alongside the participants. Other admitted people can draw on it. **Stop sharing** ends the presentation and keeps the drawing. The fullscreen control gives the canvas more room.
+
+![Shared whiteboard with a three-step flow, participant tiles, drawing tools and PDF export](docs/assets/guide/whiteboard.webp)
+
+| Tool                           | How to use it                                                                                                                                                                                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pen, line, shapes and text** | Draw freehand, drag out a shape or connector, or click to place a multiline label. Choose an ink color and stroke weight. Hold **Shift** for circles, squares and aligned lines.                                                                |
+| **Diagrams**                   | Search 18 templates across Workflows, Planning and Systems. Pick a thumbnail and select **Insert diagram**. Examples include a decision tree, swimlane, user journey, Kanban board, architecture diagram, risk matrix and entity relationships. |
+| **Select and move**            | Drag a mark or an entire inserted diagram. Use pan, zoom and **Fit drawing** to find your way around the canvas.                                                                                                                                |
+| **Snap to grid**               | Turn this on in **Drawing options** to align new drawings and text to the nearest grid dots. It helps line up boxes and connectors.                                                                                                             |
+| **Eraser, undo and redo**      | Erase whole marks by dragging over them. Undo or redo your own marks. A diagram insertion counts as one operation. The person who made the latest erasure can use **Undo last erasure**. The host can clear the board after confirmation.       |
+| **Export PDF**                 | Choose all marks, the current view or a custom area. Check the preview, then download a landscape PDF. The recap also offers the saved whiteboard when it contains marks.                                                                       |
+
+| Choose a diagram                                                                                              | Choose what to export                                                                                           |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| ![Searchable template library showing diagram previews and category filters](docs/assets/guide/diagrams.webp) | ![PDF export preview with all marks, current view and custom area options](docs/assets/guide/board-export.webp) |
+
+<details>
+<summary>See the shape library, ink palette and drawing options</summary>
+
+| Shapes and connectors                                                                                 | Ink colors                                                                   | Stroke and grid                                                                                                   |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| ![Shape and connector tools including outlines and directional arrows](docs/assets/guide/shapes.webp) | ![Ink picker showing the twelve standard colors](docs/assets/guide/ink.webp) | ![Drawing options with stroke weights and an explanation of Snap to grid](docs/assets/guide/drawing-options.webp) |
+
+</details>
+
+## Browse and present together
+
+| If you want to…                     | Use                                                                                                                                                                                                                                                                                                        |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Find a source before sharing it** | In **Browse**, enter a topic and select **Search**. The Mwmbl results start private. Use **Share to all** to let the room see the list. An address offers **Open in new tab** and, for eligible public HTTPS pages, **Preview**. Clear the input to revisit recent entries for the call.                   |
+| **Give everyone a page to inspect** | In **Meeting tabs**, keep up to five personal tabs with their own history. Enter an address or search Wikipedia. Use **Share page**, then **Annotate** to draw over an embedded preview. Turn annotation off to interact with the page again. The host or sharer can clear marks or stop sharing the page. |
+| **Show exactly what you’re doing**  | Select **Present a tab or window → Choose tab or window**, or **Share screen** on the toolbar. Choose the surface in your browser’s picker. Everyone can watch as you scroll or navigate. Use this for sites that block embedded previews. Select **Stop presenting** or **Stop sharing** to finish.       |
+
+| Browse privately                                                                                      | Annotate a shared page                                                                                             |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| ![Website address in Browse with Open in new tab and Preview actions](docs/assets/guide/browser.webp) | ![Meeting tabs showing the workshop’s sample route guide with a drawn annotation](docs/assets/guide/annotate.webp) |
+
+<details>
+<summary>See personal tabs, presentation choices and the audience’s view</summary>
+
+| Personal tabs                                                                                  | Presentation controls                                                                                     |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| ![Personal meeting tab with an address or Wikipedia search field](docs/assets/guide/tabs.webp) | ![Presentation dialog with the browser capture button and window options](docs/assets/guide/present.webp) |
+
+![Guest’s gallery showing the presenter’s shared route slide and two participants](docs/assets/guide/screen-share.webp)
+
+</details>
 
 ### Helium browser
 
-**Open in Helium** launches a separate Windows browser window with Helium’s built-in ad blocking. On the presenter’s Windows PC, run `npm run setup:helium` once from this checkout with Node installed. Setup downloads the official x64 or ARM64 portable release, verifies its SHA-256 digest, and registers the `meet-helium` URL handler for that Windows user. Run it again to install the latest release. When presenting from a different browser, select the Helium **window** in the capture picker.
+For an ad-blocking presentation window on Windows, run `npm run setup:helium` once from this checkout. The script downloads the official x64 or ARM64 portable release, verifies its SHA-256 digest and registers the `meet-helium` URL handler for your Windows user. In **Browser options**, use **Open in Helium**, then choose the Helium **window** in the capture picker. On macOS or Linux, open Meet in Helium and use **Open separate window**. Viewers can watch from their usual browser. [Official Helium downloads](https://github.com/imputnet/helium)
 
-On macOS or Linux, open the meeting in Helium and use **Open separate window**. Other participants can watch in their own browsers. [Helium project and official downloads](https://github.com/imputnet/helium)
+## Read live captions
 
-### Choose a camera background
+Open **Transcript → Include my microphone** to share captions from your microphone. Each speaker opts in separately. Muting pauses that speaker’s capture. Finalized English captions appear with the speaker’s name and a timestamp. **Following live** scrolls to the latest phrase. **Stop my transcript** finishes your contribution.
 
-During a call, open **Device settings → Background** and turn on your camera. Choose Blur, Linen, Loft or Atrium to change the background everyone sees. The live preview shows your selection. Close settings to keep it or choose Original to remove the effect.
+Under **Caption settings**, choose a recognition mode before starting. **Automatic** uses NVIDIA Parakeet with speech detection and falls back to Whisper if needed. **Whisper** is a compatibility option. **Lite** uses a smaller Vosk model and shows word previews. Speech recognition runs on the speaker’s device.
 
-The browser downloads the model from Playground Meet and processes camera frames on your device. This requires WebGL 2 and a compatible browser video pipeline. No API key or paid processing service is required.
+**Caption language** sets your personal translation. Choose Spanish, French, German, Hindi, Portuguese or Simplified Chinese. The panel pairs each translation with the original English. Close the panel to see new translated captions over the call. Select **English (original)** to turn translation off. Transcript downloads preserve the original English.
 
-### Record a meeting locally
+| Speaker-by-speaker transcript                                                                                                               | Viewer’s language menu                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| ![Live transcript with the opt-in microphone button and timestamped English captions from Mira and Alex](docs/assets/guide/transcript.webp) | ![Caption language menu with original English and six translation languages](docs/assets/guide/caption-settings.webp) |
 
-Select **Record** in the call toolbar. Confirm, then choose the meeting tab in the browser picker. The recording follows what is visible in that tab, including cameras, screen shares, the whiteboard and open panels. Enable tab audio in the picker to include playback from chat videos and embedded pages. Meeting voices are included with either audio choice.
+<details>
+<summary>Model downloads and recognition benchmark</summary>
 
-Recording prefers native MP4 (H.264/AAC); browsers without MP4 support show a clearly labelled WebM fallback. Standard capture targets 720p at 24 fps with a 1.5 Mbps video and 96 kbps audio budget (about 720 MB/hour; actual size varies). Encoding happens on the participant’s device, without server transcoding or video uploads.
+The first dev start or build prepares the model assets. Each browser downloads the models it uses. Parakeet is about 142 MiB, Whisper about 96 MiB, and a first translation needs a language pack of about 107–114 MiB plus the shared runtime. Allow the first download to finish. Recognition and translation require no paid inference service.
 
-On supported desktop browsers, select **Choose save location** first, then **Choose meeting tab**. Video chunks write directly to the selected device file with no IndexedDB duplicate. **Stop and save recording** finishes the file; keep the tab open until saving completes. File changes commit when the writable stream closes, so closing the browser or losing power before that can lose the recording.
+In a Chromium test using one clean English clip from each of 40 speakers, Parakeet with Silero speech detection produced 23 word edits across 829 words (2.77% word error rate). Whisper Base English measured 3.98% with the same phrase splitter. These figures describe clean read speech. Noise and overlapping voices can change meeting accuracy. [LibriSpeech validation clips](https://huggingface.co/datasets/openslr/librispeech_asr/tree/71cacbfb7e2354c4226d01e70d77d5fca3d04ba1/clean/validation)
 
-Without a selected file, stopping starts a download and keeps a recovery copy in this browser. Browser copies automatically stop near 512 MiB or the available quota with a 32 MiB reserve; choose a device file for longer recordings. The recap’s **Local recordings** section shows format and size, offers another download, and lets you delete browser copies to reclaim space. Downloads may remain on disk after deleting the browser copy. Participants, including anyone joining late, see who is recording. Leaving or disconnecting also stops capture. The server receives only the start/stop status, never video chunks.
+</details>
 
-### Live transcription and meeting notes
+## Record a meeting locally
 
-Open **Transcript** in the meeting and select **Include my microphone**. Each speaker opts in separately. Meet uses NVIDIA Parakeet TDT 110M, an English model also offered by [OpenWhispr](https://github.com/OpenWhispr/openwhispr), with Silero voice detection to filter out non-speech. Recognition runs in the participant’s browser and shares finalized text with the speaker’s name and timestamp. Muting pauses microphone capture. Meet switches to Whisper if Parakeet fails. You can also select **Whisper** or **Lite** before starting.
+1. Select **Record**. The dialog shows the format your browser supports and the estimated size.
+2. Keep **Download on stop**, or use **Choose file** on a supported desktop browser to write directly to a file on your device. Choose the file before starting a long session.
+3. Select **Choose meeting tab**, then select the tab containing this meeting in the browser picker. Enable tab audio to include media playing in that tab. The recording includes meeting voices and your unmuted microphone.
+4. Select **Stop and save recording** and keep the tab open while saving finishes. Everyone in the room, including late arrivals, can open the recording indicator to see who is recording.
 
-In Chromium, Parakeet with Silero had a **2.77% word error rate** (23 edits across 829 words), compared with 3.98% for Whisper Base English using the same phrase splitter. The test used the first clip from each of 40 speakers in the [LibriSpeech clean validation split](https://huggingface.co/datasets/openslr/librispeech_asr/tree/71cacbfb7e2354c4226d01e70d77d5fca3d04ba1/clean/validation). It measures clean read English, so results can differ with noise or overlapping speech.
+| Choose the destination                                                                                                            | See who is recording                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| ![Recording dialog with MP4, estimated size, Download on stop, Choose file and Choose meeting tab](docs/assets/guide/record.webp) | ![Recording details listing Mira as the participant saving a recording](docs/assets/guide/recorders.webp) |
 
-In **Transcript → Caption language for me**, each viewer can translate finalized English captions into Spanish, French, German, Hindi, Portuguese, or Simplified Chinese. The transcript panel shows the original alongside the translation. Close the panel to see new translated captions over the call. To turn translation off, select **English (original)**. The meeting transcript and exports keep the original English text.
+| Destination          | What happens when you stop                                                                                                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Download on stop** | The browser starts a download and keeps a recovery copy for this meeting on this device. In **Meeting recap → Local recordings**, download it again or delete the browser copy to reclaim space. Browser storage is limited to 512 MiB or the available quota, with a 32 MiB reserve. |
+| **Choose file**      | Chunks go directly to the chosen file. This mode has no browser-copy limit or duplicate in the recap. The file is committed when saving finishes. Closing the browser early can lose it.                                                                                              |
 
-The first dev start or build downloads and verifies the Parakeet assets (about 142 MiB), Whisper assets (about 97 MiB), and six OPUS-MT language packs (about 665 MiB combined). Meet serves these assets, and each browser downloads models as needed. The first translation in a language loads a pack of about 107–114 MiB plus the shared runtime. Transcription and translation require no API key, subscription, or per-minute fee.
+Meet prefers native MP4 and offers a labeled WebM fallback. Capture targets 720p at 24 fps, roughly 720 MB per hour. It records the visible meeting tab, including panels, shared content and cameras. Encoding happens locally. The meeting service receives recording status, while the video stays on the recording device.
 
-After the meeting, open **Meeting recap → Meeting transcript** and choose **Download TXT** or **Download PDF** for the full speaker transcript. While other participants finish transcribing their last phrase, the recap shows a short finalization status.
+![Local recordings in the recap with a saved MP4, its size, download and delete controls](docs/assets/guide/recording-recovery.webp)
 
-Leaving a meeting downloads a Markdown summary of the discussion so far. Ending it for everyone downloads the final notes for connected participants. Notes include spoken highlights, a timestamped transcript, shared notes, decisions and action items. The recap also has a manual download button.
+## Leave and open the recap
 
-Invites and recaps use the branded `/playground-meet/` route. Existing `/room/` links redirect to the same meeting.
+Select the **red phone** to review your choices. **Stay** returns to the call. **Leave meeting** takes just you to your recap. The host can choose **End meeting for everyone** to close the room and take other connected participants to theirs. A long-running room with only one person can also display an automatic end countdown. Another participant joining cancels that countdown.
 
-## A look inside
+| Confirm who is leaving                                                                                      | Open the recap                                                                                   |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| ![Host confirmation showing Stay, Leave meeting and End meeting for everyone](docs/assets/guide/leave.webp) | ![Preparing your recap transition with the workshop title](docs/assets/guide/recap-loading.webp) |
 
-These screenshots show the current local build with example meeting data.
+### Read and export the results
 
-| Device check                                                                                         | In-call tools                                                         |
-| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| ![Camera and microphone preview with device selectors and an invite button](docs/assets/prejoin.jpg) | ![Tools menu inside a LiveKit meeting](docs/assets/meeting-tools.jpg) |
+The overview shows the room’s status, admitted participants, duration, saved message count and bookmarks. Select **Meeting summary** to download Markdown. Select **Whiteboard** to download a PDF when there are saved marks. Revisit the recap from **Your meetings → Ended → View recap**.
 
-| Shared browser                                                                                        | Meeting recap                                                                                      |
-| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| ![Shared browser with two tabs and an annotation on the page preview](docs/assets/shared-browser.jpg) | ![Meeting recap with download controls, star rating, and optional feedback](docs/assets/recap.jpg) |
+![Ended workshop recap with the Markdown summary, whiteboard PDF and four meeting statistics](docs/assets/guide/recap.webp)
 
-In a meeting, open **React → Explore stickers** to search the library. **3D portraits** has 100 illustrated portraits, with **Tech figures** and **World leaders** filters. **Desk objects**, **Mood sculptures**, **Pocket wildlife**, **Party props**, **Tech hardware**, and **Developer tools** use original, locally rendered 3D artwork. **City postcards**, **People & reactions**, and **Meeting reactions** include photo and illustrated stickers. Use **Edit pins** to save up to six quick reactions. Each browser starts with Jensen Huang, Elon Musk, and a laughing terminal. [Artwork credits](public/reactions/credits.html)
+| Recap section                           | What you can take away                                                                                                                                                                                                                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Shared notes and bookmarks**          | Read the note left shared at the end and find labeled meeting timestamps. Both are included in the Markdown summary.                                                                                                                                                                        |
+| **Meeting transcript**                  | Expand **Read saved transcript**, or download the full speaker transcript as TXT or PDF. After a group meeting, export can briefly wait for the participants’ final phrases. The Markdown summary also includes spoken highlights and the timestamped transcript.                           |
+| **Participants and feedback**           | See who was admitted, choose a rating from one to five stars and optionally add written feedback. Select **Share feedback** to submit it.                                                                                                                                                   |
+| **Outcomes from saved meeting records** | When present, action items show owners, due dates and completion status. The decision log keeps reasons and authors. Feedback markers preserve timestamped bugs, ideas and moments. The Markdown export also includes saved poll totals, product review briefs and ratings where available. |
+| **Local recordings**                    | The recorder can recover or remove a browser copy on the device used to record. Other participants receive their own recap.                                                                                                                                                                 |
 
-In **Chat**, choose **Everyone** or an admitted participant under **Send to**. Send text, pick a sticker, or share a named place or a device location. **Files** accepts multiple documents, presentations, images and other files up to 200 MB each. You can also drop files on the chat panel. Direct messages and their attachments are accessible only to the sender and recipient within the meeting. File contents are stored in the meeting database and removed with the room.
+<details>
+<summary>See the transcript, feedback form, saved outcomes and phone recap</summary>
 
-Open **More tools → Whiteboard** to draw on the meeting’s fullscreen canvas. Choose **Share to all** to present it alongside participant video. Admitted participants can draw together, see who is drawing, undo their own marks, and export the saved artwork as a landscape PDF. The presenter or host can stop presenting, and the host can clear the canvas.
+![Shared notes and expanded saved speaker transcript with TXT and PDF controls](docs/assets/guide/recap-transcript.webp)
 
-The canvas includes a whole-mark **Eraser** and 12 standard ink colors. **Shapes** offers rectangles, rounded rectangles, ellipses, triangles, diamonds, hexagons, parallelograms, trapezoids, chevrons, document and database outlines, arrows, double arrows, elbow connectors and step connectors. Place multiline labels with **Text**, or search **Diagrams** for templates such as flowcharts, mind maps, conversion funnels and risk matrices. **Select and move** drags a mark or an entire inserted diagram. Use **Snap** for a 24-unit grid, and hold **Shift** while drawing for square shapes, circles or aligned lines.
+![Feedback form with four stars selected and an optional comment field](docs/assets/guide/feedback.webp)
 
-Undo and redo apply to your own marks; an inserted diagram counts as one operation. Anyone admitted can erase shared marks, up to 50 per gesture. The person who made the latest erasure can restore it with **Undo last erasure**, preserving the original authors. Clearing the board resets that recovery and redo history. PDFs include colored shapes and Unicode labels, with all-marks, current-view and custom-area export options. With the canvas focused, use **P** for pen, **H** for pan, **E** for eraser, **V** for select and move, **T** for text and **L** for line; arrow keys pan and plus/minus zoom.
+![Saved workshop outcomes with a bookmark, discussion highlights, an assigned follow-up, a decision and a feedback marker](docs/assets/guide/outcomes.webp)
+
+<img src="docs/assets/guide/phone-recap.webp" alt="Phone recap with the date beside the brand and four compact meeting statistics" width="320">
+
+</details>
+
+## Where your meeting data goes
+
+| Data                                                    | Where it goes                                                                                                                                                                  |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Camera, microphone and screen share                     | LiveKit carries the media over encrypted WebRTC. Participants control when to publish their tracks.                                                                            |
+| Private note and sticker pins                           | A private note belongs to the current meeting tab. Quick-reaction pins are saved in the browser.                                                                               |
+| Chat and attachments                                    | The meeting database stores messages and files. Room chat is visible to admitted participants. Direct threads and their attachments are restricted to the two people involved. |
+| Whiteboard, shared notes, polls, bookmarks and feedback | The meeting service saves shared room state. Admitted participants can access the recap and applicable exports.                                                                |
+| Speech and translations                                 | The speaker’s browser processes their microphone. The room stores finalized English text, names and timestamps. Each viewer’s browser translates for that viewer.              |
+| Recordings                                              | The selected local file or the recorder’s browser holds the video. The server handles the visible recording status.                                                            |
+
+Guest access follows the session cookie. Operators can schedule `npm run db:cleanup` to remove ended meetings older than 30 days. Downloads that people already saved remain on their devices. [Privacy information](https://playground-meet.vercel.app/privacy) · [Security and data handling](docs/SECURITY.md)
+
+<details>
+<summary>Read the in-app privacy explanation</summary>
+
+![Privacy page explaining what the meeting service stores and how camera access and recording work](docs/assets/guide/privacy.webp)
+
+</details>
+
+## Keyboard shortcuts
+
+| In the meeting                                       | With the whiteboard focused                                               |
+| ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| **M** microphone · **V** camera · **S** share screen | **P** pen · **H** pan · **E** eraser                                      |
+| **H** request to speak or cancel · **C** chat        | **V** select and move · **T** text · **L** line                           |
+| **?** show shortcuts · **Esc** close the side panel  | **Arrow keys** pan · **+ / −** zoom · **Shift** constrain a shape or line |
+
+<details>
+<summary>See the in-room shortcut reference</summary>
+
+![Keyboard shortcut dialog with microphone, camera, sharing, speaking, chat and close-panel keys](docs/assets/guide/shortcuts.webp)
+
+</details>
 
 ## Run locally
 
-Install Node.js 22 or later and a [local LiveKit server](https://docs.livekit.io/transport/self-hosting/local/).
+You need Git, Node.js **22 or newer** and the LiveKit server. Development uses embedded PostgreSQL through PGlite under `.data/meet`. Use one application process with that data directory. [Official LiveKit releases](https://github.com/livekit/livekit/releases)
+
+**1. Install the app and copy the development configuration.**
 
 ```sh
 git clone https://github.com/PRABHMANNAT/playground-meet.git
 cd playground-meet
 npm ci
 cp .env.example .env.local
+```
+
+In Windows PowerShell, use `Copy-Item .env.example .env.local` for the last line. Leave `DATABASE_URL` unset to use PGlite.
+
+**2. Start the media server in one terminal.**
+
+```sh
 livekit-server --dev --bind 127.0.0.1
 ```
 
-On Windows, use `Copy-Item .env.example .env.local` and run the LiveKit Windows executable. In a second terminal, start the app.
+On Windows, run the downloaded LiveKit executable with the same flags.
+
+**3. Start Meet in a second terminal, from the repository root.**
 
 ```sh
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000/). Local data persists in PGlite under `.data/meet`, so you can start without a hosted database. See the [local development guide](docs/LOCAL-DEVELOPMENT.md) for configuration and troubleshooting.
+The first start downloads and verifies camera and speech assets, including translation packs. Open **localhost:3000** with the same hostname as `APP_URL`. To try the waiting room, open the invite in a private window and join with a second name. [Open local Meet](http://localhost:3000/) · [Local development guide](docs/LOCAL-DEVELOPMENT.md)
 
 ## Deploy and verify
 
-- [Vercel](docs/VERCEL.md) connects the Next.js app to hosted PostgreSQL and LiveKit. You can use the assigned `vercel.app` domain.
-- [Docker](docs/DEPLOYMENT.md) runs the stack on your own host with HTTPS and TURN.
-- [Architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md), and [Playground SSO](docs/INTEGRATION.md) cover the app and its integrations.
-
-The app uses Next.js, TypeScript, and React. LiveKit carries media over WebRTC. PostgreSQL stores meeting state in production. Rooms support up to 25 identities.
+The Next.js and TypeScript app handles identity, room state and exports. LiveKit handles real-time media. Production uses PostgreSQL. For Vercel, connect hosted PostgreSQL and a reachable LiveKit service. For a self-hosted stack, the deployment guide covers Docker, HTTPS, WebSockets and TURN. [Deploy on Vercel](docs/VERCEL.md) · [Self-host with Docker](docs/DEPLOYMENT.md)
 
 ```sh
 npm run typecheck
 npm test
 npm run build
+npm audit
+```
 
-# With the app and LiveKit running locally
+With a disposable local app and LiveKit running, these checks create test rooms and exercise invite links, admissions, scheduling, collaboration and decoded media.
+
+```sh
 npm run test:links
 npm run test:integration
+npm run test:scheduling
+npm run test:edges
 npm run test:media
 ```
 
-See the [testing guide](docs/TESTING.md) for coverage and test requirements.
+The health endpoint reports whether calling is configured. The media test verifies that a second participant actually receives audio and video. [Health endpoint](https://playground-meet.vercel.app/api/health) · [Testing guide](docs/TESTING.md)
+
+<details>
+<summary>Meeting records and controls for integrations</summary>
+
+The room action API also supports a host-controlled countdown (start, pause, resume or reset), assigned action items with optional due dates, decisions with reasons, and a host’s product review URL and task. Participants can add timestamped bug, idea and moment markers. The current call toolbar exposes six collaboration tools. Integrations can write these additional records, and the recap and summary surface the saved outcomes when present. The [outcomes screenshot](docs/assets/guide/outcomes.webp) uses example records created this way. [Action schemas](src/lib/schemas.ts) · [Role checks and handlers](src/lib/actions/index.ts) · [Summary contents](src/lib/summary.ts)
+
+</details>
+
+### Troubleshooting
+
+| What you see                            | What to try                                                                                                                                                                                              |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Waiting for the host**                | Ask the host to open **People** and admit your name. An admitted guest can reconnect to a locked room.                                                                                                   |
+| **Unable to connect**                   | Use **Try again** or **Back to preview**. For a local install, check the LiveKit process, media URL and credentials.                                                                                     |
+| **No camera, microphone or audio**      | Check browser permissions, select the intended device and close apps holding the camera. Tap the enable-audio prompt if the browser shows it. A physical phone needs a trusted HTTPS origin for capture. |
+| **A website opens separately**          | Use **Open in new tab**. If everyone needs to follow your clicks, present that tab or window.                                                                                                            |
+| **A recap has no recording**            | Check the recording device and browser. If you chose a file, look in that folder. For a download, also check the browser’s downloads list.                                                               |
+| **A local page loads but writes fail**  | Match the address bar to `APP_URL` exactly. `localhost` and `127.0.0.1` are different origins.                                                                                                           |
+| **Meeting not found or page not found** | Recheck the invite or return to **Your meetings**. Open the history entry for an ended meeting to reach its recap.                                                                                       |
+
+<details>
+<summary>See the missing meeting and missing page screens</summary>
+
+| Missing meeting                                                                                            | Unknown page                                                                                               |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ![Meeting not found screen with links to Meet and meeting history](docs/assets/guide/missing-meeting.webp) | ![Page not found screen with navigation back to Meet or meeting history](docs/assets/guide/not-found.webp) |
+
+</details>
+
+## Project guides
+
+| Guide                                                                                                    | What it covers                                     |
+| -------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| [Architecture](docs/ARCHITECTURE.md)                                                                     | Media transport, application requests and storage  |
+| [Local development](docs/LOCAL-DEVELOPMENT.md) · [Testing](docs/TESTING.md)                              | Configuration, troubleshooting and the test suite  |
+| [Vercel](docs/VERCEL.md) · [Docker](docs/DEPLOYMENT.md) · [Free-tier considerations](docs/FREE-TIERS.md) | Hosting choices and operational limits             |
+| [Security](docs/SECURITY.md) · [Playground SSO](docs/INTEGRATION.md)                                     | Admission, authorization and identity integrations |
+| [Avatar assets](docs/AVATAR-ASSETS.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)                   | Artwork, fonts and attribution                     |
 
 ## Contributing and license
 
-Open a [GitHub issue](https://github.com/PRABHMANNAT/playground-meet/issues) with reproduction steps for bugs or a short description of the workflow you want to improve. See [SECURITY.md](docs/SECURITY.md) for the app's security model.
+For a bug report, include the steps, browser, device and whether you were hosting or joining. For a feature request, describe what you wanted to do during the meeting. [Open an issue](https://github.com/PRABHMANNAT/playground-meet/issues)
 
-The project code is available under the [MIT License](LICENSE). Playground branding, bundled fonts, and other third-party assets retain their respective rights. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+The source code is MIT licensed. Playground branding and third-party assets retain their respective rights. [MIT License](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md)
