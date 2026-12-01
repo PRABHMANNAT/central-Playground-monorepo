@@ -93,13 +93,13 @@ export function Prejoin({
   }, [waiting, id, onJoin, devices, previewBusy]);
   return (
     <div className="meeting-entry prejoin-shell">
-      <Header />
+      <Header showTheme={false} />
       <main className="prejoin-main" id="main">
         <header className="prejoin-heading">
           <div className="prejoin-heading-content">
             {showPreview && (
               <p className="prejoin-step">
-                <Video size={16} aria-hidden="true" /> Device check
+                <Video size={16} aria-hidden="true" /> Pre-call lobby
               </p>
             )}
             <h1>{info?.title || 'Meeting preview'}</h1>
@@ -126,6 +126,7 @@ export function Prejoin({
           {showPreview && (
             <DevicePreview
               avatar={avatar}
+              name={name ?? ''}
               onChange={onDevices}
               onBusyChange={setPreviewBusy}
               disabled={busy || !info}

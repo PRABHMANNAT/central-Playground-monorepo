@@ -3,16 +3,19 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LockKeyhole, Mic, MicOff, Video, VideoOff } from 'lucide-react';
 import { meetingAvatarSrc, type MeetingAvatar } from '@/lib/meeting-avatars';
 import { useToast } from './providers';
+import { Avatar } from './avatar';
 import { isMobileCameraDevice, previewCameraConstraints } from '@/lib/camera-profile';
 import { PreviewMedia } from '@/lib/preview-media';
 export type Devices = { audio: boolean; video: boolean; audioId: string; videoId: string };
 export function DevicePreview({
   avatar,
+  name,
   onChange,
   onBusyChange,
   disabled = false,
 }: {
   avatar?: MeetingAvatar;
+  name: string;
   onChange: (value: Devices) => void;
   onBusyChange?: (busy: boolean) => void;
   disabled?: boolean;
@@ -126,11 +129,12 @@ export function DevicePreview({
                 alt="Your meeting avatar"
               />
             ) : (
-              <div className="preview-orbit">
-                <VideoOff size={28} aria-hidden="true" />
-              </div>
+              <Avatar name={name} size="large" />
             )}
-            <h3>Camera is off</h3>
+            {name.trim() && <strong className="preview-name">{name.trim()}</strong>}
+            <h3>
+              <VideoOff size={14} aria-hidden="true" /> Camera is off
+            </h3>
             <p>
               {avatar
                 ? 'Others will see your avatar.'
