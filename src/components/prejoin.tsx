@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, Link2, ShieldCheck, LoaderCircle } from 'lucide-react';
+import { ArrowRight, CalendarDays, Link2, LoaderCircle, ShieldCheck, Video } from 'lucide-react';
 import { request } from '@/lib/client';
 import { meetingPath, meetingInviteUrl } from '@/lib/meeting-links';
 import { Header } from './header';
@@ -31,8 +31,7 @@ export function Prejoin({
   onJoin: (devices: Devices) => void;
 }) {
   const [info, setInfo] = useState<Info | null>(null),
-    [person, setPerson] = useState<Person | null>(null),
-    [name, setName] = useState(''),
+    [name, setName] = useState<string | null>(null),
     [error, setError] = useState(''),
     [waiting, setWaiting] = useState(false),
     [busy, setBusy] = useState(false),
@@ -45,18 +44,26 @@ export function Prejoin({
     });
   const toast = useToast();
   const needsApproval = info?.lobby && !info.host && info.status !== 'admitted';
+  const unavailable = !info && !!error;
+  const showPreview = !info?.ended && !unavailable;
   const onDevices = useCallback((d: Devices) => setDevices(d), []);
   useEffect(() => {
+    let active = true;
     Promise.all([
       request<Info>('/api/meetings/' + id),
       request<{ person: Person | null }>('/api/session'),
     ])
       .then(([i, s]) => {
+        if (!active) return;
         setInfo(i);
-        setPerson(s.person);
-        setName(s.person?.name || '');
+        setName((draft) => draft ?? s.person?.name ?? '');
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => {
+        if (active) setError(e.message);
+      });
+    return () => {
+      active = false;
+    };
   }, [id]);
   useEffect(() => {
     if (!waiting) return;
@@ -85,38 +92,57 @@ export function Prejoin({
     };
   }, [waiting, id, onJoin, devices, previewBusy]);
   return (
-    <div className="meeting-entry">
+    <div className="meeting-entry prejoin-shell">
       <Header />
       <main className="prejoin-main" id="main">
-        <div className="prejoin-heading">
-          <h1>{info?.title || 'Meeting preview'}</h1>
-          {info?.scheduledAt && (
-            <p>
-              Scheduled for{' '}
-              <time dateTime={new Date(info.scheduledAt).toISOString()}>
-                {new Date(info.scheduledAt).toLocaleString(undefined, {
-                  dateStyle: 'full',
-                  timeStyle: 'short',
-                })}
-              </time>{' '}
-              · {Intl.DateTimeFormat().resolvedOptions().timeZone}
-            </p>
-          )}
-          {!info?.ended && <p>Device check</p>}
-        </div>
-        <div className="prejoin-grid" data-ended={info?.ended}>
-          {!info?.ended && (
+        <header className="prejoin-heading">
+          <div className="prejoin-heading-content">
+            {showPreview && (
+              <p className="prejoin-step">
+                <Video size={16} aria-hidden="true" /> Device check
+              </p>
+            )}
+            <h1>{info?.title || 'Meeting preview'}</h1>
+            {info?.scheduledAt ? (
+              <p className="prejoin-schedule">
+                <CalendarDays size={16} aria-hidden="true" />
+                <span>
+                  Scheduled for{' '}
+                  <time dateTime={new Date(info.scheduledAt).toISOString()}>
+                    {new Date(info.scheduledAt).toLocaleString(undefined, {
+                      dateStyle: 'full',
+                      timeStyle: 'short',
+                    })}
+                  </time>{' '}
+                  · {Intl.DateTimeFormat().resolvedOptions().timeZone}
+                </span>
+              </p>
+            ) : showPreview ? (
+              <p>Check your camera and microphone before joining.</p>
+            ) : null}
+          </div>
+        </header>
+        <div className="prejoin-grid" data-preview={showPreview}>
+          {showPreview && (
             <DevicePreview
               avatar={avatar}
               onChange={onDevices}
               onBusyChange={setPreviewBusy}
-              disabled={busy}
+              disabled={busy || !info}
             />
           )}
-          <section className="join-card">
-            <h2>
-              {info?.ended ? 'Meeting ended' : waiting ? 'Waiting for the host' : 'Your details'}
-            </h2>
+          <section className="join-card" aria-labelledby="prejoin-join-heading">
+            <header className="join-heading">
+              <h2 id="prejoin-join-heading">
+                {info?.ended
+                  ? 'Meeting ended'
+                  : unavailable
+                    ? 'Meeting unavailable'
+                    : waiting
+                      ? 'Waiting for the host'
+                      : 'Join the meeting'}
+              </h2>
+            </header>
             {error && (
               <p role="alert" className="error-message">
                 {error}
@@ -124,12 +150,16 @@ export function Prejoin({
             )}
             {info?.ended ? (
               <a className="button primary full" href={meetingPath(id, true)}>
-                View recap <ArrowRight size={17} />
+                View recap <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            ) : unavailable ? (
+              <a className="button secondary full" href="/">
+                Back to meetings
               </a>
             ) : waiting ? (
               <div className="waiting-state">
-                <LoaderCircle className="spin" size={38} />
-                <p>The host can see your name and will let you in shortly.</p>
+                <LoaderCircle className="spin" size={28} aria-hidden="true" />
+                <p role="status">The host can see your name and will let you in shortly.</p>
                 <button className="button secondary" onClick={() => setWaiting(false)}>
                   Back to preview
                 </button>
@@ -137,13 +167,19 @@ export function Prejoin({
             ) : (
               <form
                 className="stack"
+                aria-busy={busy}
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  if (previewBusy || busy) return;
+                  if (previewBusy || busy || !info) return;
+                  const displayName = name?.trim();
+                  if (!displayName) {
+                    setError('Enter your name to join.');
+                    return;
+                  }
                   setBusy(true);
                   setError('');
                   try {
-                    await request('/api/session', { name });
+                    await request('/api/session', { name: displayName });
                     const { status } = await request<{ status: string }>(
                       `/api/meetings/${id}/join`,
                       {},
@@ -160,12 +196,13 @@ export function Prejoin({
                 <label>
                   Your name
                   <input
-                    value={name}
+                    value={name ?? ''}
                     onChange={(e) => setName(e.target.value)}
                     required
                     maxLength={60}
                     autoComplete="name"
                     placeholder="Enter your name"
+                    readOnly={busy}
                   />
                 </label>
                 <PrejoinAvatarPicker avatar={avatar} onChange={onAvatarChange} disabled={busy} />
@@ -177,20 +214,21 @@ export function Prejoin({
                       : !info?.host && info?.status === 'admitted'
                         ? 'Rejoin meeting'
                         : 'Join meeting'}
-                  <ArrowRight size={18} />
+                  <ArrowRight size={18} aria-hidden="true" />
                 </button>
                 {(info?.host || needsApproval) && (
-                  <p className="form-footnote">
-                    <ShieldCheck size={15} />
+                  <p className="join-privacy">
+                    <ShieldCheck size={16} aria-hidden="true" />
                     {info?.host ? 'You’re the host' : 'Host approval required'}
                   </p>
                 )}
               </form>
             )}
-            {!info?.ended && (
+            {showPreview && (
               <div className="invite-box">
                 <button
-                  className="button secondary full"
+                  className="prejoin-text-action"
+                  type="button"
                   onClick={() =>
                     navigator.clipboard
                       .writeText(meetingInviteUrl(id, location.origin))
@@ -198,7 +236,7 @@ export function Prejoin({
                       .catch(() => toast('Copy the meeting URL from your address bar.'))
                   }
                 >
-                  <Link2 size={17} /> Copy invite link
+                  <Link2 size={17} aria-hidden="true" /> Copy invite link
                 </button>
               </div>
             )}
