@@ -9,7 +9,7 @@ import type { Stroke } from './types';
 
 type Shape = Extract<
   BoardTool,
-  'rectangle' | 'rounded' | 'ellipse' | 'diamond' | 'hexagon' | 'parallelogram'
+  'rectangle' | 'rounded' | 'ellipse' | 'diamond' | 'hexagon' | 'parallelogram' | 'trapezoid'
 >;
 type Link = (x1: number, y1: number, x2: number, y2: number) => void;
 type DiagramDrawing = {
@@ -247,6 +247,136 @@ const templates = {
       text('Response', 125, 52, 18);
       arrow(0, 137, -250, 137);
       text('Render', -125, 117, 18);
+    },
+  },
+  fishbone: {
+    name: 'Cause and effect',
+    category: 'Workflows',
+    description: 'Find root causes with a fishbone diagram.',
+    draw({ node, line, arrow, text }) {
+      arrow(-360, 0, 190, 0);
+      node(190, -46, 160, 92, 'Effect');
+      const causes = [
+        ['People', 'Materials'],
+        ['Process', 'Environment'],
+        ['Tools', 'Measures'],
+      ];
+      causes.forEach(([above, below], index) => {
+        const joint = -130 + index * 140;
+        const branch = joint - 105;
+        line(branch, -105, joint, 0);
+        line(branch, 105, joint, 0);
+        text(above, branch, -136);
+        text(below, branch, 136);
+      });
+    },
+  },
+  funnel: {
+    name: 'Conversion funnel',
+    category: 'Workflows',
+    description: 'Map the stages from awareness to conversion.',
+    draw({ node }) {
+      const stages = [
+        ['Awareness', 600],
+        ['Interest', 480],
+        ['Evaluation', 384],
+        ['Conversion', 308],
+      ] as const;
+      stages.forEach(([label, width], index) => {
+        node(-width / 2, -144 + index * 74, width, 64, label, 'trapezoid');
+      });
+    },
+  },
+  raci: {
+    name: 'RACI matrix',
+    category: 'Planning',
+    description: 'Clarify who owns the work and who needs a say.',
+    draw({ shape, line, text }) {
+      const rows = [
+        ['Task', 'Project lead', 'Design', 'Engineering', 'Sponsor'],
+        ['Define scope', 'R', 'C', 'I', 'A'],
+        ['Build', '', '', '', ''],
+      ];
+      const x = -352,
+        y = -120,
+        taskWidth = 168,
+        roleWidth = 134,
+        rowHeight = 68;
+      const width = taskWidth + roleWidth * (rows[0].length - 1);
+      const height = rows.length * rowHeight;
+      shape('rectangle', x, y, width, height);
+      rows[0].slice(1).forEach((_, index) => {
+        const boundary = x + taskWidth + index * roleWidth;
+        line(boundary, y, boundary, y + height);
+      });
+      rows.forEach((row, index) => {
+        const top = y + index * rowHeight;
+        if (index) line(x, top, x + width, top);
+        row.forEach((label, column) => {
+          const center = column ? x + taskWidth + (column - 0.5) * roleWidth : x + taskWidth / 2;
+          if (label) text(label, center, top + rowHeight / 2, 18);
+        });
+      });
+      text('R Responsible    A Accountable    C Consulted    I Informed', 0, 122, 18);
+    },
+  },
+  risk: {
+    name: 'Risk matrix',
+    category: 'Planning',
+    description: 'Rate risks by how likely they are and how much they matter.',
+    draw({ shape, text }) {
+      const levels = ['Low', 'Medium', 'High'];
+      const ratings = [
+        ['Medium', 'High', 'Critical'],
+        ['Low', 'Medium', 'High'],
+        ['Low', 'Low', 'Medium'],
+      ];
+      const x = -222,
+        y = -146,
+        cellWidth = 184,
+        cellHeight = 84;
+      const width = levels.length * cellWidth;
+      const height = levels.length * cellHeight;
+      shape('rectangle', x, y, width, height);
+      shape('rectangle', x + cellWidth, y, cellWidth, height);
+      shape('rectangle', x, y + cellHeight, width, cellHeight);
+      levels.forEach((level, index) => {
+        text(level, x + (index + 0.5) * cellWidth, y + height + 25);
+        text(level, x - 58, y + (levels.length - index - 0.5) * cellHeight);
+      });
+      ratings.forEach((row, i) => {
+        row.forEach((label, j) =>
+          text(label, x + (j + 0.5) * cellWidth, y + (i + 0.5) * cellHeight),
+        );
+      });
+      text('Likelihood', x - 58, y - 19);
+      text('Impact', x + width / 2, y + height + 55);
+    },
+  },
+  entities: {
+    name: 'Entity relationships',
+    category: 'Systems',
+    description: 'Sketch database tables and how their records relate.',
+    draw({ shape, line, text }) {
+      const tables = [
+        ['Customers', 'PK customer_id', 'email'],
+        ['Orders', 'PK order_id', 'FK customer_id'],
+        ['Line items', 'PK line_item_id', 'FK order_id'],
+      ];
+      const width = 200,
+        gap = 56,
+        top = -96;
+      tables.forEach(([title, ...fields], index) => {
+        const x = -356 + index * (width + gap);
+        const center = x + width / 2;
+        shape('rectangle', x, top, width, 192);
+        text(title, center, -66, 22);
+        line(x, -40, x + width, -40);
+        fields.forEach((field, row) => text(field, center, -7 + row * 49, 18));
+        if (index === tables.length - 1) return;
+        line(x + width, 0, x + width + gap, 0);
+        text('1:N', x + width + gap / 2, -17, 16);
+      });
     },
   },
 } satisfies Record<string, DiagramDefinition>;

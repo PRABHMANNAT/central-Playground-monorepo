@@ -27,7 +27,7 @@ test('group moves preserve authorship, migrate world coordinates and ignore netw
   await expect(stroke(c, { ...move, epoch: 1, operation: crypto.randomUUID() })).rejects.toThrow();
 });
 test('templates insert atomically, preserve authenticated authorship and undo as one group', async () => {
-  expect(diagramTemplates).toHaveLength(13);
+  expect(diagramTemplates).toHaveLength(18);
   for (const template of diagramTemplates) {
     const c = context(),
       diagram = createDiagram(template.id, [800, 450], '#2563EB'),

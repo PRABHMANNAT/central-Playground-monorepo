@@ -10,8 +10,20 @@ import {
   ArrowUpRight,
   MoveHorizontal,
   CornerDownRight,
+  ChevronRight,
+  Database,
+  FileText,
+  createLucideIcon,
 } from 'lucide-react';
 import type { BoardTool } from '@/lib/board-geometry';
+
+const Trapezoid = createLucideIcon('Trapezoid', [
+  ['path', { d: 'M3 5h18l-3 14H6L3 5Z', key: 'outline' }],
+]);
+const StepConnector = createLucideIcon('StepConnector', [
+  ['path', { d: 'M3 6h9v12h9m-4-4 4 4-4 4', key: 'arrow' }],
+]);
+
 const shapes = [
   ['rectangle', 'Rectangle', Square],
   ['rounded', 'Rounded rectangle', RectangleHorizontal],
@@ -20,9 +32,14 @@ const shapes = [
   ['diamond', 'Diamond', Diamond],
   ['hexagon', 'Hexagon', Hexagon],
   ['parallelogram', 'Parallelogram', RectangleHorizontal],
+  ['trapezoid', 'Trapezoid', Trapezoid],
+  ['chevron', 'Chevron', ChevronRight],
+  ['document', 'Document', FileText],
+  ['database', 'Database', Database],
   ['arrow', 'Arrow', ArrowUpRight],
   ['double-arrow', 'Double arrow', MoveHorizontal],
   ['connector', 'Elbow connector', CornerDownRight],
+  ['step-connector', 'Step connector', StepConnector],
 ] as const;
 export function BoardShapePicker({
   tool,
