@@ -12,7 +12,11 @@ import {
 } from 'lucide-react';
 import { Avatar } from './avatar';
 import { Dialog } from './dialog';
-import { canChooseRecordingFile, chooseRecordingFile } from '@/lib/recording-destination';
+import {
+  browserRecordingLimit,
+  canChooseRecordingFile,
+  chooseRecordingFile,
+} from '@/lib/recording-destination';
 import { preferredRecordingMime, recordingExtension } from '@/lib/recording-format';
 
 export type Recorder = { id: string; name: string; avatar?: string; isLocal: boolean };
@@ -108,11 +112,13 @@ export function RecordingConfirmDialog({
   meetingTitle: string;
 }) {
   const descriptionId = useId();
+  const captureGuideId = useId();
   const [mime, setMime] = useState('');
   const [canChooseFile, setCanChooseFile] = useState(false);
   const [file, setFile] = useState<FileSystemFileHandle>();
   const [choosing, setChoosing] = useState(false);
   const [error, setError] = useState('');
+  const filePicker = useRef<HTMLButtonElement>(null);
   const generation = useRef(0);
   useEffect(() => {
     generation.current++;
@@ -132,12 +138,32 @@ export function RecordingConfirmDialog({
     };
   }, [open]);
   const format = mime ? recordingExtension(mime).toUpperCase() : '';
+
+  async function pickFile() {
+    const version = generation.current;
+    setChoosing(true);
+    setError('');
+    try {
+      const selected = await chooseRecordingFile(meetingTitle, mime);
+      if (version === generation.current) setFile(selected);
+    } catch (cause) {
+      if (
+        version === generation.current &&
+        !(cause instanceof DOMException && cause.name === 'AbortError')
+      ) {
+        setError(cause instanceof Error ? cause.message : 'Could not choose a save location.');
+      }
+    } finally {
+      if (version === generation.current) setChoosing(false);
+    }
+  }
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
       title="Record this meeting?"
-      className="recording-dialog"
+      className="recording-dialog recording-confirm-dialog"
       descriptionId={descriptionId}
       headingIcon={
         <span className="recording-dialog-icon">
@@ -146,104 +172,88 @@ export function RecordingConfirmDialog({
       }
     >
       <p className="recording-description" id={descriptionId}>
-        Everyone can see who’s recording. Video stays on your device.
+        Everyone sees who’s recording. Video stays on your device.
       </p>
-      <div className="recording-save-options">
-        <div className="recording-format-line">
-          <strong>
-            {format || 'Recording unavailable'}
-            {mime && ' · 720p'}
-          </strong>
-          {mime && <span>About 720 MB/hour</span>}
-        </div>
-        {mime && format !== 'MP4' && (
-          <p className="recording-format-help">
-            This browser records WebM. Use current Chrome or Edge for MP4.
-          </p>
-        )}
-        {canChooseFile && mime && (
-          <button
-            type="button"
-            className="recording-location"
-            aria-label={file ? 'Change save location' : 'Choose save location'}
-            aria-description={
-              file
-                ? `Selected file: ${file.name}`
-                : 'Save directly to a file on your device without a browser copy.'
-            }
-            disabled={choosing}
-            onClick={async () => {
-              const version = generation.current;
-              setChoosing(true);
-              setError('');
-              try {
-                const selected = await chooseRecordingFile(meetingTitle, mime);
-                if (version === generation.current) setFile(selected);
-              } catch (cause) {
-                if (
-                  version === generation.current &&
-                  !(cause instanceof DOMException && cause.name === 'AbortError')
-                )
-                  setError(
-                    cause instanceof Error ? cause.message : 'Could not choose a save location.',
-                  );
-              } finally {
-                if (version === generation.current) setChoosing(false);
-              }
-            }}
-          >
-            {choosing ? (
-              <LoaderCircle className="spin" size={18} aria-hidden="true" />
-            ) : (
-              <FolderOpen size={18} aria-hidden="true" />
-            )}
-            <span>
-              {file ? file.name : 'Choose save location'}
+      {mime ? (
+        <div className="recording-save-options">
+          <div className="recording-format-line">
+            <strong>{format} · 720p</strong>
+            <span>About 720 MB/hour</span>
+          </div>
+          <div className="recording-location">
+            <span className="recording-location-icon">
+              {file ? (
+                <FolderOpen size={16} aria-hidden="true" />
+              ) : (
+                <Download size={16} aria-hidden="true" />
+              )}
+            </span>
+            <div className="recording-location-copy" aria-live="polite">
+              <strong title={file?.name}>{file?.name ?? 'Download on stop'}</strong>
               <small>
                 {file
-                  ? 'Saves directly to this file · No browser copy'
-                  : 'Save directly to your laptop or device'}
+                  ? 'Saves to this file only'
+                  : `Recap copy up to ${browserRecordingLimit / 1024 ** 2}\u00a0MiB`}
               </small>
-            </span>
-            {file && <Check size={16} aria-hidden="true" />}
-          </button>
-        )}
-        {file ? (
-          <button
-            type="button"
-            className="recording-use-download"
-            onClick={() => setFile(undefined)}
-          >
-            Use download instead
-          </button>
-        ) : mime ? (
-          <p className="recording-format-help">
-            <Download size={13} aria-hidden="true" /> Downloads when stopped. A browser copy stays
-            in your recap until you delete it.
-          </p>
-        ) : (
-          <p className="recording-format-help">Try recording in desktop Chrome or Edge.</p>
-        )}
-        {mime && !file && (
-          <p className="recording-format-help">
-            Browser copy: up to 512 MB, depending on free space. Choose a file for longer
-            recordings.
-          </p>
-        )}
-        {file && <p className="recording-format-help">Keep this tab open until saving finishes.</p>}
-        {error && (
-          <p className="recording-save-error" role="alert">
-            {error}
-          </p>
-        )}
-      </div>
-      <div className="recording-capture-guide">
-        <MonitorPlay size={20} aria-hidden="true" />
-        <p>
-          Choose this meeting tab next.
-          <small>Include tab audio for media sound. Your unmuted mic is included.</small>
+            </div>
+            {canChooseFile && (
+              <button
+                ref={filePicker}
+                type="button"
+                className="recording-location-picker"
+                aria-label={file ? 'Change save file' : 'Choose file'}
+                aria-busy={choosing}
+                disabled={choosing}
+                onClick={pickFile}
+              >
+                {choosing ? (
+                  <LoaderCircle className="spin" size={16} aria-hidden="true" />
+                ) : file ? (
+                  'Change'
+                ) : (
+                  'Choose file'
+                )}
+              </button>
+            )}
+          </div>
+          {file && (
+            <button
+              type="button"
+              className="recording-use-download"
+              disabled={choosing}
+              onClick={() => {
+                setFile(undefined);
+                setError('');
+                filePicker.current?.focus();
+              }}
+            >
+              Use download instead
+            </button>
+          )}
+          {format !== 'MP4' && (
+            <p className="recording-format-help">For MP4, use desktop Chrome or Edge.</p>
+          )}
+          {error && (
+            <p className="recording-save-error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="recording-format-help">
+          Recording is unavailable. Try desktop Chrome or Edge.
         </p>
-      </div>
+      )}
+      {mime && (
+        <div className="recording-capture-guide" id={captureGuideId}>
+          <MonitorPlay size={18} aria-hidden="true" />
+          <p>
+            Select this tab. Share tab audio for media sound.
+            <br />
+            Your unmuted mic is included.
+          </p>
+        </div>
+      )}
       <div className="recording-dialog-actions">
         <button type="button" className="recording-cancel" onClick={onClose}>
           Cancel
@@ -251,6 +261,7 @@ export function RecordingConfirmDialog({
         <button
           type="button"
           className="recording-primary"
+          aria-describedby={mime ? captureGuideId : undefined}
           disabled={!mime || choosing}
           onClick={() => onConfirm({ mime, file })}
         >
