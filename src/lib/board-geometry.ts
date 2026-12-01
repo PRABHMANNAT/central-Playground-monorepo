@@ -1,11 +1,78 @@
 import type { Stroke } from './types';
 export const boardWidth = 1600,
   boardHeight = 900;
-export type BoardTool = 'pen' | 'line' | 'rectangle';
+export type BoardTool =
+  | 'pen'
+  | 'line'
+  | 'rectangle'
+  | 'ellipse'
+  | 'triangle'
+  | 'diamond'
+  | 'hexagon'
+  | 'rounded'
+  | 'parallelogram';
 export type Point = [number, number];
 export function drawingPoints(tool: BoardTool, points: Point[]): Point[] {
   const first = points[0],
     last = points[points.length - 1];
+  const x = Math.min(first[0], last[0]),
+    y = Math.min(first[1], last[1]);
+  const w = Math.abs(last[0] - first[0]),
+    h = Math.abs(last[1] - first[1]);
+  if (tool === 'ellipse')
+    return Array.from(
+      { length: 65 },
+      (_, i) =>
+        [
+          x + w / 2 + (Math.cos((i * Math.PI) / 32) * w) / 2,
+          y + h / 2 + (Math.sin((i * Math.PI) / 32) * h) / 2,
+        ] as Point,
+    );
+  const polygons: Partial<Record<BoardTool, Point[]>> = {
+    triangle: [
+      [0.5, 0],
+      [1, 1],
+      [0, 1],
+    ],
+    diamond: [
+      [0.5, 0],
+      [1, 0.5],
+      [0.5, 1],
+      [0, 0.5],
+    ],
+    hexagon: [
+      [0.25, 0],
+      [0.75, 0],
+      [1, 0.5],
+      [0.75, 1],
+      [0.25, 1],
+      [0, 0.5],
+    ],
+    parallelogram: [
+      [0.2, 0],
+      [1, 0],
+      [0.8, 1],
+      [0, 1],
+    ],
+  };
+  const polygon = polygons[tool];
+  if (polygon) return [...polygon, polygon[0]].map(([a, b]) => [x + a * w, y + b * h]);
+  if (tool === 'rounded') {
+    const r = Math.min(w / 2, h / 2, 24);
+    return [
+      [x + w - r, y + r],
+      [x + w - r, y + h - r],
+      [x + r, y + h - r],
+      [x + r, y + r],
+    ]
+      .flatMap(([cx, cy], corner) =>
+        Array.from({ length: 9 }, (_, i) => {
+          const angle = ((-90 + corner * 90 + (i * 90) / 8) * Math.PI) / 180;
+          return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)] as Point;
+        }),
+      )
+      .concat([[x + w - r, y]]);
+  }
   if (tool === 'rectangle') return [first, [last[0], first[1]], last, [first[0], last[1]], first];
   if (tool === 'line' || points.length === 1) return [first, last];
   return points;
