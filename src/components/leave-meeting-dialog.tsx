@@ -1,6 +1,6 @@
 'use client';
 import { useId, useRef, useState } from 'react';
-import { LoaderCircle, LogOut, PhoneOff, Video } from 'lucide-react';
+import { LoaderCircle, LogOut, PhoneOff, Users } from 'lucide-react';
 import { Dialog } from './dialog';
 
 export function LeaveMeetingDialog({
@@ -57,13 +57,6 @@ export function LeaveMeetingDialog({
       descriptionId={descriptionId}
       dismissible={!pending}
     >
-      <div className="leave-meeting-context">
-        <Video size={16} aria-hidden="true" />
-        <span title={meetingTitle}>{meetingTitle}</span>
-        <small>
-          {participants} {participants === 1 ? 'person' : 'people'} in call
-        </small>
-      </div>
       <p id={descriptionId} className="leave-description">
         Your notes and feedback will be waiting in the recap.
       </p>
@@ -105,7 +98,8 @@ export function LeaveMeetingDialog({
       {host && (
         <div className="leave-host-action">
           <p id={descriptionId + '-end'} className="sr-only">
-            Close the room for all participants.
+            Close {meetingTitle} for {participants} {participants === 1 ? 'person' : 'people'} in
+            the call.
           </p>
           <button
             type="button"
@@ -120,7 +114,13 @@ export function LeaveMeetingDialog({
             ) : (
               <PhoneOff size={16} aria-hidden="true" />
             )}
-            <span>{pending === 'end' ? 'Ending for everyone…' : 'End meeting for everyone'}</span>
+            <span className="leave-end-label">
+              {pending === 'end' ? 'Ending for everyone…' : 'End meeting for everyone'}
+            </span>
+            <span className="leave-end-count" aria-hidden="true">
+              <Users size={13} />
+              {participants}
+            </span>
           </button>
         </div>
       )}
