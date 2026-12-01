@@ -149,11 +149,7 @@ export function DevicePreview({
             <h3>
               <VideoOff size={14} aria-hidden="true" /> Camera is off
             </h3>
-            <p>
-              {avatar
-                ? 'Others will see your avatar.'
-                : 'Your camera stays off until you turn it on.'}
-            </p>
+            {avatar && <p>Others will see your avatar.</p>}
           </div>
         )}
         <div className="preview-label">

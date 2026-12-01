@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   CalendarDays,
@@ -52,6 +52,13 @@ export function Prejoin({
       videoId: '',
     });
   const toast = useToast();
+  const copyReset = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    setCopied(false);
+    return () => {
+      if (copyReset.current) clearTimeout(copyReset.current);
+    };
+  }, [id]);
   const needsApproval = info?.lobby && !info.host && info.status !== 'admitted';
   const unavailable = !info && !!error;
   const showPreview = !info?.ended && !unavailable;
@@ -246,8 +253,12 @@ export function Prejoin({
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(meetingInviteUrl(id, location.origin));
+                      if (copyReset.current) clearTimeout(copyReset.current);
                       setCopied(true);
+                      copyReset.current = setTimeout(() => setCopied(false), 3000);
                     } catch {
+                      if (copyReset.current) clearTimeout(copyReset.current);
+                      setCopied(false);
                       toast('Copy the meeting URL from your address bar.');
                     }
                   }}
