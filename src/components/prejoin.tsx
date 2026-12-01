@@ -113,8 +113,6 @@ export function Prejoin({
                   · {Intl.DateTimeFormat().resolvedOptions().timeZone}
                 </span>
               </p>
-            ) : showPreview ? (
-              <p>Check your camera and microphone before joining.</p>
             ) : null}
           </div>
         </header>

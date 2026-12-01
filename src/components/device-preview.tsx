@@ -1,14 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import {
-  ChevronDown,
-  LockKeyhole,
-  Mic,
-  MicOff,
-  Video,
-  VideoOff,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { ChevronDown, Mic, MicOff, Video, VideoOff, SlidersHorizontal } from 'lucide-react';
 import { meetingAvatarSrc, type MeetingAvatar } from '@/lib/meeting-avatars';
 import { useToast } from './providers';
 import { Avatar } from './avatar';
@@ -188,9 +180,6 @@ export function DevicePreview({
             {settings.video ? 'Camera on' : 'Camera off'}
           </button>
         </div>
-        <span className="preview-privacy">
-          <LockKeyhole size={13} aria-hidden="true" /> Private preview
-        </span>
       </div>
       <details className="device-settings">
         <summary>

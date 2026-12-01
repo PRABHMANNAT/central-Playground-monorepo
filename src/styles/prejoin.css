@@ -263,13 +263,6 @@
   background: #fff;
   color: #111;
 }
-.preview-privacy {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: #aaa;
-}
 .device-settings {
   padding: 4px;
   border: 1px solid #ffffff12;
@@ -728,10 +721,6 @@
   }
   .preview-toolbar {
     flex-wrap: wrap;
-  }
-  .preview-privacy {
-    font-size: 11px;
-    gap: 4px;
   }
   .preview-toggle {
     padding-inline: 11px;
