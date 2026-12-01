@@ -26,11 +26,15 @@ export function VideoTile({
   raised,
   pinned = false,
   onPin,
+  expanded,
+  onExpand,
 }: {
   track: TrackReferenceOrPlaceholder;
   raised: boolean;
   pinned?: boolean;
   onPin?: () => void;
+  expanded: boolean;
+  onExpand: () => void;
 }) {
   const speaking = useIsSpeaking(track.participant),
     ref = useRef<HTMLDivElement>(null),
@@ -47,6 +51,7 @@ export function VideoTile({
       className={`tile ${speaking ? 'speaking' : ''} ${screen ? 'screen' : ''} ${track.participant.isLocal && !screen ? 'local' : ''}`}
       data-testid="participant-tile"
       data-focused={pinned}
+      data-expanded={expanded}
       data-camera-off={!available}
     >
       {!available && (
@@ -118,13 +123,10 @@ export function VideoTile({
           </button>
         )}
         <button
-          aria-label={`Expand ${track.participant.name || 'Guest'}`}
-          title="Full screen"
-          onClick={() =>
-            ref.current
-              ?.requestFullscreen()
-              .catch(() => toast('Full screen is not supported in this browser.'))
-          }
+          aria-label={`Fullscreen ${track.participant.name || 'Guest'}${screen ? ' screen share' : ''}`}
+          aria-haspopup="dialog"
+          title="Fullscreen"
+          onClick={onExpand}
         >
           <Maximize />
         </button>

@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   LiveKitRoom,
@@ -36,6 +36,7 @@ import {
   LoaderCircle,
   Settings2,
   LayoutGrid,
+  Minimize,
   Timer,
   NotebookPen,
   ShieldCheck,
@@ -178,7 +179,10 @@ function MeetingInterior({ id }: { id: string }) {
     [settings, setSettings] = useState(false),
     [confirmRecording, setConfirmRecording] = useState(false),
     [pinnedTrack, setPinnedTrack] = useState<string | null>(null),
+    [expandedTrack, setExpandedTrack] = useState<string | null>(null),
     [now, setNow] = useState(Date.now());
+  const videoGrid = useRef<HTMLDialogElement>(null);
+  const exitFullscreen = useRef<HTMLButtonElement>(null);
   const participants = useParticipants();
   const cameraChanging = useRef(false);
   const [cameraBusy, setCameraBusy] = useState(false);
@@ -203,6 +207,21 @@ function MeetingInterior({ id }: { id: string }) {
     { source: Track.Source.ScreenShare, withPlaceholder: false },
   ]);
   const trackKey = (t: (typeof tracks)[number]) => t.participant.identity + ':' + t.source;
+  const isExpanded = expandedTrack !== null && tracks.some((t) => trackKey(t) === expandedTrack);
+  if (expandedTrack !== null && !isExpanded) setExpandedTrack(null);
+
+  useLayoutEffect(() => {
+    const grid = videoGrid.current;
+    if (!grid) return;
+    // Keep the gallery and its video elements mounted when entering or switching fullscreen.
+    if (isExpanded) {
+      if (!grid.open) grid.showModal();
+      exitFullscreen.current?.focus();
+    } else if (grid.open) {
+      grid.close();
+    }
+  }, [isExpanded]);
+
   const focused =
     tracks.length > 1 && tracks.some((t) => trackKey(t) === pinnedTrack) ? pinnedTrack : null;
   const visibleTracks = focused
@@ -249,17 +268,12 @@ function MeetingInterior({ id }: { id: string }) {
   const toggleScreenShare = useCallback(
     async (surface?: 'window' | 'browser') => {
       try {
-        await local.localParticipant.setScreenShareEnabled(
-          !local.isScreenShareEnabled,
-          surface
-            ? {
-                audio: true,
-                video: { displaySurface: surface },
-                selfBrowserSurface: 'exclude',
-                surfaceSwitching: 'include',
-              }
-            : { audio: true },
-        );
+        await local.localParticipant.setScreenShareEnabled(!local.isScreenShareEnabled, {
+          audio: true,
+          video: surface ? { displaySurface: surface } : true,
+          selfBrowserSurface: 'exclude',
+          surfaceSwitching: 'include',
+        });
       } catch {
         toast('Screen sharing was cancelled or is not supported. Try a desktop browser.');
       }
@@ -437,17 +451,52 @@ function MeetingInterior({ id }: { id: string }) {
               }}
             />
           )}
-          <div
+          <dialog
+            ref={videoGrid}
             className="video-grid"
+            role={isExpanded ? undefined : 'presentation'}
+            aria-label={isExpanded ? 'Meeting fullscreen' : undefined}
+            onCancel={(event) => {
+              event.preventDefault();
+              setExpandedTrack(null);
+            }}
             data-count={tracks.length}
             data-many={tracks.length > 4}
             data-layout={focused ? 'focus' : 'gallery'}
           >
+            {isExpanded && (
+              <div className="fullscreen-controls">
+                {tracks.length > 1 && (
+                  <select
+                    aria-label="Choose fullscreen tile"
+                    value={expandedTrack ?? ''}
+                    onChange={(event) => setExpandedTrack(event.target.value)}
+                  >
+                    {tracks.map((t) => (
+                      <option key={trackKey(t)} value={trackKey(t)}>
+                        {t.participant.name || 'Guest'}
+                        {t.source === Track.Source.ScreenShare ? ' · Screen share' : ' · Camera'}
+                        {t.participant.isLocal ? ' (you)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  ref={exitFullscreen}
+                  className="gallery-button"
+                  onClick={() => setExpandedTrack(null)}
+                >
+                  <Minimize size={16} aria-hidden="true" /> Exit fullscreen
+                </button>
+              </div>
+            )}
             {visibleTracks.map((t) => (
               <VideoTile
-                key={t.participant.identity + ':' + t.source}
+                key={trackKey(t)}
                 track={t}
                 pinned={focused === trackKey(t)}
+                expanded={expandedTrack === trackKey(t)}
+                onExpand={() => setExpandedTrack(trackKey(t))}
                 onPin={
                   tracks.length > 1
                     ? () => setPinnedTrack(focused === trackKey(t) ? null : trackKey(t))
@@ -456,7 +505,7 @@ function MeetingInterior({ id }: { id: string }) {
                 raised={data?.members.find((m) => m.id === t.participant.identity)?.hand || false}
               />
             ))}
-          </div>
+          </dialog>
           {data && <Reactions events={data.events} now={now} />}
           {panel !== 'transcript' && translation.language !== 'en' && translation.live && (
             <div className="live-translation" role="status">

@@ -5,7 +5,7 @@ export function useShortcuts(actions: Record<string, () => void>) {
     const handler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
       if (
-        target.closest('input,textarea,select,[contenteditable=true],dialog') ||
+        target.closest('input,textarea,select,[contenteditable=true],dialog[open]') ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
