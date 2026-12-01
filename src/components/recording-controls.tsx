@@ -10,11 +10,12 @@ import {
   LoaderCircle,
   MonitorPlay,
 } from 'lucide-react';
+import { Avatar } from './avatar';
 import { Dialog } from './dialog';
 import { canChooseRecordingFile, chooseRecordingFile } from '@/lib/recording-destination';
 import { preferredRecordingMime, recordingExtension } from '@/lib/recording-format';
 
-export type Recorder = { id: string; name: string; isLocal: boolean };
+export type Recorder = { id: string; name: string; avatar?: string; isLocal: boolean };
 
 export function RecordingStatusButton({
   recorders,
@@ -77,9 +78,7 @@ export function RecordingDetailsDialog({
       <ul className="recorder-list" aria-label="People recording">
         {recorders.map((person) => (
           <li key={person.id}>
-            <span className="recorder-initial" aria-hidden="true">
-              {Array.from(person.name.trim())[0]?.toLocaleUpperCase() || '?'}
-            </span>
+            <Avatar name={person.name} avatar={person.avatar} />
             <span className="recorder-name">
               {person.name}
               {person.isLocal && <small>You</small>}

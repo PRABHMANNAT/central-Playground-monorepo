@@ -381,18 +381,17 @@
   padding-block: 12px;
   border-bottom: 1px solid #e7e7e2;
 }
-.recorder-initial {
-  display: grid;
-  place-items: center;
+.recorder-list .avatar {
   flex: none;
   width: 38px;
   height: 38px;
-  border: 1px solid #deded8;
   border-radius: 50%;
-  background: #efefea;
-  color: #55554f;
-  font-size: 14px;
-  font-weight: 600;
+  overflow: hidden;
+}
+.recorder-list .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .recorder-name {
   min-width: 0;

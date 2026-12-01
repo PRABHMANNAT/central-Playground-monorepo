@@ -454,6 +454,7 @@ export function BoardPanel({
           {(!presenter || presenter.id === me.id || host) && (
             <button
               className="board-share"
+              data-sharing={!!presenter}
               title={presenter ? 'Stop sharing' : 'Share to all'}
               aria-label={presenter ? 'Stop sharing' : 'Share to all'}
               disabled={locked}

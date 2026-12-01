@@ -8,7 +8,11 @@ import { request } from '@/lib/client';
 
 type RecordingSession = { cancelled: boolean; capture?: Capture };
 type Capture = Awaited<ReturnType<typeof prepareRecording>>;
-export function useMeetingRecording(room: Room, id: string, notify: (message: string) => void) {
+export function useMeetingRecording(
+  room: Room,
+  id: string,
+  notify: (message: string, variant?: 'recording') => void,
+) {
   const [phase, setPhase] = useState<'idle' | 'selecting' | 'recording' | 'saving'>('idle');
   const [started, setStarted] = useState(0);
   const current = useRef<RecordingSession | null>(null);
@@ -102,6 +106,7 @@ export function useMeetingRecording(room: Room, id: string, notify: (message: st
                   (options?.file
                     ? `Recording saved to ${options.file.name}.`
                     : `${recordingExtension(record.mime).toUpperCase()} download started. A recovery copy is in your recap.`),
+                error ? undefined : 'recording',
               );
             } catch {
               notify('Open Local recordings in the recap to download your video.');

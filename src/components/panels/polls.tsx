@@ -42,12 +42,14 @@ function Ballot({ poll, data, send, host }: PanelProps & { poll: Poll }) {
                 }
               }}
             >
-              <span className="ballot-fill" style={{ width: percent + '%' }} aria-hidden="true" />
               <span className="ballot-mark">
                 {selected === i ? <Check size={13} /> : String.fromCharCode(65 + i)}
               </span>
               <span className="ballot-answer">{answer}</span>
               <span className="ballot-percent">{percent}%</span>
+              <span className="ballot-track" aria-hidden="true">
+                <span className="ballot-fill" style={{ width: percent + '%' }} />
+              </span>
             </button>
           );
         })}

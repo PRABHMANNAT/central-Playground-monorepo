@@ -436,3 +436,24 @@ em {
   width: 25px;
   height: 25px;
 }
+
+body .toast[data-variant='recording'] {
+  background: #fff;
+  color: #171717;
+  border: 1px solid #ddd;
+  border-radius: 16px;
+  padding: 14px 16px;
+  gap: 12px;
+  font:
+    600 13px/1.5 Manrope,
+    sans-serif;
+  box-shadow: 0 6px 28px #0003;
+}
+body .toast[data-variant='recording'] > svg {
+  flex: none;
+}
+body .toast[data-variant='recording'] button {
+  color: #343434;
+  background: #f2f2f1;
+  border-radius: 50%;
+}

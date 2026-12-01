@@ -1197,18 +1197,9 @@
   transform-origin: 50% 75%;
   animation: confetti-button-invite 3.6s ease-in-out;
 }
-.confetti-sparkle {
-  position: absolute;
-  right: -2px;
-  top: 0;
-  color: #fff;
-}
-.confetti-cone {
-  filter: drop-shadow(0 1px 1px #0004);
-}
-.meeting-shell .sticker-quick .confetti-cone {
-  width: 28px;
-  height: 28px;
+.meeting-shell .sticker-quick .confetti-emblem svg {
+  width: 30px;
+  height: 30px;
 }
 @keyframes confetti-button-invite {
   0%,

@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useParticipants } from '@livekit/components-react';
 import {
   MessagesSquare,
+  Plus,
   Send,
   ClipboardPaste,
   Copy,
@@ -137,6 +138,9 @@ export function ChatPanel({ data, send }: PanelProps) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [tool, setTool] = useState<'stickers' | 'location' | null>(null);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const toolsId = useId();
+  const toolsTrigger = useRef<HTMLButtonElement>(null);
   const [dragging, setDragging] = useState(false);
   const [imageDrafts, setImageDrafts] = useState<Record<string, File[]>>({});
   const draftImages = imageDrafts[recipient] ?? [];
@@ -394,17 +398,10 @@ export function ChatPanel({ data, send }: PanelProps) {
               ) : (
                 <MessagesSquare size={33} strokeWidth={1.55} />
               )}
-              <span className="chat-empty-dots">
-                <i />
-                <i />
-                <i />
-              </span>
             </div>
             <strong>{recipient ? 'Direct chat with ' + audience : 'Start the conversation'}</strong>
             <small>
-              {recipient
-                ? 'Visible to the two of you.'
-                : 'Send the first message to everyone here.'}
+              {recipient ? 'Visible to the two of you.' : 'Everyone in this meeting can reply.'}
             </small>
           </div>
         )}
@@ -572,9 +569,21 @@ export function ChatPanel({ data, send }: PanelProps) {
             void submitDraft();
           }}
         >
+          <button
+            type="button"
+            className="chat-add"
+            aria-label="Add to message"
+            title="Add to message"
+            aria-controls={toolsId}
+            aria-expanded={toolsOpen}
+            ref={toolsTrigger}
+            onClick={() => setToolsOpen(!toolsOpen)}
+          >
+            <Plus size={18} aria-hidden="true" />
+          </button>
           <textarea
             ref={editor}
-            rows={2}
+            rows={1}
             onPaste={(event) => {
               if (busy || !canSend) return;
               const images = Array.from(event.clipboardData.files).filter((file) =>
@@ -606,7 +615,25 @@ export function ChatPanel({ data, send }: PanelProps) {
             <Send size={18} strokeWidth={1.8} aria-hidden="true" />
           </button>
         </form>
-        <div className="chat-tools" role="group" aria-label="Share in this conversation">
+        <div
+          className="chat-tools"
+          id={toolsId}
+          hidden={!toolsOpen}
+          role="group"
+          aria-label="Share in this conversation"
+          onClick={() => {
+            setToolsOpen(false);
+            toolsTrigger.current?.focus();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              e.stopPropagation();
+              setToolsOpen(false);
+              toolsTrigger.current?.focus();
+            }
+          }}
+        >
           <button type="button" disabled={busy || !canSend} onClick={() => setTool('stickers')}>
             <Sticker size={16} />
             Stickers

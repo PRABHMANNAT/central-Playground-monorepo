@@ -48,15 +48,91 @@
   min-width: 0;
   margin-left: auto;
 }
-.fullscreen-controls select {
-  width: auto;
-  max-width: 260px;
-  background: #252525;
-  color: #eee;
-  border: 1px solid #ffffff24;
+.presenter-picker {
+  position: relative;
+  width: min(205px, 26vw);
+  min-width: 0;
+}
+.presenter-picker summary,
+.presenter-options button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 10px;
   border-radius: 12px;
+  text-align: left;
+  color: #f6f6f6;
+  cursor: pointer;
+}
+.presenter-picker summary {
+  list-style: none;
+  border: 1px solid #ffffff38;
+  background: linear-gradient(155deg, #373737, #212121);
+  box-shadow: inset 0 1px #ffffff12;
+}
+.presenter-picker summary::-webkit-details-marker {
+  display: none;
+}
+.presenter-picker summary:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.presenter-picker[open] summary > svg {
+  transform: rotate(180deg);
+}
+.presenter-picker :is(summary, button) > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.presenter-picker :is(strong, small) {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.presenter-picker strong {
   font-size: 12px;
-  padding-inline: 11px;
+  font-weight: 650;
+}
+.presenter-picker small {
+  font-size: 10px;
+  color: #c2c2bf;
+}
+.presenter-picker .avatar {
+  width: 31px;
+  height: 31px;
+  border-radius: 9px;
+  flex: none;
+  overflow: hidden;
+}
+.presenter-picker .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.presenter-options {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  right: 0;
+  padding: 4px;
+  width: max(100%, 200px);
+  max-height: min(45dvh, 320px);
+  overflow: auto;
+  background: #222;
+  border: 1px solid #4c4c4c;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px #0006;
+}
+.presenter-options button {
+  background: transparent;
+  border: 0;
+}
+.presenter-options button:is(:hover, [aria-pressed='true']) {
+  background: #373737;
 }
 .fullscreen-controls .fullscreen-exit {
   display: inline-flex;
@@ -108,7 +184,7 @@
     margin-left: auto;
     padding-inline: 10px;
   }
-  .fullscreen-controls select {
+  .presenter-picker {
     order: 2;
     flex-basis: 100%;
     width: 100%;

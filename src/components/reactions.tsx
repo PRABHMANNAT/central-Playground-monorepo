@@ -11,8 +11,6 @@ import {
   Flame,
   Terminal,
   X,
-  PartyPopper,
-  Sparkle,
   ChevronRight,
 } from 'lucide-react';
 import {
@@ -299,19 +297,22 @@ export function ReactionPicker({
               onClick={() => onSend('🎉')}
             >
               <span className="confetti-emblem" aria-hidden="true">
-                <PartyPopper
-                  className="confetti-cone"
-                  size={28}
-                  strokeWidth={1.65}
-                  fill="currentColor"
-                  fillOpacity={0.14}
-                />
-                <Sparkle
-                  className="confetti-sparkle"
-                  size={10}
-                  strokeWidth={1.8}
-                  fill="currentColor"
-                />
+                <svg
+                  viewBox="0 0 32 32"
+                  width="30"
+                  height="30"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m6 20 9-3 11 2-9 4z" fill="#f7deb2" />
+                  <path d="m6 21 10 3v6l-9-3z" fill="#e7ba71" />
+                  <path d="m18 24 8-4-1 7-7 3z" fill="#c49151" />
+                  <path d="m4 16 8-5 6 1-8 5z" fill="#fff3cc" />
+                  <path d="M17 15c-4-6 6-4 2-10" stroke="#b6d9ff" strokeWidth="2" />
+                  <path d="m25 8 1-3m1 9 3-1M8 6l2 2" stroke="#f5a6be" strokeWidth="2.3" />
+                  <path d="m12 2 1 2-1 2-1-2z" fill="#ffe081" />
+                </svg>
               </span>
             </button>
             {favorites.map((id) => (

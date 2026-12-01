@@ -16,7 +16,7 @@ function ConfettiBurst({ event, age }: { event: Event; age: number }) {
         {event.name} is celebrating
       </div>
       <div aria-hidden="true">
-        {Array.from({ length: 56 }, (_, index) => {
+        {Array.from({ length: 112 }, (_, index) => {
           const seed = (event.id * 31 + index * 127) % 997;
           const ribbon = index % 5 === 0;
           return (
@@ -31,7 +31,7 @@ function ConfettiBurst({ event, age }: { event: Event; age: number }) {
                   '--confetti-color': colors[index % colors.length],
                   '--sway': (seed % 180) - 90 + 'px',
                   '--spin': (seed % 2 ? 1 : -1) * (360 + (seed % 720)) + 'deg',
-                  '--fall-delay': (seed % 600) - initialAge + 'ms',
+                  '--fall-delay': (index % 2) * 380 + (seed % 360) - initialAge + 'ms',
                 } as CSSProperties
               }
             >

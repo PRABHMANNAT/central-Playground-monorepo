@@ -140,42 +140,26 @@
   font-family: Manrope, sans-serif;
 }
 .meeting-shell .chat-empty-icon {
-  position: relative;
   display: grid;
   place-items: center;
-  width: 62px;
-  height: 62px;
-  margin: 0 auto 9px;
-  border: 1px solid #404040;
-  border-radius: 21px;
-  background: linear-gradient(150deg, #454545, #191919 65%);
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 #ffffff35,
-    0 5px 14px #0002;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 5px;
+  border: 1px solid #dededb;
+  border-radius: 14px;
+  background: #fafaf9;
+  color: #393936;
+  box-shadow: none;
   transform: none;
 }
-.chat-empty-dots {
-  position: absolute;
-  display: flex;
-  gap: 3px;
-  bottom: -3px;
-  right: -6px;
-  padding: 7px;
-  border-radius: 9px;
-  background: var(--chat-paper);
-  border: 1px solid var(--chat-line);
-}
-.chat-empty-dots i {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--chat-text);
+.meeting-shell .chat-empty-icon svg {
+  width: 22px;
+  height: 22px;
 }
 .chat-empty strong {
   color: var(--chat-text);
   font:
-    700 18px/1.3 Manrope,
+    650 16px/1.4 Manrope,
     sans-serif;
   letter-spacing: -0.045em;
   overflow-wrap: anywhere;
@@ -328,9 +312,6 @@
   .chat-panel .chat-empty-icon {
     animation: chat-arrive 260ms ease-out both;
   }
-  .chat-empty-dots {
-    animation: chat-arrive 230ms 100ms ease-out both;
-  }
   @keyframes chat-arrive {
     from {
       opacity: 0;
@@ -409,4 +390,33 @@
   padding: 4px 2px;
   line-height: 1.2;
   font-weight: 600;
+}
+
+.chat-composer .chat-tools[hidden] {
+  display: none;
+}
+.meeting-shell .chat-composer .chat-add {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid #dcdcd9;
+  border-radius: 50%;
+  color: #454543;
+  background: #f8f8f6;
+}
+.meeting-shell .chat-composer .chat-add[aria-expanded='true'] {
+  color: white;
+  background: #272727;
+  border-color: #272727;
+}
+.chat-add[aria-expanded='true'] svg {
+  transform: rotate(45deg);
+}
+.meeting-shell .chat-composer .chat-add:focus-visible {
+  outline: 2px solid #444;
+  outline-offset: 2px;
 }

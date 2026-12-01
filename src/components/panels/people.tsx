@@ -148,7 +148,7 @@ export function PeoplePanel({ data, send, host }: PanelProps) {
                           disabled={pending}
                           onClick={() => setRemoveId(m.id)}
                         >
-                          <UserMinus /> Remove
+                          <UserMinus aria-hidden="true" />
                         </button>
                       </>
                     )}

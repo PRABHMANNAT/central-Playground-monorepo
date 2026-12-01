@@ -313,7 +313,7 @@ export function Recap({ id }: { id: string }) {
                 <ul className="recap-participants">
                   {participants.map((member) => (
                     <li key={member.id}>
-                      <Avatar name={member.name} />
+                      <Avatar name={member.name} avatar={member.avatar ?? undefined} />
                       <div>
                         <strong>{member.name}</strong>
                         <small>

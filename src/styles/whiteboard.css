@@ -187,7 +187,7 @@
 }
 .board-head-actions {
   flex: none;
-  gap: 2px;
+  gap: 8px;
 }
 .board-studio :is(.board-share, .board-primary),
 .board-tools button[aria-pressed='true'] {
@@ -470,6 +470,7 @@
     gap: 4px;
   }
   .board-head-actions {
+    gap: 5px;
     margin-left: auto;
   }
   .board-zoom {
@@ -827,14 +828,22 @@
 
 .board-studio .board-clear-header {
   min-height: 40px;
-  border: 1px solid #dddcd7;
+  border: 1px solid #edc6ca;
   border-radius: 10px;
-  color: #663f3a;
-  background: #faf8f6;
+  color: #a02536;
+  background: #fff1f2;
 }
-.board-studio .board-clear-header:hover {
-  background: #f1e8e4;
-  border-color: #b7a59b;
+.board-studio .board-clear-header:enabled:hover {
+  background: #ffe2e5;
+  border-color: #d998a2;
+}
+.board-studio .board-share[data-sharing='true'] {
+  color: white;
+  background: linear-gradient(150deg, #af3546, #8a202e);
+  border: 1px solid #912336;
+}
+.board-studio .board-share[data-sharing='true']:hover {
+  background: #802030;
 }
 @container (max-width: 780px) {
   .board-clear-header span {

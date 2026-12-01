@@ -11,7 +11,7 @@ import {
   useRoomContext,
   useParticipants,
 } from '@livekit/components-react';
-import { Track, ConnectionState, DisconnectReason } from 'livekit-client';
+import { Track, ConnectionState, DisconnectReason, type Participant } from 'livekit-client';
 import {
   cameraCaptureOptions,
   cameraRoomOptions,
@@ -73,7 +73,7 @@ import { MeetingDeviceSelect } from './meeting-device-select';
 import { CameraBackground } from './camera-background';
 import type { Devices } from './device-preview';
 import type { Action } from '@/lib/schemas';
-import type { MeetingAvatar } from '@/lib/meeting-avatars';
+import { meetingAvatarAttribute, type MeetingAvatar } from '@/lib/meeting-avatars';
 
 const persistentPanels: Panel[] = ['browser', 'chat', 'notes', 'polls'];
 
@@ -229,10 +229,47 @@ function MeetingInterior({ id }: { id: string }) {
   useEffect(() => {
     if (sharedNoteId && meId && sharedNoteOwner !== meId) setPanel('notes');
   }, [sharedNoteId, sharedNoteOwner, meId]);
+  const latestPoll = data?.meeting.state.polls.at(-1);
+  const latestPollId = latestPoll?.id;
+  const latestPollClosed = latestPoll?.closed;
+  const previousPoll = useRef<string | null | undefined>(undefined);
+  const hostId = data?.meeting.host;
+  useEffect(() => {
+    if (!meId) {
+      previousPoll.current = undefined;
+      return;
+    }
+    const previous = previousPoll.current;
+    previousPoll.current = latestPollId ?? null;
+    if (
+      previous === undefined ||
+      !latestPollId ||
+      previous === latestPollId ||
+      latestPollClosed ||
+      meId === hostId
+    )
+      return;
+    setExpandedTrack(null);
+    setBoardExpanded(false);
+    setMobileMore(false);
+    setPanel('polls');
+    requestAnimationFrame(() => {
+      document.querySelector('[data-panel="polls"] .panel-content')?.scrollTo({ top: 0 });
+    });
+  }, [latestPollId, latestPollClosed, meId, hostId]);
+  const participantAvatar = (participant: Participant) =>
+    participant.attributes[meetingAvatarAttribute] ||
+    data?.members.find((member) => member.id === participant.identity)?.avatar ||
+    undefined;
   const recording = useMeetingRecording(room, id, toast);
   const recorders = participants
     .filter((p) => p.attributes.localRecording === 'on')
-    .map((p) => ({ id: p.identity, name: p.name || 'Guest', isLocal: p.isLocal }));
+    .map((p) => ({
+      id: p.identity,
+      name: p.name || 'Guest',
+      avatar: participantAvatar(p),
+      isLocal: p.isLocal,
+    }));
   useEffect(() => {
     if (!recorders.length) setRecordingDetails(false);
   }, [recorders.length]);
@@ -563,10 +600,10 @@ function MeetingInterior({ id }: { id: string }) {
                   selected={expandedTrack ?? ''}
                   tiles={tracks.map((t) => ({
                     id: trackKey(t),
-                    label:
-                      (t.participant.name || 'Guest') +
-                      (t.source === Track.Source.ScreenShare ? ' · Screen share' : ' · Camera') +
-                      (t.participant.isLocal ? ' (you)' : ''),
+                    name: t.participant.name || 'Guest',
+                    avatar: participantAvatar(t.participant),
+                    source: t.source === Track.Source.ScreenShare ? 'Screen share' : 'Camera',
+                    local: t.participant.isLocal,
                   }))}
                   onSelect={setExpandedTrack}
                   onExit={() => setExpandedTrack(null)}

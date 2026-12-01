@@ -218,7 +218,23 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid var(--line);
+  padding-inline: 9px 4px;
+  background: #fff;
+  border: 1px solid #dddcd9;
+  border-radius: 12px;
+}
+.poll-choice:focus-within {
+  border-color: #575755;
+  box-shadow: 0 0 0 2px #24242412;
+}
+.poll-choice > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #f1f1ef;
 }
 .poll-choice > span,
 .ballot-mark {
@@ -231,6 +247,18 @@
   min-width: 0;
   padding: 9px 4px;
   background: transparent;
+}
+.poll-compose fieldset > .text-button {
+  min-height: 36px;
+  margin-top: 3px;
+  padding: 0 10px;
+  background: #f4f4f2;
+  border: 1px solid #e5e5e0;
+  border-radius: 9px;
+  text-decoration: none;
+}
+.poll-desk .poll-choice input:focus-visible {
+  outline: none;
 }
 .poll-compose .text-button {
   display: inline-flex;
@@ -249,14 +277,20 @@
 .ballot {
   border: 1px solid var(--line);
   border-radius: 15px;
-  padding: 16px 12px;
-  background: var(--surface);
+  padding: 16px;
+  background: #fff;
+  box-shadow: 0 3px 12px #00000007;
 }
 .ballot h3 {
   margin: 9px 0 14px;
   overflow-wrap: anywhere;
 }
 .poll-state {
+  padding: 3px 8px;
+  background: #f2f2ef;
+  border-radius: 99px;
+  color: #353531;
+  font-weight: 650;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -276,45 +310,64 @@
   gap: 6px;
 }
 .ballot-options button {
-  display: flex;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 9px;
   align-items: center;
-  gap: 8px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 48px;
-  padding: 10px;
+  padding: 11px 12px;
   text-align: left;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  background: #fafaf9;
+  color: #242424;
+  border: 1px solid #dededb;
+  border-radius: 12px;
   font-size: 13px;
 }
 .ballot-options button[aria-pressed='true'] {
-  border-color: #666;
-  box-shadow: inset 0 0 0 1px #666;
+  border-color: #484846;
+  background: #f5f5f3;
 }
 .ballot-options button:enabled:hover {
-  border-color: #888;
+  border-color: #858580;
 }
 .ballot footer .text-button {
-  min-height: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  text-decoration: none;
 }
 .ballot-options button:disabled {
   opacity: 1;
   cursor: default;
 }
+.ballot-track {
+  grid-column: 1/-1;
+  height: 6px;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #dededb;
+}
 .ballot-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--paper-2);
-  z-index: -1;
-  transition: width 0.2s;
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #171717;
+  transition: width 0.22s ease;
 }
 .ballot-mark {
-  width: 18px;
-  flex-shrink: 0;
   display: grid;
   place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 7px;
+  border: 1px solid #dededb;
+  background: #fff;
+}
+.ballot-options button[aria-pressed='true'] .ballot-mark {
+  color: #fff;
+  background: #262626;
+  border-color: #262626;
 }
 .ballot-answer {
   flex: 1;
