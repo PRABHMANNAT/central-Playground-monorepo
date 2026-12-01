@@ -27,7 +27,6 @@ import {
   VideoOff,
   ScreenShare,
   Phone,
-  Hand,
   Smile,
   Users,
   Copy,
@@ -50,6 +49,12 @@ import { useRoomState } from '@/hooks/use-room-state';
 import { useShortcuts } from '@/hooks/use-shortcuts';
 import { Brand } from './brand';
 import { FullscreenHeader } from './fullscreen-header';
+import {
+  RecordingConfirmDialog,
+  RecordingDetailsDialog,
+  RecordingStatusButton,
+} from './recording-controls';
+import { RaiseHandIcon } from './raise-hand-icon';
 import { MeetingEndNotice } from './meeting-end-notice';
 import { MeetingTools, MeetingToolButtons, type MeetingTool } from './meeting-tools';
 import { useToast } from './providers';
@@ -181,6 +186,7 @@ function MeetingInterior({ id }: { id: string }) {
     [settings, setSettings] = useState(false),
     [mobileMore, setMobileMore] = useState(false),
     [confirmRecording, setConfirmRecording] = useState(false),
+    [recordingDetails, setRecordingDetails] = useState(false),
     [pinnedTrack, setPinnedTrack] = useState<string | null>(null),
     [expandedTrack, setExpandedTrack] = useState<string | null>(null),
     [now, setNow] = useState(Date.now());
@@ -215,7 +221,12 @@ function MeetingInterior({ id }: { id: string }) {
     if (sharedNoteId && meId && sharedNoteOwner !== meId) setPanel('notes');
   }, [sharedNoteId, sharedNoteOwner, meId]);
   const recording = useMeetingRecording(room, id, toast);
-  const recorders = participants.filter((p) => p.attributes.localRecording === 'on');
+  const recorders = participants
+    .filter((p) => p.attributes.localRecording === 'on')
+    .map((p) => ({ id: p.identity, name: p.name || 'Guest', isLocal: p.isLocal }));
+  useEffect(() => {
+    if (!recorders.length) setRecordingDetails(false);
+  }, [recorders.length]);
 
   const local = useLocalParticipant(),
     connection = useConnectionState();
@@ -407,6 +418,11 @@ function MeetingInterior({ id }: { id: string }) {
           <h1>{data?.meeting.title || 'Meeting'}</h1>
         </div>
         <div className="room-header-right">
+          <RecordingStatusButton
+            recorders={recorders}
+            open={recordingDetails}
+            onClick={() => setRecordingDetails(true)}
+          />
           <button
             className="button secondary room-people"
             aria-label={`Open People, ${participants.length} in call${waiting && host ? `, ${waiting} waiting` : ''}`}
@@ -444,13 +460,9 @@ function MeetingInterior({ id }: { id: string }) {
           Collaboration connection: {error}
         </div>
       )}
-      {recorders.length > 0 && (
-        <div className="room-recording-notice" role="status">
-          <Disc size={14} />
-          <strong>Recording</strong>
-          <span>{recorders.map((p) => p.name || 'Guest').join(', ')}</span>
-        </div>
-      )}
+      <span className="sr-only" role="status">
+        {recorders.length > 0 ? `Recording: ${recorders.map((p) => p.name).join(', ')}` : ''}
+      </span>
       <StartAudio label="Click to enable meeting audio" className="button primary" />
       <div className="live-stage">
         {soloEndsAt && !isExpanded && !boardExpanded ? (
@@ -547,6 +559,13 @@ function MeetingInterior({ id }: { id: string }) {
                   onSelect={setExpandedTrack}
                   onExit={() => setExpandedTrack(null)}
                   exitRef={exitFullscreen}
+                  recordingStatus={
+                    <RecordingStatusButton
+                      recorders={recorders}
+                      open={recordingDetails}
+                      onClick={() => setRecordingDetails(true)}
+                    />
+                  }
                 />
               )}
               {soloEndsAt && isExpanded ? (
@@ -737,9 +756,7 @@ function MeetingInterior({ id }: { id: string }) {
               aria-busy={handBusy}
               onClick={hand}
             >
-              <span className="control-symbol hand-symbol" key={String(raised)} aria-hidden="true">
-                <Hand />
-              </span>
+              <RaiseHandIcon raised={raised} />
               <span>{raised ? 'Lower hand' : 'Raise hand'}</span>
             </button>
             <button
@@ -848,15 +865,17 @@ function MeetingInterior({ id }: { id: string }) {
           </button>
           <button
             type="button"
+            className="hand-control"
             aria-label={raised ? 'Lower hand' : 'Raise hand'}
             aria-pressed={raised}
             disabled={!data || handBusy}
+            aria-busy={handBusy}
             onClick={() => {
               setMobileMore(false);
               void hand();
             }}
           >
-            <Hand aria-hidden="true" />
+            <RaiseHandIcon raised={raised} />
             <span>{raised ? 'Lower hand' : 'Raise hand'}</span>
           </button>
           <button
@@ -886,34 +905,19 @@ function MeetingInterior({ id }: { id: string }) {
           </button>
         </div>
       </Dialog>
-      <Dialog
+      <RecordingDetailsDialog
+        recorders={recorders}
+        open={recordingDetails}
+        onClose={() => setRecordingDetails(false)}
+      />
+      <RecordingConfirmDialog
         open={confirmRecording}
         onClose={() => setConfirmRecording(false)}
-        title="Record this meeting?"
-      >
-        <p className="muted">
-          Everyone in the meeting will see that you’re recording. The video saves to this device.
-        </p>
-        <p>
-          Choose this meeting tab to capture the visible cameras, screen shares, whiteboard and
-          chat. Enable tab audio to include media played in the tab. Your unmuted microphone is
-          included.
-        </p>
-        <div className="recording-dialog-actions">
-          <button className="button secondary" onClick={() => setConfirmRecording(false)}>
-            Cancel
-          </button>
-          <button
-            className="button primary"
-            onClick={() => {
-              setConfirmRecording(false);
-              void recording.start(data?.meeting.title || 'Meeting');
-            }}
-          >
-            Confirm and choose tab
-          </button>
-        </div>
-      </Dialog>
+        onConfirm={() => {
+          setConfirmRecording(false);
+          void recording.start(data?.meeting.title || 'Meeting');
+        }}
+      />
       <Shortcuts open={shortcuts} onClose={() => setShortcuts(false)} />
       <Dialog open={settings} onClose={() => setSettings(false)} title="Device settings">
         <label className="hand-sound-setting">

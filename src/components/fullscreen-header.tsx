@@ -1,7 +1,7 @@
 'use client';
 import { Minimize2 } from 'lucide-react';
 import { Brand } from './brand';
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 export function FullscreenHeader({
   title,
@@ -10,6 +10,7 @@ export function FullscreenHeader({
   onSelect,
   onExit,
   exitRef,
+  recordingStatus,
 }: {
   title: string;
   selected: string;
@@ -17,6 +18,7 @@ export function FullscreenHeader({
   onSelect: (id: string) => void;
   onExit: () => void;
   exitRef: RefObject<HTMLButtonElement | null>;
+  recordingStatus?: ReactNode;
 }) {
   return (
     <header className="fullscreen-controls">
@@ -25,6 +27,7 @@ export function FullscreenHeader({
         {title}
       </span>
       <div className="fullscreen-actions">
+        {recordingStatus}
         {tiles.length > 1 && (
           <select
             aria-label="Choose fullscreen tile"

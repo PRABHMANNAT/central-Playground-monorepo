@@ -15,6 +15,7 @@
 @import '../styles/home-premium.css';
 @import '../styles/meeting-history.css';
 @import '../styles/smartphone.css';
+@import '../styles/meeting-feedback.css';
 
 @font-face {
   font-family: Manrope;

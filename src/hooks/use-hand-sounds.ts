@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { playChime } from '@/lib/interface-chime';
+import { playHandRaiseChime } from '@/lib/hand-raise-chime';
 import type { Event } from '@/lib/types';
 
 const preference = 'meet-hand-sounds';
@@ -48,7 +48,7 @@ export function useHandSounds(events: Event[] | undefined, clockOffset = 0) {
         event.payload.raised === true &&
         now - event.created < 10_000,
     );
-    if (raised && audio.current) playChime(audio.current, [659, 880], 0.04);
+    if (raised && audio.current) playHandRaiseChime(audio.current);
   }, [events, clockOffset, enabled]);
 
   return {
