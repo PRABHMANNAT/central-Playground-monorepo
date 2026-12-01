@@ -1,0 +1,50 @@
+.meeting-shell [data-panel='people'] .panel-content {
+  padding: 14px;
+  font-family: Manrope, sans-serif;
+}
+.people-group + .people-group {
+  margin-top: 18px;
+}
+.people-group .people-section-title {
+  gap: 7px;
+  margin: 0 2px 8px;
+  font:
+    700 13px/1.45 Manrope,
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.people-group .people-section-title > svg {
+  color: var(--muted);
+}
+.people-group .people-section-title > span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  border-radius: 7px;
+}
+.people-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 0 10px;
+}
+.meeting-shell .people-list .member {
+  min-height: 65px;
+  gap: 9px;
+  padding: 10px 0;
+}
+.people-list .member + .member {
+  border-top: 1px solid var(--line);
+}
+.meeting-shell .people-list .member-info strong {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.people-list .member-self {
+  font-weight: 500;
+  color: var(--muted);
+}
+.meeting-shell .people-list .member-info small {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+}
