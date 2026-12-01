@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { AudioLines, Captions, ChevronDown, LoaderCircle, Square } from 'lucide-react';
+import { AudioLines, Captions, ChevronDown, Languages, LoaderCircle, Square } from 'lucide-react';
 import { duration } from '@/lib/format';
 import type { TranscriptControls } from '@/hooks/use-transcript';
 import {
@@ -9,6 +9,17 @@ import {
   type CaptionTranslation,
 } from '@/hooks/use-caption-translation';
 import type { Snapshot } from '@/lib/types';
+import { MeetingOptionPicker, type MeetingOption } from '../meeting-option-picker';
+
+const recognitionModes: MeetingOption<TranscriptControls['engine']>[] = [
+  { id: 'parakeet', name: 'Automatic' },
+  { id: 'whisper', name: 'Whisper' },
+  { id: 'vosk', name: 'Lite' },
+];
+const languages = Object.entries(captionLanguages).map(([code, name]) => ({
+  id: code as CaptionLanguage,
+  name,
+}));
 
 export function TranscriptPanel({
   data,
@@ -84,37 +95,21 @@ export function TranscriptPanel({
           <ChevronDown size={15} aria-hidden="true" />
         </summary>
         <div>
-          <label className="transcript-engine">
-            <span>Recognition</span>
-            <select
-              aria-label="Recognition mode"
-              value={speech.engine}
-              disabled={active}
-              onChange={(e) => {
-                const mode = e.target.value;
-                if (mode === 'parakeet' || mode === 'whisper' || mode === 'vosk')
-                  speech.setEngine(mode);
-              }}
-            >
-              <option value="parakeet">Automatic</option>
-              <option value="whisper">Whisper</option>
-              <option value="vosk">Lite</option>
-            </select>
-          </label>
-          <label className="transcript-engine">
-            <span>Language</span>
-            <select
-              aria-label="Caption language"
-              value={language}
-              onChange={(e) => translation.setLanguage(e.target.value as CaptionLanguage)}
-            >
-              {Object.entries(captionLanguages).map(([code, name]) => (
-                <option value={code} key={code}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <MeetingOptionPicker
+            label="Recognition mode"
+            icon={AudioLines}
+            options={recognitionModes}
+            value={speech.engine}
+            disabled={active}
+            onChange={speech.setEngine}
+          />
+          <MeetingOptionPicker
+            label="Caption language"
+            icon={Languages}
+            options={languages}
+            value={language}
+            onChange={translation.setLanguage}
+          />
           {(!active || language === 'en') && (
             <small className="caption-downloads">
               {!active &&

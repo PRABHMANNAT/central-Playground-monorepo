@@ -1,6 +1,6 @@
 'use client';
 import { useState, type CSSProperties } from 'react';
-import { ChartNoAxesColumn, Check, Plus } from 'lucide-react';
+import { ChartNoAxesColumn, Check, CircleCheck, Plus, Users } from 'lucide-react';
 import { PollComposer } from './poll-composer';
 import type { PanelProps } from './types';
 import type { Poll } from '@/lib/types';
@@ -12,14 +12,17 @@ function Ballot({ poll, data, send, host }: PanelProps & { poll: Poll }) {
   return (
     <article className="ballot">
       <header>
-        <span className="poll-state" data-live={!poll.closed}>
-          {poll.closed ? 'Closed' : 'Open'}
-        </span>
-        <span>
-          {votes.length} {votes.length === 1 ? 'vote' : 'votes'}
-        </span>
+        <h3>{poll.question}</h3>
+        <div className="ballot-meta">
+          <span className="poll-state" data-live={!poll.closed}>
+            {poll.closed ? 'Closed' : 'Open'}
+          </span>
+          <span className="ballot-tally">
+            <Users size={13} aria-hidden="true" />
+            {votes.length} {votes.length === 1 ? 'vote' : 'votes'}
+          </span>
+        </div>
       </header>
-      <h3>{poll.question}</h3>
       <div className="ballot-options" role="group" aria-label={poll.question}>
         {poll.options.map((answer, i) => {
           const count = votes.filter((v) => v === i).length;
@@ -43,7 +46,7 @@ function Ballot({ poll, data, send, host }: PanelProps & { poll: Poll }) {
                 }
               }}
             >
-              <span className="ballot-mark">
+              <span className="ballot-mark" aria-hidden="true">
                 {selected === i ? <Check size={13} /> : String.fromCharCode(65 + i)}
               </span>
               <span className="ballot-answer">{answer}</span>
@@ -53,7 +56,8 @@ function Ballot({ poll, data, send, host }: PanelProps & { poll: Poll }) {
         })}
       </div>
       <footer>
-        <span>
+        <span className="ballot-caption">
+          {(poll.closed || selected !== undefined) && <CircleCheck size={14} aria-hidden="true" />}
           {poll.closed
             ? 'Final results'
             : selected === undefined

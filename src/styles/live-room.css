@@ -704,6 +704,7 @@
 .meeting-shell .call-dock .reaction-dock-button .reaction-glyph {
   width: 19px;
   height: 19px;
+  stroke-width: 1.75;
 }
 .meeting-shell .call-dock .reaction-dock-button:hover {
   background: transparent;

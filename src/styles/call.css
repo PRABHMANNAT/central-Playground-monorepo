@@ -2013,15 +2013,19 @@
 }
 .transcript-settings > div {
   display: grid;
-  gap: 9px;
-  padding: 6px 4px 8px;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
 }
 .caption-downloads {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.45;
 }
-.transcript-panel :is(button, summary, select):focus-visible {
+.transcript-panel :is(button, summary):focus-visible {
   outline: 2px solid #888;
   outline-offset: 2px;
 }
@@ -2035,22 +2039,32 @@
 .transcript-controls .button:active {
   transform: scale(0.985);
 }
-.transcript-engine {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
-  align-items: center;
-  gap: 8px;
+.transcript-settings .meeting-input {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.transcript-settings .meeting-input-label {
+  color: var(--ink);
   font-size: 12px;
 }
-.transcript-engine select {
-  width: 100%;
-  min-width: 0;
+.transcript-settings .meeting-input-control {
   min-height: 44px;
-  padding: 9px 10px;
-  color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border-color: #363636;
+  background: linear-gradient(150deg, #393939, #202020 75%);
+  box-shadow:
+    inset 0 1px #ffffff26,
+    0 2px 4px #0002;
+  color: #fff;
+}
+.transcript-settings .meeting-input-control[aria-expanded='true'] {
+  border-color: #787878;
+}
+.transcript-settings .meeting-device-icon {
+  width: 27px;
+  height: 27px;
+  border-color: #fff2;
+  background: #fff1;
+  color: #eee;
 }
 .transcript-heading {
   justify-content: space-between;

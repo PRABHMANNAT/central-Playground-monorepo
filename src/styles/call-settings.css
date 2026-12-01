@@ -92,7 +92,7 @@
 .meeting-device-picker {
   min-width: 0;
 }
-.call-settings-dialog .meeting-input-control {
+.meeting-input-control {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -108,7 +108,7 @@
   color: #242423;
   text-align: left;
 }
-.call-settings-dialog .meeting-input-control[aria-expanded='true'] {
+.meeting-input-control[aria-expanded='true'] {
   color: #fff;
   border-color: #343433;
   background: linear-gradient(145deg, #363635, #202020 75%);
