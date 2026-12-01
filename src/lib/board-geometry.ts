@@ -10,11 +10,23 @@ export type BoardTool =
   | 'diamond'
   | 'hexagon'
   | 'rounded'
-  | 'parallelogram';
+  | 'parallelogram'
+  | 'arrow'
+  | 'double-arrow'
+  | 'connector';
 export type Point = [number, number];
 export function drawingPoints(tool: BoardTool, points: Point[]): Point[] {
   const first = points[0],
     last = points[points.length - 1];
+  if (tool === 'arrow' || tool === 'double-arrow' || tool === 'connector') {
+    const route: Point[] =
+      tool === 'connector' ? [first, [last[0], first[1]], last] : [first, last];
+    const from = route.slice(0, -1).findLast((p) => p[0] !== last[0] || p[1] !== last[1]) ?? first;
+    const head = arrowHead(from, last);
+    return tool === 'double-arrow'
+      ? [...route, ...head, first, ...arrowHead(last, first)]
+      : [...route, ...head];
+  }
   const x = Math.min(first[0], last[0]),
     y = Math.min(first[1], last[1]);
   const w = Math.abs(last[0] - first[0]),
@@ -76,6 +88,15 @@ export function drawingPoints(tool: BoardTool, points: Point[]): Point[] {
   if (tool === 'rectangle') return [first, [last[0], first[1]], last, [first[0], last[1]], first];
   if (tool === 'line' || points.length === 1) return [first, last];
   return points;
+}
+function arrowHead(from: Point, to: Point): Point[] {
+  const angle = Math.atan2(to[1] - from[1], to[0] - from[0]);
+  const length = Math.min(22, Math.hypot(to[0] - from[0], to[1] - from[1]) * 0.3);
+  const side = (offset: number): Point => [
+    to[0] - Math.cos(angle + offset) * length,
+    to[1] - Math.sin(angle + offset) * length,
+  ];
+  return [side(0.5), to, side(-0.5), to];
 }
 export function paperPoints(stroke: Pick<Stroke, 'points' | 'wide' | 'world'>): Point[] {
   if (stroke.world) return stroke.points.map(([x, y]) => [x, y]);
