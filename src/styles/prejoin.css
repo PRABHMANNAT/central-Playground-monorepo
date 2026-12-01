@@ -335,16 +335,16 @@
 }
 .device-selectors {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   padding: 10px;
 }
 .device-selectors label {
   min-width: 0;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 500;
+  gap: 8px;
+  color: #c9c9c9;
+  font-size: 11px;
+  font-weight: 550;
 }
 .device-select {
   position: relative;
@@ -353,17 +353,29 @@
 .device-select select {
   display: block;
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
   appearance: none;
-  padding: 8px 28px 8px 34px;
+  padding: 10px 32px 10px 36px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: #1a1a1a;
+  background: #2b2b2b;
   color: var(--ink);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 450;
   text-overflow: ellipsis;
   cursor: pointer;
+}
+.device-select select:hover {
+  border-color: #ffffff50;
+  background: #313131;
+}
+.device-select select:focus-visible {
+  outline: 2px solid #ddd;
+  outline-offset: 2px;
+}
+.device-select option {
+  background: #252525;
+  color: #eee;
 }
 .device-select svg {
   position: absolute;
@@ -395,6 +407,7 @@
   display: flex;
   justify-content: flex-end;
   margin-top: 5px;
+  padding-inline: 10px;
 }
 .prejoin-text-action {
   border-color: transparent;
@@ -708,6 +721,12 @@
   box-shadow: none;
 }
 
+@media (max-width: 1000px) {
+  .device-settings-panel {
+    left: 0;
+    right: auto;
+  }
+}
 @media (max-width: 720px) {
   .prejoin-shell .site-header {
     height: 62px;
