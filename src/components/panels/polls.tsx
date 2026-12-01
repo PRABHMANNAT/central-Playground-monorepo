@@ -83,6 +83,11 @@ function Ballot({ poll, data, send, host }: PanelProps & { poll: Poll }) {
 export function PollsPanel(props: PanelProps) {
   const [creating, setCreating] = useState(false);
   const polls = props.data.meeting.state.polls;
+  const createButton = props.host && (
+    <button className="button primary" onClick={() => setCreating(true)}>
+      <Plus size={16} aria-hidden="true" /> Create a poll
+    </button>
+  );
   return (
     <div className="poll-desk">
       {creating ? (
@@ -91,20 +96,19 @@ export function PollsPanel(props: PanelProps) {
         <>
           {!polls.length && (
             <div className="poll-empty">
-              <ChartNoAxesColumn size={28} strokeWidth={1.5} />
+              <span className="poll-empty-icon">
+                <ChartNoAxesColumn size={25} strokeWidth={1.5} aria-hidden="true" />
+              </span>
               <h3>No polls yet</h3>
               <p>
                 {props.host
-                  ? 'Ask a question and collect a vote from everyone.'
+                  ? 'Get a quick answer from the room.'
                   : 'The host’s polls will appear here.'}
               </p>
+              {createButton}
             </div>
           )}
-          {props.host && (
-            <button className="button primary" onClick={() => setCreating(true)}>
-              <Plus size={15} /> Create a poll
-            </button>
-          )}
+          {!!polls.length && createButton}
         </>
       )}
       {[...polls].reverse().map((poll) => (
