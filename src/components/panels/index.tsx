@@ -1,5 +1,5 @@
 'use client';
-import { Bookmark, MessageCircleMore, NotebookPen, X } from 'lucide-react';
+import { Bookmark, MessageSquareText, NotebookPen, X } from 'lucide-react';
 import type { TranscriptControls } from '@/hooks/use-transcript';
 import type { CaptionTranslation } from '@/hooks/use-caption-translation';
 import { TranscriptPanel } from './transcript';
@@ -64,7 +64,7 @@ export function SidePanel({
         <h2>
           {panel === 'chat' && (
             <span className="chat-symbol">
-              <MessageCircleMore size={19} aria-hidden="true" />
+              <MessageSquareText strokeWidth={1.65} size={20} aria-hidden="true" />
             </span>
           )}
           {panel === 'notes' && (
