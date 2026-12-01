@@ -433,7 +433,7 @@ export function BoardPanel({
                     ? 'Presented by ' + presenter.name
                     : state.strokes.length
                       ? state.strokes.length + (state.strokes.length === 1 ? ' mark' : ' marks')
-                      : 'Meeting canvas'}
+                      : 'Infinite canvas'}
             </p>
           </div>
         </div>
