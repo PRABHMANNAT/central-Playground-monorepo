@@ -260,10 +260,6 @@
     transition: none;
   }
 }
-.poll-sound {
-  margin-left: auto;
-  margin-right: 4px;
-}
 .browser-launch,
 .browser-launch form {
   display: grid;

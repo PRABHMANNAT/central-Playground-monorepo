@@ -236,7 +236,7 @@ function MeetingInterior({ id }: { id: string }) {
     local.isMicrophoneEnabled ? local.microphoneTrack?.track?.mediaStreamTrack : undefined,
     data?.clockOffset,
   );
-  const pollSounds = usePollSounds(data?.meeting.state.polls, data?.me.id);
+  usePollSounds(data?.meeting.state.polls, data?.me.id);
   const handSounds = useHandSounds(data?.events, data?.clockOffset);
   const translation = useCaptionTranslation(data?.events);
   const tracks = useTracks([
@@ -609,7 +609,6 @@ function MeetingInterior({ id }: { id: string }) {
                 now={now}
                 speech={speech}
                 translation={translation}
-                pollSounds={pollSounds}
                 browser={{
                   selected: browserTab,
                   select: setBrowserTab,
