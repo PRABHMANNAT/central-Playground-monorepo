@@ -5,6 +5,29 @@ import { actionInput } from '../../src/lib/schemas';
 import { context } from './fixtures';
 import { clipSegment, inkBounds, paperPoints } from '../../src/lib/board-geometry';
 import { boardColors } from '../../src/lib/board-palette';
+test('labels retain bounded text and font metadata alongside authenticated ink', async () => {
+  const c = context(),
+    a = actionInput.parse({
+      type: 'stroke',
+      id: crypto.randomUUID(),
+      world: true,
+      points: [
+        [0, 0],
+        [160, 60],
+      ],
+      color: '#2563EB',
+      text: 'Decision\nNext step',
+      fontSize: 24,
+    });
+  await stroke(c, a);
+  expect(c.room.state.strokes[0]).toMatchObject({
+    text: 'Decision\nNext step',
+    fontSize: 24,
+    author: 'guest',
+  });
+  expect(actionInput.safeParse({ ...a, fontSize: 200 }).success).toBe(false);
+  expect(actionInput.safeParse({ ...a, text: 'a'.repeat(241) }).success).toBe(false);
+});
 test('standard and custom colors validate while SVG/CSS injection is rejected', () => {
   const mark = {
     type: 'stroke',

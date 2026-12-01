@@ -108,6 +108,18 @@ export const actionInput = z.discriminatedUnion('type', [
   z
     .object({
       type: z.literal('stroke'),
+      text: z
+        .string()
+        .trim()
+        .min(1)
+        .max(240)
+        .refine(
+          (value) =>
+            value.split('\n').length <= 3 && value.split('\n').every((line) => line.length <= 80),
+          'Use up to three lines of 80 characters.',
+        )
+        .optional(),
+      fontSize: z.number().int().min(12).max(64).optional(),
       id: z.string().uuid(),
       wide: z.boolean().optional(),
       world: z.boolean().optional(),

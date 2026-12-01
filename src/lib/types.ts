@@ -36,6 +36,8 @@ export type Poll = {
   closed: boolean;
 };
 export type Stroke = {
+  text?: string;
+  fontSize?: number;
   id: string;
   author: string;
   name?: string;

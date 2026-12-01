@@ -84,6 +84,8 @@ export const stroke: Handler = async ({ room, person }, a) => {
     world: a.world,
     width: a.width,
     color: a.color,
+    text: a.text,
+    fontSize: a.fontSize,
     points: a.points,
   });
 };

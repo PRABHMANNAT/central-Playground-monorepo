@@ -1,4 +1,4 @@
-import { paperPoints, type Point } from './board-geometry';
+import { paperPoints, clipSegment, type Point } from './board-geometry';
 import type { Stroke } from './types';
 function distance(p: Point, a: Point, b: Point) {
   const dx = b[0] - a[0],
@@ -17,6 +17,13 @@ function crosses(a: Point, b: Point, c: Point, d: Point) {
 export function hitStroke(stroke: Stroke, point: Point, radius: number, previous: Point = point) {
   const points = paperPoints(stroke),
     r = radius + (stroke.width ?? 4.5) / 2;
+  if (stroke.text)
+    return !!clipSegment(previous, point, {
+      x: points[0][0] - r,
+      y: points[0][1] - r,
+      width: Math.abs(points.at(-1)![0] - points[0][0]) + 2 * r,
+      height: Math.abs(points.at(-1)![1] - points[0][1]) + 2 * r,
+    });
   return points.some((b, i) => {
     const a = points[Math.max(0, i - 1)];
     return (

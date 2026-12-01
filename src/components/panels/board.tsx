@@ -40,6 +40,7 @@ import { useToast } from '../providers';
 import { BoardColorPicker } from '../board-color-picker';
 import { BoardShapePicker } from '../board-shape-picker';
 import { hitStroke } from '@/lib/board-hit-test';
+import { BoardInk as Ink } from '../board-ink';
 
 type Draft = {
   id: string;
@@ -50,27 +51,6 @@ type Draft = {
   color: string;
   points: Point[];
 };
-function Ink({ stroke }: { stroke: Stroke }) {
-  const points = paperPoints(stroke),
-    w = stroke.width ?? 4.5;
-  const title = <title>{stroke.name || 'Participant'}</title>;
-  return isDot(points) ? (
-    <circle cx={points[0][0]} cy={points[0][1]} r={w / 2} fill={stroke.color}>
-      {title}
-    </circle>
-  ) : (
-    <polyline
-      points={points.map((p) => p.join(',')).join(' ')}
-      fill="none"
-      stroke={stroke.color}
-      strokeWidth={w}
-      strokeLinejoin="round"
-      strokeLinecap="round"
-    >
-      {title}
-    </polyline>
-  );
-}
 const pens = [
   { id: 'hand', name: 'Pan canvas', icon: Hand },
   { id: 'pen', name: 'Pen', icon: Pencil },
