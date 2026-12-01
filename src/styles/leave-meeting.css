@@ -1,0 +1,276 @@
+.dialog.leave-dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  border: 1px solid #ffffffb3;
+  border-radius: 26px;
+  background: #fafaf9;
+  color: #252525;
+  color-scheme: light;
+  font-family:
+    Manrope,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  box-shadow:
+    0 28px 90px #0005,
+    0 4px 16px #0002;
+}
+.leave-dialog::backdrop {
+  background: #080a0c80;
+  backdrop-filter: blur(8px);
+}
+.leave-dialog[open] {
+  animation: leave-dialog-enter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.leave-dialog .dialog-card {
+  gap: 18px;
+  padding: 28px;
+}
+.leave-dialog .section-heading {
+  gap: 12px;
+}
+.leave-dialog .section-heading h2 {
+  font-size: 25px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+}
+.leave-dialog .section-heading .icon-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px -6px 0;
+  border: 1px solid #e4e4e1;
+  border-radius: 50%;
+  background: #f0f0ed;
+  color: #646460;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+.leave-dialog .section-heading .icon-button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+.leave-dialog .section-heading .icon-button:hover {
+  background: #e5e5e1;
+  color: #252525;
+  opacity: 1;
+}
+.leave-meeting-context {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #e8e8e4;
+  border-radius: 12px;
+  background: #f0f0ed;
+  font-size: 12px;
+}
+.leave-meeting-context svg {
+  flex: none;
+  color: #767670;
+}
+.leave-meeting-context > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 550;
+}
+.leave-meeting-context small {
+  margin-left: auto;
+  flex: none;
+  color: #6b6b65;
+  font-size: 11px;
+}
+.leave-description {
+  margin: 0;
+  color: #6a6a65;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.leave-options {
+  display: grid;
+  gap: 10px;
+}
+.leave-dialog .leave-option {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 82px;
+  padding: 16px;
+  border: 1px solid #dfdfdb;
+  border-radius: 16px;
+  background: #fff;
+  color: #292929;
+  text-align: left;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+.leave-option-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #e8e8e5;
+  border-radius: 12px;
+  background: #f3f3f0;
+}
+.leave-option-icon svg {
+  stroke-width: 1.7;
+}
+.leave-option-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+.leave-option-copy strong {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.leave-option-copy small {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #73736e;
+  font-weight: 400;
+}
+.leave-option > svg {
+  flex: none;
+  color: #8b8b84;
+}
+.leave-option-arrow {
+  transition: transform 150ms ease;
+}
+.leave-dialog .leave-end {
+  background: #fff4f2;
+  border-color: #ebd0ca;
+  color: #963c42;
+}
+.leave-end .leave-option-icon {
+  background: #fae4df;
+  border-color: #f0d3cc;
+}
+.leave-end .leave-option-copy small,
+.leave-end > svg {
+  color: #985c5d;
+}
+.leave-dialog .leave-stay {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 16px;
+  border: 1px solid #232323;
+  border-radius: 13px;
+  background: #232323;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+.leave-dialog button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.leave-dialog button:focus-visible {
+  outline: 3px solid #93938c;
+  outline-offset: 3px;
+}
+.leave-dialog .leave-end:focus-visible {
+  outline-color: #ac6266;
+}
+.leave-error {
+  margin: 0;
+  color: #963c42;
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (hover: hover) and (pointer: fine) {
+  .leave-dialog .leave-option:not(:disabled):hover {
+    transform: translateY(-1px);
+    background: #f7f7f4;
+    border-color: #c6c6c0;
+    opacity: 1;
+  }
+  .leave-dialog .leave-end:not(:disabled):hover {
+    background: #fceae6;
+    border-color: #d3a29a;
+  }
+  .leave-option:hover .leave-option-arrow {
+    transform: translate(2px, -2px);
+  }
+  .leave-dialog .leave-stay:not(:disabled):hover {
+    background: #393937;
+    transform: translateY(-1px);
+    opacity: 1;
+  }
+}
+.leave-dialog button:not(:disabled):active {
+  transform: scale(0.985);
+}
+@keyframes leave-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (max-width: 480px) {
+  .leave-dialog .dialog-card {
+    padding: 22px;
+    gap: 16px;
+  }
+  .leave-dialog .section-heading h2 {
+    font-size: 23px;
+  }
+  .leave-dialog .leave-option {
+    padding: 13px 12px;
+    gap: 10px;
+  }
+  .leave-option-icon {
+    width: 34px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .leave-meeting-context {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .leave-meeting-context > span {
+    flex: 1;
+  }
+  .leave-meeting-context small {
+    width: 100%;
+    padding-left: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leave-dialog[open] {
+    animation: none;
+  }
+  .leave-dialog button,
+  .leave-option-arrow {
+    transition: none;
+  }
+  .leave-dialog button:not(:disabled):is(:hover, :active),
+  .leave-option:hover .leave-option-arrow {
+    transform: none;
+  }
+}

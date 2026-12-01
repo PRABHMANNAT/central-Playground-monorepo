@@ -7,12 +7,16 @@ export function Dialog({
   title,
   children,
   className = '',
+  dismissible = true,
+  descriptionId,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: React.ReactNode;
   className?: string;
+  dismissible?: boolean;
+  descriptionId?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -25,17 +29,27 @@ export function Dialog({
     <dialog
       ref={ref}
       className={`dialog ${className}`}
-      onCancel={onClose}
+      onCancel={(event) => {
+        if (!dismissible) event.preventDefault();
+        else onClose();
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose();
+        if (dismissible && e.target === ref.current) onClose();
       }}
       aria-label={title}
+      aria-describedby={descriptionId}
     >
       <div className="dialog-card">
         <div className="section-heading">
           <h2>{title}</h2>
-          <button className="icon-button" onClick={onClose} aria-label="Close dialog">
-            <X size={20} />
+          <button
+            type="button"
+            className="icon-button"
+            onClick={onClose}
+            disabled={!dismissible}
+            aria-label="Close dialog"
+          >
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
         {children}

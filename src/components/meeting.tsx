@@ -60,6 +60,7 @@ import { ReactionPicker, Reactions } from './reactions';
 import { MeetingConfetti } from './meeting-confetti';
 import { Shortcuts } from './shortcuts';
 import { Dialog } from './dialog';
+import { LeaveMeetingDialog } from './leave-meeting-dialog';
 import { MediaDeviceSelect } from '@livekit/components-react';
 import { CameraBlur } from './camera-blur';
 import type { Devices } from './device-preview';
@@ -256,7 +257,7 @@ function MeetingInterior({ id }: { id: string }) {
     },
     [act, toast],
   );
-  const host = data?.meeting.host === data?.me.id;
+  const host = !!data && data.meeting.host === data.me.id;
   const raised = data?.members.find((m) => m.id === data.me.id)?.hand || false;
   const toggle = useCallback((p: Panel) => setPanel((current) => (current === p ? null : p)), []);
   const mic = useCallback(async () => {
@@ -807,33 +808,27 @@ function MeetingInterior({ id }: { id: string }) {
           Headphones help prevent echo. Your browser controls permission to access these devices.
         </p>
       </Dialog>
-      <Dialog open={leaving} onClose={() => setLeaving(false)} title="Leave meeting?">
-        <p className="muted">Your notes and feedback will be waiting in the meeting recap.</p>
-        <button
-          className="button primary"
-          onClick={async () => {
-            await Promise.all([speech.stop(), recording.stop()]);
+      <LeaveMeetingDialog
+        open={leaving}
+        onClose={() => setLeaving(false)}
+        meetingTitle={data?.meeting.title || 'Meeting'}
+        participants={participants.length}
+        host={host}
+        onLeave={async () => {
+          await Promise.all([speech.stop(), recording.stop()]);
+          void room.disconnect();
+          router.push(meetingPath(id, true) + '?notes=download');
+        }}
+        onEnd={async () => {
+          await Promise.all([speech.stop(), recording.stop()]);
+          if (await send({ type: 'end' })) {
             void room.disconnect();
             router.push(meetingPath(id, true) + '?notes=download');
-          }}
-        >
-          Leave meeting
-        </button>
-        {host && (
-          <button
-            className="button danger"
-            onClick={async () => {
-              await Promise.all([speech.stop(), recording.stop()]);
-              if (await send({ type: 'end' })) {
-                void room.disconnect();
-                router.push(meetingPath(id, true) + '?notes=download');
-              }
-            }}
-          >
-            End meeting for everyone
-          </button>
-        )}
-      </Dialog>
+            return true;
+          }
+          return false;
+        }}
+      />
     </main>
   );
 }
