@@ -1,6 +1,13 @@
 'use client';
-import { useState } from 'react';
-import { ArrowRight, CalendarDays, Check, Plus, Link as LinkIcon, ShieldCheck } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
+import {
+  ArrowRight,
+  CalendarClock,
+  Check,
+  Video,
+  Link2 as LinkIcon,
+  ShieldCheck,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { request } from '@/lib/client';
@@ -30,7 +37,16 @@ export function MeetingForm({
     toast = useToast();
   return (
     <section className="launch-card" id="start">
-      <div className="launch-tabs" role="group" aria-label="Meeting action">
+      <div
+        className="launch-tabs"
+        role="group"
+        aria-label="Meeting action"
+        style={
+          {
+            '--selected-index': mode === 'start' ? 0 : mode === 'schedule' ? 1 : 2,
+          } as CSSProperties
+        }
+      >
         <button
           type="button"
           disabled={busy}
@@ -41,7 +57,7 @@ export function MeetingForm({
             setScheduleError('');
           }}
         >
-          <Plus size={16} /> New meeting
+          <Video size={18} aria-hidden="true" /> New meeting
         </button>
         <button
           type="button"
@@ -53,7 +69,7 @@ export function MeetingForm({
             setZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
           }}
         >
-          <CalendarDays size={16} /> Schedule
+          <CalendarClock size={18} aria-hidden="true" /> Schedule
         </button>
         <button
           type="button"
@@ -65,7 +81,7 @@ export function MeetingForm({
             setScheduleError('');
           }}
         >
-          <LinkIcon size={16} /> Join with link
+          <LinkIcon size={18} aria-hidden="true" /> Join with link
         </button>
       </div>
       {scheduled && mode === 'schedule' ? (
