@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { isMeetingAvatar, meetingAvatarSrc } from '@/lib/meeting-avatars';
 
 const palettes = [
@@ -17,11 +17,13 @@ export function Avatar({
   avatar,
   size = 'small',
   status,
+  children,
 }: {
   name: string;
   avatar?: string;
   size?: 'small' | 'large';
   status?: 'online' | 'away';
+  children?: ReactNode;
 }) {
   const normalized = name.trim() || 'Guest';
   const words = normalized.split(/\s+/u);
@@ -38,7 +40,12 @@ export function Avatar({
   return (
     <span
       className={`avatar avatar-${size}`}
-      style={{ '--avatar-bg': background, '--avatar-fg': foreground } as CSSProperties}
+      style={
+        {
+          '--avatar-bg': background,
+          '--avatar-fg': foreground,
+        } as CSSProperties
+      }
       aria-hidden="true"
     >
       {isMeetingAvatar(avatar) ? (
@@ -47,6 +54,7 @@ export function Avatar({
         <span>{letters}</span>
       )}
       {status && <i className={`avatar-status ${status}`} />}
+      {children}
     </span>
   );
 }
