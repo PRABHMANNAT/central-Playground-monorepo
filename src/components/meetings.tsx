@@ -65,20 +65,22 @@ export function Meetings() {
         }
       />
       <main id="main" className="home-main meetings-main">
-        <div className="meetings-page-heading">
-          <div>
+        <header className="meetings-page-heading">
+          <nav className="meetings-page-nav" aria-label="Meetings navigation">
             <Link className="meetings-back" href="/">
-              <ArrowLeft size={15} aria-hidden="true" />
+              <ArrowLeft size={16} aria-hidden="true" />
               Back to home
             </Link>
+            <Link className="meetings-create" href="/#start">
+              <Plus size={16} aria-hidden="true" />
+              New meeting
+            </Link>
+          </nav>
+          <div className="meetings-page-intro">
             <h1>Your meetings.</h1>
             <p>Browse the meetings you’ve started or joined.</p>
           </div>
-          <Link className="meetings-create" href="/#start">
-            <Plus size={16} aria-hidden="true" />
-            New meeting
-          </Link>
-        </div>
+        </header>
         <section className="history-section meetings-history" aria-label="Meeting history">
           <div className="meetings-controls">
             <div className="meetings-filter" role="group" aria-label="Filter meetings">
