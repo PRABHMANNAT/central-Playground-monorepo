@@ -41,6 +41,7 @@ import { duration } from '@/lib/format';
 import { meetingPath, meetingInviteUrl } from '@/lib/meeting-links';
 import { useMeetingRecording } from '@/hooks/use-meeting-recording';
 import { usePollSounds } from '@/hooks/use-poll-sounds';
+import { useHandSounds } from '@/hooks/use-hand-sounds';
 import { useTranscript } from '@/hooks/use-transcript';
 import { useCaptionTranslation } from '@/hooks/use-caption-translation';
 import { useRoomState } from '@/hooks/use-room-state';
@@ -184,6 +185,8 @@ function MeetingInterior({ id }: { id: string }) {
   const participants = useParticipants();
   const cameraChanging = useRef(false);
   const [cameraBusy, setCameraBusy] = useState(false);
+  const handChanging = useRef(false);
+  const [handBusy, setHandBusy] = useState(false);
   const sharedSearchId = data?.meeting.state.browserSearch?.id;
   const sharedNoteId = data?.meeting.state.liveNote?.id;
   const sharedNoteOwner = data?.meeting.state.liveNote?.owner;
@@ -205,6 +208,7 @@ function MeetingInterior({ id }: { id: string }) {
     data?.clockOffset,
   );
   const pollSounds = usePollSounds(data?.meeting.state.polls, data?.me.id);
+  const handSounds = useHandSounds(data?.events, data?.clockOffset);
   const translation = useCaptionTranslation(data?.events);
   const tracks = useTracks([
     { source: Track.Source.Camera, withPlaceholder: true },
@@ -285,9 +289,18 @@ function MeetingInterior({ id }: { id: string }) {
     [local.localParticipant, local.isScreenShareEnabled, toast],
   );
   const screen = useCallback(() => void toggleScreenShare(), [toggleScreenShare]);
-  const hand = useCallback(() => {
-    void send({ type: 'hand', raised: !raised });
-  }, [send, raised]);
+  const hand = useCallback(async () => {
+    if (handChanging.current || !data) return;
+    handChanging.current = true;
+    setHandBusy(true);
+    handSounds.prepare();
+    try {
+      await send({ type: 'hand', raised: !raised });
+    } finally {
+      handChanging.current = false;
+      setHandBusy(false);
+    }
+  }, [send, raised, data, handSounds.prepare]);
   const keys = useMemo(
     () => ({
       m: mic,
@@ -637,15 +650,16 @@ function MeetingInterior({ id }: { id: string }) {
               <span>React</span>
             </div>
             <button
-              className="control dock-action"
+              className="control dock-action hand-control"
               type="button"
               aria-pressed={raised}
               aria-label={raised ? 'Lower hand' : 'Raise hand'}
               title={raised ? 'Lower hand' : 'Raise hand'}
-              disabled={!data}
+              disabled={!data || handBusy}
+              aria-busy={handBusy}
               onClick={hand}
             >
-              <Hand aria-hidden="true" />
+              <Hand key={String(raised)} aria-hidden="true" />
               <span>{raised ? 'Lower hand' : 'Raise hand'}</span>
             </button>
             <button
@@ -721,6 +735,12 @@ function MeetingInterior({ id }: { id: string }) {
       </Dialog>
       <Shortcuts open={shortcuts} onClose={() => setShortcuts(false)} />
       <Dialog open={settings} onClose={() => setSettings(false)} title="Device settings">
+        <label className="hand-sound-setting">
+          <span>
+            Hand-raise sounds<small>A soft chime when someone raises a hand.</small>
+          </span>
+          <input type="checkbox" checked={handSounds.enabled} onChange={handSounds.toggle} />
+        </label>
         <label>
           Microphone
           <MediaDeviceSelect kind="audioinput" />
