@@ -24,9 +24,6 @@ export const reactionPacks = {
     ...illustratedMemes,
     ...photoPacks['Meeting memes'],
     laughing: 'Laughing terminal',
-    ship: 'Ship it',
-    hotfix: 'Hotfix',
-    build: 'Build passed',
   },
   ...stickerPacks,
   ...technologyPacks,
@@ -65,9 +62,10 @@ export function readFavorites(raw: string | null): string[] {
 }
 
 export function stickerImage(id: string) {
+  if (['ship', 'build', 'hotfix'].includes(id)) return null;
   // Previously sent stickers remain readable after their pack leaves the library.
   if (Object.hasOwn(retiredStickers, id)) return '/reactions/packs/' + id + '.webp';
-  if (!Object.hasOwn(reactionNames, id) || ['ship', 'build', 'hotfix'].includes(id)) return null;
+  if (!Object.hasOwn(reactionNames, id)) return null;
   if (id.startsWith('photo-')) return '/reactions/photos/' + id + '.webp';
   if (Object.hasOwn(illustratedMemes, id)) return '/reactions/memes/' + id + '.webp';
   if (id.startsWith('studio-')) return '/reactions/studio/' + id + '.webp';

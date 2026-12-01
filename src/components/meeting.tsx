@@ -27,7 +27,6 @@ import {
   VideoOff,
   ScreenShare,
   Phone,
-  Smile,
   Users,
   Copy,
   LoaderCircle,
@@ -64,7 +63,7 @@ import { BoardPanel } from './panels/board';
 import { SidePanel } from './panels';
 import type { BrowserTabId } from './panels/browser';
 import type { Panel } from './panels/types';
-import { ReactionPicker, Reactions } from './reactions';
+import { ReactionGlyph, ReactionPicker, Reactions } from './reactions';
 import { MeetingConfetti } from './meeting-confetti';
 import { Shortcuts } from './shortcuts';
 import { Dialog } from './dialog';
@@ -778,7 +777,7 @@ function MeetingInterior({ id }: { id: string }) {
             </button>
             <div className="dock-wing">
               <button
-                className="control dock-action desktop-call-action"
+                className="control dock-action reaction-dock-button desktop-call-action"
                 type="button"
                 aria-label="Send a reaction"
                 ref={reactionTrigger}
@@ -786,7 +785,7 @@ function MeetingInterior({ id }: { id: string }) {
                 aria-expanded={reactions}
                 onClick={() => setReactions((v) => !v)}
               >
-                <Smile aria-hidden="true" />
+                <ReactionGlyph />
                 <span className="dock-caption">React</span>
               </button>
               <button
@@ -909,7 +908,7 @@ function MeetingInterior({ id }: { id: string }) {
               requestAnimationFrame(() => setReactions(true));
             }}
           >
-            <Smile aria-hidden="true" />
+            <ReactionGlyph />
             <span>Reactions</span>
           </button>
           <button

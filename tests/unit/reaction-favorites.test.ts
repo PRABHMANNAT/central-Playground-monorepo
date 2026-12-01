@@ -31,10 +31,10 @@ it('shows three defaults and restores at most six unique library items', () => {
         'docker',
       ]),
     ),
-  ).toEqual(['jensen', 'elon', 'laughing', 'ship', 'hotfix', 'build']);
+  ).toEqual(['jensen', 'elon', 'laughing', 'docker']);
 });
 
-it('keeps pinned logo IDs and ships transparent WebP artwork for the expanded packs', () => {
+it('keeps pinned IDs and ships distinct transparent WebP artwork for the six 3D collections', () => {
   expect(Object.keys(reactionPacks['Hardware & tech'])).toHaveLength(105);
   expect(Object.keys(reactionPacks['Developer logos'])).toHaveLength(111);
   for (const id of [
@@ -64,9 +64,10 @@ it('keeps pinned logo IDs and ships transparent WebP artwork for the expanded pa
       bytes.includes(Buffer.from('ALPH')) ||
       (bytes.toString('ascii', 12, 16) === 'VP8L' && !!(bytes[24] & 0x10));
     if (!Object.hasOwn(photoPacks['City postcards'], id)) expect(alpha, id).toBe(true);
-    if (path.includes('/tech-3d/')) hashes.add(createHash('sha256').update(bytes).digest('hex'));
+    if (path.includes('/tech-3d/') || id.startsWith('fl-'))
+      hashes.add(createHash('sha256').update(bytes).digest('hex'));
   }
-  expect(hashes.size).toBe(216);
+  expect(hashes.size).toBe(590);
 });
 
 it('ships 80 tech avatars and 20 world leader avatars with distinct artwork', () => {
@@ -84,10 +85,8 @@ it('ships 80 tech avatars and 20 world leader avatars with distinct artwork', ()
     );
   }
   expect(hashes.size).toBe(100);
-  for (const id of ['laughing', 'ship', 'hotfix', 'build']) {
-    expect(reactionPacks['Meeting memes']).toHaveProperty(id);
-    expect(readFavorites(JSON.stringify([id]))).toEqual([id]);
-  }
+  expect(reactionPacks['Meeting memes']).toHaveProperty('laughing');
+  expect(readFavorites('["laughing"]')).toEqual(['laughing']);
 });
 
 it('ships at least 250 selectable reactions with matching artwork and valid event IDs', () => {
@@ -129,4 +128,18 @@ it('retires Gopher memes from selection and sending while rendering existing mes
   expect(actionInput.safeParse({ type: 'reaction', emoji: 'go-gamer' }).success).toBe(false);
   expect(stickerLabel('go-gamer')).toBe('One more level');
   expect(existsSync('public' + stickerImage('go-gamer'))).toBe(true);
+});
+
+it('retires the three line stickers while keeping their historical labels', () => {
+  for (const [id, label] of [
+    ['ship', 'Ship it'],
+    ['hotfix', 'Hotfix'],
+    ['build', 'Build passed'],
+  ]) {
+    expect(reactionNames).not.toHaveProperty(id);
+    expect(stickerLabel(id)).toBe(label);
+    expect(readFavorites(JSON.stringify([id]))).toEqual([]);
+    expect(actionInput.safeParse({ type: 'chat', sticker: id }).success).toBe(false);
+    expect(actionInput.safeParse({ type: 'reaction', emoji: id }).success).toBe(false);
+  }
 });

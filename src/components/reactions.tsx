@@ -44,6 +44,18 @@ function compact(value: string) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f\s._'’-]+/g, '');
 }
+export function ReactionGlyph() {
+  return (
+    <img
+      src="/reactions/react-button.webp"
+      width={26}
+      height={26}
+      alt=""
+      className="reaction-glyph"
+    />
+  );
+}
+
 export function ReactionIcon({ emoji, size = 36 }: { emoji: string; size?: number }) {
   if (legacyReactions.includes(emoji)) return <span aria-hidden="true">{emoji}</span>;
   const symbols = { ship: Rocket, hotfix: Flame, build: Terminal };
@@ -98,6 +110,7 @@ export function StickerLibrary({
   const [search, setSearch] = useState('');
   const [studioFilter, setStudioFilter] = useState<StudioFilter>('All');
   const results = useRef<HTMLDivElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
   const packs: Record<string, Record<string, string>> = reactionPacks;
   const query = search.trim().toLowerCase();
   const needle = compact(query);
@@ -112,39 +125,64 @@ export function StickerLibrary({
   }, [pack, query, studioFilter]);
   return (
     <>
-      <label className="sticker-search">
-        <Search size={16} />
-        <input
-          aria-label="Search all stickers"
-          placeholder={'Search ' + Object.keys(reactionNames).length + ' stickers'}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </label>
-      <div className="sticker-filter">
-        <StickerCollectionPicker
-          value={pack}
-          onChange={(value) => {
-            setPack(value);
-            setSearch('');
-          }}
-        />
-        <span>{editing ? favorites.length + '/6 pinned' : visible.length + ' stickers'}</span>
-      </div>
-      {pack === 'Studio stickers' && !query && (
-        <div className="studio-filters" role="group" aria-label="Portrait categories">
-          {studioFilters.map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              aria-pressed={filter === studioFilter}
-              onClick={() => setStudioFilter(filter)}
-            >
-              {filter}
-            </button>
-          ))}
+      <div className="sticker-controls">
+        <div className="sticker-filter">
+          <StickerCollectionPicker
+            value={pack}
+            onChange={(value) => {
+              setPack(value);
+              setSearch('');
+              setStudioFilter('All');
+            }}
+          />
+          <span className="sticker-count" aria-live="polite">
+            {editing
+              ? favorites.length + '/6 pinned'
+              : visible.length + (query ? ' found' : ' stickers')}
+          </span>
         </div>
-      )}
+        {pack === 'Studio stickers' && (
+          <div className="studio-filters" role="group" aria-label="Portrait categories">
+            {studioFilters.map((filter) => (
+              <button
+                key={filter}
+                type="button"
+                aria-pressed={!query && filter === studioFilter}
+                onClick={() => {
+                  setStudioFilter(filter);
+                  setSearch('');
+                }}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="sticker-search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            ref={searchField}
+            type="search"
+            aria-label="Search all stickers"
+            placeholder="Search all stickers"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          {search && (
+            <button
+              className="sticker-clear-search"
+              type="button"
+              aria-label="Clear sticker search"
+              onClick={() => {
+                setSearch('');
+                searchField.current?.focus();
+              }}
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
       <div className="sticker-library" ref={results}>
         <div className="sticker-grid">
           {visible.map(([id, name]) => {
@@ -168,14 +206,6 @@ export function StickerLibrary({
         </div>
         {!visible.length && <p className="sticker-no-results">No matching stickers</p>}
       </div>
-      <a
-        className="sticker-credits"
-        href="/reactions/credits.html"
-        target="_blank"
-        rel="noreferrer"
-      >
-        Sticker credits
-      </a>
     </>
   );
 }
@@ -190,14 +220,14 @@ export function ReactionPicker({
 }) {
   const [favorites, setFavorites] = useState(defaultFavorites);
   const [library, setLibrary] = useState(false);
-
   const [editing, setEditing] = useState(false);
-
+  const panel = useRef<HTMLElement>(null);
+  const explore = useRef<HTMLButtonElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     panel.current?.focus();
   }, []);
 
-  const panel = useRef<HTMLElement>(null);
   useEffect(() => {
     const trigger = document.querySelector<HTMLButtonElement>(
       'button[aria-label="Send a reaction"]',
@@ -228,6 +258,12 @@ export function ReactionPicker({
       localStorage.setItem('meet-reactions-v1', JSON.stringify(next));
     } catch {}
   }
+  function dismiss() {
+    onClose();
+    if (onRestoreFocus) onRestoreFocus();
+    else document.querySelector<HTMLButtonElement>('button[aria-label="Send a reaction"]')?.focus();
+  }
+
   return (
     <section
       ref={panel}
@@ -237,22 +273,19 @@ export function ReactionPicker({
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation();
-          onClose();
-          if (onRestoreFocus) onRestoreFocus();
-          else
-            document
-              .querySelector<HTMLButtonElement>('button[aria-label="Send a reaction"]')
-              ?.focus();
+          dismiss();
         }
       }}
     >
       <div className="sticker-heading">
         {library && (
           <button
+            ref={back}
             aria-label="Back to quick reactions"
             onClick={() => {
               setLibrary(false);
               setEditing(false);
+              requestAnimationFrame(() => explore.current?.focus());
             }}
           >
             <ArrowLeft size={16} />
@@ -274,7 +307,7 @@ export function ReactionPicker({
             {editing ? 'Done' : 'Edit pins'}
           </button>
         )}
-        <button aria-label="Close reactions" onClick={onClose}>
+        <button aria-label="Close reactions" onClick={dismiss}>
           <X size={16} />
         </button>
       </div>
@@ -326,7 +359,15 @@ export function ReactionPicker({
               </button>
             ))}
           </div>
-          <button type="button" className="library-switch" onClick={() => setLibrary(true)}>
+          <button
+            type="button"
+            className="library-switch"
+            ref={explore}
+            onClick={() => {
+              setLibrary(true);
+              requestAnimationFrame(() => back.current?.focus());
+            }}
+          >
             <Library size={16} aria-hidden="true" />
             <span>Explore {Object.keys(reactionNames).length} stickers</span>
             <ChevronRight size={14} aria-hidden="true" />

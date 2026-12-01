@@ -1,4 +1,7 @@
 {
+  "ship": "Ship it",
+  "hotfix": "Hotfix",
+  "build": "Build passed",
   "go-gamer": "One more level",
   "go-music": "Build passed dance",
   "go-hugging-docker": "Docker hug",

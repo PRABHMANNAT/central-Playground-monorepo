@@ -8,16 +8,28 @@ const names: Record<string, string> = {
   'Studio stickers': '3D portraits',
   'People & punchlines': 'People & reactions',
   'Meeting memes': 'Meeting reactions',
-  Workbench: 'Work & ideas',
-  Faces: 'Faces & moods',
-  'Critter crew': 'Animals',
-  'Arcade & party': 'Party & play',
+  Workbench: 'Desk objects',
+  Faces: 'Mood sculptures',
+  'Critter crew': 'Pocket wildlife',
+  'Arcade & party': 'Party props',
+  'Hardware & tech': 'Tech hardware',
+  'Developer logos': 'Developer tools',
+};
+const collectionArt: Record<string, string> = {
+  Workbench: 'desk',
+  Faces: 'moods',
+  'Critter crew': 'wildlife',
+  'Arcade & party': 'party',
+  'Hardware & tech': 'hardware',
+  'Developer logos': 'developer',
 };
 const collections = Object.entries(reactionPacks).map(([key, items]) => ({
   key,
   name: names[key] ?? key,
   count: Object.keys(items).length,
-  image: stickerImage(Object.keys(items)[0]),
+  image: collectionArt[key]
+    ? '/reactions/collection-art/' + collectionArt[key] + '.webp'
+    : stickerImage(Object.keys(items)[0]),
 }));
 
 export function StickerCollectionPicker({
@@ -52,13 +64,13 @@ export function StickerCollectionPicker({
     const button = trigger.current;
     if (!popup || !button || !open) return;
     const bounds = button.getBoundingClientRect();
-    const below = innerHeight - bounds.bottom - 12;
-    const above = bounds.top - 12;
-    const height = Math.min(320, Math.max(below, above));
-    popup.style.width = Math.min(300, innerWidth - 24) + 'px';
+    const below = innerHeight - bounds.bottom - 18;
+    const above = bounds.top - 18;
+    const height = Math.min(340, Math.max(below, above));
+    const width = Math.min(Math.max(292, bounds.width), innerWidth - 24);
+    popup.style.width = width + 'px';
     popup.style.maxHeight = height + 'px';
-    popup.style.left =
-      Math.max(12, Math.min(bounds.left, innerWidth - Math.min(300, innerWidth - 24) - 12)) + 'px';
+    popup.style.left = Math.max(12, Math.min(bounds.left, innerWidth - width - 12)) + 'px';
     popup.style.top = below >= height ? bounds.bottom + 6 + 'px' : 'auto';
     popup.style.bottom = below >= height ? 'auto' : innerHeight - bounds.top + 6 + 'px';
     popup.showPopover();
