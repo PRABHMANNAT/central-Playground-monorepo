@@ -2,7 +2,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useParticipants } from '@livekit/components-react';
 import {
-  MessagesSquare,
+  MessageCircle,
+  MessageCircleMore,
   ArrowUp,
   Paperclip,
   Download,
@@ -287,12 +288,15 @@ export function ChatPanel({ data, send }: PanelProps) {
       >
         {!thread.length && (
           <div className="chat-empty">
-            <div className="chat-empty-icon">
-              <MessagesSquare size={36} strokeWidth={1.5} />
+            <div className="chat-empty-icon" aria-hidden="true">
+              <MessageCircle className="chat-bubble-back" size={44} />
+              <MessageCircleMore className="chat-bubble-front" size={51} />
             </div>
             <strong>{recipient ? 'Direct chat with ' + audience : 'Start the conversation'}</strong>
             <small>
-              {recipient ? 'Visible to the two of you.' : 'Everyone in the meeting can join in.'}
+              {recipient
+                ? 'Visible to the two of you.'
+                : 'Messages here are visible to everyone in the meeting.'}
             </small>
           </div>
         )}
@@ -316,7 +320,7 @@ export function ChatPanel({ data, send }: PanelProps) {
               {!isImage && (
                 <header>
                   <Avatar name={e.name} avatar={avatarsByAuthor.get(e.actor)} />
-                  <strong>{e.name}</strong>
+                  <strong>{e.actor === data.me.id ? 'You' : e.name}</strong>
                   <time>
                     {new Date(e.created).toLocaleTimeString([], {
                       hour: '2-digit',
@@ -403,49 +407,51 @@ export function ChatPanel({ data, send }: PanelProps) {
             ? 'This participant is unavailable.'
             : uploadStatus}
       </div>
-      <form
-        className="chat-form"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (!text.trim() || busy) return;
-          if (await post({ text })) setDrafts((current) => ({ ...current, [recipient]: '' }));
-        }}
-      >
-        <input
-          aria-label={'Message ' + audience}
-          value={text}
-          onChange={(e) => setDrafts({ ...drafts, [recipient]: e.target.value })}
-          placeholder={'Message ' + audience + '…'}
-          maxLength={2000}
-          required
-          disabled={busy || !canSend}
-        />
-        <button
-          className="button primary"
-          aria-label="Send message"
-          disabled={busy || !canSend || !text.trim()}
+      <div className="chat-composer">
+        <form
+          className="chat-form"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!text.trim() || busy) return;
+            if (await post({ text })) setDrafts((current) => ({ ...current, [recipient]: '' }));
+          }}
         >
-          <ArrowUp size={18} />
-        </button>
-      </form>
-      <div className="chat-tools" role="group" aria-label="Share in this conversation">
-        <button type="button" disabled={busy || !canSend} onClick={() => setTool('stickers')}>
-          <Sticker size={16} />
-          Stickers
-        </button>
-        <button type="button" disabled={busy || !canSend} onClick={() => setTool('location')}>
-          <MapPin size={16} />
-          Location
-        </button>
-        <button
-          type="button"
-          title="Documents, presentations, images and other files · 200 MB each"
-          disabled={busy || !canSend}
-          onClick={() => chooser.current?.click()}
-        >
-          <Paperclip size={16} />
-          Files
-        </button>
+          <input
+            aria-label={'Message ' + audience}
+            value={text}
+            onChange={(e) => setDrafts({ ...drafts, [recipient]: e.target.value })}
+            placeholder={'Message ' + audience + '…'}
+            maxLength={2000}
+            required
+            disabled={busy || !canSend}
+          />
+          <button
+            className="button primary"
+            aria-label="Send message"
+            disabled={busy || !canSend || !text.trim()}
+          >
+            <ArrowUp size={18} />
+          </button>
+        </form>
+        <div className="chat-tools" role="group" aria-label="Share in this conversation">
+          <button type="button" disabled={busy || !canSend} onClick={() => setTool('stickers')}>
+            <Sticker size={16} />
+            Stickers
+          </button>
+          <button type="button" disabled={busy || !canSend} onClick={() => setTool('location')}>
+            <MapPin size={16} />
+            Location
+          </button>
+          <button
+            type="button"
+            title="Documents, presentations, images and other files · 200 MB each"
+            disabled={busy || !canSend}
+            onClick={() => chooser.current?.click()}
+          >
+            <Paperclip size={16} />
+            Files
+          </button>
+        </div>
       </div>
     </div>
   );

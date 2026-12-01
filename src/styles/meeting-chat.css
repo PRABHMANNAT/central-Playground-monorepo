@@ -1,0 +1,236 @@
+.meeting-shell .room-panel[data-panel='chat'] {
+  --chat-canvas: #f6f7f5;
+  --chat-paper: #fff;
+  --chat-text: #202626;
+  --chat-muted: #57635f;
+  --chat-line: #d9dfda;
+  --chat-chip: #e9eeea;
+  --chat-accent: #216653;
+  --chat-own: #dcefe6;
+  color: var(--chat-text);
+  background: var(--chat-canvas);
+  border-color: var(--chat-line);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+:root[data-theme='dark'] .room-panel[data-panel='chat'] {
+  --chat-canvas: #1b201e;
+  --chat-paper: #262b29;
+  --chat-text: #f2f5f2;
+  --chat-muted: #b1bdb6;
+  --chat-line: #414b45;
+  --chat-chip: #303a34;
+  --chat-accent: #a6d9c0;
+  --chat-own: #2c493c;
+}
+.meeting-shell [data-panel='chat'] .panel-heading {
+  padding: 13px 15px;
+  background: var(--chat-paper);
+  border-color: var(--chat-line);
+}
+.meeting-shell [data-panel='chat'] .panel-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    680 20px/1.2 Manrope,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.chat-symbol {
+  display: grid;
+  width: 33px;
+  height: 33px;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--chat-own);
+  color: var(--chat-accent);
+}
+.chat-panel .chat-audience {
+  padding: 9px 14px;
+  border-color: var(--chat-line);
+  background: var(--chat-paper);
+}
+.chat-panel .chat-audience label,
+.chat-panel .chat-audience-control svg {
+  color: var(--chat-muted);
+}
+.chat-panel .chat-audience-control select {
+  background: var(--chat-canvas);
+  border-color: var(--chat-line);
+  color: var(--chat-text);
+  border-radius: 11px;
+  font-size: 13px;
+}
+.meeting-shell .chat-audience[data-private='true'] select {
+  background: var(--chat-own);
+  border-color: var(--chat-accent);
+}
+.chat-panel .chat-empty {
+  gap: 8px;
+  text-align: center;
+}
+.meeting-shell .chat-empty-icon {
+  position: relative;
+  width: 84px;
+  height: 68px;
+  margin-bottom: 6px;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.chat-empty-icon svg {
+  position: absolute;
+  stroke-width: 1.4;
+}
+.chat-bubble-back {
+  top: 4px;
+  right: 4px;
+  transform: scaleX(-1) rotate(-6deg);
+  fill: #b6d8c7;
+  color: #3c7566;
+}
+.chat-bubble-front {
+  left: 5px;
+  bottom: 3px;
+  transform: rotate(-7deg);
+  fill: #306e5b;
+  color: #306e5b;
+}
+.chat-bubble-front :is(path:not(:first-child), circle, line) {
+  stroke: white;
+}
+.chat-empty strong {
+  color: var(--chat-text);
+  font:
+    650 19px/1.3 Manrope,
+    sans-serif;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.chat-empty small {
+  max-width: 215px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--chat-muted);
+}
+.meeting-shell .chat-message {
+  margin-bottom: 15px;
+}
+.meeting-shell .chat-message header strong {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.meeting-shell .chat-message time {
+  font-size: 10px;
+  color: var(--chat-muted);
+}
+.meeting-shell .chat-message p {
+  color: var(--chat-text);
+  background: var(--chat-paper);
+  border: 1px solid var(--chat-line);
+  border-radius: 4px 15px 15px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.meeting-shell .chat-message.mine p {
+  margin-inline: auto 0;
+  background: var(--chat-own);
+  border-color: transparent;
+  border-radius: 15px 4px 15px 15px;
+}
+.meeting-shell .chat-message.mine header {
+  justify-content: flex-end;
+}
+.meeting-shell .chat-message.mine header time {
+  margin-left: 0;
+}
+.chat-composer {
+  margin: 5px 10px 10px;
+  border: 1px solid var(--chat-line);
+  border-radius: 17px;
+  background: var(--chat-paper);
+  box-shadow: 0 2px 5px #00000006;
+}
+.chat-composer:focus-within {
+  border-color: var(--chat-accent);
+}
+.meeting-shell .chat-composer .chat-form {
+  margin: 0;
+  padding: 5px 6px 4px 10px;
+  border: 0;
+  background: transparent;
+}
+.meeting-shell .chat-composer .chat-form input {
+  min-height: 36px;
+  font-size: 14px;
+  color: var(--chat-text);
+}
+.meeting-shell .chat-composer .chat-form .button {
+  border-radius: 50%;
+  background: var(--chat-accent);
+  color: var(--chat-paper);
+}
+.meeting-shell .chat-composer .chat-form .button:disabled {
+  opacity: 1;
+  background: var(--chat-chip);
+  color: var(--chat-muted);
+}
+.chat-composer .chat-tools {
+  margin: 0 8px 4px;
+  gap: 2px;
+  border-top: 1px solid var(--chat-line);
+}
+.chat-composer .chat-tools button {
+  min-height: 33px;
+  background: transparent;
+  color: var(--chat-muted);
+  font-size: 12px;
+  padding-inline: 6px;
+}
+.chat-composer .chat-tools button:hover {
+  background: var(--chat-chip);
+  color: var(--chat-text);
+}
+.meeting-rail button[data-tool='transcript'] > svg {
+  box-sizing: content-box;
+  padding: 3px;
+  border-radius: 6px;
+  color: #dddaff;
+  background: #383449;
+}
+.meeting-rail button[data-tool='transcript'][aria-pressed='true'] > svg {
+  background: #d8d2f3;
+  color: #302944;
+}
+.meeting-rail .transcript-on {
+  background: #a8e1bd;
+  box-shadow: 0 0 0 2px #242424;
+}
+@media (max-width: 720px) {
+  .meeting-shell .chat-composer .chat-form input {
+    font-size: 16px;
+  }
+  .meeting-rail button[data-tool='transcript'] > svg {
+    padding: 1px 3px;
+  }
+  .meeting-rail .transcript-on {
+    top: 4px;
+    bottom: auto;
+    right: calc(50% - 15px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-panel .chat-empty-icon {
+    animation: chat-arrive 200ms ease-out;
+  }
+  @keyframes chat-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

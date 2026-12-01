@@ -8,6 +8,7 @@
 @import '../styles/recap.css';
 @import '../styles/whiteboard.css';
 @import '../styles/notes.css';
+@import '../styles/meeting-chat.css';
 
 @font-face {
   font-family: Manrope;
