@@ -300,6 +300,9 @@
   max-height: min(360px, 45dvh);
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b6b6ad #f7f7f3;
+  scrollbar-gutter: stable;
   padding: 14px;
   border: 1px solid #deded9;
   border-radius: 16px;
@@ -311,6 +314,23 @@
   display: block;
   margin-bottom: 12px;
   font-size: 12px;
+}
+.board-popover-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.board-popover-body::-webkit-scrollbar-track {
+  background: #f7f7f3;
+  border-radius: 99px;
+  margin-block: 10px;
+}
+.board-popover-body::-webkit-scrollbar-thumb {
+  border: 2px solid #f7f7f3;
+  border-radius: 99px;
+  background: #b6b6ad;
+}
+.board-popover-body::-webkit-scrollbar-thumb:hover {
+  background: #86867d;
 }
 .board-current-color {
   width: 17px;
