@@ -167,7 +167,7 @@
   transition: flex-basis 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .meeting-rail[data-expanded='true'] {
-  flex-basis: 190px;
+  flex-basis: 156px;
 }
 .rail-tools {
   position: absolute;
@@ -178,7 +178,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 56px;
+  width: 100%;
   max-height: 100%;
   padding: 5px;
   overflow: hidden;
@@ -188,37 +188,23 @@
   box-shadow:
     inset 0 1px #ffffff08,
     0 4px 14px #0003;
-  transition:
-    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 200ms ease;
+  transition: box-shadow 200ms ease;
 }
 .rail-tools[data-expanded='true'] {
-  width: 190px;
   box-shadow:
     inset 0 1px #ffffff0d,
     0 8px 28px #0006;
 }
 .rail-header {
-  position: relative;
   flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
   padding-bottom: 5px;
   border-bottom: 1px solid #ffffff12;
 }
-.rail-heading {
-  position: absolute;
-  left: 12px;
+.meeting-rail .rail-heading {
   color: #b4b4b4;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 160ms ease,
-    visibility 160ms;
 }
 .rail-tool-list {
   display: flex;
@@ -257,33 +243,26 @@
   justify-self: center;
 }
 .meeting-rail .rail-toggle {
-  display: grid;
-  grid-template-columns: 1fr;
-  flex: 0 0 44px;
-  width: 44px;
   color: #999;
-}
-.meeting-rail .rail-toggle > svg {
-  grid-area: auto;
 }
 .rail-label {
   grid-area: 1 / 1;
-  text-align: right;
   white-space: nowrap;
   overflow: hidden;
   visibility: hidden;
 }
 .meeting-rail .rail-label {
+  padding-inline-start: 9px;
+  text-align: start;
+  text-overflow: ellipsis;
   opacity: 0;
-  padding-right: 7px;
   transform: translateX(5px);
   transition:
     opacity 160ms ease,
     transform 220ms ease,
     visibility 160ms;
 }
-.rail-tools[data-expanded='true'] .rail-label,
-.rail-tools[data-expanded='true'] .rail-heading {
+.rail-tools[data-expanded='true'] .rail-label {
   visibility: visible;
   opacity: 1;
   transform: none;
@@ -324,7 +303,6 @@
 @media (prefers-reduced-motion: reduce) {
   .meeting-rail,
   .rail-tools,
-  .rail-heading,
   .meeting-rail .rail-label,
   .meeting-rail button {
     transition: none;

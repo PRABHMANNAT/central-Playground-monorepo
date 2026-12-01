@@ -89,9 +89,6 @@ export function MeetingTools({ active, ready, transcribing, onSelect }: MeetingT
     >
       <div className="rail-tools" data-expanded={expanded}>
         <div className="rail-header">
-          <span className="rail-heading" aria-hidden="true">
-            Tools
-          </span>
           <button
             ref={toggle}
             type="button"
@@ -102,6 +99,9 @@ export function MeetingTools({ active, ready, transcribing, onSelect }: MeetingT
             aria-controls={controlsId}
             onClick={() => setExpanded((value) => !value)}
           >
+            <span className="rail-label rail-heading" aria-hidden="true">
+              Tools
+            </span>
             {expanded ? (
               <ChevronRight size={17} aria-hidden="true" />
             ) : (
