@@ -24,9 +24,12 @@ import {
   Type,
   Workflow,
   MousePointer2,
+  Grid2X2,
 } from 'lucide-react';
 import {
   drawingPoints,
+  snapPoint,
+  constrainEndpoint,
   paperPoints,
   isDot,
   inkBounds,
@@ -91,6 +94,7 @@ export function BoardPanel({
   const [redo, setRedo] = useState<Stroke[][]>([]);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [template, setTemplate] = useState<DiagramTemplate>('flow');
+  const [snap, setSnap] = useState(false);
   const active = useRef<Draft | null>(null);
   const [tool, setTool] = useState<BoardTool | 'hand' | 'eraser' | 'text' | 'select'>('pen'),
     [width, setWidth] = useState(4),
@@ -171,7 +175,10 @@ export function BoardPanel({
     return () => window.clearInterval(tick);
   }, [endpoint]);
   function position(e: PointerEvent<SVGSVGElement>): Point {
-    return viewport.point(e.clientX, e.clientY);
+    const point = viewport.point(e.clientX, e.clientY);
+    return snap && !selecting && !['hand', 'eraser', 'select'].includes(tool)
+      ? snapPoint(point)
+      : point;
   }
   function renderDraft(d: Draft): Stroke {
     return {
@@ -223,7 +230,7 @@ export function BoardPanel({
     }
     const d = active.current;
     if (!d || d.pointer !== e.pointerId) return;
-    const next = position(e),
+    const next = constrainEndpoint(d.tool, d.points[0], position(e), e.shiftKey),
       last = d.points.at(-1)!;
     if (next[0] === last[0] && next[1] === last[1]) return;
     if (d.tool !== 'pen' && d.points.length > 1) d.points[1] = next;
@@ -645,6 +652,16 @@ export function BoardPanel({
           </select>
           <BoardShapePicker tool={tool} onChange={setTool} disabled={selecting || locked} />
           <BoardColorPicker color={color} onChange={setColor} disabled={selecting || locked} />
+          <button
+            aria-label="Snap new marks to grid"
+            title="Snap new marks to 24-unit grid"
+            aria-pressed={snap}
+            disabled={selecting || locked}
+            onClick={() => setSnap(!snap)}
+          >
+            <Grid2X2 size={17} />
+            <span>Snap</span>
+          </button>
           <button
             aria-label="Diagram templates"
             title="Diagram templates"

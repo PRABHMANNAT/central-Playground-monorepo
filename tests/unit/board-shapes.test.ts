@@ -1,5 +1,17 @@
 import { test, expect } from 'vitest';
-import { drawingPoints, type BoardTool } from '../../src/lib/board-geometry';
+import {
+  drawingPoints,
+  snapPoint,
+  constrainEndpoint,
+  type BoardTool,
+} from '../../src/lib/board-geometry';
+test('grid snapping and Shift constraints work in negative canvas space', () => {
+  expect(snapPoint([-37, 37])).toEqual([-48, 48]);
+  expect(constrainEndpoint('ellipse', [0, 0], [-30, 80], true)).toEqual([-80, 80]);
+  expect(constrainEndpoint('line', [0, 0], [100, 2], true)[1]).toBeCloseTo(0);
+  expect(constrainEndpoint('pen', [0, 0], [100, 2], true)).toEqual([100, 2]);
+  expect(constrainEndpoint('arrow', [0, 0], [0, 0], true)).toEqual([0, 0]);
+});
 test('arrows and elbow connectors keep both endpoints and produce finite geometry even for clicks', () => {
   for (const tool of ['arrow', 'double-arrow', 'connector'] as BoardTool[]) {
     for (const end of [

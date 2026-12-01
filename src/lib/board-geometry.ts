@@ -15,6 +15,26 @@ export type BoardTool =
   | 'double-arrow'
   | 'connector';
 export type Point = [number, number];
+export function snapPoint(point: Point, step = 24): Point {
+  return point.map((value) => Math.round(value / step) * step) as Point;
+}
+export function constrainEndpoint(
+  tool: BoardTool,
+  start: Point,
+  end: Point,
+  shift: boolean,
+): Point {
+  if (!shift || tool === 'pen') return end;
+  const dx = end[0] - start[0],
+    dy = end[1] - start[1];
+  if (['line', 'arrow', 'double-arrow', 'connector'].includes(tool)) {
+    const angle = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI) / 4,
+      length = Math.hypot(dx, dy);
+    return [start[0] + Math.cos(angle) * length, start[1] + Math.sin(angle) * length];
+  }
+  const side = Math.max(Math.abs(dx), Math.abs(dy));
+  return [start[0] + (dx < 0 ? -side : side), start[1] + (dy < 0 ? -side : side)];
+}
 export function drawingPoints(tool: BoardTool, points: Point[]): Point[] {
   const first = points[0],
     last = points[points.length - 1];
