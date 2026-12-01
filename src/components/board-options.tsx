@@ -1,5 +1,6 @@
 'use client';
-import { ChevronRight, Grid2X2, SlidersHorizontal, Workflow } from 'lucide-react';
+import { useId } from 'react';
+import { Grid2X2, SlidersHorizontal } from 'lucide-react';
 
 export function BoardOptions({
   width,
@@ -8,7 +9,6 @@ export function BoardOptions({
   disabled,
   snap,
   onSnapChange,
-  onDiagram,
 }: {
   width: number;
   onWidthChange: (width: number) => void;
@@ -16,8 +16,8 @@ export function BoardOptions({
   disabled: boolean;
   snap: boolean;
   onSnapChange: () => void;
-  onDiagram: () => void;
 }) {
+  const snapHint = useId();
   return (
     <details className="board-popover board-options">
       <summary
@@ -63,30 +63,19 @@ export function BoardOptions({
         <button
           type="button"
           className="board-option-action"
-          aria-label="Snap new marks to grid"
-          aria-pressed={snap}
+          role="switch"
+          aria-label="Snap to grid"
+          aria-checked={snap}
+          aria-describedby={snapHint}
           disabled={disabled}
           onClick={onSnapChange}
         >
           <Grid2X2 size={18} aria-hidden="true" />
-          <span>Snap to grid</span>
-          <span className="board-option-state" aria-hidden="true">
-            {snap ? 'On' : 'Off'}
+          <span className="board-option-copy">
+            <strong>Snap to grid</strong>
+            <small id={snapHint}>New drawings and text line up with the nearest grid dots.</small>
           </span>
-        </button>
-        <button
-          type="button"
-          className="board-option-action"
-          aria-label="Diagram templates"
-          disabled={disabled}
-          onClick={(event) => {
-            event.currentTarget.closest('details')!.open = false;
-            onDiagram();
-          }}
-        >
-          <Workflow size={18} aria-hidden="true" />
-          <span>Insert a diagram</span>
-          <ChevronRight size={15} aria-hidden="true" />
+          <span className="board-option-switch" aria-hidden="true" />
         </button>
       </div>
     </details>

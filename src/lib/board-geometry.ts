@@ -15,7 +15,8 @@ export type BoardTool =
   | 'double-arrow'
   | 'connector';
 export type Point = [number, number];
-export function snapPoint(point: Point, step = 24): Point {
+export const boardGrid = 24;
+export function snapPoint(point: Point, step = boardGrid): Point {
   return point.map((value) => Math.round(value / step) * step) as Point;
 }
 export function constrainEndpoint(
@@ -127,7 +128,9 @@ export function paperPoints(stroke: Pick<Stroke, 'points' | 'wide' | 'world'>): 
   ]);
 }
 export type BoardRect = { x: number; y: number; width: number; height: number };
-export function inkBounds(strokes: Stroke[]): BoardRect {
+export function inkBounds(
+  strokes: Pick<Stroke, 'points' | 'wide' | 'world' | 'width'>[],
+): BoardRect {
   let left = Infinity,
     top = Infinity,
     right = -Infinity,

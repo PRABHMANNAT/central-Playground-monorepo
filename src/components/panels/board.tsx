@@ -23,8 +23,10 @@ import {
   Redo2,
   Type,
   MousePointer2,
+  Workflow,
 } from 'lucide-react';
 import {
+  boardGrid,
   drawingPoints,
   snapPoint,
   constrainEndpoint,
@@ -42,12 +44,13 @@ import type { Stroke } from '@/lib/types';
 import type { PanelProps } from './types';
 import { useToast } from '../providers';
 import { BoardColorPicker } from '../board-color-picker';
+import { BoardDiagramDialog } from '../board-diagram-dialog';
 import { BoardShapePicker } from '../board-shape-picker';
 import { BoardOptions } from '../board-options';
 import { hitStroke, pickStroke } from '@/lib/board-hit-test';
 import { BoardInk as Ink } from '../board-ink';
 import { labelPoints } from '@/lib/board-label';
-import { createDiagram, diagramTemplates, type DiagramTemplate } from '@/lib/board-templates';
+import { createDiagram, type DiagramTemplate } from '@/lib/board-templates';
 
 type Draft = {
   id: string;
@@ -79,6 +82,8 @@ export function BoardPanel({
     presenter = state.boardPresenter,
     epoch = state.boardEpoch ?? 0;
   const viewport = useBoardViewport(state.strokes);
+  const { view, zoom } = viewport;
+  const gridStep = boardGrid * 2 ** -Math.floor(Math.log2(zoom));
   const studio = useRef<HTMLElement>(null);
   useEffect(() => {
     const close = (event: globalThis.PointerEvent) => {
@@ -105,7 +110,7 @@ export function BoardPanel({
   const [lastMove, setLastMove] = useState<{ id: string; dx: number; dy: number } | null>(null);
   const [redo, setRedo] = useState<Stroke[][]>([]);
   const [templateOpen, setTemplateOpen] = useState(false);
-  const [template, setTemplate] = useState<DiagramTemplate>('flow');
+  const diagramTrigger = useRef<HTMLButtonElement>(null);
   const [templateError, setTemplateError] = useState('');
   const [snap, setSnap] = useState(false);
   const active = useRef<Draft | null>(null);
@@ -191,7 +196,7 @@ export function BoardPanel({
   function position(e: PointerEvent<SVGSVGElement>): Point {
     const point = viewport.point(e.clientX, e.clientY);
     return snap && !selecting && !['hand', 'eraser', 'select'].includes(tool)
-      ? snapPoint(point)
+      ? snapPoint(point, gridStep)
       : point;
   }
   function renderDraft(d: Draft): Stroke {
@@ -355,7 +360,31 @@ export function BoardPanel({
     [state.strokes, erasing, moving],
   );
   const locked = busy || saving || !!draft || !!moving.length;
-  const { view, zoom } = viewport;
+  function closeDiagram() {
+    setTemplateOpen(false);
+    requestAnimationFrame(() => diagramTrigger.current?.focus());
+  }
+  async function insertDiagram(template: DiagramTemplate) {
+    if (locked) return;
+    await act(async () => {
+      setTemplateError('');
+      const diagram = createDiagram(
+        template,
+        [view.x + view.width / 2, view.y + view.height / 2],
+        color,
+        state.strokes,
+      );
+      if (!(await send({ type: 'board-insert', epoch, ...diagram }))) {
+        setTemplateError('Could not insert the diagram. Try again or make room on the whiteboard.');
+        return;
+      }
+      viewport.reveal(inkBounds(diagram.marks.map((mark) => ({ ...mark, world: true }))));
+      setTool('select');
+      setRedo([]);
+      setLastMove(null);
+      closeDiagram();
+    });
+  }
   const exportArea = !exportOpen
     ? null
     : scope === 'area'
@@ -371,7 +400,7 @@ export function BoardPanel({
     setSelecting(true);
     requestAnimationFrame(() => viewport.sheet.current?.focus());
   }
-  const spacing = 24 * zoom * 2 ** -Math.floor(Math.log2(zoom));
+  const spacing = gridStep * zoom;
   return (
     <section
       ref={studio}
@@ -379,6 +408,7 @@ export function BoardPanel({
       aria-label="Whiteboard workspace"
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
+          if ((event.target as Element).closest('dialog[open]')) return;
           const menu = studio.current?.querySelector<HTMLDetailsElement>(
             'details.board-popover[open]',
           );
@@ -530,12 +560,12 @@ export function BoardPanel({
           className="board-sheet"
           data-pan={!selecting && tool === 'hand'}
           data-eraser={tool === 'eraser'}
+          data-snap={snap}
           viewBox={[view.x, view.y, view.width, view.height].join(' ')}
           preserveAspectRatio="none"
           style={{
             backgroundSize: spacing + 'px ' + spacing + 'px',
-            backgroundPosition:
-              ((-view.x * zoom) % spacing) + 'px ' + ((-view.y * zoom) % spacing) + 'px',
+            backgroundPosition: `${((-view.x * zoom) % spacing) - 1}px ${((-view.y * zoom) % spacing) - 1}px`,
           }}
           tabIndex={0}
           aria-describedby="board-navigation-hint"
@@ -737,6 +767,25 @@ export function BoardPanel({
             role="group"
             aria-label="Style and insert"
           >
+            <button
+              ref={diagramTrigger}
+              type="button"
+              className="board-diagrams-trigger"
+              aria-haspopup="dialog"
+              title="Insert a diagram"
+              disabled={locked || selecting}
+              onClick={() => {
+                const menu = studio.current?.querySelector<HTMLDetailsElement>(
+                  'details.board-popover[open]',
+                );
+                if (menu) menu.open = false;
+                setTemplateError('');
+                setTemplateOpen(true);
+              }}
+            >
+              <Workflow size={18} aria-hidden="true" />
+              <span>Diagrams</span>
+            </button>
             <BoardShapePicker tool={tool} onChange={setTool} disabled={selecting || locked} />
             <BoardColorPicker color={color} onChange={setColor} disabled={selecting || locked} />
             <BoardOptions
@@ -745,11 +794,7 @@ export function BoardPanel({
               strokeDisabled={tool === 'hand' || tool === 'eraser' || tool === 'text'}
               disabled={locked || selecting}
               snap={snap}
-              onSnapChange={() => setSnap(!snap)}
-              onDiagram={() => {
-                setTemplateError('');
-                setTemplateOpen(true);
-              }}
+              onSnapChange={() => setSnap((value) => !value)}
             />
           </div>
           <div className="board-history" role="group" aria-label="Edit history">
@@ -953,62 +998,14 @@ export function BoardPanel({
           </div>
         </form>
       </Dialog>
-      <Dialog
-        open={templateOpen}
-        onClose={() => setTemplateOpen(false)}
-        title="Insert a diagram"
-        dismissible={!busy}
-      >
-        <fieldset className="board-template-options" disabled={busy}>
-          <legend>Start with a layout</legend>
-          {diagramTemplates.map((item) => (
-            <label key={item.id}>
-              <input
-                type="radio"
-                name="diagram-template"
-                checked={template === item.id}
-                onChange={() => setTemplate(item.id)}
-              />
-              <span>
-                <strong>{item.name}</strong>
-                <small>{item.description}</small>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        {templateError && <p role="alert">{templateError}</p>}
-        <div className="board-dialog-actions">
-          <button disabled={busy} onClick={() => setTemplateOpen(false)}>
-            Cancel
-          </button>
-          <button
-            className="board-primary"
-            disabled={busy}
-            onClick={() =>
-              void act(async () => {
-                setTemplateError('');
-                const diagram = createDiagram(
-                  template,
-                  [view.x + view.width / 2, view.y + view.height / 2],
-                  color,
-                );
-                if (await send({ type: 'board-insert', epoch, ...diagram })) {
-                  setTemplateOpen(false);
-                  setRedo([]);
-                  setLastMove(null);
-                  viewport.fit([
-                    ...state.strokes,
-                    ...diagram.marks.map((mark) => ({ ...mark, world: true, author: me.id })),
-                  ]);
-                } else
-                  setTemplateError('Could not insert this diagram. Try again or clear some marks.');
-              })
-            }
-          >
-            Insert diagram
-          </button>
-        </div>
-      </Dialog>
+      {templateOpen && (
+        <BoardDiagramDialog
+          busy={busy}
+          error={templateError}
+          onClose={closeDiagram}
+          onInsert={(template) => void insertDiagram(template)}
+        />
+      )}
       <Dialog open={exportOpen} onClose={() => setExportOpen(false)} title="Export whiteboard">
         <fieldset className="board-export-options">
           <legend>PDF area</legend>

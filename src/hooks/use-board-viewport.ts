@@ -92,6 +92,18 @@ export function useBoardViewport(initialStrokes: Stroke[]) {
     scale: (factor: number) => setCamera((c) => zoomAround(c, factor)),
     pan: (dx: number, dy: number) =>
       setCamera((c) => ({ ...c, x: c.x + dx / c.zoom, y: c.y + dy / c.zoom })),
+    reveal(area: BoardRect) {
+      setCamera((current) => {
+        const zoom = Math.min(current.zoom, size.width / area.width, size.height / area.height);
+        const halfWidth = size.width / (2 * zoom);
+        const halfHeight = size.height / (2 * zoom);
+        return {
+          zoom,
+          x: Math.min(area.x + halfWidth, Math.max(current.x, area.x + area.width - halfWidth)),
+          y: Math.min(area.y + halfHeight, Math.max(current.y, area.y + area.height - halfHeight)),
+        };
+      });
+    },
     fit: (strokes: Stroke[]) => setCamera(frame(inkBounds(strokes), size, 4)),
   };
 }
