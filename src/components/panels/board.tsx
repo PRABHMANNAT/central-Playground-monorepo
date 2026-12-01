@@ -80,6 +80,19 @@ export function BoardPanel({
     presenter = state.boardPresenter,
     epoch = state.boardEpoch ?? 0;
   const viewport = useBoardViewport(state.strokes);
+  const studio = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const close = (event: globalThis.PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      for (const menu of studio.current?.querySelectorAll<HTMLDetailsElement>(
+        'details.board-popover[open]',
+      ) ?? [])
+        if (!menu.contains(target)) menu.open = false;
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, []);
   const drag = useRef<{
     pointer: number;
     start: Point;
@@ -359,7 +372,50 @@ export function BoardPanel({
   }
   const spacing = 24 * zoom * 2 ** -Math.floor(Math.log2(zoom));
   return (
-    <section className="board-studio" aria-label="Whiteboard workspace">
+    <section
+      ref={studio}
+      className="board-studio"
+      aria-label="Whiteboard workspace"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          const menu = studio.current?.querySelector<HTMLDetailsElement>(
+            'details.board-popover[open]',
+          );
+          if (menu) {
+            event.preventDefault();
+            event.stopPropagation();
+            menu.open = false;
+            menu.querySelector<HTMLElement>('summary')?.focus();
+          }
+          return;
+        }
+        if (
+          locked ||
+          selecting ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.altKey ||
+          (event.target as HTMLElement).closest(
+            'input,textarea,select,summary,dialog[open] .dialog-card',
+          )
+        )
+          return;
+        const keys: Record<string, typeof tool> = {
+          p: 'pen',
+          h: 'hand',
+          e: 'eraser',
+          v: 'select',
+          t: 'text',
+          l: 'line',
+        };
+        const next = keys[event.key.toLowerCase()];
+        if (next) {
+          event.preventDefault();
+          event.stopPropagation();
+          setTool(next);
+        }
+      }}
+    >
       <header className="board-head">
         <div className="board-title">
           <span className="board-emblem">
@@ -435,11 +491,17 @@ export function BoardPanel({
             <Pencil size={18} />
             {tool === 'hand'
               ? 'Drag to pan'
-              : tool === 'line'
-                ? 'Drag to draw a line'
-                : tool === 'rectangle'
-                  ? 'Drag to draw a rectangle'
-                  : 'Draw anywhere to start'}
+              : tool === 'eraser'
+                ? 'Drag over marks to erase them'
+                : tool === 'select'
+                  ? 'Drag a mark or diagram to move it'
+                  : tool === 'text'
+                    ? 'Click anywhere to place a label'
+                    : tool === 'line'
+                      ? 'Drag to draw a line'
+                      : tool !== 'pen'
+                        ? 'Drag to draw a shape or connector'
+                        : 'Draw anywhere to start'}
           </p>
         )}
         {selecting && (
@@ -630,7 +692,7 @@ export function BoardPanel({
           {pens.map(({ id, name, icon: Icon }) => (
             <button
               key={id}
-              disabled={selecting}
+              disabled={selecting || locked}
               aria-label={name}
               title={name}
               aria-pressed={tool === id}
@@ -774,7 +836,9 @@ export function BoardPanel({
           )}
         </div>
         <span className="sr-only" id="board-navigation-hint">
-          Use the hand tool or arrow keys to pan. Use plus and minus to zoom.
+          Use H for pan, P for pen, E for eraser, V for select and move, T for text and L for line.
+          Arrow keys pan. Plus and minus zoom. Hold Shift for circles, squares and straight
+          connectors. Eraser removes whole marks, up to 50 per gesture.
         </span>
       </footer>
       <Dialog open={confirmClear} onClose={() => setConfirmClear(false)} title="Clear whiteboard?">
