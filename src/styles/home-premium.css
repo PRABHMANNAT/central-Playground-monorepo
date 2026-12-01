@@ -82,18 +82,24 @@
 }
 .home-page .home-heading {
   max-width: 1120px;
-  margin: 0 auto 30px;
+  margin: 0 auto 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 2px 8px;
 }
 .home-page .home-heading h1 {
   color: #f4f4f4;
-  font-size: clamp(30px, 3.4vw, 44px);
-  font-weight: 550;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.05em;
 }
 .home-page .home-heading p {
-  margin-top: 9px;
-  color: #aaa;
+  max-width: 245px;
+  margin-top: 0;
+  color: #a6a6a6;
   font-size: 13px;
   line-height: 1.65;
 }
@@ -484,6 +490,13 @@
   }
   .home-page .home-heading {
     margin-bottom: 24px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    padding-block: 0;
+  }
+  .home-page .home-heading p {
+    max-width: 300px;
   }
   .home-page .home-heading h1 {
     font-size: 32px;
