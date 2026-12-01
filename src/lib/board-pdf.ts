@@ -1,6 +1,7 @@
 import { PDFDocument, rgb, LineCapStyle } from 'pdf-lib';
 import { paperPoints, isDot, inkBounds, clipSegment, type BoardRect } from './board-geometry';
 import type { Stroke } from './types';
+import { labelPoints } from './board-label';
 
 export async function downloadBoardPdf(
   strokes: Stroke[],
@@ -14,7 +15,43 @@ export async function downloadBoardPdf(
     height = area.height * scale,
     page = pdf.addPage([area.width * scale, height]);
   let hasInk = false;
+  if (strokes.some((stroke) => stroke.text)) await document.fonts.load('24px Manrope');
   for (const stroke of strokes) {
+    if (stroke.text) {
+      const origin = paperPoints(stroke)[0],
+        size = stroke.fontSize ?? 24,
+        bounds = labelPoints(stroke.text, origin, size),
+        w = bounds[1][0] - origin[0],
+        h = bounds[1][1] - origin[1];
+      if (
+        origin[0] + w < area.x ||
+        origin[0] > area.x + area.width ||
+        origin[1] + h < area.y ||
+        origin[1] > area.y + area.height
+      )
+        continue;
+      const factor = Math.min(2, 4096 / Math.max(w, h)),
+        canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(w * factor);
+      canvas.height = Math.ceil(h * factor);
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Text export is unavailable in this browser.');
+      context.scale(factor, factor);
+      context.font = `${size}px Manrope, sans-serif`;
+      context.fillStyle = stroke.color;
+      stroke.text
+        .split('\n')
+        .forEach((line, index) => context.fillText(line, 0, size * (1 + index * 1.35)));
+      const image = await pdf.embedPng(canvas.toDataURL('image/png'));
+      page.drawImage(image, {
+        x: (origin[0] - area.x) * scale,
+        y: height - (origin[1] - area.y + h) * scale,
+        width: w * scale,
+        height: h * scale,
+      });
+      hasInk = true;
+      continue;
+    }
     const points = paperPoints(stroke),
       radius = (stroke.width ?? 4.5) / 2,
       width = radius * 2 * scale;
