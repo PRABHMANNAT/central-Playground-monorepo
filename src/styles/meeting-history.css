@@ -149,14 +149,14 @@
   color: #252525;
   border-color: #ededeb;
 }
-.meetings-filter button span {
+.meetings-filter .meetings-filter-count {
   padding: 1px 6px;
   border-radius: 6px;
   background: #ffffff0c;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
 }
-.meetings-filter button[aria-pressed='true'] span {
+.meetings-filter button[aria-pressed='true'] .meetings-filter-count {
   background: #0000000b;
 }
 .meetings-search {
@@ -419,6 +419,38 @@
   .meetings-page-heading p {
     max-width: 38ch;
   }
+  .meetings-controls {
+    gap: 10px;
+    padding-bottom: 14px;
+  }
+  .meetings-filter {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    padding: 4px;
+    border: 1px solid #ffffff17;
+    border-radius: 14px;
+    background: #1c1c1c;
+  }
+  .meetings-filter button {
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    min-height: 50px;
+    padding: 5px 2px;
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .meetings-filter-label-suffix {
+    display: none;
+  }
+  .meetings-filter .meetings-filter-count {
+    min-width: 20px;
+    border-radius: 99px;
+    line-height: 1.4;
+  }
 }
 @media (max-width: 560px) {
   .home-page .history-heading {
@@ -448,17 +480,6 @@
   }
   .home-page .meetings-history {
     padding: 18px;
-  }
-  .meetings-filter {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .meetings-filter button {
-    justify-content: space-between;
-    gap: 5px;
-    padding-inline: 9px;
-    font-size: 11px;
-    white-space: nowrap;
   }
   .meetings-search input {
     font-size: 16px;

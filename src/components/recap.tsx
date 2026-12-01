@@ -106,10 +106,25 @@ export function Recap({ id }: { id: string }) {
     data && !durationUnavailable
       ? duration(((endTime ?? data.serverTime) - data.meeting.created) / 1000)
       : '—';
+  const currentDate = new Date(today);
 
   return (
     <div className="meeting-entry recap-page">
-      <Header showTheme={false} showMeetings={false} />
+      <Header
+        showTheme={false}
+        showMeetings={false}
+        action={
+          data && (
+            <time className="recap-header-date" dateTime={currentDate.toISOString()}>
+              {currentDate.toLocaleDateString(undefined, {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+              })}
+            </time>
+          )
+        }
+      />
       <main className="recap" id="main">
         <div className="recap-topbar">
           <a href="/meetings" className="recap-back">
@@ -120,8 +135,8 @@ export function Recap({ id }: { id: string }) {
               <CalendarDays size={17} aria-hidden="true" />
               <span>
                 <small>Today</small>
-                <time dateTime={new Date(today).toISOString()}>
-                  {new Date(today).toLocaleDateString(undefined, {
+                <time dateTime={currentDate.toISOString()}>
+                  {currentDate.toLocaleDateString(undefined, {
                     month: 'long',
                     day: 'numeric',
                     year: 'numeric',

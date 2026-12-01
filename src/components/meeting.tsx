@@ -877,7 +877,7 @@ function MeetingInterior({ id }: { id: string }) {
         title="Meeting tools"
         className="mobile-meeting-menu"
       >
-        <div className="mobile-more-grid">
+        <div className="mobile-more-grid" role="group" aria-label="Meeting panels">
           <MeetingToolButtons
             active={panel ?? (showBoard ? 'board' : null)}
             ready={!!data}
@@ -888,6 +888,8 @@ function MeetingInterior({ id }: { id: string }) {
               selectTool(tool, keyboard);
             }}
           />
+        </div>
+        <div className="mobile-more-grid" role="group" aria-label="Call actions">
           <button
             type="button"
             aria-label={local.isScreenShareEnabled ? 'Stop sharing screen' : 'Share screen'}
@@ -909,7 +911,7 @@ function MeetingInterior({ id }: { id: string }) {
             }}
           >
             <ReactionGlyph />
-            <span>Reactions</span>
+            <span>React</span>
           </button>
           <button
             type="button"
@@ -938,7 +940,7 @@ function MeetingInterior({ id }: { id: string }) {
             }}
           >
             <Disc aria-hidden="true" />
-            <span>{isRecording ? 'Stop recording' : 'Record meeting'}</span>
+            <span>{isRecording ? 'Stop recording' : 'Record'}</span>
           </button>
           <button
             type="button"
@@ -949,7 +951,7 @@ function MeetingInterior({ id }: { id: string }) {
             }}
           >
             <Settings2 aria-hidden="true" />
-            <span>Device settings</span>
+            <span>Devices</span>
           </button>
         </div>
       </Dialog>

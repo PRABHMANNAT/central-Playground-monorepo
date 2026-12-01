@@ -88,14 +88,27 @@ export function Meetings() {
                 <button
                   key={filter.id}
                   type="button"
+                  aria-label={filter.label}
                   aria-pressed={status === filter.id}
                   onClick={() => {
                     setStatus(filter.id);
                     setPage(1);
                   }}
                 >
-                  {filter.label}
-                  {data && <span aria-hidden="true">{data.counts[filter.id]}</span>}
+                  <span>
+                    {filter.id === 'all' ? (
+                      <>
+                        All<span className="meetings-filter-label-suffix"> meetings</span>
+                      </>
+                    ) : (
+                      filter.label
+                    )}
+                  </span>
+                  {data && (
+                    <span className="meetings-filter-count" aria-hidden="true">
+                      {data.counts[filter.id]}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
