@@ -15,11 +15,11 @@ import type { Panel } from './panels/types';
 
 const tools = [
   { id: 'chat', label: 'Chat', shortLabel: 'Chat', icon: MessageSquare },
+  { id: 'board', label: 'Whiteboard', shortLabel: 'Board', icon: PenLine },
   { id: 'notes', label: 'Notes', shortLabel: 'Notes', icon: NotebookPen },
   { id: 'polls', label: 'Polls', shortLabel: 'Polls', icon: ChartNoAxesColumn },
   { id: 'transcript', label: 'Transcript', shortLabel: 'Transcript', icon: Captions },
   { id: 'browser', label: 'Shared browser', shortLabel: 'Browser', icon: Globe },
-  { id: 'board', label: 'Whiteboard', shortLabel: 'Board', icon: PenLine },
 ] as const;
 
 export type MeetingTool = (typeof tools)[number]['id'];
