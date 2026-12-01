@@ -437,7 +437,8 @@ em {
   height: 25px;
 }
 
-body .toast[data-variant='recording'] {
+body .toast[data-variant='recording'],
+body:has(.meeting-shell) .toast {
   background: #fff;
   color: #171717;
   border: 1px solid #ddd;
@@ -456,4 +457,69 @@ body .toast[data-variant='recording'] button {
   color: #343434;
   background: #f2f2f1;
   border-radius: 50%;
+}
+
+.meeting-shell .call-dock {
+  anchor-name: --meeting-toast-dock;
+}
+body:has(.meeting-shell) .toast {
+  --meeting-toast-dock-inset: calc(max(8px, env(safe-area-inset-bottom)) + 76px);
+  --meeting-toast-width: min(560px, calc(100% - 24px));
+  inset-inline: 0;
+  bottom: calc(var(--meeting-toast-dock-inset) + 10px);
+  width: var(--meeting-toast-width);
+  max-width: none;
+  margin-inline: auto;
+  transform: none;
+  gap: 10px;
+  padding: 0 4px 0 14px;
+}
+body:has(.meeting-shell) .toast > span {
+  flex: 1;
+  min-width: 0;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+}
+body:has(.meeting-shell) .toast button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  border-radius: 50%;
+  background: #f2f2f1 content-box;
+  color: #343434;
+}
+body:has(.meeting-shell) .toast button:hover {
+  background-color: #e5e5e3;
+}
+body:has(.meeting-shell) .toast button:focus-visible {
+  outline: 2px solid #737370;
+  outline-offset: -6px;
+}
+@media (max-width: 720px) {
+  /* The phone toolbar frames both the dock and the call clock. */
+  .meeting-shell .call-dock {
+    anchor-name: none;
+  }
+  .meeting-shell .room-toolbar {
+    anchor-name: --meeting-toast-dock;
+  }
+  body:has(.meeting-shell) .toast {
+    --meeting-toast-dock-inset: calc(max(8px, env(safe-area-inset-bottom)) + 92px);
+  }
+}
+@supports (bottom: anchor(--meeting-toast-dock top)) {
+  body:has(.meeting-shell) .toast {
+    inset-inline: auto;
+    bottom: calc(anchor(--meeting-toast-dock top, var(--meeting-toast-dock-inset)) + 10px);
+    left: clamp(
+      calc(var(--meeting-toast-width) / 2 + 12px),
+      anchor(--meeting-toast-dock center, 50%),
+      calc(100% - var(--meeting-toast-width) / 2 - 12px)
+    );
+    margin-inline: 0;
+    translate: -50% 0;
+  }
 }

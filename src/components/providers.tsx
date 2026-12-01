@@ -28,7 +28,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
               className="toast"
               data-variant={toast.variant}
               role="status"
-              initial={{ y: 30, opacity: 0 }}
+              initial={{ y: 6, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ opacity: 0 }}
             >
