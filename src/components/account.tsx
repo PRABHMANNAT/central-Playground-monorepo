@@ -58,9 +58,9 @@ export function Account({
             {person?.account ? (
               <Avatar name={person.name} />
             ) : register ? (
-              <UserRoundPlus size={25} />
+              <UserRoundPlus size={26} />
             ) : (
-              <KeyRound size={25} />
+              <KeyRound size={26} />
             )}
           </div>
         }
@@ -114,13 +114,11 @@ export function Account({
               setBusy(true);
               setError('');
               const f = new FormData(e.currentTarget);
-              const identifier = String(f.get('identifier')).trim();
+              const username = String(f.get('username')).trim();
               try {
                 const result = await request<{ person: Person }>('/api/auth', {
                   mode: register ? 'register' : 'login',
-                  ...(!register && identifier.includes('@')
-                    ? { email: identifier }
-                    : { username: identifier }),
+                  username,
                   password: f.get('password'),
                 });
                 onChange(result.person);
@@ -133,22 +131,22 @@ export function Account({
             }}
           >
             <label>
-              {register ? 'Username' : 'Username or email'}
+              Username
               <span className="account-field">
                 <UserRound size={18} aria-hidden="true" />
                 <input
-                  name="identifier"
-                  aria-label={register ? 'Username' : 'Username or email'}
+                  name="username"
+                  aria-label="Username"
                   autoFocus
                   data-autofocus
                   required
-                  maxLength={register ? 30 : 254}
-                  minLength={register ? 3 : 1}
-                  pattern={register ? '[a-zA-Z0-9][a-zA-Z0-9_.-]*' : undefined}
+                  maxLength={30}
+                  minLength={3}
+                  pattern={'[a-zA-Z0-9][a-zA-Z0-9_.\\-]*'}
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
-                  placeholder={register ? 'Choose a username' : 'Your username or email'}
+                  placeholder={register ? 'Choose a username' : 'Enter your username'}
                   readOnly={busy}
                   aria-describedby={register ? 'username-hint' : undefined}
                 />
@@ -180,12 +178,14 @@ export function Account({
                   className="icon-button"
                   aria-label={visible ? 'Hide password' : 'Show password'}
                   aria-pressed={visible}
+                  title={visible ? 'Hide password' : 'Show password'}
+                  disabled={busy}
                   onClick={() => setVisible(!visible)}
                 >
                   {visible ? (
-                    <EyeOff size={18} aria-hidden="true" />
+                    <EyeOff size={20} aria-hidden="true" />
                   ) : (
-                    <Eye size={18} aria-hidden="true" />
+                    <Eye size={20} aria-hidden="true" />
                   )}
                 </button>
               </span>
