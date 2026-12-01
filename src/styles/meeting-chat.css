@@ -50,20 +50,74 @@
   border-color: var(--chat-line);
   background: var(--chat-paper);
 }
-.chat-panel .chat-audience label,
-.chat-panel .chat-audience-control svg {
+.chat-panel .chat-audience label {
+  font:
+    650 12px/1.3 Manrope,
+    sans-serif;
   color: var(--chat-muted);
 }
-.chat-panel .chat-audience-control select {
-  background: var(--chat-canvas);
-  border-color: var(--chat-line);
-  color: var(--chat-text);
-  border-radius: 11px;
-  font-size: 13px;
+.meeting-shell .chat-panel .chat-audience select {
+  min-height: 42px;
+  padding-inline: 36px 30px;
+  color-scheme: dark;
+  color: #fff;
+  background: linear-gradient(155deg, #333, #191919 75%);
+  border: 1px solid #333;
+  border-radius: 13px;
+  box-shadow: inset 0 1px 0 #ffffff20;
+  font:
+    650 13px/1.4 Manrope,
+    sans-serif;
 }
-.meeting-shell .chat-audience[data-private='true'] select {
-  background: var(--chat-own);
-  border-color: var(--chat-accent);
+.meeting-shell .chat-panel .chat-audience-control svg {
+  z-index: 1;
+  color: #f8f8f8;
+}
+.chat-panel .chat-audience-control .chat-audience-icon {
+  left: 13px;
+}
+.chat-panel .chat-audience-control select option {
+  background: #202020;
+  color: #fff;
+}
+.chat-panel .chat-audience-control select:focus-visible {
+  outline: 2px solid var(--chat-text);
+  outline-offset: 2px;
+}
+@supports (appearance: base-select) {
+  .chat-panel .chat-audience-control select,
+  .chat-panel .chat-audience-control select::picker(select) {
+    appearance: base-select;
+  }
+  .chat-panel .chat-audience-control select {
+    display: flex;
+    align-items: center;
+  }
+  .chat-panel .chat-audience-control select::picker-icon {
+    display: none;
+  }
+  .chat-panel .chat-audience-control select::picker(select) {
+    margin-top: 4px;
+    padding: 4px;
+    border: 1px solid #454545;
+    border-radius: 13px;
+    background: #202020;
+    box-shadow: 0 8px 22px #0004;
+    max-height: 44dvh;
+    overflow-y: auto;
+  }
+  .chat-panel .chat-audience-control option {
+    min-height: 38px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+    font:
+      600 13px/1.4 Manrope,
+      sans-serif;
+  }
+  .chat-panel .chat-audience-control option:is(:checked, :hover, :focus-visible) {
+    background: #3a3a3a;
+  }
 }
 .chat-panel .chat-empty {
   margin: auto;
