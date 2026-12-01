@@ -11,7 +11,6 @@ import { Track } from 'livekit-client';
 import {
   MicOff,
   Mic,
-  Hand,
   PictureInPicture2,
   Maximize,
   Pin,
@@ -19,6 +18,7 @@ import {
   AudioLines,
   VideoOff,
 } from 'lucide-react';
+import { SpeakRequestIcon } from './speak-request-icon';
 import { Avatar } from './avatar';
 import { useToast } from './providers';
 import { meetingAvatarAttribute } from '@/lib/meeting-avatars';
@@ -117,7 +117,7 @@ export function VideoTile({
         <div className="tile-state" role="status">
           {raised ? (
             <>
-              <Hand size={13} /> Hand raised
+              <SpeakRequestIcon pending size={14} /> Wants to speak
             </>
           ) : (
             <>

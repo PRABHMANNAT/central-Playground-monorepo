@@ -55,7 +55,7 @@ import {
   RecordingDetailsDialog,
   RecordingStatusButton,
 } from './recording-controls';
-import { RaiseHandIcon } from './raise-hand-icon';
+import { SpeakRequestIcon } from './speak-request-icon';
 import { MeetingEndNotice } from './meeting-end-notice';
 import { MeetingTools, MeetingToolButtons, type MeetingTool } from './meeting-tools';
 import { useToast } from './providers';
@@ -291,6 +291,7 @@ function MeetingInterior({ id }: { id: string }) {
   );
   const host = !!data && data.meeting.host === data.me.id;
   const raised = data?.members.find((m) => m.id === data.me.id)?.hand || false;
+  const speakRequestLabel = raised ? 'Cancel request' : 'Request to speak';
   const toggle = useCallback((p: Panel) => setPanel((current) => (current === p ? null : p)), []);
   const mic = useCallback(async () => {
     if (microphoneChanging.current) return;
@@ -758,14 +759,14 @@ function MeetingInterior({ id }: { id: string }) {
                 className="control dock-action hand-control desktop-call-action"
                 type="button"
                 aria-pressed={raised}
-                aria-label={raised ? 'Lower hand' : 'Raise hand'}
-                title={raised ? 'Lower hand' : 'Raise hand'}
+                aria-label={speakRequestLabel}
+                title={speakRequestLabel}
                 disabled={!data || handBusy}
                 aria-busy={handBusy}
                 onClick={hand}
               >
-                <RaiseHandIcon raised={raised} />
-                <span>{raised ? 'Lower hand' : 'Raise hand'}</span>
+                <SpeakRequestIcon pending={raised} />
+                <span>{speakRequestLabel}</span>
               </button>
               <button
                 className="control dock-action desktop-call-action"
@@ -880,7 +881,7 @@ function MeetingInterior({ id }: { id: string }) {
           <button
             type="button"
             className="hand-control"
-            aria-label={raised ? 'Lower hand' : 'Raise hand'}
+            aria-label={speakRequestLabel}
             aria-pressed={raised}
             disabled={!data || handBusy}
             aria-busy={handBusy}
@@ -889,8 +890,8 @@ function MeetingInterior({ id }: { id: string }) {
               void hand();
             }}
           >
-            <RaiseHandIcon raised={raised} />
-            <span>{raised ? 'Lower hand' : 'Raise hand'}</span>
+            <SpeakRequestIcon pending={raised} />
+            <span>{speakRequestLabel}</span>
           </button>
           <button
             type="button"
@@ -972,7 +973,7 @@ function MeetingInterior({ id }: { id: string }) {
           onClick={handSounds.toggle}
         >
           <BellRing size={16} aria-hidden="true" />
-          Hand-raise sounds
+          Speaking request chime
           <span className="chime-switch" aria-hidden="true" />
         </button>
       </Dialog>

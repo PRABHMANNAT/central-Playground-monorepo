@@ -4,7 +4,6 @@ import {
   Check,
   X,
   MicOff,
-  Hand,
   UserMinus,
   UsersRound,
   Hourglass,
@@ -14,6 +13,7 @@ import {
   DoorOpen,
 } from 'lucide-react';
 import type { PanelProps } from './types';
+import { SpeakRequestIcon } from '../speak-request-icon';
 import { Avatar } from '../avatar';
 import { meetingAvatarAttribute } from '@/lib/meeting-avatars';
 import { Dialog } from '../dialog';
@@ -102,7 +102,11 @@ export function PeoplePanel({ data, send, host }: PanelProps) {
                             : 'Away'}
                   </small>
                 </div>
-                {m.hand && <Hand size={15} aria-label="Hand raised" role="img" />}
+                {m.hand && (
+                  <span role="img" aria-label="Wants to speak" title="Wants to speak">
+                    <SpeakRequestIcon pending size={16} />
+                  </span>
+                )}
                 {host && m.id !== data.me.id && (
                   <div className="member-actions">
                     {m.status === 'waiting' ? (

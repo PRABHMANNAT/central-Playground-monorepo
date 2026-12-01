@@ -6,7 +6,7 @@ export function Shortcuts({ open, onClose }: { open: boolean; onClose: () => voi
         ['M', 'Toggle microphone'],
         ['V', 'Toggle camera'],
         ['S', 'Share your screen'],
-        ['H', 'Raise or lower hand'],
+        ['H', 'Request to speak or cancel'],
         ['C', 'Open chat'],
         ['?', 'Show shortcuts'],
         ['Esc', 'Close side panel'],
