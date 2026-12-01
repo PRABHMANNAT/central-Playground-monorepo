@@ -637,13 +637,23 @@ function MeetingInterior({ id }: { id: string }) {
             </div>
             <div className="toolbar-tool">
               <button
-                className={'control ' + (!local.isCameraEnabled ? 'off' : '')}
+                className={
+                  'control media-control camera-control ' + (!local.isCameraEnabled ? 'off' : '')
+                }
                 aria-label={local.isCameraEnabled ? 'Turn camera off' : 'Turn camera on'}
+                aria-pressed={local.isCameraEnabled}
+                aria-busy={cameraBusy}
                 title="Camera · V"
                 disabled={cameraBusy}
                 onClick={camera}
               >
-                {local.isCameraEnabled ? <Video /> : <VideoOff />}
+                <span
+                  className="control-symbol"
+                  key={String(local.isCameraEnabled)}
+                  aria-hidden="true"
+                >
+                  {local.isCameraEnabled ? <Video /> : <VideoOff />}
+                </span>
               </button>
               <span>Camera</span>
             </div>
