@@ -160,7 +160,7 @@
   border: 0;
   background: transparent;
 }
-.meeting-shell .chat-composer .chat-form input {
+.meeting-shell .chat-composer .chat-form textarea {
   min-height: 36px;
   font-size: 14px;
   color: var(--chat-text);
@@ -205,7 +205,7 @@
   box-shadow: 0 0 0 2px #242424;
 }
 @media (max-width: 720px) {
-  .meeting-shell .chat-composer .chat-form input {
+  .meeting-shell .chat-composer .chat-form textarea {
     font-size: 16px;
   }
   .meeting-rail button[data-tool='transcript'] > svg {
@@ -231,4 +231,72 @@
       transform: none;
     }
   }
+}
+
+.chat-composer .chat-form textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  padding: 6px 2px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  line-height: 1.45;
+}
+.chat-draft-images {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 10px 0;
+}
+.chat-draft-image {
+  position: relative;
+  flex: none;
+}
+.chat-draft-image img {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.chat-draft-image button,
+.chat-copy-message {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.chat-draft-image button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #202020;
+  color: white;
+}
+.chat-copy-message {
+  color: var(--chat-muted);
+}
+.chat-copy-message:hover,
+.chat-copy-message:focus-visible {
+  background: var(--chat-chip);
+}
+.chat-message p {
+  white-space: pre-wrap;
+}
+.chat-panel .panel-helper:empty {
+  display: none;
+}
+.chat-composer .chat-tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.chat-composer .chat-tools button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: 43px;
+  padding: 4px 2px;
+  line-height: 1.2;
+  font-weight: 600;
 }

@@ -5,6 +5,9 @@ import {
   MessageCircle,
   MessageCircleMore,
   ArrowUp,
+  ClipboardPaste,
+  Copy,
+  X,
   Paperclip,
   Download,
   ChevronDown,
@@ -17,6 +20,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { attachmentProblem, fileSize, attachmentChunkBytes } from '@/lib/attachments';
+import { readChatClipboard, copyChatImage } from '@/lib/chat-clipboard';
 import { meetingAvatarAttribute } from '@/lib/meeting-avatars';
 import type { PanelProps } from './types';
 import { Avatar } from '../avatar';
@@ -28,6 +32,31 @@ import { ReactionIcon, StickerLibrary } from '../reactions';
 import { ChatLocationDialog, mapLink, type ChatLocation } from './chat-location';
 
 type SharedImage = { url: string; filename: string };
+function DraftImage({
+  file,
+  remove,
+  disabled,
+}: {
+  file: File;
+  remove: () => void;
+  disabled: boolean;
+}) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    const preview = URL.createObjectURL(file);
+    setUrl(preview);
+    return () => URL.revokeObjectURL(preview);
+  }, [file]);
+  return (
+    <div className="chat-draft-image">
+      {url && <img src={url} alt={file.name} />}
+      <button type="button" aria-label={'Remove ' + file.name} disabled={disabled} onClick={remove}>
+        <X size={14} />
+      </button>
+    </div>
+  );
+}
+
 function ChatAttachment({
   payload,
   baseUrl,
@@ -110,7 +139,12 @@ export function ChatPanel({ data, send }: PanelProps) {
   const [busy, setBusy] = useState(false);
   const [tool, setTool] = useState<'stickers' | 'location' | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [imageDrafts, setImageDrafts] = useState<Record<string, File[]>>({});
+  const draftImages = imageDrafts[recipient] ?? [];
   const text = drafts[recipient] ?? '';
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const fullImage = useRef<HTMLImageElement>(null);
+  const [copyStatus, setCopyStatus] = useState('');
   const member = data.members.find((m) => m.id === recipient);
   const messages = data.events.filter((e) => e.kind === 'chat' || e.kind === 'attachment');
   const peers = new Map<string, string>();
@@ -193,6 +227,73 @@ export function ChatPanel({ data, send }: PanelProps) {
           .filter(Boolean)
           .join(' '),
       );
+    } finally {
+      setBusy(false);
+    }
+  }
+  function stageImages(files: File[]) {
+    const valid: File[] = [];
+    const errors: string[] = [];
+    for (const file of files) {
+      const problem = attachmentProblem(file.name, file.size);
+      if (problem) errors.push(problem);
+      else valid.push(file);
+    }
+    setImageDrafts((current) => ({
+      ...current,
+      [recipient]: [...(current[recipient] ?? []), ...valid],
+    }));
+    setUploadStatus(errors.join(' '));
+  }
+  function removeImage(file: File) {
+    setImageDrafts((current) => ({
+      ...current,
+      [recipient]: current[recipient]?.filter((item) => item !== file) ?? [],
+    }));
+  }
+  async function pasteClipboard() {
+    if (busy || !canSend) return;
+    const start = editor.current?.selectionStart ?? text.length;
+    const end = editor.current?.selectionEnd ?? start;
+    setBusy(true);
+    try {
+      const clipboard = await readChatClipboard();
+      stageImages(clipboard.files);
+      if (clipboard.text) {
+        const insertion = clipboard.text.slice(0, 2000 - text.length + end - start);
+        setDrafts((current) => ({
+          ...current,
+          [recipient]: text.slice(0, start) + insertion + text.slice(end),
+        }));
+        requestAnimationFrame(() =>
+          editor.current?.setSelectionRange(start + insertion.length, start + insertion.length),
+        );
+      }
+      if (!clipboard.files.length && !clipboard.text)
+        setUploadStatus('Copy text or an image first.');
+    } catch {
+      setUploadStatus('Use Paste in the message field, or press Ctrl+V (⌘V on Mac).');
+    } finally {
+      setBusy(false);
+      requestAnimationFrame(() => editor.current?.focus());
+    }
+  }
+  async function submitDraft() {
+    if (busy || !canSend || (!text.trim() && !draftImages.length)) return;
+    setBusy(true);
+    followMessages.current = true;
+    try {
+      if (text.trim()) {
+        if (!(await send({ type: 'chat', recipient: recipient || undefined, text }))) return;
+        setDrafts((current) => ({ ...current, [recipient]: '' }));
+      }
+      for (const file of draftImages) {
+        await upload(file);
+        removeImage(file);
+      }
+      setUploadStatus('');
+    } catch (error) {
+      setUploadStatus(error instanceof Error ? error.message : 'Could not send. Try again.');
     } finally {
       setBusy(false);
     }
@@ -327,6 +428,24 @@ export function ChatPanel({ data, send }: PanelProps) {
                       minute: '2-digit',
                     })}
                   </time>
+                  {typeof e.payload.text === 'string' && (
+                    <button
+                      type="button"
+                      className="chat-copy-message"
+                      aria-label={'Copy message from ' + e.name}
+                      title="Copy message"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(String(e.payload.text));
+                          setUploadStatus('Message copied.');
+                        } catch {
+                          setUploadStatus('Select the message and use Copy.');
+                        }
+                      }}
+                    >
+                      <Copy size={14} />
+                    </button>
+                  )}
                 </header>
               )}
               {e.kind === 'attachment' ? (
@@ -334,7 +453,10 @@ export function ChatPanel({ data, send }: PanelProps) {
                   payload={e.payload}
                   baseUrl={attachmentUrl}
                   kind={kind}
-                  openImage={setImage}
+                  openImage={(next) => {
+                    setCopyStatus('');
+                    setImage(next);
+                  }}
                 />
               ) : typeof e.payload.sticker === 'string' ? (
                 <div
@@ -367,7 +489,23 @@ export function ChatPanel({ data, send }: PanelProps) {
       </div>
       {image && (
         <Dialog open title={image.filename} onClose={() => setImage(null)}>
-          <img className="chat-image-full" src={image.url} alt={image.filename} />
+          <img ref={fullImage} className="chat-image-full" src={image.url} alt={image.filename} />
+          <button
+            type="button"
+            className="button secondary"
+            onClick={async () => {
+              try {
+                if (!fullImage.current) return;
+                await copyChatImage(fullImage.current);
+                setCopyStatus('Image copied.');
+              } catch {
+                setCopyStatus('Use the image menu to copy or save this image.');
+              }
+            }}
+          >
+            <Copy size={16} /> Copy image
+          </button>
+          {copyStatus && <p role="status">{copyStatus}</p>}
         </Dialog>
       )}
       {tool === 'stickers' && (
@@ -408,27 +546,55 @@ export function ChatPanel({ data, send }: PanelProps) {
             : uploadStatus}
       </div>
       <div className="chat-composer">
+        {draftImages.length > 0 && (
+          <div className="chat-draft-images" role="group" aria-label="Images ready to send">
+            {draftImages.map((file, index) => (
+              <DraftImage
+                key={index}
+                file={file}
+                disabled={busy}
+                remove={() => removeImage(file)}
+              />
+            ))}
+          </div>
+        )}
         <form
           className="chat-form"
-          onSubmit={async (e) => {
+          onSubmit={(e) => {
             e.preventDefault();
-            if (!text.trim() || busy) return;
-            if (await post({ text })) setDrafts((current) => ({ ...current, [recipient]: '' }));
+            void submitDraft();
           }}
         >
-          <input
+          <textarea
+            ref={editor}
+            rows={2}
+            onPaste={(event) => {
+              if (busy || !canSend) return;
+              const images = Array.from(event.clipboardData.files).filter((file) =>
+                file.type.startsWith('image/'),
+              );
+              if (!images.length) return;
+              event.preventDefault();
+              stageImages(images);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
             aria-label={'Message ' + audience}
             value={text}
             onChange={(e) => setDrafts({ ...drafts, [recipient]: e.target.value })}
             placeholder={'Message ' + audience + '…'}
             maxLength={2000}
-            required
-            disabled={busy || !canSend}
+            readOnly={busy}
+            disabled={!canSend}
           />
           <button
             className="button primary"
             aria-label="Send message"
-            disabled={busy || !canSend || !text.trim()}
+            disabled={busy || !canSend || (!text.trim() && !draftImages.length)}
           >
             <ArrowUp size={18} />
           </button>
@@ -450,6 +616,14 @@ export function ChatPanel({ data, send }: PanelProps) {
           >
             <Paperclip size={16} />
             Files
+          </button>
+          <button
+            type="button"
+            disabled={busy || !canSend}
+            onClick={pasteClipboard}
+            aria-label="Paste from clipboard"
+          >
+            <ClipboardPaste size={16} /> Paste
           </button>
         </div>
       </div>
