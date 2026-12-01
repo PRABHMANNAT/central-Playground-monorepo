@@ -9,6 +9,7 @@ export function Dialog({
   className = '',
   dismissible = true,
   descriptionId,
+  headingIcon,
 }: {
   open: boolean;
   onClose: () => void;
@@ -17,8 +18,10 @@ export function Dialog({
   className?: string;
   dismissible?: boolean;
   descriptionId?: string;
+  headingIcon?: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const backdropPointer = useRef(false);
   useEffect(() => {
     if (open) {
       ref.current?.showModal();
@@ -33,15 +36,31 @@ export function Dialog({
         if (!dismissible) event.preventDefault();
         else onClose();
       }}
+      onPointerDown={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        backdropPointer.current =
+          event.target === ref.current &&
+          (event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom);
+      }}
       onClick={(e) => {
-        if (dismissible && e.target === ref.current) onClose();
+        if (dismissible && backdropPointer.current && e.target === ref.current) onClose();
       }}
       aria-label={title}
       aria-describedby={descriptionId}
     >
       <div className="dialog-card">
         <div className="section-heading">
-          <h2>{title}</h2>
+          {headingIcon ? (
+            <div className="dialog-title-group">
+              {headingIcon}
+              <h2>{title}</h2>
+            </div>
+          ) : (
+            <h2>{title}</h2>
+          )}
           <button
             type="button"
             className="icon-button"

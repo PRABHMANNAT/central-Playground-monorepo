@@ -1,6 +1,15 @@
 'use client';
-import { useState } from 'react';
-import { ArrowRight, Eye, EyeOff, KeyRound, LogOut, UserRound, UserRoundPlus } from 'lucide-react';
+import { useId, useState } from 'react';
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  KeyRound,
+  LoaderCircle,
+  LogOut,
+  UserRound,
+  UserRoundPlus,
+} from 'lucide-react';
 import { Dialog } from './dialog';
 import { Avatar } from './avatar';
 import { request } from '@/lib/client';
@@ -17,6 +26,8 @@ export function Account({
   const [busy, setBusy] = useState(false);
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
+  const descriptionId = useId();
+  const mode = person?.account ? 'account' : register ? 'register' : 'login';
   return (
     <>
       <button
@@ -39,22 +50,34 @@ export function Account({
         open={open}
         onClose={() => setOpen(false)}
         className="account-dialog"
+        dismissible={!busy}
+        descriptionId={descriptionId}
         title={person?.account ? 'Your account' : register ? 'Create an account' : 'Welcome back'}
+        headingIcon={
+          <div key={mode} className="account-symbol" data-mode={mode} aria-hidden="true">
+            {person?.account ? (
+              <Avatar name={person.name} />
+            ) : register ? (
+              <UserRoundPlus size={25} />
+            ) : (
+              <KeyRound size={25} />
+            )}
+          </div>
+        }
       >
-        <div className="account-symbol" aria-hidden="true">
+        <p id={descriptionId} className="account-description">
           {person?.account ? (
-            <Avatar name={person.name} />
+            <>
+              Signed in as <strong>{person.name}</strong>.
+            </>
           ) : register ? (
-            <UserRoundPlus size={25} />
+            'Keep your meetings together with a username and password.'
           ) : (
-            <KeyRound size={25} />
+            'Sign in to find your meetings across devices.'
           )}
-        </div>
+        </p>
         {person?.account ? (
           <div className="stack account-content">
-            <p className="account-description">
-              Signed in as <strong>{person.name}</strong>.
-            </p>
             {error && (
               <p role="alert" className="account-error">
                 {error}
@@ -109,29 +132,27 @@ export function Account({
               }
             }}
           >
-            <p className="account-description">
-              {register
-                ? 'Keep your meetings together with a username and password.'
-                : 'Sign in to find your meetings across devices.'}
-            </p>
             <label>
               {register ? 'Username' : 'Username or email'}
-              <input
-                name="identifier"
-                aria-label={register ? 'Username' : 'Username or email'}
-                autoFocus
-                data-autofocus
-                required
-                maxLength={register ? 30 : 254}
-                minLength={register ? 3 : 1}
-                pattern={register ? '[a-zA-Z0-9][a-zA-Z0-9_.-]*' : undefined}
-                autoComplete="username"
-                autoCapitalize="none"
-                spellCheck={false}
-                placeholder={register ? 'Choose a username' : 'Enter your username or email'}
-                readOnly={busy}
-                aria-describedby={register ? 'username-hint' : undefined}
-              />
+              <span className="account-field">
+                <UserRound size={18} aria-hidden="true" />
+                <input
+                  name="identifier"
+                  aria-label={register ? 'Username' : 'Username or email'}
+                  autoFocus
+                  data-autofocus
+                  required
+                  maxLength={register ? 30 : 254}
+                  minLength={register ? 3 : 1}
+                  pattern={register ? '[a-zA-Z0-9][a-zA-Z0-9_.-]*' : undefined}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder={register ? 'Choose a username' : 'Your username or email'}
+                  readOnly={busy}
+                  aria-describedby={register ? 'username-hint' : undefined}
+                />
+              </span>
               {register && (
                 <small id="username-hint">
                   3–30 letters, numbers, dots, underscores or hyphens.
@@ -140,7 +161,8 @@ export function Account({
             </label>
             <label>
               Password
-              <span className="account-password">
+              <span className="account-field account-password">
+                <KeyRound size={18} aria-hidden="true" />
                 <input
                   name="password"
                   aria-label="Password"
@@ -182,7 +204,11 @@ export function Account({
                 : register
                   ? 'Create account'
                   : 'Sign in'}
-              <ArrowRight size={17} aria-hidden="true" />
+              {busy ? (
+                <LoaderCircle className="spin" size={17} aria-hidden="true" />
+              ) : (
+                <ArrowRight size={17} aria-hidden="true" />
+              )}
             </button>
             <p className="account-switch">
               {register ? 'Already have an account?' : 'New to Playground?'}{' '}
@@ -196,6 +222,7 @@ export function Account({
                 }}
               >
                 {register ? 'Sign in' : 'Create an account'}
+                <ArrowRight size={14} aria-hidden="true" />
               </button>
             </p>
           </form>
