@@ -828,14 +828,14 @@
 
 .board-studio .board-clear-header {
   min-height: 40px;
-  border: 1px solid #edc6ca;
+  border: 1px solid #841e2e;
   border-radius: 10px;
-  color: #a02536;
-  background: #fff1f2;
+  color: #fff;
+  background: linear-gradient(150deg, #b23e4d, #831f2f);
+  box-shadow: inset 0 1px #ffffff30;
 }
 .board-studio .board-clear-header:enabled:hover {
-  background: #ffe2e5;
-  border-color: #d998a2;
+  background: linear-gradient(150deg, #c94959, #962538);
 }
 .board-studio .board-share[data-sharing='true'] {
   color: white;

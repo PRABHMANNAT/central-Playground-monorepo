@@ -65,7 +65,7 @@ function Ballot({ poll, data, send, host }: PanelProps & { poll: Poll }) {
         {host && !poll.closed && (
           <button
             disabled={pending}
-            className="text-button"
+            className="poll-close"
             onClick={async () => {
               setPending(true);
               try {

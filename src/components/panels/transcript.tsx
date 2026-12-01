@@ -85,8 +85,9 @@ export function TranscriptPanel({
         </summary>
         <div>
           <label className="transcript-engine">
-            <span>Recognition mode</span>
+            <span>Recognition</span>
             <select
+              aria-label="Recognition mode"
               value={speech.engine}
               disabled={active}
               onChange={(e) => {
@@ -95,39 +96,36 @@ export function TranscriptPanel({
                   speech.setEngine(mode);
               }}
             >
-              <option value="parakeet">Automatic · NVIDIA Parakeet</option>
-              <option value="whisper">Whisper · compatibility mode</option>
-              <option value="vosk">Lite · live word preview</option>
+              <option value="parakeet">Automatic</option>
+              <option value="whisper">Whisper</option>
+              <option value="vosk">Lite</option>
             </select>
           </label>
-          {!active && (
-            <p>
-              {
+          <label className="transcript-engine">
+            <span>Language</span>
+            <select
+              aria-label="Caption language"
+              value={language}
+              onChange={(e) => translation.setLanguage(e.target.value as CaptionLanguage)}
+            >
+              {Object.entries(captionLanguages).map(([code, name]) => (
+                <option value={code} key={code}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(!active || language === 'en') && (
+            <small className="caption-downloads">
+              {!active &&
                 {
-                  parakeet: 'About 142 MiB on first use. Switches to Whisper if Parakeet fails.',
-                  whisper: 'About 96 MiB on first use. Captions appear after a pause.',
-                  vosk: 'Smaller English model for slower devices.',
-                }[speech.engine]
-              }
-            </p>
-          )}
-          <div className="caption-language">
-            <label className="transcript-engine">
-              <span>My caption language</span>
-              <select
-                value={language}
-                onChange={(e) => translation.setLanguage(e.target.value as CaptionLanguage)}
-              >
-                {Object.entries(captionLanguages).map(([code, name]) => (
-                  <option value={code} key={code}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {language === 'en' && (
-            <small>Translation downloads a language pack on first use (about 107–114 MiB).</small>
+                  parakeet: '142 MiB for speech with Whisper fallback.',
+                  whisper: '96 MiB for speech. Captions appear after a pause.',
+                  vosk: 'Smaller model with live word previews.',
+                }[speech.engine]}
+              {!active && language === 'en' && ' '}
+              {language === 'en' && 'Translation needs 107–114 MiB on first use.'}
+            </small>
           )}
         </div>
       </details>

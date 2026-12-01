@@ -1961,10 +1961,10 @@
   gap: 9px;
   padding: 6px 4px 8px;
 }
-.transcript-settings p {
+.caption-downloads {
   color: var(--muted);
   font-size: 11px;
-  line-height: 1.6;
+  line-height: 1.45;
 }
 .transcript-panel :is(button, summary, select):focus-visible {
   outline: 2px solid #888;
@@ -1982,11 +1982,14 @@
 }
 .transcript-engine {
   display: grid;
-  gap: 0.3rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  align-items: center;
+  gap: 8px;
   font-size: 12px;
 }
 .transcript-engine select {
   width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 9px 10px;
   color: inherit;
@@ -1996,13 +1999,6 @@
 }
 .transcript-heading {
   justify-content: space-between;
-}
-.caption-language {
-  display: grid;
-  gap: 4px;
-}
-.caption-language small {
-  color: var(--muted);
 }
 .transcript-feed .translated-line {
   border-inline-start: 2px solid var(--blue);

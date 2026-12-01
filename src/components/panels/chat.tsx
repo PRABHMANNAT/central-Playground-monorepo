@@ -3,7 +3,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useParticipants } from '@livekit/components-react';
 import {
   MessagesSquare,
-  Plus,
   Send,
   ClipboardPaste,
   Copy,
@@ -138,9 +137,7 @@ export function ChatPanel({ data, send }: PanelProps) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [tool, setTool] = useState<'stickers' | 'location' | null>(null);
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const toolsId = useId();
-  const toolsTrigger = useRef<HTMLButtonElement>(null);
+  const toolTrigger = useRef<HTMLButtonElement>(null);
   const [dragging, setDragging] = useState(false);
   const [imageDrafts, setImageDrafts] = useState<Record<string, File[]>>({});
   const draftImages = imageDrafts[recipient] ?? [];
@@ -301,6 +298,11 @@ export function ChatPanel({ data, send }: PanelProps) {
       setBusy(false);
     }
   }
+  function closeTool() {
+    setTool(null);
+    requestAnimationFrame(() => toolTrigger.current?.focus());
+  }
+
   const followMessages = useRef(true);
   useEffect(() => {
     if (followMessages.current)
@@ -513,11 +515,11 @@ export function ChatPanel({ data, send }: PanelProps) {
         </Dialog>
       )}
       {tool === 'stickers' && (
-        <Dialog open onClose={() => setTool(null)} title={'Send a sticker to ' + audience}>
+        <Dialog open onClose={closeTool} title={'Send a sticker to ' + audience}>
           <div className="sticker-picker chat-sticker-shelf">
             <StickerLibrary
               onSelect={async (sticker) => {
-                if (await post({ sticker })) setTool(null);
+                if (await post({ sticker })) closeTool();
               }}
             />
           </div>
@@ -526,7 +528,7 @@ export function ChatPanel({ data, send }: PanelProps) {
       {tool === 'location' && (
         <ChatLocationDialog
           audience={audience}
-          close={() => setTool(null)}
+          close={closeTool}
           send={(location) => post({ location })}
         />
       )}
@@ -569,18 +571,6 @@ export function ChatPanel({ data, send }: PanelProps) {
             void submitDraft();
           }}
         >
-          <button
-            type="button"
-            className="chat-add"
-            aria-label="Add to message"
-            title="Add to message"
-            aria-controls={toolsId}
-            aria-expanded={toolsOpen}
-            ref={toolsTrigger}
-            onClick={() => setToolsOpen(!toolsOpen)}
-          >
-            <Plus size={18} aria-hidden="true" />
-          </button>
           <textarea
             ref={editor}
             rows={1}
@@ -615,31 +605,27 @@ export function ChatPanel({ data, send }: PanelProps) {
             <Send size={18} strokeWidth={1.8} aria-hidden="true" />
           </button>
         </form>
-        <div
-          className="chat-tools"
-          id={toolsId}
-          hidden={!toolsOpen}
-          role="group"
-          aria-label="Share in this conversation"
-          onClick={() => {
-            setToolsOpen(false);
-            toolsTrigger.current?.focus();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.preventDefault();
-              e.stopPropagation();
-              setToolsOpen(false);
-              toolsTrigger.current?.focus();
-            }
-          }}
-        >
-          <button type="button" disabled={busy || !canSend} onClick={() => setTool('stickers')}>
-            <Sticker size={16} />
+        <div className="chat-tools" role="group" aria-label="Share in this conversation">
+          <button
+            type="button"
+            disabled={busy || !canSend}
+            onClick={(event) => {
+              toolTrigger.current = event.currentTarget;
+              setTool('stickers');
+            }}
+          >
+            <Sticker size={16} aria-hidden="true" />
             Stickers
           </button>
-          <button type="button" disabled={busy || !canSend} onClick={() => setTool('location')}>
-            <MapPin size={16} />
+          <button
+            type="button"
+            disabled={busy || !canSend}
+            onClick={(event) => {
+              toolTrigger.current = event.currentTarget;
+              setTool('location');
+            }}
+          >
+            <MapPin size={16} aria-hidden="true" />
             Location
           </button>
           <button
@@ -648,7 +634,7 @@ export function ChatPanel({ data, send }: PanelProps) {
             disabled={busy || !canSend}
             onClick={() => chooser.current?.click()}
           >
-            <Paperclip size={16} />
+            <Paperclip size={16} aria-hidden="true" />
             Files
           </button>
           <button
@@ -657,7 +643,7 @@ export function ChatPanel({ data, send }: PanelProps) {
             onClick={pasteClipboard}
             aria-label="Paste from clipboard"
           >
-            <ClipboardPaste size={16} /> Paste
+            <ClipboardPaste size={16} aria-hidden="true" /> Paste
           </button>
         </div>
       </div>
