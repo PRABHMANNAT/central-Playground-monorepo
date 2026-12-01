@@ -698,6 +698,9 @@
   background: #ffffff24;
   opacity: 1;
 }
+.meeting-shell .reaction-glyph {
+  color: #fff;
+}
 .meeting-shell .call-dock .reaction-dock-button .reaction-glyph {
   width: 19px;
   height: 19px;

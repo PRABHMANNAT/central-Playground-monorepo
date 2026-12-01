@@ -12,7 +12,6 @@ import {
   Terminal,
   X,
   ChevronRight,
-  SmilePlus,
 } from 'lucide-react';
 import {
   defaultFavorites,
@@ -46,7 +45,28 @@ function compact(value: string) {
     .replace(/[\u0300-\u036f\s._'’-]+/g, '');
 }
 export function ReactionGlyph() {
-  return <SmilePlus className="reaction-glyph" aria-hidden="true" />;
+  return (
+    <svg
+      className="reaction-glyph"
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M11 3.5H7a3.5 3.5 0 0 0-3.5 3.5v10A3.5 3.5 0 0 0 7 20.5h7.5l6-6V12" />
+      <path d="M14.5 20.5V17a2.5 2.5 0 0 1 2.5-2.5h3.5M8 13a3.5 3.5 0 0 0 5.8 0" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="8.5" cy="9" r="1" />
+        <circle cx="13.3" cy="9" r="1" />
+        <path d="M18.5 2.5q.55 3.2 3.75 3.75-3.2.55-3.75 3.75-.55-3.2-3.75-3.75 3.2-.55 3.75-3.75Z" />
+      </g>
+    </svg>
+  );
 }
 
 export function ReactionIcon({ emoji, size = 36 }: { emoji: string; size?: number }) {
