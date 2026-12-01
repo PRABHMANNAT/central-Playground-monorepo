@@ -599,3 +599,6 @@
 .board-shape-grid button[aria-pressed='true'] {
   background: #e9e9e2;
 }
+.board-sheet[data-eraser='true'] {
+  cursor: cell;
+}

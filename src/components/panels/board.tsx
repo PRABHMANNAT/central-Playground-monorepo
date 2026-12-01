@@ -18,6 +18,8 @@ import {
   ScanLine,
   FileDown,
   Crop,
+  Eraser,
+  RotateCcw,
 } from 'lucide-react';
 import {
   drawingPoints,
@@ -36,6 +38,7 @@ import type { PanelProps } from './types';
 import { useToast } from '../providers';
 import { BoardColorPicker } from '../board-color-picker';
 import { BoardShapePicker } from '../board-shape-picker';
+import { hitStroke } from '@/lib/board-hit-test';
 
 type Draft = {
   id: string;
@@ -70,6 +73,7 @@ function Ink({ stroke }: { stroke: Stroke }) {
 const pens = [
   { id: 'hand', name: 'Pan canvas', icon: Hand },
   { id: 'pen', name: 'Pen', icon: Pencil },
+  { id: 'eraser', name: 'Eraser', icon: Eraser },
   { id: 'line', name: 'Line', icon: Minus },
 ] as const;
 export function BoardPanel({
@@ -85,9 +89,16 @@ export function BoardPanel({
     presenter = state.boardPresenter,
     epoch = state.boardEpoch ?? 0;
   const viewport = useBoardViewport(state.strokes);
-  const drag = useRef<{ pointer: number; start: Point; kind: 'pan' | 'crop' } | null>(null);
+  const drag = useRef<{
+    pointer: number;
+    start: Point;
+    kind: 'pan' | 'crop' | 'erase';
+    epoch: number;
+  } | null>(null);
+  const erased = useRef(new Set<string>());
+  const [erasing, setErasing] = useState<string[]>([]);
   const active = useRef<Draft | null>(null);
-  const [tool, setTool] = useState<BoardTool | 'hand'>('pen'),
+  const [tool, setTool] = useState<BoardTool | 'hand' | 'eraser'>('pen'),
     [width, setWidth] = useState(4),
     [color, setColor] = useState('#171717'),
     [draft, setDraft] = useState<Stroke | null>(null),
@@ -102,6 +113,8 @@ export function BoardPanel({
   const [exportError, setExportError] = useState('');
   function cancelSelection() {
     drag.current = null;
+    erased.current.clear();
+    setErasing([]);
     viewport.interacting.current = false;
     setSelecting(false);
     setExportOpen(true);
@@ -178,7 +191,14 @@ export function BoardPanel({
   function move(e: PointerEvent<SVGSVGElement>) {
     const gesture = drag.current;
     if (gesture?.pointer === e.pointerId) {
-      if (gesture.kind === 'crop') setSelection(crop(gesture.start, position(e)));
+      if (gesture.kind === 'erase') {
+        const point = position(e);
+        for (const mark of state.strokes)
+          if (erased.current.size < 50 && hitStroke(mark, point, 12 / viewport.zoom, gesture.start))
+            erased.current.add(mark.id);
+        gesture.start = point;
+        setErasing([...erased.current]);
+      } else if (gesture.kind === 'crop') setSelection(crop(gesture.start, position(e)));
       else {
         viewport.pan(gesture.start[0] - e.clientX, gesture.start[1] - e.clientY);
         gesture.start = [e.clientX, e.clientY];
@@ -203,6 +223,17 @@ export function BoardPanel({
       move(e);
       drag.current = null;
       viewport.interacting.current = false;
+      if (gesture.kind === 'erase') {
+        const ids = [...erased.current];
+        erased.current.clear();
+        setSaving(true);
+        try {
+          if (ids.length) await send({ type: 'board-erase', ids, epoch: gesture.epoch });
+        } finally {
+          setSaving(false);
+          setErasing([]);
+        }
+      }
       if (gesture.kind === 'crop') {
         const area = crop(gesture.start, position(e));
         if (Math.min(area.width, area.height) * viewport.zoom >= 4) {
@@ -249,8 +280,11 @@ export function BoardPanel({
   );
   const mine = state.strokes.findLast((s) => s.author === me.id);
   const ink = useMemo(
-    () => state.strokes.map((s) => <Ink key={s.id} stroke={s} />),
-    [state.strokes],
+    () =>
+      state.strokes
+        .filter((s) => !erasing.includes(s.id))
+        .map((s) => <Ink key={s.id} stroke={s} />),
+    [state.strokes, erasing],
   );
   const locked = busy || saving || !!draft;
   const { view, zoom } = viewport;
@@ -364,6 +398,7 @@ export function BoardPanel({
           ref={viewport.sheet}
           className="board-sheet"
           data-pan={!selecting && tool === 'hand'}
+          data-eraser={tool === 'eraser'}
           viewBox={[view.x, view.y, view.width, view.height].join(' ')}
           preserveAspectRatio="none"
           style={{
@@ -410,13 +445,21 @@ export function BoardPanel({
             e.currentTarget.focus({ preventScroll: true });
             e.currentTarget.setPointerCapture(e.pointerId);
             viewport.interacting.current = true;
-            if (selecting || tool === 'hand' || e.button === 1) {
+            if (selecting || tool === 'hand' || tool === 'eraser' || e.button === 1) {
               drag.current = {
                 pointer: e.pointerId,
-                kind: selecting ? 'crop' : 'pan',
-                start: selecting ? position(e) : [e.clientX, e.clientY],
+                kind: selecting ? 'crop' : e.button === 1 || tool === 'hand' ? 'pan' : 'erase',
+                epoch,
+                start:
+                  selecting || (tool === 'eraser' && e.button !== 1)
+                    ? position(e)
+                    : [e.clientX, e.clientY],
               };
               if (selecting) setSelection(null);
+              if (tool === 'eraser' && !selecting && e.button !== 1) {
+                erased.current.clear();
+                move(e);
+              }
               return;
             }
             const d = {
@@ -437,6 +480,8 @@ export function BoardPanel({
           onLostPointerCapture={(e) => {
             if (drag.current?.pointer === e.pointerId) {
               drag.current = null;
+              erased.current.clear();
+              setErasing([]);
               viewport.interacting.current = false;
             }
             if (active.current?.pointer === e.pointerId) {
@@ -523,6 +568,16 @@ export function BoardPanel({
           <BoardColorPicker color={color} onChange={setColor} disabled={selecting || locked} />
         </div>
         <div className="board-history" role="group" aria-label="Edit history">
+          {state.boardErasure?.actor === me.id && (
+            <button
+              aria-label="Undo last erasure"
+              title="Undo last erasure"
+              disabled={locked}
+              onClick={() => void act(() => send({ type: 'board-restore', epoch }))}
+            >
+              <RotateCcw size={16} />
+            </button>
+          )}
           <button
             aria-label="Undo my last mark"
             title="Undo my last mark"
