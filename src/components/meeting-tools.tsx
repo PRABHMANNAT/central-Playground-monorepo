@@ -1,8 +1,11 @@
 'use client';
 
+import { useId, useRef, useState } from 'react';
 import {
   Captions,
   ChartNoAxesColumn,
+  ChevronLeft,
+  ChevronRight,
   Globe,
   MessageSquare,
   NotebookPen,
@@ -44,6 +47,7 @@ export function MeetingToolButtons({
             key={id}
             type="button"
             aria-label={`Open ${label}`}
+            title={label}
             data-tool={id}
             aria-description={
               id === 'transcript' && transcribing ? 'Transcription is on' : undefined
@@ -65,15 +69,54 @@ export function MeetingToolButtons({
 }
 
 export function MeetingTools({ active, ready, transcribing, onSelect }: MeetingToolsProps) {
+  const [expanded, setExpanded] = useState(false);
+  const controlsId = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
   return (
-    <div className="meeting-rail" role="group" aria-label="Meeting tools">
-      <div className="rail-tools">
-        <MeetingToolButtons
-          active={active}
-          ready={ready}
-          transcribing={transcribing}
-          onSelect={onSelect}
-        />
+    <div
+      className="meeting-rail"
+      data-expanded={expanded}
+      role="group"
+      aria-label="Meeting tools"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && expanded) {
+          event.preventDefault();
+          event.stopPropagation();
+          setExpanded(false);
+          toggle.current?.focus();
+        }
+      }}
+    >
+      <div className="rail-tools" data-expanded={expanded}>
+        <div className="rail-header">
+          <span className="rail-heading" aria-hidden="true">
+            Tools
+          </span>
+          <button
+            ref={toggle}
+            type="button"
+            className="rail-toggle"
+            aria-label={expanded ? 'Collapse meeting tools' : 'Expand meeting tools'}
+            title={expanded ? 'Collapse meeting tools' : 'Expand meeting tools'}
+            aria-expanded={expanded}
+            aria-controls={controlsId}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {expanded ? (
+              <ChevronRight size={17} aria-hidden="true" />
+            ) : (
+              <ChevronLeft size={17} aria-hidden="true" />
+            )}
+          </button>
+        </div>
+        <div id={controlsId} className="rail-tool-list">
+          <MeetingToolButtons
+            active={active}
+            ready={ready}
+            transcribing={transcribing}
+            onSelect={onSelect}
+          />
+        </div>
       </div>
     </div>
   );

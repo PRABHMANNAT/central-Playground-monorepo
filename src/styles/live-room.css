@@ -80,9 +80,12 @@
 }
 .meeting-rail {
   position: relative;
-  flex: 0 0 52px;
+  flex: 0 0 56px;
   min-height: 0;
-  border-left: 1px solid #ffffff13;
+  transition: flex-basis 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.meeting-rail[data-expanded='true'] {
+  flex-basis: 190px;
 }
 .rail-tools {
   position: absolute;
@@ -92,14 +95,58 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  width: 46px;
+  gap: 6px;
+  width: 56px;
   max-height: 100%;
+  padding: 5px;
+  overflow: hidden;
+  border: 1px solid #ffffff16;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #1b1b1b, #111);
+  box-shadow:
+    inset 0 1px #ffffff08,
+    0 4px 14px #0003;
+  transition:
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease;
+}
+.rail-tools[data-expanded='true'] {
+  width: 190px;
+  box-shadow:
+    inset 0 1px #ffffff0d,
+    0 8px 28px #0006;
+}
+.rail-header {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #ffffff12;
+}
+.rail-heading {
+  position: absolute;
+  left: 12px;
+  color: #b4b4b4;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 160ms ease,
+    visibility 160ms;
+}
+.rail-tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background: var(--stage);
+  scrollbar-color: #555 transparent;
 }
 .meeting-rail button {
   position: relative;
@@ -117,10 +164,25 @@
   font-size: 12px;
   font-weight: 550;
   line-height: 1.2;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
 }
 .meeting-rail button > svg {
   grid-area: 1 / 2;
   justify-self: center;
+}
+.meeting-rail .rail-toggle {
+  display: grid;
+  grid-template-columns: 1fr;
+  flex: 0 0 44px;
+  width: 44px;
+  color: #999;
+}
+.meeting-rail .rail-toggle > svg {
+  grid-area: auto;
 }
 .rail-label {
   grid-area: 1 / 1;
@@ -129,6 +191,21 @@
   overflow: hidden;
   visibility: hidden;
 }
+.meeting-rail .rail-label {
+  opacity: 0;
+  padding-right: 7px;
+  transform: translateX(5px);
+  transition:
+    opacity 160ms ease,
+    transform 220ms ease,
+    visibility 160ms;
+}
+.rail-tools[data-expanded='true'] .rail-label,
+.rail-tools[data-expanded='true'] .rail-heading {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
 .rail-short-label {
   display: none;
 }
@@ -136,47 +213,42 @@
   stroke-width: 1.65;
 }
 .meeting-rail button:hover {
-  background: #1d1d1d;
+  background: #ffffff0b;
   color: #fff;
 }
 .meeting-rail button[aria-pressed='true'] {
-  background: #252525;
-  border-color: #ffffff16;
-  color: #e0e0e0;
+  background: linear-gradient(155deg, #3a3a3a, #292929);
+  border-color: #ffffff24;
+  box-shadow: inset 0 1px #ffffff0c;
+  color: #fff;
 }
 .meeting-rail button[aria-pressed='true']::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: calc(50% - 7px);
+  left: 3px;
+  top: calc(50% - 9px);
   width: 2px;
-  height: 14px;
+  height: 18px;
   border-radius: 2px;
-  background: #bababa;
+  background: #eee;
 }
 .meeting-rail button:focus-visible {
   outline: 2px solid #bababa;
   outline-offset: -2px;
 }
-@media (min-width: 721px) and (hover: hover) and (pointer: fine) {
-  .rail-tools:is(:hover, :has(:focus-visible)) {
-    width: 152px;
-    border-color: #ffffff20;
-    box-shadow: 0 6px 24px #0004;
-  }
-  .rail-tools:is(:hover, :has(:focus-visible)) .rail-label {
-    visibility: visible;
-  }
+.meeting-rail button:not(:disabled):active {
+  transform: scale(0.96);
 }
-@media (min-width: 721px) and (hover: none), (min-width: 721px) and (pointer: coarse) {
-  .meeting-rail {
-    flex-basis: 124px;
+@media (prefers-reduced-motion: reduce) {
+  .meeting-rail,
+  .rail-tools,
+  .rail-heading,
+  .meeting-rail .rail-label,
+  .meeting-rail button {
+    transition: none;
   }
-  .rail-tools {
-    width: 100%;
-  }
-  .rail-label {
-    visibility: visible;
+  .meeting-rail button:not(:disabled):active {
+    transform: none;
   }
 }
 .transcript-on {

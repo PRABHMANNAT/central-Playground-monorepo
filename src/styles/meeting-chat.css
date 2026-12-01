@@ -192,15 +192,13 @@
   color: var(--chat-text);
 }
 .meeting-rail button[data-tool='transcript'] > svg {
-  box-sizing: content-box;
-  padding: 3px;
-  border-radius: 6px;
-  color: #dddaff;
-  background: #383449;
+  padding: 0;
+  color: inherit;
+  background: transparent;
 }
 .meeting-rail button[data-tool='transcript'][aria-pressed='true'] > svg {
-  background: #d8d2f3;
-  color: #302944;
+  background: transparent;
+  color: inherit;
 }
 .meeting-rail .transcript-on {
   background: #a8e1bd;
