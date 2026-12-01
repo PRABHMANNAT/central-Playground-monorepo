@@ -10,6 +10,7 @@ import {
 import { Track } from 'livekit-client';
 import {
   MicOff,
+  Mic,
   Hand,
   PictureInPicture2,
   Maximize,
@@ -36,8 +37,9 @@ export function VideoTile({
   expanded: boolean;
   onExpand: () => void;
 }) {
-  const speaking = useIsSpeaking(track.participant),
-    ref = useRef<HTMLDivElement>(null),
+  const microphoneOn = track.participant.isMicrophoneEnabled;
+  const speaking = useIsSpeaking(track.participant) && microphoneOn;
+  const ref = useRef<HTMLDivElement>(null),
     toast = useToast();
   const screen = track.source === Track.Source.ScreenShare;
   const avatar = useParticipantAttribute(meetingAvatarAttribute, {
@@ -60,19 +62,49 @@ export function VideoTile({
             name={track.participant.name || 'Guest'}
             avatar={screen ? undefined : avatar}
             size="large"
-          />
+          >
+            {!screen && (
+              <span
+                className="avatar-mic"
+                data-speaking={speaking}
+                title={speaking ? 'Speaking' : microphoneOn ? 'Microphone on' : 'Microphone muted'}
+              >
+                {speaking ? (
+                  <span className="voice-bars">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                ) : microphoneOn ? (
+                  <Mic size={14} />
+                ) : (
+                  <MicOff size={14} />
+                )}
+              </span>
+            )}
+          </Avatar>
           <div className="tile-identity">
             <strong>{track.participant.name || 'Guest'}</strong>
-            <small>
+            <small className="camera-status">
               <VideoOff size={13} aria-hidden="true" />
               {screen ? 'Screen share paused' : 'Camera off'}
+              {!screen && (
+                <span className="sr-only">
+                  {speaking
+                    ? ', speaking'
+                    : microphoneOn
+                      ? ', microphone on'
+                      : ', microphone muted'}
+                </span>
+              )}
             </small>
           </div>
         </div>
       )}
       {available && <VideoTrack trackRef={track} className={screen ? 'screen-video' : ''} />}
       <div className="tile-label">
-        {!track.participant.isMicrophoneEnabled && <MicOff size={13} aria-label="Microphone off" />}
+        {!microphoneOn && (available || screen) && <MicOff size={13} aria-label="Microphone off" />}
         {(available || track.participant.isLocal) && (
           <span>
             {available ? track.participant.name || 'Guest' : 'You'}
@@ -81,7 +113,7 @@ export function VideoTile({
           </span>
         )}
       </div>
-      {(raised || speaking) && (
+      {(raised || (speaking && (available || screen))) && (
         <div className="tile-state" role="status">
           {raised ? (
             <>
