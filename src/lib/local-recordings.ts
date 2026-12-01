@@ -1,3 +1,5 @@
+import { recordingFilename } from './recording-format';
+
 export type LocalRecording = {
   id: string;
   scope: string;
@@ -6,6 +8,8 @@ export type LocalRecording = {
   lastWrite?: number;
   finished?: boolean;
   mime: string;
+  bytes?: number;
+  error?: string;
 };
 
 let database: Promise<IDBDatabase> | undefined;
@@ -85,9 +89,7 @@ export async function downloadRecording(recording: LocalRecording) {
   if (!chunks.length) throw new Error('There is no recorded video to download.');
   const url = URL.createObjectURL(new Blob(chunks, { type: recording.mime }));
   const link = document.createElement('a');
-  const title = recording.title.replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 80) || 'Meeting';
-  const timestamp = new Date(recording.started).toISOString().replace(/[:.]/g, '-');
-  link.download = title + '-' + timestamp + (recording.mime.includes('mp4') ? '.mp4' : '.webm');
+  link.download = recordingFilename(recording.title, recording.started, recording.mime);
   link.href = url;
   document.body.append(link);
   link.click();

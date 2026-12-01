@@ -1,5 +1,11 @@
 import { RoomEvent, type Room } from 'livekit-client';
-import { appendRecordingChunk, type LocalRecording } from './local-recordings';
+import type { LocalRecording } from './local-recordings';
+import { createRecordingDestination } from './recording-destination';
+import {
+  preferredRecordingMime,
+  recordingAudioBitrate,
+  recordingVideoBitrate,
+} from './recording-format';
 
 const captureEvents = [
   RoomEvent.TrackSubscribed,
@@ -29,7 +35,6 @@ export function recordingSupported() {
   return (
     typeof MediaRecorder !== 'undefined' &&
     !!navigator.mediaDevices?.getDisplayMedia &&
-    typeof indexedDB !== 'undefined' &&
     typeof AudioContext !== 'undefined'
   );
 }
@@ -40,11 +45,17 @@ export async function prepareRecording(
   handle: string,
   recording: LocalRecording,
   onFinished: (saved: boolean, error: string) => Promise<void>,
+  settings?: { mime: string; file?: FileSystemFileHandle },
 ) {
   const audio = new AudioContext();
   const devices = navigator.mediaDevices as CaptureDevices;
   const options = {
-    video: { displaySurface: 'browser', frameRate: { ideal: 24, max: 30 } },
+    video: {
+      displaySurface: 'browser',
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 24, max: 30 },
+    },
     audio: {
       suppressLocalAudioPlayback: false,
       restrictOwnAudio: false,
@@ -58,12 +69,18 @@ export async function prepareRecording(
     monitorTypeSurfaces: 'exclude',
   };
   let display: MediaStream | undefined;
+  let mixedAudio: MediaStream | undefined;
+  let destination: Awaited<ReturnType<typeof createRecordingDestination>> | undefined;
+  let silence: ConstantSourceNode | undefined;
   const sources = new Map<MediaStreamTrack, MediaStreamAudioSourceNode>();
   let sync = () => {};
   const cleanup = () => {
     for (const event of captureEvents) room.off(event, sync);
     sources.forEach((source) => source.disconnect());
+    silence?.stop();
+    silence?.disconnect();
     display?.getTracks().forEach((track) => track.stop());
+    mixedAudio?.getTracks().forEach((track) => track.stop());
     void audio.close().catch(() => {});
   };
   try {
@@ -85,6 +102,13 @@ export async function prepareRecording(
     )
       throw new Error('Select this meeting tab in the browser chooser.');
     const mix = audio.createMediaStreamDestination();
+    mixedAudio = mix.stream;
+    // Keep the audio clock running even when everyone is muted and tab audio
+    // wasn't selected; otherwise some encoders wait forever for audio packets.
+    silence = audio.createConstantSource();
+    silence.offset.value = 0;
+    silence.connect(mix);
+    silence.start();
     const tabAudio = display.getAudioTracks()[0];
     sync = () => {
       const tracks = new Set<MediaStreamTrack>();
@@ -116,16 +140,20 @@ export async function prepareRecording(
     for (const event of captureEvents) room.on(event, sync);
     tabAudio?.addEventListener('ended', sync, { once: true });
     const output = new MediaStream([video, ...mix.stream.getAudioTracks()]);
-    const mimeType = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((t) =>
-      MediaRecorder.isTypeSupported(t),
-    );
+    const mimeType =
+      settings?.mime || preferredRecordingMime((mime) => MediaRecorder.isTypeSupported(mime));
+    if (!mimeType || !MediaRecorder.isTypeSupported(mimeType))
+      throw new Error('This browser cannot record the selected video format.');
     const encoder = new MediaRecorder(output, {
-      ...(mimeType ? { mimeType } : {}),
-      videoBitsPerSecond: 3_000_000,
+      mimeType,
+      videoBitsPerSecond: recordingVideoBitrate,
+      audioBitsPerSecond: recordingAudioBitrate,
     });
     recording.mime = encoder.mimeType;
+    destination = await createRecordingDestination(recording, settings?.file);
+    const storage = destination;
     let writes = Promise.resolve(),
-      sequence = 0,
+      queuedBytes = 0,
       written = 0,
       failure = '',
       started = false,
@@ -139,10 +167,19 @@ export async function prepareRecording(
       done = true;
       tabAudio?.removeEventListener('ended', sync);
       cleanup();
-      mix.stream.getTracks().forEach((t) => t.stop());
       await writes;
+      recording.error = failure || undefined;
+      let saved = written > 0;
       try {
-        await onFinished(written > 0, failure);
+        if (saved) await storage.finish();
+        else await storage.abort();
+      } catch {
+        saved = false;
+        failure = 'Could not finish saving the recording. Check free space and file permissions.';
+        await storage.abort().catch(() => {});
+      }
+      try {
+        await onFinished(saved, failure);
       } finally {
         finish();
       }
@@ -154,15 +191,23 @@ export async function prepareRecording(
     };
     encoder.ondataavailable = ({ data }) => {
       if (!data.size) return;
-      const index = sequence++;
+      queuedBytes += data.size;
+      if (!failure && (recording.bytes ?? 0) + queuedBytes >= storage.limit) {
+        failure = 'Browser storage limit reached. The recording stopped and will download now.';
+        void stop();
+      } else if (!failure && queuedBytes > 16 * 1024 * 1024) {
+        failure = 'Device storage could not keep up. The recording stopped to finish saving.';
+        void stop();
+      }
       writes = writes.then(async () => {
-        if (failure && written < index) return;
         try {
-          await appendRecordingChunk(recording, index, data);
+          await storage.write(data);
           written++;
         } catch {
-          failure = 'Local storage is full or unavailable. Recording stopped.';
+          failure = 'Storage is full or unavailable. Recording stopped. Check your local copy.';
           void stop();
+        } finally {
+          queuedBytes -= data.size;
         }
       });
     };
@@ -185,6 +230,7 @@ export async function prepareRecording(
     };
   } catch (error) {
     cleanup();
+    await destination?.abort().catch(() => {});
     throw error;
   }
 }

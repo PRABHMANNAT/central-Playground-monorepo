@@ -180,6 +180,132 @@
   gap: 10px;
   margin-top: 2px;
 }
+.recording-save-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.recording-format-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+.recording-format-line strong {
+  font-weight: 650;
+}
+.recording-format-line > span {
+  color: #77776f;
+  font-size: 11px;
+}
+.recording-dialog .recording-location {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 1px solid #deded8;
+  border-radius: 14px;
+  background: #fff;
+  color: #292929;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
+}
+.recording-location > svg {
+  flex: none;
+}
+.recording-location > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.recording-location small {
+  display: block;
+  margin-top: 3px;
+  color: #77776f;
+  font-size: 11px;
+  font-weight: 400;
+}
+.recording-dialog .recording-location:hover {
+  background: #f3f3f0;
+  border-color: #aaa;
+}
+.recording-dialog .recording-format-help {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 0;
+  color: #73736c;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.recording-format-help > svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 3px;
+}
+.recording-dialog .recording-use-download {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: #55554f;
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.recording-dialog .recording-use-download:hover {
+  color: #111;
+}
+.recording-dialog .recording-save-error {
+  margin: 0;
+  color: #a33e42;
+  font-size: 12px;
+}
+.local-recordings-helper {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.recap-page .local-recording-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  gap: 8px;
+  padding-block: 14px;
+}
+.recap-page .local-recording-row > div {
+  margin-right: 0;
+  font-size: 13px;
+}
+.recap-page .local-recording-row small {
+  margin-top: 3px;
+  font-size: 11px;
+}
+.recap-page .local-recording-row .icon-button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+.recap-page .local-recording-row .icon-button:hover {
+  background: var(--line);
+}
+@media (max-width: 480px) {
+  .recap-page .local-recording-row > div {
+    grid-column: 1 / -1;
+  }
+  .recap-page .local-recording-row > button:first-of-type {
+    grid-column: 2;
+  }
+}
 .recording-dialog :is(.recording-primary, .recording-cancel) {
   position: relative;
   display: flex;

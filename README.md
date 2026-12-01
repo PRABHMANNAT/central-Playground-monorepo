@@ -54,7 +54,11 @@ The browser downloads the model from Playground Meet and processes camera frames
 
 Select **Record** in the call toolbar. Confirm, then choose the meeting tab in the browser picker. The recording follows what is visible in that tab, including cameras, screen shares, the whiteboard and open panels. Enable tab audio in the picker to include playback from chat videos and embedded pages. Meeting voices are included with either audio choice.
 
-Participants, including anyone joining late, see who is recording. **Stop and save recording** downloads a video. Leaving or disconnecting also stops capture. The recap’s **Local recordings** section lets you download another copy or delete the browser copy on the same device and browser profile. Desktop Chrome and Edge support the tab picker. Available recording time depends on free browser storage.
+Recording prefers native MP4 (H.264/AAC); browsers without MP4 support show a clearly labelled WebM fallback. Standard capture targets 720p at 24 fps with a 1.5 Mbps video and 96 kbps audio budget (about 720 MB/hour; actual size varies). Encoding happens on the participant’s device, without server transcoding or video uploads.
+
+On supported desktop browsers, select **Choose save location** first, then **Choose meeting tab**. Video chunks write directly to the selected device file with no IndexedDB duplicate. **Stop and save recording** finishes the file; keep the tab open until saving completes. File changes commit when the writable stream closes, so closing the browser or losing power before that can lose the recording.
+
+Without a selected file, stopping starts a download and keeps a recovery copy in this browser. Browser copies automatically stop near 512 MiB or the available quota with a 32 MiB reserve; choose a device file for longer recordings. The recap’s **Local recordings** section shows format and size, offers another download, and lets you delete browser copies to reclaim space. Downloads may remain on disk after deleting the browser copy. Participants, including anyone joining late, see who is recording. Leaving or disconnecting also stops capture. The server receives only the start/stop status, never video chunks.
 
 ### Live transcription and meeting notes
 

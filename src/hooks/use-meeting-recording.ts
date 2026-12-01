@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConnectionState, RoomEvent, type Room } from 'livekit-client';
 import { identifyMeetingTab, prepareRecording, recordingSupported } from '@/lib/meeting-recorder';
-import { downloadRecording, finishRecording, type LocalRecording } from '@/lib/local-recordings';
+import { downloadRecording, type LocalRecording } from '@/lib/local-recordings';
+import { recordingExtension } from '@/lib/recording-format';
 import { request } from '@/lib/client';
 
 type RecordingSession = { cancelled: boolean; capture?: Capture };
@@ -54,7 +55,7 @@ export function useMeetingRecording(room: Room, id: string, notify: (message: st
       finish();
     };
   }, [id, room, stop]);
-  async function start(title: string) {
+  async function start(title: string, options?: { mime: string; file?: FileSystemFileHandle }) {
     if (current.current) return;
     if (!recordingSupported()) {
       notify('Recording requires a desktop browser with tab capture, such as Chrome or Edge.');
@@ -95,9 +96,13 @@ export function useMeetingRecording(room: Room, id: string, notify: (message: st
           }
           if (saved) {
             try {
-              await finishRecording(record).catch(() => {});
-              await downloadRecording(record);
-              notify(error || 'Recording saved to this device.');
+              if (!options?.file) await downloadRecording(record);
+              notify(
+                error ||
+                  (options?.file
+                    ? `Recording saved to ${options.file.name}.`
+                    : `${recordingExtension(record.mime).toUpperCase()} download started. A recovery copy is in your recap.`),
+              );
             } catch {
               notify('Open Local recordings in the recap to download your video.');
             }
@@ -108,6 +113,7 @@ export function useMeetingRecording(room: Room, id: string, notify: (message: st
             setPhase('idle');
           }
         },
+        options,
       );
       if (session.cancelled) {
         await session.capture.stop();
@@ -132,7 +138,7 @@ export function useMeetingRecording(room: Room, id: string, notify: (message: st
       }
       if (!cancelled)
         notify(
-          e instanceof DOMException && e.name === 'NotAllowedError'
+          e instanceof DOMException && ['NotAllowedError', 'AbortError'].includes(e.name)
             ? 'Recording cancelled. No video was saved.'
             : e instanceof Error
               ? e.message

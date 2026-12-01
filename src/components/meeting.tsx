@@ -913,9 +913,10 @@ function MeetingInterior({ id }: { id: string }) {
       <RecordingConfirmDialog
         open={confirmRecording}
         onClose={() => setConfirmRecording(false)}
-        onConfirm={() => {
+        meetingTitle={data?.meeting.title || 'Meeting'}
+        onConfirm={(options) => {
           setConfirmRecording(false);
-          void recording.start(data?.meeting.title || 'Meeting');
+          void recording.start(data?.meeting.title || 'Meeting', options);
         }}
       />
       <Shortcuts open={shortcuts} onClose={() => setShortcuts(false)} />
