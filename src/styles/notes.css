@@ -197,8 +197,32 @@
   color: var(--note-muted);
   line-height: 1.4;
 }
-.notebook .note-foot .text-button {
-  font-size: 12px;
+.notebook .note-foot {
+  flex-wrap: wrap;
+}
+.note-foot .note-stop-sharing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 13px;
+  border-radius: 13px;
+  color: #fff;
+  border: 1px solid #912f33;
+  background: linear-gradient(155deg, #b6454c, #962c36);
+  box-shadow:
+    inset 0 1px 0 #ffffff30,
+    0 2px 4px #5e141415;
+  font:
+    650 12px/1.3 Manrope,
+    sans-serif;
+}
+.note-foot .note-stop-sharing:enabled:hover {
+  filter: brightness(1.08);
+}
+.note-foot .note-stop-sharing:enabled:active {
+  transform: translateY(1px);
 }
 [data-panel='notes'] :is(button, input):focus-visible {
   outline: 2px solid var(--note-ink);

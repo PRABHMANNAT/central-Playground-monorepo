@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { LockKeyhole, Users, Radio } from 'lucide-react';
+import { LockKeyhole, Users, Radio, RadioTower } from 'lucide-react';
 import { useNoteSounds } from '@/hooks/use-note-sounds';
 import type { PanelProps } from './types';
 import { LiveNoteEditor } from './live-note-editor';
@@ -177,8 +177,8 @@ export function NotesPanel(props: PanelProps) {
               : 'Available until this panel closes'}
         </span>
         {shared && (owner || host) && (
-          <button className="text-button" disabled={busy} onClick={stop}>
-            Stop sharing
+          <button type="button" className="note-stop-sharing" disabled={busy} onClick={stop}>
+            <RadioTower size={15} aria-hidden="true" /> Stop sharing
           </button>
         )}
       </div>
