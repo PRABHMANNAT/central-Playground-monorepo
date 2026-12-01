@@ -2,7 +2,7 @@
 
 A browser meeting room for up to 25 people. Start a call with a link, sketch on the same whiteboard, vote on a question, and leave with a downloadable record of what the group agreed. Guests can join with just a display name.
 
-[**Open Playground Meet**](https://playground-meet.vercel.app/) · [**Host your first meeting**](#host-your-first-meeting) · [**Run locally**](#run-locally) · [**Deploy**](#deploy-and-verify)
+[**Open Playground Meet**](https://playground-meet.vercel.app/) · [**Host your first meeting**](#host-your-first-meeting) · [**Run locally**](#run-locally) · [**Deploy**](#deploy-and-verify) · [**Ownership and licensing**](#ownership-and-licensing)
 
 ![Two participants in the Wayfinding workshop with the meeting tools expanded on the right and the call controls below](docs/assets/guide/gallery.webp)
 
@@ -444,4 +444,8 @@ The room action API also supports a host-controlled countdown (start, pause, res
 
 For a bug report, include the steps, browser, device and whether you were hosting or joining. For a feature request, describe what you wanted to do during the meeting. [Open an issue](https://github.com/PRABHMANNAT/playground-meet/issues)
 
-The source code is MIT licensed. Playground branding and third-party assets retain their respective rights. [MIT License](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+### Ownership and licensing
+
+**Prabhmannat Singh (CTO at Playground Sydney) and Playground Limited** jointly hold the copyright in Playground Meet’s original code and documentation. Together they have final authority over official project releases and licensing decisions. They publish the original code and documentation under the [MIT License](LICENSE).
+
+Playground branding retains its trademark protections. Bundled fonts, artwork, models and dependencies are governed by their respective owners’ terms. [Third-party notices](THIRD-PARTY-NOTICES.md)
