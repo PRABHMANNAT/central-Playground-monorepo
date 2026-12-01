@@ -564,8 +564,8 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  min-height: 52px;
-  padding: 8px 12px;
+  min-height: 60px;
+  padding: 10px 12px;
   border-radius: inherit;
   cursor: pointer;
   list-style: none;
@@ -578,27 +578,58 @@
 .prejoin-avatar-picker summary:hover {
   background: #eaeaea;
 }
-.avatar-picker-default {
+.prejoin-avatar-picker .avatar {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #ffffff26;
+  background: linear-gradient(145deg, #555, #202020);
+  color: #fff;
   border-radius: 50%;
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  box-shadow: 0 2px 3px #0001;
+}
+.avatar-picker-label {
+  display: grid;
+  gap: 2px;
+}
+.avatar-picker-label small {
+  color: #777;
+  font-size: 10px;
+  font-weight: 400;
+}
+.prejoin-avatar-picker[open] {
+  border-color: #c9c9c9;
+  background: #f3f3f3;
+}
+.prejoin-avatar-picker[open] > summary {
   background: #fff;
-  border: 1px solid #e1e1e1;
+  border-bottom: 1px solid #e4e4e4;
+  border-radius: 12px 12px 0 0;
 }
 .prejoin-avatar-picker summary::-webkit-details-marker {
   display: none;
 }
 .prejoin-avatar-picker summary img {
-  width: 25px;
-  height: 25px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   object-fit: cover;
 }
 .avatar-picker-chevron {
   margin-inline-start: auto;
   color: var(--muted);
+  padding: 5px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 180ms ease;
 }
 .prejoin-avatar-picker[open] .avatar-picker-chevron {
   transform: rotate(180deg);
@@ -606,7 +637,7 @@
 .prejoin-avatar-picker fieldset {
   min-width: 0;
   margin: 0;
-  padding: 0 9px 9px;
+  padding: 10px 9px 9px;
   border: 0;
 }
 .avatar-collection-select {

@@ -1,14 +1,17 @@
 'use client';
 import { useId, useState } from 'react';
-import { ChevronDown, CircleUserRound } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import { Avatar } from './avatar';
 import { avatarCollections, meetingAvatarSrc, type MeetingAvatar } from '@/lib/meeting-avatars';
 
 export function PrejoinAvatarPicker({
   avatar,
+  name,
   onChange,
   disabled,
 }: {
   avatar?: MeetingAvatar;
+  name: string;
   onChange: (avatar?: MeetingAvatar) => void;
   disabled: boolean;
 }) {
@@ -24,14 +27,13 @@ export function PrejoinAvatarPicker({
   return (
     <details className="prejoin-avatar-picker">
       <summary>
-        {avatar ? (
-          <img src={meetingAvatarSrc(avatar)} alt="" />
-        ) : (
-          <span className="avatar-picker-default">
-            <CircleUserRound size={21} aria-hidden="true" />
-          </span>
-        )}
-        <span>{avatar ? 'Change avatar' : 'Choose an avatar (optional)'}</span>
+        {avatar ? <img src={meetingAvatarSrc(avatar)} alt="" /> : <Avatar name={name} />}
+        <span className="avatar-picker-label">
+          <span>{avatar ? 'Your avatar' : 'Choose an avatar'}</span>
+          <small>
+            {avatar ? avatarCollections[collectionIndex].label : 'Your initials · Optional'}
+          </small>
+        </span>
         <ChevronDown className="avatar-picker-chevron" size={16} />
       </summary>
       <fieldset disabled={disabled} aria-label="Meeting avatar">
@@ -59,7 +61,7 @@ export function PrejoinAvatarPicker({
               onChange={() => onChange()}
             />
             <span>
-              <CircleUserRound size={25} aria-hidden="true" /> Default
+              <Avatar name={name} /> <small>Default</small>
             </span>
           </label>
           {choices.map(({ id, label }) => (

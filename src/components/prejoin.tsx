@@ -200,7 +200,12 @@ export function Prejoin({
                     readOnly={busy}
                   />
                 </label>
-                <PrejoinAvatarPicker avatar={avatar} onChange={onAvatarChange} disabled={busy} />
+                <PrejoinAvatarPicker
+                  name={name ?? ''}
+                  avatar={avatar}
+                  onChange={onAvatarChange}
+                  disabled={busy}
+                />
                 <button className="button primary full" disabled={busy || previewBusy || !info}>
                   {busy
                     ? 'Joining…'
