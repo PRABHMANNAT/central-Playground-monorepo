@@ -4,6 +4,7 @@
 @import '../styles/call.css';
 @import '../styles/collaboration.css';
 @import '../styles/prejoin.css';
+@import '../styles/live-room.css';
 
 @font-face {
   font-family: Manrope;

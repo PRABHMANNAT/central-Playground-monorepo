@@ -23,26 +23,22 @@ import {
   MicOff,
   Disc,
   Square,
-  Captions,
   Video,
   VideoOff,
   ScreenShare,
-  PhoneOff,
+  Phone,
   Hand,
   Smile,
-  MessageSquare,
   Users,
   Copy,
   LoaderCircle,
   Settings2,
   LayoutGrid,
   Minimize,
-  Timer,
   NotebookPen,
-  ShieldCheck,
   Globe,
 } from 'lucide-react';
-import { request, downloadSummary } from '@/lib/client';
+import { request } from '@/lib/client';
 import { duration } from '@/lib/format';
 import { meetingPath, meetingInviteUrl } from '@/lib/meeting-links';
 import { useMeetingRecording } from '@/hooks/use-meeting-recording';
@@ -52,9 +48,7 @@ import { useCaptionTranslation } from '@/hooks/use-caption-translation';
 import { useRoomState } from '@/hooks/use-room-state';
 import { useShortcuts } from '@/hooks/use-shortcuts';
 import { Brand } from './brand';
-import { MeetingTools } from './meeting-tools';
-import { timerSeconds } from '@/lib/meeting-timer';
-import { ThemeToggle } from './theme-toggle';
+import { MeetingTools, type MeetingTool } from './meeting-tools';
 import { useToast } from './providers';
 import { VideoTile } from './video-tile';
 import { BoardPanel } from './panels/board';
@@ -69,6 +63,9 @@ import { CameraBlur } from './camera-blur';
 import type { Devices } from './device-preview';
 import type { Action } from '@/lib/schemas';
 import type { MeetingAvatar } from '@/lib/meeting-avatars';
+
+const persistentPanels: Panel[] = ['browser', 'chat', 'notes', 'polls'];
+
 export default function Meeting({
   id,
   devices,
@@ -133,7 +130,7 @@ export default function Meeting({
     return (
       <div className="room-connect">
         <LoaderCircle className="spin" />
-        <h2>Connecting…</h2>
+        <h2>Connectingâ€¦</h2>
         <p>Connecting securely to your meeting.</p>
         <button className="text-button" onClick={onBack}>
           Back to preview
@@ -182,6 +179,7 @@ function MeetingInterior({ id }: { id: string }) {
     [expandedTrack, setExpandedTrack] = useState<string | null>(null),
     [now, setNow] = useState(Date.now());
   const videoGrid = useRef<HTMLDialogElement>(null);
+  const workspace = useRef<HTMLDialogElement>(null);
   const exitFullscreen = useRef<HTMLButtonElement>(null);
   const participants = useParticipants();
   const cameraChanging = useRef(false);
@@ -308,34 +306,63 @@ function MeetingInterior({ id }: { id: string }) {
   }, [error, room]);
   const presenterId = data?.meeting.state.boardPresenter?.id;
   const showBoard = !!data && (boardOpen || !!presenterId);
+  useLayoutEffect(() => {
+    const el = workspace.current;
+    if (!el) return;
+    if (showBoard && boardExpanded) {
+      if (!el.open) el.showModal();
+    } else if (el.open) el.close();
+  }, [showBoard, boardExpanded]);
+  useEffect(() => {
+    if (!showBoard) setBoardExpanded(false);
+  }, [showBoard]);
   useEffect(() => {
     if (presenterId) setPanel(null);
   }, [presenterId]);
   const waiting = data?.members.filter((m) => m.status === 'waiting').length || 0;
-  const controls = [
-    { icon: MessageSquare, p: 'chat', label: 'Chat', description: 'Message the room' },
-    { icon: Users, p: 'people', label: 'People', description: 'Participants and host controls' },
-    { icon: Captions, p: 'transcript', label: 'Transcript', description: 'Live transcript' },
-  ] as const;
-  const timer = data?.meeting.state.timer;
-  const serverNow = now + (data?.clockOffset ?? 0);
-  const remaining = timer ? timerSeconds(timer, serverNow) : 0;
-  const showTimer =
-    timer && (timer.pausedSeconds || (timer.endsAt > 0 && serverNow < timer.endsAt + 10000));
+  const isRecording = recording.phase === 'recording';
+  const recordLabel = isRecording
+    ? 'Stop and save recording'
+    : recording.phase === 'saving'
+      ? 'Saving recording'
+      : 'Record meeting';
+
+  function selectTool(tool: MeetingTool | 'bookmarks', keyboard: boolean) {
+    const opening = tool === 'board' ? !!presenterId || !showBoard || !!panel : panel !== tool;
+    if (tool === 'board') {
+      setBoardOpen(opening);
+      setBoardExpanded(false);
+      setPanel(null);
+    } else {
+      setBoardExpanded(false);
+      toggle(tool);
+    }
+    if (keyboard && opening)
+      requestAnimationFrame(() => {
+        const target =
+          tool === 'board' ? '.board-head button' : `[data-panel="${tool}"] .panel-heading button`;
+        document.querySelector<HTMLButtonElement>(target)?.focus();
+      });
+  }
   return (
     <main className="meeting-shell" id="main">
       <header className="room-header">
         <Brand />
         <div className="room-title">
+          <Video size={17} aria-hidden="true" />
           <h1>{data?.meeting.title || 'Meeting'}</h1>
-          <span>
-            <i className="pulse-dot" />
-            {connection === ConnectionState.Connected ? 'Connected' : connection} ·{' '}
-            {duration((now - (data?.meeting.created || now)) / 1000)}
-          </span>
         </div>
         <div className="room-header-right">
-          <ThemeToggle />
+          <button
+            className="button secondary room-people"
+            aria-label={`Open People, ${participants.length} in call${waiting && host ? `, ${waiting} waiting` : ''}`}
+            title="Participants"
+            aria-pressed={panel === 'people'}
+            onClick={() => toggle('people')}
+          >
+            <Users size={17} /> {participants.length}
+            {host && waiting > 0 && <b className="toolbar-count">{waiting}</b>}
+          </button>
           <button
             className="button secondary"
             aria-label="Invite people"
@@ -349,20 +376,13 @@ function MeetingInterior({ id }: { id: string }) {
             <Copy size={14} />
             <span>Invite people</span>
           </button>
-          <button
-            className="icon-button"
-            aria-label="Device settings"
-            onClick={() => setSettings(true)}
-          >
-            <Settings2 size={17} />
-          </button>
         </div>
       </header>
       {connection !== ConnectionState.Connected && (
         <div className="call-status" role="status">
           {connection === ConnectionState.Reconnecting
-            ? 'Connection interrupted. Reconnecting automatically…'
-            : 'Connecting to the call…'}
+            ? 'Connection interrupted. Reconnecting automaticallyâ€¦'
+            : 'Connecting to the callâ€¦'}
         </div>
       )}
       {error && (
@@ -378,93 +398,94 @@ function MeetingInterior({ id }: { id: string }) {
         </div>
       )}
       <StartAudio label="Click to enable meeting audio" className="button primary" />
-      <div className="room-body">
-        <div className="call-area" data-board-open={showBoard}>
-          <div className="stage-heading">
-            <div>
-              <h2>In this meeting</h2>
-              <span>{participants.length} connected</span>
-            </div>
-            <div className="stage-actions">
-              {!!showTimer && (
-                <button
-                  className="gallery-button room-countdown"
-                  onClick={() => toggle('timer')}
-                  aria-label="Open shared countdown"
-                >
-                  <Timer size={14} />
-                  {timer?.pausedSeconds ? 'Paused · ' : ''}
-                  {remaining ? duration(remaining) : 'Time’s up'}
-                </button>
-              )}
-              <button
-                className="gallery-button"
-                onClick={() => toggle('transcript')}
-                aria-pressed={panel === 'transcript'}
-              >
-                <Captions size={16} />
-                {speech.status === 'on' ? 'Transcription on' : 'Transcript'}
-              </button>
-              {(data?.meeting.state.browser || sharedSearchId) && panel !== 'browser' && (
-                <button
-                  className="gallery-button"
-                  onClick={() => {
-                    setBrowserTab('shared');
-                    setPanel('browser');
-                  }}
-                >
-                  <Globe size={14} /> {sharedSearchId ? 'Shared search' : 'Shared page'}
-                </button>
-              )}
-              {focused && (
-                <button className="gallery-button" onClick={() => setPinnedTrack(null)}>
-                  <LayoutGrid size={14} /> Back to gallery
-                </button>
-              )}
-              <span className="stage-privacy">
-                <ShieldCheck size={14} /> Invite only
-              </span>
-            </div>
-          </div>
-          {data?.meeting.state.liveNote && (
-            <section className="stage-note" aria-label="Shared live note">
-              <header>
-                <NotebookPen size={16} />
-                <strong>{data.meeting.state.liveNote.name}’s note</strong>
-                <span>Live</span>
-              </header>
-              <p tabIndex={0}>
-                {data.meeting.state.liveNote.text || 'Waiting for the first line…'}
-              </p>
-            </section>
-          )}
-          {showBoard && data && (
-            <BoardPanel
-              data={data}
-              host={host}
-              send={send}
-              expanded={boardExpanded}
-              onExpand={setBoardExpanded}
-              onClose={() => {
-                setBoardExpanded(false);
-                setBoardOpen(false);
-              }}
-            />
-          )}
+      <div className="live-stage">
+        <div className="room-body">
           <dialog
-            ref={videoGrid}
-            className="video-grid"
-            role={isExpanded ? undefined : 'presentation'}
-            aria-label={isExpanded ? 'Meeting fullscreen' : undefined}
+            ref={workspace}
+            className="call-area"
+            data-board-open={showBoard}
+            data-board-solo={
+              showBoard &&
+              participants.length === 1 &&
+              tracks.length === 1 &&
+              tracks[0].participant.isLocal &&
+              !local.isCameraEnabled
+            }
+            role={boardExpanded ? undefined : 'presentation'}
+            aria-label={boardExpanded ? 'Fullscreen whiteboard' : undefined}
             onCancel={(event) => {
+              if (event.target !== event.currentTarget) return;
               event.preventDefault();
-              setExpandedTrack(null);
+              setBoardExpanded(false);
             }}
-            data-count={tracks.length}
-            data-many={tracks.length > 4}
-            data-layout={focused ? 'focus' : 'gallery'}
           >
-            {isExpanded && (
+            <h2 className="sr-only">In this meeting</h2>
+            <div className="stage-heading">
+              <div className="stage-actions">
+                {(data?.meeting.state.browser || sharedSearchId) && panel !== 'browser' && (
+                  <button
+                    className="gallery-button"
+                    onClick={() => {
+                      setBrowserTab('shared');
+                      setPanel('browser');
+                    }}
+                  >
+                    <Globe size={14} /> {sharedSearchId ? 'Shared search' : 'Shared page'}
+                  </button>
+                )}
+                {focused && (
+                  <button className="gallery-button" onClick={() => setPinnedTrack(null)}>
+                    <LayoutGrid size={14} /> Back to gallery
+                  </button>
+                )}
+              </div>
+            </div>
+            {data?.meeting.state.liveNote && (
+              <section className="stage-note" aria-label="Shared live note">
+                <header>
+                  <NotebookPen size={16} />
+                  <strong>{data.meeting.state.liveNote.name}â€™s note</strong>
+                  <span>Live</span>
+                </header>
+                <p tabIndex={0}>
+                  {data.meeting.state.liveNote.text || 'Waiting for the first lineâ€¦'}
+                </p>
+              </section>
+            )}
+            {showBoard && data && (
+              <BoardPanel
+                data={data}
+                host={host}
+                send={send}
+                expanded={boardExpanded}
+                onExpand={setBoardExpanded}
+                onClose={() => {
+                  setBoardExpanded(false);
+                  setBoardOpen(false);
+                }}
+              />
+            )}
+            <dialog
+              ref={videoGrid}
+              className="video-grid"
+              role={isExpanded ? undefined : 'presentation'}
+              aria-label={isExpanded ? 'Meeting fullscreen' : undefined}
+              onCancel={(event) => {
+                event.preventDefault();
+                setExpandedTrack(null);
+              }}
+              data-count={tracks.length}
+              data-many={tracks.length > 4}
+              data-layout={focused ? 'focus' : 'gallery'}
+            >
+              {showBoard && !isExpanded && (
+                <div className="board-people">
+                  <Users size={15} />
+                  <span>People</span>
+                  <b>{participants.length}</b>
+                </div>
+              )}
+              {isExpanded && (
               <div className="fullscreen-controls">
                 {tracks.length > 1 && (
                   <select
@@ -489,219 +510,188 @@ function MeetingInterior({ id }: { id: string }) {
                   <Minimize size={16} aria-hidden="true" /> Exit fullscreen
                 </button>
               </div>
+              )}
+              {visibleTracks.map((t) => (
+                <VideoTile
+                  key={trackKey(t)}
+                  track={t}
+                  pinned={focused === trackKey(t)}
+                  expanded={expandedTrack === trackKey(t)}
+                  onExpand={() => setExpandedTrack(trackKey(t))}
+                  onPin={
+                    tracks.length > 1
+                      ? () => setPinnedTrack(focused === trackKey(t) ? null : trackKey(t))
+                      : undefined
+                  }
+                  raised={data?.members.find((m) => m.id === t.participant.identity)?.hand || false}
+                />
+              ))}
+            </dialog>
+            {data && <Reactions events={data.events} now={now} />}
+            {panel !== 'transcript' && translation.language !== 'en' && translation.live && (
+              <div className="live-translation" role="status">
+                <strong>{translation.live.speaker}</strong>
+                <span lang={translation.language}>{translation.live.text}</span>
+              </div>
             )}
-            {visibleTracks.map((t) => (
-              <VideoTile
-                key={trackKey(t)}
-                track={t}
-                pinned={focused === trackKey(t)}
-                expanded={expandedTrack === trackKey(t)}
-                onExpand={() => setExpandedTrack(trackKey(t))}
-                onPin={
-                  tracks.length > 1
-                    ? () => setPinnedTrack(focused === trackKey(t) ? null : trackKey(t))
-                    : undefined
-                }
-                raised={data?.members.find((m) => m.id === t.participant.identity)?.hand || false}
+          </dialog>
+          {data &&
+            (panel && !persistentPanels.includes(panel)
+              ? [...persistentPanels, panel]
+              : persistentPanels
+            ).map((tool) => (
+              <SidePanel
+                key={tool}
+                panel={tool}
+                now={now}
+                speech={speech}
+                translation={translation}
+                pollSounds={pollSounds}
+                browser={{
+                  selected: browserTab,
+                  select: setBrowserTab,
+                  presenting: local.isScreenShareEnabled,
+                  present: (surface) => toggleScreenShare(surface),
+                }}
+                hidden={tool !== panel}
+                onClose={() => setPanel(null)}
+                onSelect={selectTool}
+                data={data}
+                host={host}
+                send={send}
               />
             ))}
-          </dialog>
-          {data && <Reactions events={data.events} now={now} />}
-          {panel !== 'transcript' && translation.language !== 'en' && translation.live && (
-            <div className="live-translation" role="status">
-              <strong>{translation.live.speaker}</strong>
-              <span lang={translation.language}>{translation.live.text}</span>
-            </div>
-          )}
-        </div>
-        {data &&
-          (panel && panel !== 'browser' && panel !== 'chat' && panel !== 'notes'
-            ? (['browser', 'chat', 'notes', panel] as const)
-            : (['browser', 'chat', 'notes'] as const)
-          ).map((tool) => (
-            <SidePanel
-              key={tool}
-              panel={tool}
-              now={now}
-              speech={speech}
-              translation={translation}
-              pollSounds={pollSounds}
-              browser={{
-                selected: browserTab,
-                select: setBrowserTab,
-                presenting: local.isScreenShareEnabled,
-                present: (surface) => toggleScreenShare(surface),
-              }}
-              hidden={tool !== panel}
-              onClose={() => setPanel(null)}
-              data={data}
-              host={host}
-              send={send}
-            />
-          ))}
-      </div>
-      {reactions && (
-        <ReactionPicker
-          onSend={(emoji) => {
-            void send({ type: 'reaction', emoji });
-            setReactions(false);
-          }}
-          onClose={() => setReactions(false)}
-        />
-      )}
-      <footer className="room-toolbar" aria-label="Meeting controls">
-        <div className="toolbar-group">
-          <div className="toolbar-tool">
-            <button
-              className={'control ' + (!local.isMicrophoneEnabled ? 'off' : '')}
-              aria-label={local.isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}
-              title="Microphone · M"
-              onClick={mic}
-            >
-              {local.isMicrophoneEnabled ? <Mic /> : <MicOff />}
-            </button>
-            <span>Microphone</span>
-          </div>
-          <div className="toolbar-tool">
-            <button
-              className={'control ' + (!local.isCameraEnabled ? 'off' : '')}
-              aria-label={local.isCameraEnabled ? 'Turn camera off' : 'Turn camera on'}
-              title="Camera · V"
-              disabled={cameraBusy}
-              onClick={camera}
-            >
-              {local.isCameraEnabled ? <Video /> : <VideoOff />}
-            </button>
-            <span>Camera</span>
-          </div>
-          <div className={'toolbar-tool ' + (local.isScreenShareEnabled ? 'active' : '')}>
-            <button
-              className="control"
-              aria-label={local.isScreenShareEnabled ? 'Stop sharing screen' : 'Share screen'}
-              title="Share screen · S"
-              onClick={screen}
-            >
-              <ScreenShare />
-            </button>
-            <span>Share screen</span>
-          </div>
-          <div className={'toolbar-tool ' + (raised ? 'active' : '')}>
-            <button
-              className="control"
-              aria-label={raised ? 'Lower hand' : 'Raise hand'}
-              title="Raise hand · H"
-              aria-pressed={raised}
-              onClick={hand}
-            >
-              <Hand />
-            </button>
-            <span>Raise hand</span>
-          </div>
-          <div className="toolbar-tool">
-            <button
-              className="control"
-              aria-label="Send a reaction"
-              title="Send a reaction"
-              aria-expanded={reactions}
-              onClick={() => setReactions((v) => !v)}
-            >
-              <Smile />
-            </button>
-            <span>React</span>
-          </div>
-          <div className="toolbar-tool">
-            <button
-              className="control danger"
-              aria-label="Leave meeting"
-              onClick={() => setLeaving(true)}
-            >
-              <PhoneOff />
-            </button>
-            <span>Leave</span>
-          </div>
-        </div>
-        <span className="toolbar-divider" />
-        <div className="toolbar-group">
-          {controls.map(({ icon: Icon, p, label, description }) => (
-            <div className={'toolbar-tool ' + (panel === p ? 'active' : '')} key={p}>
-              <button
-                className="control"
-                aria-label={`Open ${label}`}
-                title={description}
-                aria-pressed={panel === p}
-                onClick={() => toggle(p)}
-              >
-                <Icon />
-              </button>
-              <span>{label}</span>
-              {p === 'people' && host && waiting > 0 && <b className="toolbar-count">{waiting}</b>}
-            </div>
-          ))}
-          <div className={'toolbar-tool ' + (recording.phase === 'recording' ? 'active' : '')}>
-            <button
-              className="control"
-              aria-label={
-                recording.phase === 'recording' ? 'Stop and save recording' : 'Record meeting'
-              }
-              disabled={recording.phase === 'selecting' || recording.phase === 'saving' || !data}
-              onClick={() =>
-                recording.phase === 'recording' ? void recording.stop() : setConfirmRecording(true)
-              }
-            >
-              {recording.phase === 'recording' ? (
-                <Square size={16} fill="currentColor" />
-              ) : recording.phase === 'idle' ? (
-                <Disc />
-              ) : (
-                <LoaderCircle className="spin" />
-              )}
-            </button>
-            <span>
-              {recording.phase === 'recording'
-                ? duration((now - recording.started) / 1000)
-                : recording.phase === 'saving'
-                  ? 'Saving…'
-                  : 'Record'}
-            </span>
-          </div>
           <MeetingTools
             active={panel ?? (showBoard ? 'board' : null)}
-            onSelect={(tool, keyboard) => {
-              if (tool === 'shortcuts') {
-                setShortcuts(true);
-                return;
-              }
-              if (tool === 'download') {
-                void downloadSummary(id).catch((e) => toast(e.message));
-                return;
-              }
-              if (tool === 'board') {
-                setBoardOpen(true);
-                setBoardExpanded(true);
-                setPanel(null);
-              } else {
-                setBoardExpanded(false);
-                setPanel(tool);
-              }
-              if (keyboard)
-                requestAnimationFrame(() => {
-                  const target =
-                    tool === 'board'
-                      ? '.board-head button'
-                      : `[data-panel="${tool}"] .panel-heading button`;
-                  document.querySelector<HTMLButtonElement>(target)?.focus();
-                });
-            }}
+            ready={!!data}
+            transcribing={speech.status === 'on'}
+            onSelect={selectTool}
           />
         </div>
-      </footer>
+        {reactions && (
+          <ReactionPicker
+            onSend={(emoji) => {
+              void send({ type: 'reaction', emoji });
+              setReactions(false);
+            }}
+            onClose={() => setReactions(false)}
+          />
+        )}
+        <footer className="room-toolbar" aria-label="Meeting controls">
+          <div className="call-clock" data-connected={connection === ConnectionState.Connected}>
+            <i aria-hidden="true" />
+            <span>{connection === ConnectionState.Connected ? 'In call' : connection}</span>
+            <time>{duration((now - (data?.meeting.created || now)) / 1000)}</time>
+          </div>
+          <div className="call-dock">
+            <div className="toolbar-tool">
+              <button
+                className={'control ' + (!local.isMicrophoneEnabled ? 'off' : '')}
+                aria-label={local.isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}
+                title="Microphone Â· M"
+                onClick={mic}
+              >
+                {local.isMicrophoneEnabled ? <Mic /> : <MicOff />}
+              </button>
+              <span>Microphone</span>
+            </div>
+            <div className="toolbar-tool">
+              <button
+                className={'control ' + (!local.isCameraEnabled ? 'off' : '')}
+                aria-label={local.isCameraEnabled ? 'Turn camera off' : 'Turn camera on'}
+                title="Camera Â· V"
+                disabled={cameraBusy}
+                onClick={camera}
+              >
+                {local.isCameraEnabled ? <Video /> : <VideoOff />}
+              </button>
+              <span>Camera</span>
+            </div>
+            <div className={'toolbar-tool ' + (local.isScreenShareEnabled ? 'active' : '')}>
+              <button
+                className="control"
+                aria-label={local.isScreenShareEnabled ? 'Stop sharing screen' : 'Share screen'}
+                title="Share screen Â· S"
+                onClick={screen}
+              >
+                <ScreenShare />
+              </button>
+              <span>Share screen</span>
+            </div>
+            <div className="toolbar-tool">
+              <button
+                className="control"
+                aria-label="Send a reaction"
+                title="Send a reaction"
+                aria-expanded={reactions}
+                onClick={() => setReactions((v) => !v)}
+              >
+                <Smile />
+              </button>
+              <span>React</span>
+            </div>
+            <button
+              className="control dock-action"
+              type="button"
+              aria-pressed={raised}
+              aria-label={raised ? 'Lower hand' : 'Raise hand'}
+              title={raised ? 'Lower hand' : 'Raise hand'}
+              disabled={!data}
+              onClick={hand}
+            >
+              <Hand aria-hidden="true" />
+              <span>{raised ? 'Lower hand' : 'Raise hand'}</span>
+            </button>
+            <button
+              className="control dock-action"
+              type="button"
+              aria-label={recordLabel}
+              title={recordLabel}
+              aria-pressed={isRecording}
+              disabled={!data || recording.phase === 'selecting' || recording.phase === 'saving'}
+              onClick={() => (isRecording ? void recording.stop() : setConfirmRecording(true))}
+            >
+              {isRecording ? (
+                <Square aria-hidden="true" />
+              ) : recording.phase === 'idle' ? (
+                <Disc aria-hidden="true" />
+              ) : (
+                <LoaderCircle className="spin" aria-hidden="true" />
+              )}
+              <span>
+                {isRecording
+                  ? duration((now - recording.started) / 1000)
+                  : recording.phase === 'saving'
+                    ? 'Saving'
+                    : 'Record'}
+              </span>
+            </button>
+            <button
+              className="control danger leave-call"
+              aria-label="Leave meeting"
+              title="Leave meeting"
+              onClick={() => setLeaving(true)}
+            >
+              <Phone aria-hidden="true" />
+            </button>
+          </div>
+          <button
+            className="stage-settings"
+            title="Device settings"
+            aria-label="Device settings"
+            onClick={() => setSettings(true)}
+          >
+            <Settings2 size={17} />
+          </button>
+        </footer>
+      </div>
       <Dialog
         open={confirmRecording}
         onClose={() => setConfirmRecording(false)}
         title="Record this meeting?"
       >
         <p className="muted">
-          Everyone in the meeting will see that you’re recording. The video saves to this device.
+          Everyone in the meeting will see that youâ€™re recording. The video saves to this device.
         </p>
         <p>
           Choose this meeting tab to capture the visible cameras, screen shares, whiteboard and
