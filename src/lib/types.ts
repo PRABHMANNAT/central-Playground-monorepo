@@ -96,6 +96,7 @@ export type SharedState = {
       points: number[][];
       width: number;
       expires: number;
+      color?: string;
       world?: boolean;
     }
   >;

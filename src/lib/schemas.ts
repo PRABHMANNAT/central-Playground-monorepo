@@ -113,7 +113,7 @@ export const actionInput = z.discriminatedUnion('type', [
       world: z.boolean().optional(),
       width: z.number().int().min(1).max(12).optional(),
       epoch: z.number().int().nonnegative().optional(),
-      color: z.enum(['#171717', '#FF7548', '#123B3F', '#0864B6', '#8b5cf6']),
+      color: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Choose a six-digit hex color.'),
       points: z.array(boardPoint).min(2).max(500),
     })
     .refine(validBoardSpace, 'Invalid sheet coordinates'),
@@ -123,6 +123,10 @@ export const actionInput = z.discriminatedUnion('type', [
   z
     .object({
       type: z.literal('board-preview'),
+      color: z
+        .string()
+        .regex(/^#[0-9a-fA-F]{6}$/)
+        .optional(),
       world: z.boolean().optional(),
       id: z.uuid(),
       epoch: z.number().int().nonnegative(),

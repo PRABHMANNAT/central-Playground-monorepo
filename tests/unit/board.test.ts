@@ -4,6 +4,23 @@ import { clearBoard } from '../../src/lib/actions/clear-board';
 import { actionInput } from '../../src/lib/schemas';
 import { context } from './fixtures';
 import { clipSegment, inkBounds, paperPoints } from '../../src/lib/board-geometry';
+import { boardColors } from '../../src/lib/board-palette';
+test('standard and custom colors validate while SVG/CSS injection is rejected', () => {
+  const mark = {
+    type: 'stroke',
+    id: crypto.randomUUID(),
+    world: true,
+    points: [
+      [0, 0],
+      [10, 10],
+    ],
+  };
+  expect(boardColors).toHaveLength(12);
+  for (const color of [...boardColors.map((c) => c.hex), '#a1B2c3', '#FFFFFF'])
+    expect(actionInput.safeParse({ ...mark, color }).success).toBe(true);
+  for (const color of ['red', '#fff', 'url(#ink)', '#12345678'])
+    expect(actionInput.safeParse({ ...mark, color }).success).toBe(false);
+});
 test('retried strokes are idempotent and retain authenticated authorship', async () => {
   const c = context();
   const a = {

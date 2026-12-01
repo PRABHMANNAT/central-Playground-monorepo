@@ -39,6 +39,7 @@ export const stroke: Handler = async ({ room, person }, a) => {
       world: a.world,
       points: a.points,
       width: a.width,
+      color: a.color,
       expires: Date.now() + 4500,
     };
     return;
