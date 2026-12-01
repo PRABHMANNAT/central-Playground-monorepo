@@ -3,6 +3,7 @@ import { stroke } from '../../src/lib/actions/stroke';
 import { clearBoard } from '../../src/lib/actions/clear-board';
 import { actionInput } from '../../src/lib/schemas';
 import { context } from './fixtures';
+import { clipSegment, inkBounds, paperPoints } from '../../src/lib/board-geometry';
 test('retried strokes are idempotent and retain authenticated authorship', async () => {
   const c = context();
   const a = {
@@ -33,6 +34,66 @@ test('non-normalized drawing coordinates are rejected', () => {
       ],
     }).success,
   ).toBe(false);
+});
+
+test('off-sheet ink retains its world position from preview to saved stroke', async () => {
+  const c = context();
+  const id = crypto.randomUUID();
+  const points = [
+    [-3200, 4300],
+    [-3000, 4400],
+  ];
+  await stroke(
+    c,
+    actionInput.parse({ type: 'board-preview', id, world: true, epoch: 0, width: 4, points }),
+  );
+  expect(c.room.state.boardPreviews?.guest).toMatchObject({ world: true, points });
+  await stroke(
+    c,
+    actionInput.parse({ type: 'stroke', id, world: true, points, color: '#171717', width: 4 }),
+  );
+  expect(paperPoints(c.room.state.strokes[0])).toEqual(points);
+  expect(inkBounds(c.room.state.strokes)).toEqual({ x: -3226, y: 4274, width: 252, height: 152 });
+  expect(
+    paperPoints({
+      points: [
+        [0, 0],
+        [1, 1],
+      ],
+    }),
+  ).toEqual([
+    [350, 0],
+    [1250, 900],
+  ]);
+  expect(
+    paperPoints({
+      wide: true,
+      points: [
+        [0, 0],
+        [1, 1],
+      ],
+    }),
+  ).toEqual([
+    [0, 0],
+    [1600, 900],
+  ]);
+});
+
+test('a PDF crop keeps crossing segments and omits marks outside the selection', () => {
+  const area = { x: -25, y: 20, width: 50, height: 40 };
+  expect(clipSegment([-50, 40], [50, 40], area)).toEqual([
+    [-25, 40],
+    [25, 40],
+  ]);
+  expect(clipSegment([0, 80], [0, 0], area)).toEqual([
+    [0, 60],
+    [0, 20],
+  ]);
+  expect(clipSegment([30, 40], [50, 40], area)).toBeNull();
+  expect(clipSegment([0, 30], [0, 30], area)).toEqual([
+    [0, 30],
+    [0, 30],
+  ]);
 });
 
 test('only the presenter or host can stop presenting, and the canvas survives stopping', async () => {
