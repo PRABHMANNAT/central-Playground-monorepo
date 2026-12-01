@@ -18,6 +18,7 @@ import {
   CheckCheck,
   ChevronDown,
   CalendarDays,
+  LoaderCircle,
 } from 'lucide-react';
 import { request, downloadSummary } from '@/lib/client';
 import { ActionList, DecisionList } from './panels/outcomes';
@@ -40,33 +41,18 @@ export function Recap({ id }: { id: string }) {
     [saving, setSaving] = useState(false);
   const toast = useToast();
   const [downloadStatus, setDownloadStatus] = useState('');
+  const [downloading, setDownloading] = useState(false);
   const [exporting, setExporting] = useState<'txt' | 'pdf' | null>(null);
   const [finalizing, setFinalizing] = useState(false);
   useEffect(() => {
-    if (!data || new URLSearchParams(location.search).get('notes') !== 'download') return;
+    setDownloadStatus('');
     const url = new URL(location.href);
-    const finish = () => {
+    // Older meeting links may carry this flag. Downloads now require a click.
+    if (url.searchParams.get('notes') === 'download') {
       url.searchParams.delete('notes');
       history.replaceState(history.state, '', url);
-    };
-    const wait =
-      data.members.filter((m) => m.status === 'admitted').length < 2
-        ? 0
-        : Math.max(
-            0,
-            (data.meeting.state.transcriptClosedAt ?? 0) + finalCaptionWindow - data.serverTime,
-          );
-    setDownloadStatus(wait ? 'Finalizing meeting notes…' : 'Preparing meeting notes…');
-    const timer = setTimeout(() => {
-      finish();
-      downloadSummary(id)
-        .then(() => setDownloadStatus('Meeting notes download started.'))
-        .catch(() =>
-          setDownloadStatus('Automatic download failed. Use Download summary to try again.'),
-        );
-    }, wait);
-    return () => clearTimeout(timer);
-  }, [id, data]);
+    }
+  }, [id]);
   useEffect(() => {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout>;
@@ -120,7 +106,7 @@ export function Recap({ id }: { id: string }) {
       <Header showTheme={false} />
       <main className="recap" id="main">
         <div className="recap-topbar">
-          <a href="/" className="recap-back">
+          <a href="/meetings" className="recap-back">
             <ArrowLeft size={16} aria-hidden="true" /> Back to meetings
           </a>
           {data && (
@@ -163,9 +149,32 @@ export function Recap({ id }: { id: string }) {
                 <div className="recap-actions">
                   <button
                     className="button primary"
-                    onClick={() => downloadSummary(id).catch((e) => toast(e.message))}
+                    disabled={downloading}
+                    aria-busy={downloading}
+                    onClick={async () => {
+                      if (downloading) return;
+                      setDownloading(true);
+                      setDownloadStatus('');
+                      try {
+                        await downloadSummary(id);
+                        setDownloadStatus('Summary download started.');
+                      } catch (error) {
+                        toast(
+                          error instanceof Error
+                            ? error.message
+                            : 'Could not download the summary. Please try again.',
+                        );
+                      } finally {
+                        setDownloading(false);
+                      }
+                    }}
                   >
-                    <Download size={16} aria-hidden="true" /> Download summary
+                    {downloading ? (
+                      <LoaderCircle size={16} className="spin" aria-hidden="true" />
+                    ) : (
+                      <Download size={16} aria-hidden="true" />
+                    )}
+                    {downloading ? 'Preparing download…' : 'Download summary'}
                   </button>
                   {!!data.meeting.state.strokes.length && (
                     <button
@@ -381,10 +390,34 @@ export function Recap({ id }: { id: string }) {
                           type="button"
                           aria-label={`Rate ${n} out of 5`}
                           aria-pressed={rating === n}
+                          title={
+                            ['Needs work', 'Could be better', 'Good', 'Great', 'Excellent'][n - 1]
+                          }
                           disabled={saving}
                           className={n <= (previewRating ?? rating) ? 'selected' : ''}
                           onPointerEnter={(event) => {
                             if (event.pointerType === 'mouse') setPreviewRating(n);
+                          }}
+                          onFocus={() => setPreviewRating(n)}
+                          onBlur={() => setPreviewRating(null)}
+                          onKeyDown={(event) => {
+                            const next =
+                              event.key === 'ArrowRight'
+                                ? Math.min(5, n + 1)
+                                : event.key === 'ArrowLeft'
+                                  ? Math.max(1, n - 1)
+                                  : event.key === 'Home'
+                                    ? 1
+                                    : event.key === 'End'
+                                      ? 5
+                                      : 0;
+                            if (!next) return;
+                            event.preventDefault();
+                            setRating(next);
+                            setSaved(false);
+                            event.currentTarget.parentElement
+                              ?.querySelectorAll<HTMLButtonElement>('button')
+                              [next - 1]?.focus();
                           }}
                           key={n}
                           onClick={() => {
@@ -401,7 +434,9 @@ export function Recap({ id }: { id: string }) {
                       ))}
                     </div>
                     <p className="recap-rating-value" aria-live="polite">
-                      {rating ? `${rating} of 5 stars` : ratingHint}
+                      {rating
+                        ? `${['Needs work', 'Could be better', 'Good', 'Great', 'Excellent'][rating - 1]} · ${rating} of 5 stars`
+                        : ratingHint}
                     </p>
                   </div>
                   <label className="recap-feedback-field">
