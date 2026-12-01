@@ -14,6 +14,8 @@ import { useRouter } from 'next/navigation';
 import { request } from '@/lib/client';
 import { parseMeetingLink, meetingPath, meetingInviteUrl } from '@/lib/meeting-links';
 import { useToast } from './providers';
+import { SchedulePicker } from './schedule-picker';
+import { scheduledTimestamp } from '@/lib/schedule-date-time';
 import type { Person } from '@/lib/types';
 export function MeetingForm({
   person,
@@ -33,6 +35,8 @@ export function MeetingForm({
     url: string;
   } | null>(null);
   const [scheduleError, setScheduleError] = useState('');
+  const [scheduleDate, setScheduleDate] = useState('');
+  const [scheduleTime, setScheduleTime] = useState('');
   const [title, setTitle] = useState('Team meeting');
   const [link, setLink] = useState('');
   const [zone, setZone] = useState('');
@@ -138,9 +142,20 @@ export function MeetingForm({
             const f = new FormData(e.currentTarget);
             setScheduleError('');
             const scheduledAt =
-              mode === 'schedule'
-                ? new Date(`${f.get('date')}T${f.get('time')}`).getTime()
-                : undefined;
+              mode === 'schedule' ? scheduledTimestamp(scheduleDate, scheduleTime) : undefined;
+            if (mode === 'schedule' && (!scheduleDate || !scheduleTime)) {
+              setScheduleError('Choose a date and time for your meeting.');
+              e.currentTarget
+                .querySelectorAll<HTMLButtonElement>('[aria-haspopup="dialog"]')
+                [scheduleDate ? 1 : 0]?.focus();
+              return;
+            }
+            if (scheduledAt === null) {
+              setScheduleError(
+                'That local time is not available on this date. Choose another time.',
+              );
+              return;
+            }
             if (
               scheduledAt !== undefined &&
               (!Number.isFinite(scheduledAt) || scheduledAt <= Date.now())
@@ -229,30 +244,20 @@ export function MeetingForm({
           )}
           {mode === 'schedule' && (
             <div className="stack schedule-fields">
-              <div className="schedule-date-time">
-                <label>
-                  Date
-                  <input
-                    type="date"
-                    name="date"
-                    required
-                    aria-describedby="schedule-zone schedule-error"
-                    aria-invalid={!!scheduleError}
-                    onChange={() => setScheduleError('')}
-                  />
-                </label>
-                <label>
-                  Time
-                  <input
-                    type="time"
-                    name="time"
-                    required
-                    aria-describedby="schedule-zone schedule-error"
-                    aria-invalid={!!scheduleError}
-                    onChange={() => setScheduleError('')}
-                  />
-                </label>
-              </div>
+              <SchedulePicker
+                date={scheduleDate}
+                time={scheduleTime}
+                zone={zone}
+                invalid={!!scheduleError}
+                onDateChange={(value) => {
+                  setScheduleDate(value);
+                  setScheduleError('');
+                }}
+                onTimeChange={(value) => {
+                  setScheduleTime(value);
+                  setScheduleError('');
+                }}
+              />
               <p id="schedule-zone" className="muted">
                 Your time zone: {zone}. Guests see the time in their own time zone.
               </p>
