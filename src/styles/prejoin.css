@@ -660,30 +660,125 @@
   position: relative;
   margin-top: 4px;
 }
-.avatar-collection-select > svg {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: #777;
-}
-.prejoin-avatar-picker select {
-  display: block;
-  appearance: none;
+.prejoin-avatar-picker .avatar-collection-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   width: 100%;
-  min-height: 44px;
-  padding: 9px 36px 9px 12px;
+  min-height: 58px;
+  padding: 9px 10px;
   border: 1px solid #ddd;
-  border-radius: 10px;
-  background: #fff;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #fff, #fafafa);
+  box-shadow: 0 2px 4px #00000005;
   color: #222;
-  font-size: 14px;
-  font-weight: 500;
+  text-align: left;
   cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
-.prejoin-avatar-picker select:hover {
+.avatar-collection-trigger > img,
+.avatar-collection-menu button > img {
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #0000000a;
+}
+.avatar-collection-trigger > span,
+.avatar-collection-menu button > span:not(.avatar-collection-count) {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.avatar-collection-select strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 550;
+}
+.avatar-collection-select small {
+  font-size: 10px;
+  font-weight: 400;
+  color: #727272;
+  line-height: 1.4;
+}
+.avatar-collection-trigger > svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #eee;
+  transition: transform 180ms ease;
+}
+.avatar-collection-trigger[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.prejoin-avatar-picker .avatar-collection-trigger:hover,
+.prejoin-avatar-picker .avatar-collection-trigger[aria-expanded='true'] {
   border-color: #aaa;
+  box-shadow: 0 3px 9px #0000000a;
+}
+.avatar-collection-menu {
+  display: grid;
+  gap: 3px;
+  max-height: min(310px, 42dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bdbdbd transparent;
+  margin-top: 6px;
+  padding: 5px;
+  border: 1px solid #dedede;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 16px #0000000a;
+}
+.avatar-collection-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  text-align: left;
+  color: #222;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+.avatar-collection-menu button:hover,
+.avatar-collection-menu button:focus-visible {
+  background: #f5f5f3;
+}
+.avatar-collection-menu button[aria-selected='true'] {
+  background: #edede9;
+  border-color: #deded7;
+}
+.avatar-collection-menu button:active {
+  transform: scale(0.985);
+}
+.avatar-collection-count {
+  flex: none;
+  padding: 3px 5px;
+  border-radius: 6px;
+  background: #00000006;
+  color: #777;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.avatar-collection-menu button > svg {
+  flex: none;
+}
+.prejoin-avatar-picker fieldset:has(.avatar-collection-menu) .prejoin-avatar-options {
+  display: none;
 }
 .prejoin-avatar-options {
   display: grid;

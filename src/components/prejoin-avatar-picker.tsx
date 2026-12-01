@@ -1,8 +1,129 @@
 'use client';
-import { useId, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
 import { Avatar } from './avatar';
 import { avatarCollections, meetingAvatarSrc, type MeetingAvatar } from '@/lib/meeting-avatars';
+
+function CollectionPicker({
+  index,
+  onChange,
+  disabled,
+}: {
+  index: number;
+  onChange: (index: number) => void;
+  disabled: boolean;
+}) {
+  const id = useId(),
+    root = useRef<HTMLDivElement>(null),
+    trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false),
+    [active, setActive] = useState(index);
+  const collection = avatarCollections[index];
+  useEffect(() => {
+    if (!open) return;
+    root.current
+      ?.querySelector<HTMLElement>('[role="listbox"]')
+      ?.scrollIntoView({ block: 'nearest' });
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open]);
+  useEffect(() => {
+    if (open) root.current?.querySelector<HTMLElement>(`[data-option="${active}"]`)?.focus();
+  }, [open, active]);
+  function choose(next: number) {
+    onChange(next);
+    setOpen(false);
+    trigger.current?.focus();
+  }
+  return (
+    <div
+      className="avatar-collection-select"
+      ref={root}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className="avatar-collection-trigger"
+        ref={trigger}
+        aria-label="Avatar collection"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={id}
+        disabled={disabled}
+        onClick={() => {
+          setActive(index);
+          setOpen(!open);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setActive(index);
+            setOpen(true);
+          }
+        }}
+      >
+        <img src={meetingAvatarSrc(collection.options[0].id)} alt="" width={32} height={32} />
+        <span>
+          <strong>{collection.label}</strong>
+          <small>{collection.options.length} avatars</small>
+        </span>
+        <ChevronDown size={15} aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          id={id}
+          className="avatar-collection-menu"
+          role="listbox"
+          aria-label="Avatar collections"
+          onKeyDown={(event) => {
+            let next = active;
+            if (event.key === 'ArrowDown') next = (active + 1) % avatarCollections.length;
+            else if (event.key === 'ArrowUp')
+              next = (active + avatarCollections.length - 1) % avatarCollections.length;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = avatarCollections.length - 1;
+            else if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              setOpen(false);
+              trigger.current?.focus();
+              return;
+            } else return;
+            event.preventDefault();
+            setActive(next);
+          }}
+        >
+          {avatarCollections.map((item, option) => (
+            <button
+              type="button"
+              role="option"
+              key={item.id}
+              data-option={option}
+              aria-selected={index === option}
+              disabled={disabled}
+              tabIndex={active === option ? 0 : -1}
+              onFocus={() => setActive(option)}
+              onClick={() => choose(option)}
+            >
+              <img src={meetingAvatarSrc(item.options[0].id)} alt="" width={30} height={30} />
+              <span>
+                <strong>{item.label}</strong>
+                <small>{item.description}</small>
+              </span>
+              <span className="avatar-collection-count">{item.options.length}</span>
+              {index === option && <Check size={14} aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function PrejoinAvatarPicker({
   avatar,
@@ -23,6 +144,9 @@ export function PrejoinAvatarPicker({
     ),
   );
   const choices = avatarCollections[collectionIndex].options;
+  const selectedCollection = avatarCollections.find(({ options }) =>
+    options.some((option) => option.id === avatar),
+  );
 
   return (
     <details className="prejoin-avatar-picker">
@@ -30,27 +154,16 @@ export function PrejoinAvatarPicker({
         {avatar ? <img src={meetingAvatarSrc(avatar)} alt="" /> : <Avatar name={name} />}
         <span className="avatar-picker-label">
           <span>{avatar ? 'Your avatar' : 'Choose an avatar'}</span>
-          <small>
-            {avatar ? avatarCollections[collectionIndex].label : 'Your initials · Optional'}
-          </small>
+          <small>{avatar ? selectedCollection?.label : 'Your initials · Optional'}</small>
         </span>
         <ChevronDown className="avatar-picker-chevron" size={16} />
       </summary>
       <fieldset disabled={disabled} aria-label="Meeting avatar">
-        <div className="avatar-collection-select">
-          <select
-            aria-label="Avatar collection"
-            value={collectionIndex}
-            onChange={(e) => setCollectionIndex(Number(e.target.value))}
-          >
-            {avatarCollections.map(({ id, label }, index) => (
-              <option key={id} value={index}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={16} aria-hidden="true" />
-        </div>
+        <CollectionPicker
+          index={collectionIndex}
+          onChange={setCollectionIndex}
+          disabled={disabled}
+        />
         <div className="prejoin-avatar-options">
           <label title="Default avatar">
             <input
