@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useParticipants } from '@livekit/components-react';
 import {
   MessagesSquare,
-  ArrowUp,
+  Send,
   ClipboardPaste,
   Copy,
   X,
@@ -603,7 +603,7 @@ export function ChatPanel({ data, send }: PanelProps) {
             aria-label="Send message"
             disabled={busy || !canSend || (!text.trim() && !draftImages.length)}
           >
-            <ArrowUp size={18} />
+            <Send size={18} strokeWidth={1.8} aria-hidden="true" />
           </button>
         </form>
         <div className="chat-tools" role="group" aria-label="Share in this conversation">
