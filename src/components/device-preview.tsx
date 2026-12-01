@@ -21,7 +21,8 @@ export function DevicePreview({
   disabled?: boolean;
 }) {
   const ref = useRef<HTMLVideoElement>(null),
-    stream = useRef<MediaStream | null>(null);
+    stream = useRef<MediaStream | null>(null),
+    settingsMenu = useRef<HTMLDetailsElement>(null);
   const [settings, setSettings] = useState<Devices>({
       audio: false,
       video: false,
@@ -37,6 +38,24 @@ export function DevicePreview({
   const changing = useRef(false);
   const toast = useToast();
   const mounted = useRef(true);
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      const menu = settingsMenu.current;
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target))
+        menu.open = false;
+    };
+    const closeWithEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !settingsMenu.current?.open) return;
+      settingsMenu.current.open = false;
+      settingsMenu.current.querySelector('summary')?.focus();
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', closeWithEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', closeWithEscape);
+    };
+  }, []);
   useEffect(() => {
     mounted.current = true;
     const video = ref.current;
@@ -180,73 +199,75 @@ export function DevicePreview({
             {settings.video ? 'Camera on' : 'Camera off'}
           </button>
         </div>
-      </div>
-      <details className="device-settings">
-        <summary>
-          <span>
-            <SlidersHorizontal size={17} aria-hidden="true" /> Device settings
-          </span>{' '}
-          <ChevronDown className="device-settings-chevron" size={16} aria-hidden="true" />
-        </summary>
-        <div className="device-selectors">
-          {(
-            [
-              ['audio', 'audioinput', 'Microphone', Mic, settings.audioId],
-              ['video', 'videoinput', 'Camera', Video, settings.videoId],
-            ] as const
-          ).map(([kind, deviceKind, label, Icon, value]) => (
-            <label key={kind}>
-              {label}
-              <span className="device-select">
-                <Icon className="device-select-icon" size={17} aria-hidden="true" />
-                <select
+        <details className="device-settings" ref={settingsMenu}>
+          <summary>
+            <span>
+              <SlidersHorizontal size={17} aria-hidden="true" /> Device settings
+            </span>{' '}
+            <ChevronDown className="device-settings-chevron" size={16} aria-hidden="true" />
+          </summary>
+          <div className="device-settings-panel">
+            <div className="device-selectors">
+              {(
+                [
+                  ['audio', 'audioinput', 'Microphone', Mic, settings.audioId],
+                  ['video', 'videoinput', 'Camera', Video, settings.videoId],
+                ] as const
+              ).map(([kind, deviceKind, label, Icon, value]) => (
+                <label key={kind}>
+                  {label}
+                  <span className="device-select">
+                    <Icon className="device-select-icon" size={17} aria-hidden="true" />
+                    <select
+                      disabled={busy || disabled}
+                      aria-label={`${label} device`}
+                      value={value}
+                      onChange={(e) =>
+                        enable({ ...settings, [`${kind}Id`]: e.target.value, [kind]: true })
+                      }
+                    >
+                      <option value="">System default</option>
+                      {devices
+                        .filter((d) => d.kind === deviceKind)
+                        .map((d) => (
+                          <option value={d.deviceId} key={d.deviceId}>
+                            {d.label || label}
+                          </option>
+                        ))}
+                    </select>
+                    <ChevronDown className="device-select-chevron" size={15} aria-hidden="true" />
+                  </span>
+                </label>
+              ))}
+            </div>
+            {settings.audio && (
+              <div
+                className="mic-meter"
+                role="meter"
+                aria-label="Microphone input level"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.min(Math.round(level * 100), 100)}
+              >
+                <span style={{ width: Math.min(level * 100, 100) + '%' }} />
+              </div>
+            )}
+            {(!settings.audio || !settings.video) && (
+              <div className="device-settings-actions">
+                <button
+                  type="button"
+                  className="prejoin-text-action"
                   disabled={busy || disabled}
-                  aria-label={`${label} device`}
-                  value={value}
-                  onChange={(e) =>
-                    enable({ ...settings, [`${kind}Id`]: e.target.value, [kind]: true })
-                  }
+                  aria-label="Enable both camera and microphone"
+                  onClick={() => enable({ ...settings, audio: true, video: true })}
                 >
-                  <option value="">System default</option>
-                  {devices
-                    .filter((d) => d.kind === deviceKind)
-                    .map((d) => (
-                      <option value={d.deviceId} key={d.deviceId}>
-                        {d.label || label}
-                      </option>
-                    ))}
-                </select>
-                <ChevronDown className="device-select-chevron" size={15} aria-hidden="true" />
-              </span>
-            </label>
-          ))}
-        </div>
-        {settings.audio && (
-          <div
-            className="mic-meter"
-            role="meter"
-            aria-label="Microphone input level"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.min(Math.round(level * 100), 100)}
-          >
-            <span style={{ width: Math.min(level * 100, 100) + '%' }} />
+                  Enable both
+                </button>
+              </div>
+            )}
           </div>
-        )}
-        {(!settings.audio || !settings.video) && (
-          <div className="device-settings-actions">
-            <button
-              type="button"
-              className="prejoin-text-action"
-              disabled={busy || disabled}
-              aria-label="Enable both camera and microphone"
-              onClick={() => enable({ ...settings, audio: true, video: true })}
-            >
-              Enable both
-            </button>
-          </div>
-        )}
-      </details>
+        </details>
+      </div>
     </section>
   );
 }
