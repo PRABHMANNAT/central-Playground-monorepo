@@ -92,3 +92,47 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
+.people-settings {
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-2);
+}
+.people-settings summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 12px;
+  font-weight: 650;
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+}
+.people-settings summary::-webkit-details-marker {
+  display: none;
+}
+.people-settings summary svg:last-child {
+  margin-left: auto;
+}
+.people-settings[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.people-settings summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.people-settings > div {
+  margin: 0 12px;
+  padding-block: 4px;
+  border-top: 1px solid var(--line);
+}
+.meeting-shell .people-settings .toggle-row {
+  min-height: 44px;
+  padding: 0;
+  gap: 8px;
+}
+.people-settings .toggle-row span {
+  flex: 1;
+}

@@ -1,6 +1,18 @@
 'use client';
 import { useRef, useState } from 'react';
-import { Check, X, MicOff, Hand, UserMinus, UsersRound, Hourglass } from 'lucide-react';
+import {
+  Check,
+  X,
+  MicOff,
+  Hand,
+  UserMinus,
+  UsersRound,
+  Hourglass,
+  Settings2,
+  ChevronDown,
+  LockKeyhole,
+  DoorOpen,
+} from 'lucide-react';
 import type { PanelProps } from './types';
 import { Avatar } from '../avatar';
 import { Dialog } from '../dialog';
@@ -28,6 +40,7 @@ export function PeoplePanel({ data, send, host }: PanelProps) {
   const target = data.members.find(
     (member) => member.id === removeId && member.id !== data.meeting.host,
   );
+  const [settingsDraft, setSettingsDraft] = useState<{ lobby?: boolean; locked?: boolean }>({});
   const inFlight = useRef(false);
   const moderate: PanelProps['send'] = async (action) => {
     if (inFlight.current) return false;
@@ -40,6 +53,17 @@ export function PeoplePanel({ data, send, host }: PanelProps) {
       setPending(false);
     }
   };
+  async function changeSetting(key: 'lobby' | 'locked', value: boolean) {
+    if (inFlight.current) return;
+    setSettingsDraft({ [key]: value });
+    try {
+      await moderate(
+        key === 'lobby' ? { type: 'lobby', enabled: value } : { type: 'lock', locked: value },
+      );
+    } finally {
+      setSettingsDraft({});
+    }
+  }
   return (
     <>
       {groups.map(({ title, icon: Icon, members }) => (
@@ -157,40 +181,37 @@ export function PeoplePanel({ data, send, host }: PanelProps) {
         </Dialog>
       )}
       {host && (
-        <div className="host-settings">
-          <h3 className="people-section-title">Host controls</h3>
-          <label className="toggle-row">
-            <span>
-              Waiting room<small>Require approval for new requests</small>
-            </span>
-            <input
-              type="checkbox"
-              checked={data.meeting.lobby}
-              disabled={pending}
-              onChange={(e) => moderate({ type: 'lobby', enabled: e.target.checked })}
-            />
-          </label>
-          <label className="toggle-row">
-            <span>
-              Lock meeting<small>Stop new requests to join</small>
-            </span>
-            <input
-              type="checkbox"
-              checked={data.meeting.locked}
-              disabled={pending}
-              onChange={(e) => moderate({ type: 'lock', locked: e.target.checked })}
-            />
-          </label>
-          {pending && (
-            <p role="status" className="panel-helper">
-              Updating meeting…
-            </p>
-          )}
-          <p className="panel-helper">
-            People already admitted can reconnect. Muted participants can turn their microphone back
-            on.
-          </p>
-        </div>
+        <details className="people-settings">
+          <summary>
+            <Settings2 size={16} aria-hidden="true" />
+            Host controls
+            <ChevronDown size={15} aria-hidden="true" />
+          </summary>
+          <div>
+            <label className="toggle-row" title="Require approval before joining">
+              <DoorOpen size={15} aria-hidden="true" />
+              <span>Waiting room</span>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={settingsDraft.lobby ?? data.meeting.lobby}
+                disabled={pending}
+                onChange={(e) => changeSetting('lobby', e.target.checked)}
+              />
+            </label>
+            <label className="toggle-row" title="Stop new requests to join">
+              <LockKeyhole size={15} aria-hidden="true" />
+              <span>Lock meeting</span>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={settingsDraft.locked ?? data.meeting.locked}
+                disabled={pending}
+                onChange={(e) => changeSetting('locked', e.target.checked)}
+              />
+            </label>
+          </div>
+        </details>
       )}
     </>
   );
