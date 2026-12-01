@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { ChartNoAxesColumn, Check, Plus } from 'lucide-react';
 import { PollComposer } from './poll-composer';
 import type { PanelProps } from './types';
@@ -29,6 +29,7 @@ function Ballot({ poll, data, send, host }: PanelProps & { poll: Poll }) {
               key={i}
               disabled={poll.closed || pending}
               aria-pressed={selected === i}
+              style={{ '--vote-share': percent + '%' } as CSSProperties}
               aria-label={
                 answer + ', ' + count + (count === 1 ? ' vote, ' : ' votes, ') + percent + '%'
               }
@@ -47,9 +48,6 @@ function Ballot({ poll, data, send, host }: PanelProps & { poll: Poll }) {
               </span>
               <span className="ballot-answer">{answer}</span>
               <span className="ballot-percent">{percent}%</span>
-              <span className="ballot-track" aria-hidden="true">
-                <span className="ballot-fill" style={{ width: percent + '%' }} />
-              </span>
             </button>
           );
         })}
