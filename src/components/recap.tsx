@@ -42,7 +42,6 @@ export function Recap({ id }: { id: string }) {
     [saving, setSaving] = useState(false);
   const toast = useToast();
   const [downloadStatus, setDownloadStatus] = useState('');
-  const [downloading, setDownloading] = useState(false);
   const [exporting, setExporting] = useState<'txt' | 'pdf' | null>(null);
   const [finalizing, setFinalizing] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -156,57 +155,23 @@ export function Recap({ id }: { id: string }) {
                   <h1>Meeting recap</h1>
                   <p>{data.meeting.title}</p>
                 </div>
-                <div className="recap-actions">
-                  <button
-                    className="button primary"
-                    disabled={downloading}
-                    aria-busy={downloading}
-                    onClick={async () => {
-                      if (downloading) return;
-                      setDownloading(true);
-                      setDownloadStatus('');
-                      try {
-                        await downloadSummary(id);
-                        setDownloadStatus('Summary download started.');
-                      } catch (error) {
-                        toast(
-                          error instanceof Error
-                            ? error.message
-                            : 'Could not download the summary. Please try again.',
-                        );
-                      } finally {
-                        setDownloading(false);
-                      }
-                    }}
-                  >
-                    {downloading ? (
-                      <LoaderCircle size={16} className="spin" aria-hidden="true" />
-                    ) : (
-                      <Download size={16} aria-hidden="true" />
-                    )}
-                    {downloading ? 'Preparing download…' : 'Download summary'}
-                  </button>
+                <div className="recap-actions" role="group" aria-label="Recap downloads">
+                  <RecapDownload
+                    title="Meeting summary"
+                    format="Markdown"
+                    download={() => downloadSummary(id)}
+                    onStatus={setDownloadStatus}
+                  />
                   {!!data.meeting.state.strokes.length && (
-                    <button
-                      className="button secondary"
-                      onClick={async () => {
-                        try {
-                          const { downloadBoardPdf } = await import('@/lib/board-pdf');
-                          await downloadBoardPdf(
-                            data.meeting.state.strokes,
-                            id,
-                            data.meeting.title,
-                          );
-                        } catch (error) {
-                          toast(
-                            error instanceof Error ? error.message : 'Whiteboard export failed.',
-                          );
-                        }
+                    <RecapDownload
+                      title="Whiteboard"
+                      format="PDF"
+                      download={async () => {
+                        const { downloadBoardPdf } = await import('@/lib/board-pdf');
+                        await downloadBoardPdf(data.meeting.state.strokes, id, data.meeting.title);
                       }}
-                    >
-                      <Download size={16} />
-                      Whiteboard PDF
-                    </button>
+                      onStatus={setDownloadStatus}
+                    />
                   )}
                 </div>
               </div>
@@ -559,5 +524,52 @@ export function Recap({ id }: { id: string }) {
         )}
       </main>
     </div>
+  );
+}
+
+function RecapDownload({
+  title,
+  format,
+  download,
+  onStatus,
+}: {
+  title: string;
+  format: string;
+  download: () => Promise<void>;
+  onStatus: (message: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
+
+  async function startDownload() {
+    setBusy(true);
+    onStatus('');
+    try {
+      await download();
+      onStatus(title + ' download started.');
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Download failed. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <button
+      className="recap-download"
+      type="button"
+      aria-label={`Download ${title.toLowerCase()} (${format})`}
+      aria-busy={busy}
+      disabled={busy}
+      onClick={startDownload}
+    >
+      <span>
+        {title}
+        <small>{busy ? 'Preparing…' : format}</small>
+      </span>
+      <span className="recap-download-icon" aria-hidden="true">
+        {busy ? <LoaderCircle size={16} className="spin" /> : <Download size={16} />}
+      </span>
+    </button>
   );
 }

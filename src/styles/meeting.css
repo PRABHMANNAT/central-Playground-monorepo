@@ -578,13 +578,6 @@
   font-weight: 680;
   margin: 12px 0 5px;
 }
-.recap-actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 22px;
-}
 .transcript-downloads {
   display: flex;
   flex-wrap: wrap;
