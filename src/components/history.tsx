@@ -138,8 +138,8 @@ export function History({
   sessionLoading?: boolean;
   version?: number;
 }) {
-  const { data, loading, error, retry } = useMeetingHistory(personId, { limit: 5, version });
-  const items = data?.meetings.slice(0, 5) ?? [];
+  const { data, loading, error, retry } = useMeetingHistory(personId, { limit: 4, version });
+  const items = data?.meetings.slice(0, 4) ?? [];
   const [expanded, setExpanded] = useState(false);
   const contentId = useId();
   const [now, setNow] = useState(0);

@@ -53,9 +53,9 @@ afterAll(async () => {
 const list = (params = '', person = 'alice') =>
   listMeetingHistory(person, new URLSearchParams(params), now);
 
-test('homepage preview stays at five while pagination reaches history beyond thirty without duplicates', async () => {
-  const preview = await list('limit=5');
-  expect(preview.meetings).toHaveLength(5);
+test('homepage preview stays at four while pagination reaches history beyond thirty without duplicates', async () => {
+  const preview = await list('limit=4');
+  expect(preview.meetings).toHaveLength(4);
   expect(preview.total).toBe(35);
   expect(preview.meetings.slice(0, 3).map((meeting) => meeting.id)).toEqual([
     'meeting-02',
