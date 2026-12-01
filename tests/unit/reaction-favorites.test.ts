@@ -104,9 +104,11 @@ it('ships the expanded city and people packs with distinct credited photos usabl
   const credits = readFileSync('public/reactions/photos/credits.html', 'utf8');
   const ids = Object.values(photoPacks).flatMap(Object.keys);
   const hashes = new Set<string>();
-  expect(Object.keys(photoPacks['City postcards'])).toHaveLength(58);
+  const postcards = Object.keys(photoPacks['City postcards']);
+  expect(postcards).toHaveLength(59);
+  expect(postcards.at(-1)).toBe('photo-amritsar-golden-temple');
   expect(Object.keys(photoPacks['People & punchlines'])).toHaveLength(53);
-  expect(ids).toHaveLength(168);
+  expect(ids).toHaveLength(169);
   for (const sticker of ids) {
     expect(credits).toContain('id="' + sticker + '"');
     expect(actionInput.safeParse({ type: 'chat', sticker }).success).toBe(true);
@@ -116,7 +118,7 @@ it('ships the expanded city and people packs with distinct credited photos usabl
         .digest('hex'),
     );
   }
-  expect(hashes.size).toBe(168);
+  expect(hashes.size).toBe(169);
 });
 
 it('retires Gopher memes from selection and sending while rendering existing messages', () => {

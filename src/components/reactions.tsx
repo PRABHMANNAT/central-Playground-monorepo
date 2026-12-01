@@ -13,6 +13,7 @@ import {
   X,
   PartyPopper,
   Sparkles,
+  ChevronDown,
   ChevronRight,
 } from 'lucide-react';
 import {
@@ -37,6 +38,7 @@ const searchAliases: Record<string, string> = {
   'studio-arun-phone': 'Mrwhosetheboss',
   'studio-ijustine-unbox': 'iJustine',
   'studio-linus-sebastian-pc': 'Linus Tech Tips LTT',
+  'photo-amritsar-golden-temple': 'Harmandir Sahib Punjab',
 };
 function compact(value: string) {
   return value
@@ -122,18 +124,22 @@ export function StickerLibrary({
         />
       </label>
       <div className="sticker-filter">
-        <select
-          aria-label="Sticker pack"
-          value={pack}
-          onChange={(e) => {
-            setPack(e.target.value);
-            setSearch('');
-          }}
-        >
-          {Object.keys(packs).map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
+        <div className="sticker-pack-control">
+          <Library size={15} aria-hidden="true" />
+          <select
+            aria-label="Sticker pack"
+            value={pack}
+            onChange={(e) => {
+              setPack(e.target.value);
+              setSearch('');
+            }}
+          >
+            {Object.keys(packs).map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+          <ChevronDown size={14} aria-hidden="true" />
+        </div>
         <span>{editing ? favorites.length + '/6 pinned' : visible.length + ' stickers'}</span>
       </div>
       {pack === 'Studio stickers' && !query && (
@@ -265,8 +271,17 @@ export function ReactionPicker({
         )}
         <strong>{library ? 'Sticker library' : 'Quick reactions'}</strong>
         {library && (
-          <button className="pin-mode" aria-pressed={editing} onClick={() => setEditing(!editing)}>
-            <Pin size={13} />
+          <button
+            type="button"
+            className="pin-mode"
+            aria-pressed={editing}
+            onClick={() => setEditing(!editing)}
+          >
+            {editing ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <Pin size={14} aria-hidden="true" />
+            )}
             {editing ? 'Done' : 'Edit pins'}
           </button>
         )}
