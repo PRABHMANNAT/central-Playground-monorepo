@@ -34,7 +34,6 @@ import {
   LoaderCircle,
   Settings2,
   LayoutGrid,
-  Minimize,
   NotebookPen,
   Globe,
 } from 'lucide-react';
@@ -48,6 +47,7 @@ import { useCaptionTranslation } from '@/hooks/use-caption-translation';
 import { useRoomState } from '@/hooks/use-room-state';
 import { useShortcuts } from '@/hooks/use-shortcuts';
 import { Brand } from './brand';
+import { FullscreenHeader } from './fullscreen-header';
 import { MeetingTools, type MeetingTool } from './meeting-tools';
 import { useToast } from './providers';
 import { VideoTile } from './video-tile';
@@ -130,7 +130,7 @@ export default function Meeting({
     return (
       <div className="room-connect">
         <LoaderCircle className="spin" />
-        <h2>Connectingâ€¦</h2>
+        <h2>Connecting…</h2>
         <p>Connecting securely to your meeting.</p>
         <button className="text-button" onClick={onBack}>
           Back to preview
@@ -381,8 +381,8 @@ function MeetingInterior({ id }: { id: string }) {
       {connection !== ConnectionState.Connected && (
         <div className="call-status" role="status">
           {connection === ConnectionState.Reconnecting
-            ? 'Connection interrupted. Reconnecting automaticallyâ€¦'
-            : 'Connecting to the callâ€¦'}
+            ? 'Connection interrupted. Reconnecting automatically…'
+            : 'Connecting to the call…'}
         </div>
       )}
       {error && (
@@ -444,11 +444,11 @@ function MeetingInterior({ id }: { id: string }) {
               <section className="stage-note" aria-label="Shared live note">
                 <header>
                   <NotebookPen size={16} />
-                  <strong>{data.meeting.state.liveNote.name}â€™s note</strong>
+                  <strong>{data.meeting.state.liveNote.name}’s note</strong>
                   <span>Live</span>
                 </header>
                 <p tabIndex={0}>
-                  {data.meeting.state.liveNote.text || 'Waiting for the first lineâ€¦'}
+                  {data.meeting.state.liveNote.text || 'Waiting for the first line…'}
                 </p>
               </section>
             )}
@@ -486,30 +486,20 @@ function MeetingInterior({ id }: { id: string }) {
                 </div>
               )}
               {isExpanded && (
-              <div className="fullscreen-controls">
-                {tracks.length > 1 && (
-                  <select
-                    aria-label="Choose fullscreen tile"
-                    value={expandedTrack ?? ''}
-                    onChange={(event) => setExpandedTrack(event.target.value)}
-                  >
-                    {tracks.map((t) => (
-                      <option key={trackKey(t)} value={trackKey(t)}>
-                        {t.participant.name || 'Guest'}
-                        {t.source === Track.Source.ScreenShare ? ' · Screen share' : ' · Camera'}
-                        {t.participant.isLocal ? ' (you)' : ''}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                <button
-                  ref={exitFullscreen}
-                  className="gallery-button"
-                  onClick={() => setExpandedTrack(null)}
-                >
-                  <Minimize size={16} aria-hidden="true" /> Exit fullscreen
-                </button>
-              </div>
+                <FullscreenHeader
+                  title={data?.meeting.title || 'Meeting'}
+                  selected={expandedTrack ?? ''}
+                  tiles={tracks.map((t) => ({
+                    id: trackKey(t),
+                    label:
+                      (t.participant.name || 'Guest') +
+                      (t.source === Track.Source.ScreenShare ? ' - Screen share' : ' - Camera') +
+                      (t.participant.isLocal ? ' (you)' : ''),
+                  }))}
+                  onSelect={setExpandedTrack}
+                  onExit={() => setExpandedTrack(null)}
+                  exitRef={exitFullscreen}
+                />
               )}
               {visibleTracks.map((t) => (
                 <VideoTile
@@ -588,7 +578,7 @@ function MeetingInterior({ id }: { id: string }) {
               <button
                 className={'control ' + (!local.isMicrophoneEnabled ? 'off' : '')}
                 aria-label={local.isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}
-                title="Microphone Â· M"
+                title="Microphone · M"
                 onClick={mic}
               >
                 {local.isMicrophoneEnabled ? <Mic /> : <MicOff />}
@@ -599,7 +589,7 @@ function MeetingInterior({ id }: { id: string }) {
               <button
                 className={'control ' + (!local.isCameraEnabled ? 'off' : '')}
                 aria-label={local.isCameraEnabled ? 'Turn camera off' : 'Turn camera on'}
-                title="Camera Â· V"
+                title="Camera · V"
                 disabled={cameraBusy}
                 onClick={camera}
               >
@@ -611,7 +601,7 @@ function MeetingInterior({ id }: { id: string }) {
               <button
                 className="control"
                 aria-label={local.isScreenShareEnabled ? 'Stop sharing screen' : 'Share screen'}
-                title="Share screen Â· S"
+                title="Share screen · S"
                 onClick={screen}
               >
                 <ScreenShare />
@@ -691,7 +681,7 @@ function MeetingInterior({ id }: { id: string }) {
         title="Record this meeting?"
       >
         <p className="muted">
-          Everyone in the meeting will see that youâ€™re recording. The video saves to this device.
+          Everyone in the meeting will see that you’re recording. The video saves to this device.
         </p>
         <p>
           Choose this meeting tab to capture the visible cameras, screen shares, whiteboard and
