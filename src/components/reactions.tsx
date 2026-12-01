@@ -185,9 +185,11 @@ export function StickerLibrary({
 export function ReactionPicker({
   onSend,
   onClose,
+  onRestoreFocus,
 }: {
   onSend: (id: string) => void;
   onClose: () => void;
+  onRestoreFocus?: () => void;
 }) {
   const [favorites, setFavorites] = useState(defaultFavorites);
   const [library, setLibrary] = useState(false);
@@ -239,9 +241,11 @@ export function ReactionPicker({
         if (event.key === 'Escape') {
           event.stopPropagation();
           onClose();
-          document
-            .querySelector<HTMLButtonElement>('button[aria-label="Send a reaction"]')
-            ?.focus();
+          if (onRestoreFocus) onRestoreFocus();
+          else
+            document
+              .querySelector<HTMLButtonElement>('button[aria-label="Send a reaction"]')
+              ?.focus();
         }
       }}
     >

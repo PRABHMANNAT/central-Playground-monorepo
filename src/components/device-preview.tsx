@@ -200,9 +200,11 @@ export function DevicePreview({
           </button>
         </div>
         <details className="device-settings" ref={settingsMenu}>
-          <summary>
+          <summary aria-label="Device settings">
             <span>
-              <SlidersHorizontal size={17} aria-hidden="true" /> Device settings
+              <SlidersHorizontal size={17} aria-hidden="true" />{' '}
+              <span className="device-settings-long">Device settings</span>
+              <span className="device-settings-short">Settings</span>
             </span>{' '}
             <ChevronDown className="device-settings-chevron" size={16} aria-hidden="true" />
           </summary>

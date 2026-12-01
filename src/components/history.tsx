@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   Video,
   Users,
   UserRound,
+  ChevronDown,
 } from 'lucide-react';
 import { useMeetingHistory } from '@/hooks/use-meeting-history';
 import type { MeetingSummary } from '@/lib/meeting-history-types';
@@ -138,6 +139,8 @@ export function History({
 }) {
   const { data, loading, error, retry } = useMeetingHistory(personId, { limit: 5, version });
   const items = data?.meetings.slice(0, 5) ?? [];
+  const [expanded, setExpanded] = useState(false);
+  const contentId = useId();
   const [now, setNow] = useState(0);
   useEffect(() => {
     setNow(Date.now());
@@ -152,57 +155,72 @@ export function History({
     <section className="history-section" id="recent" aria-labelledby="recent-heading">
       <div className="history-heading">
         <h2 id="recent-heading">
-          {upcoming.length ? (
-            <CalendarClock size={19} aria-hidden="true" />
-          ) : (
-            <Clock size={19} aria-hidden="true" />
-          )}
-          {upcoming.length ? 'Upcoming meetings' : 'Recent meetings'}
+          <span className="history-desktop-title">
+            {upcoming.length ? (
+              <CalendarClock size={19} aria-hidden="true" />
+            ) : (
+              <Clock size={19} aria-hidden="true" />
+            )}
+            {upcoming.length ? 'Upcoming meetings' : 'Recent meetings'}
+          </span>
+          <button
+            type="button"
+            className="history-mobile-toggle"
+            aria-expanded={expanded}
+            aria-controls={contentId}
+            onClick={() => setExpanded(!expanded)}
+          >
+            <Clock size={18} aria-hidden="true" />
+            {upcoming.length ? 'Upcoming meetings' : 'Recent meetings'}
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
         </h2>
         <Link className="history-view-all" href="/meetings" aria-label="View all meetings">
           View all
           <ArrowUpRight size={14} aria-hidden="true" />
         </Link>
       </div>
-      {sessionLoading || loading ? (
-        <p className="history-empty" role="status">
-          Loading meetings…
-        </p>
-      ) : error ? (
-        <div className="history-empty">
-          <p role="alert">{error}</p>
-          <button className="button secondary small" onClick={retry}>
-            Try again
-          </button>
-        </div>
-      ) : items.length ? (
-        <>
-          {upcoming.length > 0 && <MeetingRows items={upcoming} />}
-          {upcoming.length > 0 && recent.length > 0 && (
-            <h2 className="history-recent-heading">
-              <Clock size={19} aria-hidden="true" />
-              Recent meetings
-            </h2>
-          )}
-          {recent.length > 0 && <MeetingRows items={recent} />}
-        </>
-      ) : (
-        <div className="history-empty">
-          <span className="history-empty-icon" aria-hidden="true">
-            <Video size={25} strokeWidth={1.7} />
-            <span className="history-empty-badge">
-              <Clock size={12} strokeWidth={2} />
-            </span>
-          </span>
-          <div>
-            <h3>No meetings yet</h3>
-            <p>Start, schedule or join a meeting to see it here.</p>
+      <div className="history-preview-body" id={contentId} data-expanded={expanded}>
+        {sessionLoading || loading ? (
+          <p className="history-empty" role="status">
+            Loading meetings…
+          </p>
+        ) : error ? (
+          <div className="history-empty">
+            <p role="alert">{error}</p>
+            <button className="button secondary small" onClick={retry}>
+              Try again
+            </button>
           </div>
-        </div>
-      )}
-      {!personId && !sessionLoading && (
-        <p className="history-note">Sign in to keep your meeting history across devices.</p>
-      )}
+        ) : items.length ? (
+          <>
+            {upcoming.length > 0 && <MeetingRows items={upcoming} />}
+            {upcoming.length > 0 && recent.length > 0 && (
+              <h2 className="history-recent-heading">
+                <Clock size={19} aria-hidden="true" />
+                Recent meetings
+              </h2>
+            )}
+            {recent.length > 0 && <MeetingRows items={recent} />}
+          </>
+        ) : (
+          <div className="history-empty">
+            <span className="history-empty-icon" aria-hidden="true">
+              <Video size={25} strokeWidth={1.7} />
+              <span className="history-empty-badge">
+                <Clock size={12} strokeWidth={2} />
+              </span>
+            </span>
+            <div>
+              <h3>No meetings yet</h3>
+              <p>Start, schedule or join a meeting to see it here.</p>
+            </div>
+          </div>
+        )}
+        {!personId && !sessionLoading && (
+          <p className="history-note">Sign in to keep your meeting history across devices.</p>
+        )}
+      </div>
     </section>
   );
 }

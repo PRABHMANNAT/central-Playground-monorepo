@@ -21,21 +21,25 @@ const tools = [
 
 export type MeetingTool = (typeof tools)[number]['id'];
 
-export function MeetingTools({
-  active,
-  ready,
-  transcribing,
-  onSelect,
-}: {
+type MeetingToolsProps = {
   active: Panel | 'board' | null;
   ready: boolean;
   transcribing: boolean;
   onSelect: (tool: MeetingTool, keyboard: boolean) => void;
-}) {
+};
+
+export function MeetingToolButtons({
+  active,
+  ready,
+  transcribing,
+  onSelect,
+  excludeChat = false,
+}: MeetingToolsProps & { excludeChat?: boolean }) {
   return (
-    <div className="meeting-rail" role="group" aria-label="Meeting tools">
-      <div className="rail-tools">
-        {tools.map(({ id, label, shortLabel, icon: Icon }) => (
+    <>
+      {tools
+        .filter((tool) => !excludeChat || tool.id !== 'chat')
+        .map(({ id, label, shortLabel, icon: Icon }) => (
           <button
             key={id}
             type="button"
@@ -56,6 +60,20 @@ export function MeetingTools({
             )}
           </button>
         ))}
+    </>
+  );
+}
+
+export function MeetingTools({ active, ready, transcribing, onSelect }: MeetingToolsProps) {
+  return (
+    <div className="meeting-rail" role="group" aria-label="Meeting tools">
+      <div className="rail-tools">
+        <MeetingToolButtons
+          active={active}
+          ready={ready}
+          transcribing={transcribing}
+          onSelect={onSelect}
+        />
       </div>
     </div>
   );
