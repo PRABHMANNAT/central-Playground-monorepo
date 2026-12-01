@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CalendarDays, Clock, FileText, Link2, Video } from 'lucide-react';
+import { ArrowRight, CalendarClock, Clock, NotebookText, Link2, Video } from 'lucide-react';
 import { request } from '@/lib/client';
 import { meetingPath, meetingInviteUrl } from '@/lib/meeting-links';
 import { useToast } from './providers';
@@ -17,14 +17,18 @@ function MeetingRows({ items }: { items: Recent[] }) {
   return (
     <div className="history-list">
       {items.slice(0, 6).map((item) => (
-        <article className="history-row" key={item.id}>
+        <article
+          className="history-row"
+          data-kind={item.ended ? 'ended' : item.scheduledAt ? 'scheduled' : 'ready'}
+          key={item.id}
+        >
           <span className="history-icon" aria-hidden="true">
             {item.ended ? (
-              <FileText size={18} />
+              <NotebookText size={20} />
             ) : item.scheduledAt ? (
-              <CalendarDays size={18} />
+              <CalendarClock size={20} />
             ) : (
-              <Video size={18} />
+              <Video size={20} />
             )}
           </span>
           <div className="history-info">
@@ -121,7 +125,14 @@ export function History({
   );
   return (
     <section className="history-section" id="recent" aria-labelledby="recent-heading">
-      <h2 id="recent-heading">{upcoming.length ? 'Upcoming meetings' : 'Recent meetings'}</h2>
+      <h2 id="recent-heading">
+        {upcoming.length ? (
+          <CalendarClock size={19} aria-hidden="true" />
+        ) : (
+          <Clock size={19} aria-hidden="true" />
+        )}
+        {upcoming.length ? 'Upcoming meetings' : 'Recent meetings'}
+      </h2>
       {sessionLoading || loading ? (
         <p className="history-empty" role="status">
           Loading meetings…
@@ -137,7 +148,10 @@ export function History({
         <>
           {upcoming.length > 0 && <MeetingRows items={upcoming} />}
           {upcoming.length > 0 && recent.length > 0 && (
-            <h2 className="history-recent-heading">Recent meetings</h2>
+            <h2 className="history-recent-heading">
+              <Clock size={19} aria-hidden="true" />
+              Recent meetings
+            </h2>
           )}
           {recent.length > 0 && <MeetingRows items={recent} />}
         </>
