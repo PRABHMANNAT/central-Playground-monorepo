@@ -5,13 +5,16 @@ import {
   Star,
   ArrowLeft,
   Check,
-  StickyNote,
+  NotebookPen,
+  AudioLines,
+  ListChecks,
+  BookOpenCheck,
+  ArrowUpRight,
   Flag,
   Users,
   Clock3,
   Bookmark,
   MessageSquare,
-  Captions,
   CheckCheck,
   ChevronDown,
   CalendarDays,
@@ -31,6 +34,8 @@ export function Recap({ id }: { id: string }) {
   const [data, setData] = useState<Snapshot | null>(null),
     [error, setError] = useState(''),
     [rating, setRating] = useState(0),
+    [previewRating, setPreviewRating] = useState<number | null>(null),
+    [ratingHint, setRatingHint] = useState('Choose a star to rate the call.'),
     [saved, setSaved] = useState(false),
     [saving, setSaving] = useState(false);
   const toast = useToast();
@@ -234,79 +239,202 @@ export function Recap({ id }: { id: string }) {
               </p>
             )}
             <div className="recap-grid">
-              <div className="recap-content">
-                <section className="recap-card recap-shared-notes">
-                  <h2>
-                    <StickyNote size={18} aria-hidden="true" />
-                    Shared notes
-                  </h2>
-                  <p className={notes ? 'recap-notes' : 'recap-empty-copy'}>
-                    {notes || 'No shared notes were saved for this meeting.'}
-                  </p>
-                </section>
-                <section className="recap-card">
-                  <h2>
-                    <Captions size={18} aria-hidden="true" />
-                    Meeting transcript
-                  </h2>
-                  {finalizing && (
-                    <p role="status" className="panel-helper">
-                      Waiting for participants’ final captions…
+              <div className="recap-card recap-record">
+                <section className="recap-record-row">
+                  <span className="recap-record-icon">
+                    <NotebookPen aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2>Shared notes</h2>
+                    <p className={notes ? 'recap-notes' : 'recap-empty-copy'}>
+                      {notes || 'No shared notes were saved for this meeting.'}
                     </p>
-                  )}
-                  {data.events.some((event) => event.kind === 'transcript') || finalizing ? (
-                    <div className="transcript-downloads">
-                      {(['txt', 'pdf'] as const).map((format) => (
+                  </div>
+                </section>
+                <section className="recap-record-row">
+                  <span className="recap-record-icon">
+                    <AudioLines aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2>Meeting transcript</h2>
+                    {finalizing && (
+                      <p role="status" className="panel-helper">
+                        Waiting for participants’ final captions…
+                      </p>
+                    )}
+                    {transcript.length > 0 || finalizing ? (
+                      <div className="transcript-downloads">
+                        {(['txt', 'pdf'] as const).map((format) => (
+                          <button
+                            key={format}
+                            className="button secondary"
+                            disabled={!!exporting || finalizing}
+                            onClick={async () => {
+                              setExporting(format);
+                              try {
+                                await downloadTranscript(id, format);
+                              } catch (e) {
+                                toast(
+                                  e instanceof Error ? e.message : 'Transcript download failed.',
+                                );
+                              } finally {
+                                setExporting(null);
+                              }
+                            }}
+                          >
+                            <Download size={16} aria-hidden="true" />
+                            {exporting === format ? 'Preparing ' : 'Download '}
+                            {format.toUpperCase()}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="recap-empty-copy">
+                        No spoken captions were saved for this meeting.
+                      </p>
+                    )}
+
+                    {!!transcript.length && (
+                      <details className="recap-transcript">
+                        <summary>
+                          Read saved transcript <ChevronDown size={16} aria-hidden="true" />
+                        </summary>
+                        <ol className="recap-transcript-lines">
+                          {transcript.map((event) => (
+                            <li key={event.id}>
+                              <div>
+                                <strong>{event.name}</strong>
+                                <time>
+                                  {duration((event.created - data.meeting.created) / 1000)}
+                                </time>
+                              </div>
+                              <p>{String(event.payload.text)}</p>
+                            </li>
+                          ))}
+                        </ol>
+                      </details>
+                    )}
+                  </div>
+                </section>
+              </div>
+              <aside className="recap-card recap-roster" aria-label="Meeting participants">
+                <h2>
+                  <Users size={18} aria-hidden="true" />
+                  Participants <span className="recap-count">{participants.length}</span>
+                </h2>
+                <ul className="recap-participants">
+                  {participants.map((member) => (
+                    <li key={member.id}>
+                      <Avatar name={member.name} />
+                      <div>
+                        <strong>{member.name}</strong>
+                        <small>
+                          {member.id === data.meeting.host ? 'Host' : 'Participant'}
+                          {member.id === data.me.id ? ' · You' : ''}
+                        </small>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+              <section className="recap-card recap-rating" aria-labelledby="recap-rating-heading">
+                <form
+                  className="recap-feedback-form"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (saving || saved) return;
+                    if (!rating) {
+                      setRatingHint('Choose a rating first.');
+                      e.currentTarget.querySelector<HTMLButtonElement>('.stars button')?.focus();
+                      return;
+                    }
+                    const f = new FormData(e.currentTarget);
+                    setSaving(true);
+                    try {
+                      await request(`/api/meetings/${id}/actions`, {
+                        type: 'rating',
+                        rating,
+                        text: String(f.get('feedback')),
+                      });
+                      setSaved(true);
+                    } catch (e) {
+                      toast((e as Error).message);
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                >
+                  <div className="recap-rating-choice">
+                    <h2 id="recap-rating-heading">How was your meeting?</h2>
+                    <div
+                      className="stars"
+                      role="group"
+                      aria-label="Meeting rating"
+                      onPointerLeave={() => setPreviewRating(null)}
+                    >
+                      {[1, 2, 3, 4, 5].map((n) => (
                         <button
-                          key={format}
-                          className="button secondary"
-                          disabled={!!exporting || finalizing}
-                          onClick={async () => {
-                            setExporting(format);
-                            try {
-                              await downloadTranscript(id, format);
-                            } catch (e) {
-                              toast(e instanceof Error ? e.message : 'Transcript download failed.');
-                            } finally {
-                              setExporting(null);
-                            }
+                          type="button"
+                          aria-label={`Rate ${n} out of 5`}
+                          aria-pressed={rating === n}
+                          disabled={saving}
+                          className={n <= (previewRating ?? rating) ? 'selected' : ''}
+                          onPointerEnter={(event) => {
+                            if (event.pointerType === 'mouse') setPreviewRating(n);
+                          }}
+                          key={n}
+                          onClick={() => {
+                            setRating(n);
+                            setSaved(false);
                           }}
                         >
-                          <Download size={16} aria-hidden="true" />
-                          {exporting === format ? 'Preparing ' : 'Download '}
-                          {format.toUpperCase()}
+                          <Star
+                            aria-hidden="true"
+                            fill={n <= (previewRating ?? rating) ? 'currentColor' : 'none'}
+                            size={23}
+                          />
                         </button>
                       ))}
                     </div>
-                  ) : (
-                    <p className="recap-empty-copy">
-                      No spoken captions were saved for this meeting.
+                    <p className="recap-rating-value" aria-live="polite">
+                      {rating ? `${rating} of 5 stars` : ratingHint}
                     </p>
-                  )}
-
-                  {!!transcript.length && (
-                    <details className="recap-transcript">
-                      <summary>
-                        Read saved transcript <ChevronDown size={16} aria-hidden="true" />
-                      </summary>
-                      <ol className="recap-transcript-lines">
-                        {transcript.map((event) => (
-                          <li key={event.id}>
-                            <div>
-                              <strong>{event.name}</strong>
-                              <time>{duration((event.created - data.meeting.created) / 1000)}</time>
-                            </div>
-                            <p>{String(event.payload.text)}</p>
-                          </li>
-                        ))}
-                      </ol>
-                    </details>
-                  )}
-                </section>
+                  </div>
+                  <label className="recap-feedback-field">
+                    <span>
+                      Feedback <span className="recap-feedback-optional">Optional</span>
+                    </span>
+                    <textarea
+                      name="feedback"
+                      maxLength={1000}
+                      placeholder="What worked well? What could be better?"
+                      rows={3}
+                      disabled={saving}
+                      onChange={() => setSaved(false)}
+                    />
+                  </label>
+                  <div className="recap-feedback-footer">
+                    {saved ? (
+                      <p className="recap-feedback-saved" role="status">
+                        <Check size={16} aria-hidden="true" /> Feedback saved
+                      </p>
+                    ) : (
+                      <button className="button primary recap-submit" disabled={saving}>
+                        {saving ? 'Saving…' : 'Share feedback'}{' '}
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </form>
+              </section>
+              <div className="recap-content">
                 <LocalRecordingList scope={id + '/' + data.me.id} />
                 {!!data.meeting.state.bookmarks?.length && (
                   <section className="recap-card">
-                    <h2>Bookmarks</h2>
+                    <h2>
+                      <Bookmark aria-hidden="true" />
+                      Bookmarks
+                    </h2>
                     <BookmarkList
                       entries={data.meeting.state.bookmarks}
                       start={data.meeting.created}
@@ -315,7 +443,10 @@ export function Recap({ id }: { id: string }) {
                 )}
                 {!!highlights.length && (
                   <section className="recap-card">
-                    <h2>Discussion highlights</h2>
+                    <h2>
+                      <MessageSquare aria-hidden="true" />
+                      Discussion highlights
+                    </h2>
                     {highlights.map((e) => (
                       <p key={e.id}>
                         <strong>{e.name}</strong> · {String(e.payload.text)}
@@ -325,13 +456,19 @@ export function Recap({ id }: { id: string }) {
                 )}
                 {!!data.meeting.state.actionItems?.length && (
                   <section className="recap-card">
-                    <h2>Action items</h2>
+                    <h2>
+                      <ListChecks aria-hidden="true" />
+                      Action items
+                    </h2>
                     <ActionList items={data.meeting.state.actionItems} />
                   </section>
                 )}
                 {!!data.meeting.state.decisions?.length && (
                   <section className="recap-card">
-                    <h2>Decision log</h2>
+                    <h2>
+                      <BookOpenCheck aria-hidden="true" />
+                      Decision log
+                    </h2>
                     <DecisionList decisions={data.meeting.state.decisions} />
                   </section>
                 )}
@@ -358,100 +495,6 @@ export function Recap({ id }: { id: string }) {
                   </section>
                 )}
               </div>
-              <aside className="recap-sidebar" aria-label="Participants and feedback">
-                <section className="recap-card">
-                  <h2>
-                    <Users size={18} aria-hidden="true" />
-                    Participants <span className="recap-count">{participants.length}</span>
-                  </h2>
-                  <ul className="recap-participants">
-                    {participants.map((member) => (
-                      <li key={member.id}>
-                        <Avatar name={member.name} />
-                        <div>
-                          <strong>{member.name}</strong>
-                          <small>
-                            {member.id === data.meeting.host ? 'Host' : 'Participant'}
-                            {member.id === data.me.id ? ' · You' : ''}
-                          </small>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-                <section className="recap-card recap-rating" aria-labelledby="recap-rating-heading">
-                  <h2 id="recap-rating-heading">How was your meeting?</h2>
-                  <p className="recap-helper">Share a rating and any feedback.</p>
-                  <form
-                    className="recap-feedback-form"
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      if (saving || saved) return;
-                      if (!rating) {
-                        toast('Choose a rating first.');
-                        return;
-                      }
-                      const f = new FormData(e.currentTarget);
-                      setSaving(true);
-                      try {
-                        await request(`/api/meetings/${id}/actions`, {
-                          type: 'rating',
-                          rating,
-                          text: String(f.get('feedback')),
-                        });
-                        setSaved(true);
-                      } catch (e) {
-                        toast((e as Error).message);
-                      } finally {
-                        setSaving(false);
-                      }
-                    }}
-                  >
-                    <div className="stars" role="group" aria-label="Meeting rating">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <button
-                          type="button"
-                          aria-label={`Rate ${n} out of 5`}
-                          aria-pressed={rating === n}
-                          disabled={saving}
-                          className={n <= rating ? 'selected' : ''}
-                          key={n}
-                          onClick={() => {
-                            setRating(n);
-                            setSaved(false);
-                          }}
-                        >
-                          <Star fill={n <= rating ? 'currentColor' : 'none'} size={23} />
-                        </button>
-                      ))}
-                    </div>
-                    <label className="recap-feedback-field">
-                      <span>
-                        Feedback <span className="recap-feedback-optional">Optional</span>
-                      </span>
-                      <textarea
-                        name="feedback"
-                        maxLength={1000}
-                        placeholder="What worked well? What could be better?"
-                        rows={3}
-                        disabled={saving}
-                        onChange={() => setSaved(false)}
-                      />
-                    </label>
-                    <div className="recap-feedback-footer">
-                      {saved ? (
-                        <p className="recap-feedback-saved" role="status">
-                          <Check size={16} aria-hidden="true" /> Feedback saved
-                        </p>
-                      ) : (
-                        <button className="button primary recap-submit" disabled={saving}>
-                          {saving ? 'Saving…' : 'Share feedback'}
-                        </button>
-                      )}
-                    </div>
-                  </form>
-                </section>
-              </aside>
             </div>
           </>
         )}
