@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   CalendarClock,
   Clock,
+  History as HistoryIcon,
   NotebookText,
   Link2,
   Video,
@@ -159,9 +160,9 @@ export function History({
             {upcoming.length ? (
               <CalendarClock size={19} aria-hidden="true" />
             ) : (
-              <Clock size={19} aria-hidden="true" />
+              <HistoryIcon size={19} strokeWidth={1.7} aria-hidden="true" />
             )}
-            {upcoming.length ? 'Upcoming meetings' : 'Recent meetings'}
+            {upcoming.length ? 'Upcoming meetings' : 'Meeting history'}
           </span>
           <button
             type="button"
@@ -170,8 +171,12 @@ export function History({
             aria-controls={contentId}
             onClick={() => setExpanded(!expanded)}
           >
-            <Clock size={18} aria-hidden="true" />
-            {upcoming.length ? 'Upcoming meetings' : 'Recent meetings'}
+            {upcoming.length ? (
+              <CalendarClock size={18} aria-hidden="true" />
+            ) : (
+              <HistoryIcon size={18} strokeWidth={1.7} aria-hidden="true" />
+            )}
+            {upcoming.length ? 'Upcoming meetings' : 'Meeting history'}
             <ChevronDown size={16} aria-hidden="true" />
           </button>
         </h2>
@@ -197,8 +202,8 @@ export function History({
             {upcoming.length > 0 && <MeetingRows items={upcoming} />}
             {upcoming.length > 0 && recent.length > 0 && (
               <h2 className="history-recent-heading">
-                <Clock size={19} aria-hidden="true" />
-                Recent meetings
+                <HistoryIcon size={19} strokeWidth={1.7} aria-hidden="true" />
+                Meeting history
               </h2>
             )}
             {recent.length > 0 && <MeetingRows items={recent} />}
