@@ -34,16 +34,19 @@ export function BoardShapePicker({
   disabled: boolean;
 }) {
   const selected = shapes.find(([id]) => id === tool);
+  const Icon = selected?.[2] ?? Shapes;
   return (
     <details className="board-popover board-shapes">
       <summary
         aria-label="Shapes and connectors"
+        title={selected ? `Shapes · ${selected[1]}` : 'Shapes and connectors'}
+        data-active={!!selected}
         aria-disabled={disabled}
         onClick={(event) => {
           if (disabled) event.preventDefault();
         }}
       >
-        <Shapes size={17} aria-hidden="true" />
+        <Icon size={19} aria-hidden="true" />
         <span>{selected?.[1] ?? 'Shapes'}</span>
       </summary>
       <div className="board-popover-body">

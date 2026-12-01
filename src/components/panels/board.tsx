@@ -5,7 +5,6 @@ import {
   Minus,
   Square,
   Undo2,
-  Trash2,
   Maximize2,
   Minimize2,
   Presentation,
@@ -22,9 +21,7 @@ import {
   RotateCcw,
   Redo2,
   Type,
-  Workflow,
   MousePointer2,
-  Grid2X2,
 } from 'lucide-react';
 import {
   drawingPoints,
@@ -45,6 +42,7 @@ import type { PanelProps } from './types';
 import { useToast } from '../providers';
 import { BoardColorPicker } from '../board-color-picker';
 import { BoardShapePicker } from '../board-shape-picker';
+import { BoardOptions } from '../board-options';
 import { hitStroke, pickStroke } from '@/lib/board-hit-test';
 import { BoardInk as Ink } from '../board-ink';
 import { labelPoints } from '@/lib/board-label';
@@ -692,154 +690,146 @@ export function BoardPanel({
           aria-label="Drawing tools"
           aria-disabled={selecting}
         >
-          {pens.map(({ id, name, icon: Icon }) => (
+          <div
+            className="board-tool-cluster board-primary-tools"
+            role="group"
+            aria-label="Draw and navigate"
+          >
+            {pens.map(({ id, name, icon: Icon }) => (
+              <button
+                key={id}
+                disabled={selecting || locked}
+                aria-label={name}
+                title={name}
+                aria-pressed={tool === id}
+                onClick={() => setTool(id)}
+              >
+                <Icon size={19} aria-hidden="true" />
+                <span className="board-tool-label">
+                  {id === 'hand'
+                    ? 'Pan'
+                    : id === 'select'
+                      ? 'Select'
+                      : id === 'text'
+                        ? 'Text'
+                        : name}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div
+            className="board-tool-cluster board-detail-tools"
+            role="group"
+            aria-label="Style and insert"
+          >
+            <BoardShapePicker tool={tool} onChange={setTool} disabled={selecting || locked} />
+            <BoardColorPicker color={color} onChange={setColor} disabled={selecting || locked} />
+            <BoardOptions
+              width={width}
+              onWidthChange={setWidth}
+              strokeDisabled={tool === 'hand' || tool === 'eraser' || tool === 'text'}
+              disabled={locked || selecting}
+              snap={snap}
+              onSnapChange={() => setSnap(!snap)}
+              onDiagram={() => {
+                setTemplateError('');
+                setTemplateOpen(true);
+              }}
+              onClear={host ? () => setConfirmClear(true) : undefined}
+              canClear={!!state.strokes.length}
+            />
+          </div>
+          <div className="board-history" role="group" aria-label="Edit history">
+            {state.boardErasure?.actor === me.id && (
+              <button
+                aria-label="Undo last erasure"
+                title="Undo last erasure"
+                disabled={locked}
+                onClick={() => void act(() => send({ type: 'board-restore', epoch }))}
+              >
+                <RotateCcw size={16} />
+              </button>
+            )}
             <button
-              key={id}
-              disabled={selecting || locked}
-              aria-label={name}
-              title={name}
-              aria-pressed={tool === id}
-              onClick={() => setTool(id)}
+              aria-label={lastMove ? 'Undo last move' : 'Undo my last mark'}
+              title={lastMove ? 'Undo last move' : 'Undo my last mark'}
+              disabled={(!mine && !lastMove) || locked}
+              onClick={() =>
+                void act(async () => {
+                  if (lastMove) {
+                    if (
+                      await send({
+                        type: 'board-move',
+                        ...lastMove,
+                        dx: -lastMove.dx,
+                        dy: -lastMove.dy,
+                        epoch,
+                        operation: crypto.randomUUID(),
+                      })
+                    )
+                      setLastMove(null);
+                    return;
+                  }
+                  if (!mine) return;
+                  if (await send({ type: 'board-undo', id: mine.id }))
+                    setRedo((items) => [
+                      ...items.slice(-19),
+                      mine.groupId
+                        ? state.strokes.filter(
+                            (s) => s.groupId === mine.groupId && s.author === me.id,
+                          )
+                        : [mine],
+                    ]);
+                })
+              }
             >
-              <Icon size={17} />
-              <span>{id === 'hand' ? 'Pan' : name}</span>
+              <Undo2 size={16} />
             </button>
-          ))}
-          <select
-            disabled={selecting || tool === 'hand' || tool === 'eraser' || tool === 'text'}
-            aria-label="Stroke weight"
-            value={width}
-            onChange={(e) => setWidth(Number(e.target.value))}
-          >
-            <option value={2}>Fine</option>
-            <option value={4}>Medium</option>
-            <option value={9}>Bold</option>
-          </select>
-          <BoardShapePicker tool={tool} onChange={setTool} disabled={selecting || locked} />
-          <BoardColorPicker color={color} onChange={setColor} disabled={selecting || locked} />
-          <button
-            aria-label="Snap new marks to grid"
-            title="Snap new marks to 24-unit grid"
-            aria-pressed={snap}
-            disabled={selecting || locked}
-            onClick={() => setSnap(!snap)}
-          >
-            <Grid2X2 size={17} />
-            <span>Snap</span>
-          </button>
-          <button
-            aria-label="Diagram templates"
-            title="Diagram templates"
-            disabled={locked || selecting}
-            onClick={() => {
-              setTemplateError('');
-              setTemplateOpen(true);
-            }}
-          >
-            <Workflow size={17} />
-            <span>Diagrams</span>
-          </button>
-        </div>
-        <div className="board-history" role="group" aria-label="Edit history">
-          {state.boardErasure?.actor === me.id && (
             <button
-              aria-label="Undo last erasure"
-              title="Undo last erasure"
-              disabled={locked}
-              onClick={() => void act(() => send({ type: 'board-restore', epoch }))}
-            >
-              <RotateCcw size={16} />
-            </button>
-          )}
-          <button
-            aria-label={lastMove ? 'Undo last move' : 'Undo my last mark'}
-            title={lastMove ? 'Undo last move' : 'Undo my last mark'}
-            disabled={(!mine && !lastMove) || locked}
-            onClick={() =>
-              void act(async () => {
-                if (lastMove) {
+              aria-label="Redo my last mark"
+              title="Redo my last mark"
+              disabled={!redo.length || locked}
+              onClick={() =>
+                void act(async () => {
+                  const marks = redo.at(-1)!,
+                    mark = marks[0];
                   if (
-                    await send({
-                      type: 'board-move',
-                      ...lastMove,
-                      dx: -lastMove.dx,
-                      dy: -lastMove.dy,
-                      epoch,
-                      operation: crypto.randomUUID(),
-                    })
+                    await send(
+                      marks.length > 1
+                        ? {
+                            type: 'board-insert',
+                            groupId: mark.groupId!,
+                            epoch,
+                            marks: marks.map((s) => ({
+                              id: s.id,
+                              color: s.color,
+                              width: s.width ?? 4,
+                              points: s.points as Point[],
+                              text: s.text,
+                              fontSize: s.fontSize,
+                            })),
+                          }
+                        : {
+                            type: 'stroke',
+                            id: mark.id,
+                            color: mark.color,
+                            world: mark.world,
+                            wide: mark.wide,
+                            width: mark.width,
+                            text: mark.text,
+                            fontSize: mark.fontSize,
+                            points: mark.points as Point[],
+                            epoch,
+                          },
+                    )
                   )
-                    setLastMove(null);
-                  return;
-                }
-                if (!mine) return;
-                if (await send({ type: 'board-undo', id: mine.id }))
-                  setRedo((items) => [
-                    ...items.slice(-19),
-                    mine.groupId
-                      ? state.strokes.filter(
-                          (s) => s.groupId === mine.groupId && s.author === me.id,
-                        )
-                      : [mine],
-                  ]);
-              })
-            }
-          >
-            <Undo2 size={16} />
-          </button>
-          <button
-            aria-label="Redo my last mark"
-            title="Redo my last mark"
-            disabled={!redo.length || locked}
-            onClick={() =>
-              void act(async () => {
-                const marks = redo.at(-1)!,
-                  mark = marks[0];
-                if (
-                  await send(
-                    marks.length > 1
-                      ? {
-                          type: 'board-insert',
-                          groupId: mark.groupId!,
-                          epoch,
-                          marks: marks.map((s) => ({
-                            id: s.id,
-                            color: s.color,
-                            width: s.width ?? 4,
-                            points: s.points as Point[],
-                            text: s.text,
-                            fontSize: s.fontSize,
-                          })),
-                        }
-                      : {
-                          type: 'stroke',
-                          id: mark.id,
-                          color: mark.color,
-                          world: mark.world,
-                          wide: mark.wide,
-                          width: mark.width,
-                          text: mark.text,
-                          fontSize: mark.fontSize,
-                          points: mark.points as Point[],
-                          epoch,
-                        },
-                  )
-                )
-                  setRedo((items) => items.slice(0, -1));
-              })
-            }
-          >
-            <Redo2 size={16} />
-          </button>
-          {host && (
-            <button
-              title="Clear whiteboard"
-              aria-label="Clear whiteboard"
-              disabled={!state.strokes.length || locked}
-              onClick={() => setConfirmClear(true)}
+                    setRedo((items) => items.slice(0, -1));
+                })
+              }
             >
-              <Trash2 size={15} />
+              <Redo2 size={16} />
             </button>
-          )}
+          </div>
         </div>
         <span className="sr-only" id="board-navigation-hint">
           Use H for pan, P for pen, E for eraser, V for select and move, T for text and L for line.
