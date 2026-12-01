@@ -114,7 +114,9 @@
   border: 1px solid #fff;
   border-radius: 22px;
   background: #fafafa;
-  box-shadow: 0 10px 40px #0002;
+  box-shadow:
+    0 10px 40px #0002,
+    inset 0 1px #fff;
 }
 .home-page .launch-tabs {
   position: relative;
@@ -193,6 +195,36 @@
   border-radius: 12px;
   font-size: 15px;
   font-weight: 450;
+}
+.home-page .launch-field-control {
+  position: relative;
+  display: block;
+}
+.home-page .launch-field-control > svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #8a8a8a;
+  transition: color 180ms;
+}
+.home-page .launch-field-control input {
+  width: 100%;
+  padding-left: 42px;
+  border-color: #dedede;
+  background: #fff;
+  box-shadow: 0 1px 2px #00000003;
+}
+.home-page .launch-field-control:focus-within > svg {
+  color: #222;
+}
+.home-page .launch-field-control input:hover {
+  border-color: #bbb;
+}
+.home-page .launch-field-control input:focus {
+  border-color: #777;
+  box-shadow: 0 0 0 3px #1919190a;
 }
 .home-page .launch-card form {
   gap: 19px;

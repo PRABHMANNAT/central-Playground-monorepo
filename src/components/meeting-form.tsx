@@ -7,6 +7,7 @@ import {
   Video,
   Link2 as LinkIcon,
   ShieldCheck,
+  UserRound,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -32,6 +33,8 @@ export function MeetingForm({
     url: string;
   } | null>(null);
   const [scheduleError, setScheduleError] = useState('');
+  const [title, setTitle] = useState('Team meeting');
+  const [link, setLink] = useState('');
   const [zone, setZone] = useState('');
   const router = useRouter(),
     toast = useToast();
@@ -131,6 +134,7 @@ export function MeetingForm({
           className="stack"
           onSubmit={async (e) => {
             e.preventDefault();
+            if (busy) return;
             const f = new FormData(e.currentTarget);
             setScheduleError('');
             const scheduledAt =
@@ -179,31 +183,48 @@ export function MeetingForm({
         >
           <label>
             Your name
-            <input
-              name="name"
-              placeholder="Enter your name"
-              defaultValue={person?.name}
-              key={person?.id}
-              required
-              maxLength={60}
-              autoComplete="name"
-            />
+            <span className="launch-field-control">
+              <UserRound size={18} aria-hidden="true" />
+              <input
+                name="name"
+                placeholder="Enter your name"
+                defaultValue={person?.name}
+                key={person?.id}
+                required
+                maxLength={60}
+                autoComplete="name"
+              />
+            </span>
           </label>
           {mode !== 'join' ? (
-            <label>
+            <label key="title">
               Meeting name
-              <input
-                name="title"
-                placeholder="e.g. Design review"
-                defaultValue="Team meeting"
-                required
-                maxLength={100}
-              />
+              <span className="launch-field-control">
+                <Video size={18} aria-hidden="true" />
+                <input
+                  name="title"
+                  placeholder="e.g. Design review"
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  required
+                  maxLength={100}
+                />
+              </span>
             </label>
           ) : (
-            <label>
+            <label key="link">
               Meeting link or code
-              <input name="link" placeholder="Paste your invite link" required autoComplete="off" />
+              <span className="launch-field-control">
+                <LinkIcon size={18} aria-hidden="true" />
+                <input
+                  name="link"
+                  value={link}
+                  onChange={(event) => setLink(event.target.value)}
+                  placeholder="Paste your invite link"
+                  required
+                  autoComplete="off"
+                />
+              </span>
             </label>
           )}
           {mode === 'schedule' && (
