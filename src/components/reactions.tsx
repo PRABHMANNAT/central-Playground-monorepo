@@ -280,7 +280,7 @@ export function ReactionPicker({
             ))}
           </div>
           <button className="library-switch" onClick={() => setLibrary(true)}>
-            <Library size={17} /> Browse stickers
+            <Library size={16} /> Explore {Object.keys(reactionNames).length} stickers
           </button>
         </>
       )}

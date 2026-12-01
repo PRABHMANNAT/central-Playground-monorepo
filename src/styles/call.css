@@ -1020,9 +1020,9 @@
 .meeting-shell .sticker-picker {
   --accent: #a691fc;
   display: grid;
-  gap: 12px;
-  padding: 14px;
-  width: max-content;
+  gap: 8px;
+  padding: 10px 12px;
+  width: 228px;
   max-width: calc(100vw - 24px);
   border-radius: 20px;
   background: var(--surface);
@@ -1086,11 +1086,42 @@
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 .meeting-shell .sticker-picker .library-switch {
-  min-height: 35px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  font-weight: 550;
 }
 .sticker-quick {
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.meeting-shell .sticker-quick button {
+  min-width: 44px;
+  min-height: 48px;
+  transition:
+    transform 180ms ease,
+    background 180ms ease;
+}
+.meeting-shell .sticker-quick button:hover {
+  transform: translateY(-2px);
+}
+.meeting-shell .sticker-quick button:active {
+  transform: scale(0.92);
+}
+.meeting-shell .sticker-heading > button {
+  min-width: 36px;
+  min-height: 36px;
+}
+.meeting-shell .sticker-heading {
+  gap: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .meeting-shell .sticker-quick button {
+    transition: none;
+  }
+  .meeting-shell .sticker-quick button:is(:hover, :active) {
+    transform: none;
+  }
 }
 .meeting-shell label.sticker-search {
   display: flex;
