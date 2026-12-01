@@ -35,6 +35,7 @@ import type { Stroke } from '@/lib/types';
 import type { PanelProps } from './types';
 import { useToast } from '../providers';
 import { BoardColorPicker } from '../board-color-picker';
+import { BoardShapePicker } from '../board-shape-picker';
 
 type Draft = {
   id: string;
@@ -70,7 +71,6 @@ const pens = [
   { id: 'hand', name: 'Pan canvas', icon: Hand },
   { id: 'pen', name: 'Pen', icon: Pencil },
   { id: 'line', name: 'Line', icon: Minus },
-  { id: 'rectangle', name: 'Rectangle', icon: Square },
 ] as const;
 export function BoardPanel({
   data,
@@ -519,6 +519,7 @@ export function BoardPanel({
             <option value={4}>Medium</option>
             <option value={9}>Bold</option>
           </select>
+          <BoardShapePicker tool={tool} onChange={setTool} disabled={selecting || locked} />
           <BoardColorPicker color={color} onChange={setColor} disabled={selecting || locked} />
         </div>
         <div className="board-history" role="group" aria-label="Edit history">
