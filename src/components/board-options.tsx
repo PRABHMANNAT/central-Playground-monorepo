@@ -1,5 +1,5 @@
 'use client';
-import { ChevronRight, Grid2X2, SlidersHorizontal, Trash2, Workflow } from 'lucide-react';
+import { ChevronRight, Grid2X2, SlidersHorizontal, Workflow } from 'lucide-react';
 
 export function BoardOptions({
   width,
@@ -9,8 +9,6 @@ export function BoardOptions({
   snap,
   onSnapChange,
   onDiagram,
-  onClear,
-  canClear,
 }: {
   width: number;
   onWidthChange: (width: number) => void;
@@ -19,8 +17,6 @@ export function BoardOptions({
   snap: boolean;
   onSnapChange: () => void;
   onDiagram: () => void;
-  onClear?: () => void;
-  canClear: boolean;
 }) {
   return (
     <details className="board-popover board-options">
@@ -92,21 +88,6 @@ export function BoardOptions({
           <span>Insert a diagram</span>
           <ChevronRight size={15} aria-hidden="true" />
         </button>
-        {onClear && (
-          <button
-            type="button"
-            className="board-option-action board-clear-action"
-            aria-label="Clear whiteboard"
-            disabled={disabled || !canClear}
-            onClick={(event) => {
-              event.currentTarget.closest('details')!.open = false;
-              onClear();
-            }}
-          >
-            <Trash2 size={17} aria-hidden="true" />
-            <span>Clear whiteboard</span>
-          </button>
-        )}
       </div>
     </details>
   );

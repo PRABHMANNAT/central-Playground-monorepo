@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import {
   Pencil,
+  Trash2,
   Minus,
   Square,
   Undo2,
@@ -437,6 +438,19 @@ export function BoardPanel({
           </div>
         </div>
         <div className="board-head-actions">
+          {host && (
+            <button
+              type="button"
+              className="board-clear-header"
+              aria-label="Clear whiteboard"
+              title="Clear whiteboard"
+              disabled={locked || selecting || !state.strokes.length}
+              onClick={() => setConfirmClear(true)}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              <span>Clear whiteboard</span>
+            </button>
+          )}
           {(!presenter || presenter.id === me.id || host) && (
             <button
               className="board-share"
@@ -735,8 +749,6 @@ export function BoardPanel({
                 setTemplateError('');
                 setTemplateOpen(true);
               }}
-              onClear={host ? () => setConfirmClear(true) : undefined}
-              canClear={!!state.strokes.length}
             />
           </div>
           <div className="board-history" role="group" aria-label="Edit history">

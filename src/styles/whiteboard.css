@@ -746,12 +746,6 @@
   font-size: 10px;
   opacity: 0.7;
 }
-.board-studio .board-clear-action {
-  color: #925047;
-  border-top: 1px solid #eee;
-  margin-top: 8px;
-  border-radius: 0 0 8px 8px;
-}
 @container (min-width: 1000px) {
   .board-primary-tools > button {
     width: auto;
@@ -826,5 +820,22 @@
   .board-studio *,
   .board-studio *::after {
     transition: none !important;
+  }
+}
+
+.board-studio .board-clear-header {
+  min-height: 40px;
+  border: 1px solid #dddcd7;
+  border-radius: 10px;
+  color: #663f3a;
+  background: #faf8f6;
+}
+.board-studio .board-clear-header:hover {
+  background: #f1e8e4;
+  border-color: #b7a59b;
+}
+@container (max-width: 780px) {
+  .board-clear-header span {
+    display: none;
   }
 }
