@@ -32,6 +32,7 @@ import {
   Copy,
   LoaderCircle,
   Settings2,
+  BellRing,
   LayoutGrid,
   Globe,
   MessageSquare,
@@ -68,8 +69,8 @@ import { MeetingConfetti } from './meeting-confetti';
 import { Shortcuts } from './shortcuts';
 import { Dialog } from './dialog';
 import { LeaveMeetingDialog } from './leave-meeting-dialog';
-import { MediaDeviceSelect } from '@livekit/components-react';
-import { CameraBlur } from './camera-blur';
+import { MeetingDeviceSelect } from './meeting-device-select';
+import { CameraBackground } from './camera-background';
 import type { Devices } from './device-preview';
 import type { Action } from '@/lib/schemas';
 import type { MeetingAvatar } from '@/lib/meeting-avatars';
@@ -302,8 +303,10 @@ function MeetingInterior({ id }: { id: string }) {
     setCameraBusy(true);
     try {
       await local.localParticipant.setCameraEnabled(!local.isCameraEnabled);
+      return true;
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Could not change the camera.');
+      return false;
     } finally {
       cameraChanging.current = false;
       setCameraBusy(false);
@@ -661,157 +664,67 @@ function MeetingInterior({ id }: { id: string }) {
             </time>
           </div>
           <div className="call-dock">
-            <div className="toolbar-tool">
-              <button
-                className={
-                  'control media-control mic-control ' + (!local.isMicrophoneEnabled ? 'off' : '')
-                }
-                aria-label={local.isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}
-                aria-pressed={local.isMicrophoneEnabled}
-                aria-busy={microphoneBusy}
-                disabled={microphoneBusy}
-                title="Microphone · M"
-                onClick={mic}
-              >
-                <span
-                  className="control-symbol"
-                  key={String(local.isMicrophoneEnabled)}
-                  aria-hidden="true"
+            <div className="dock-wing">
+              <div className="toolbar-tool">
+                <button
+                  className={
+                    'control media-control mic-control ' + (!local.isMicrophoneEnabled ? 'off' : '')
+                  }
+                  aria-label={local.isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}
+                  aria-pressed={local.isMicrophoneEnabled}
+                  aria-busy={microphoneBusy}
+                  disabled={microphoneBusy}
+                  title="Microphone · M"
+                  onClick={mic}
                 >
-                  {local.isMicrophoneEnabled ? <Mic /> : <MicOff />}
-                </span>
-              </button>
-              <span>Microphone</span>
-            </div>
-            <div className="toolbar-tool">
-              <button
-                className={
-                  'control media-control camera-control ' + (!local.isCameraEnabled ? 'off' : '')
-                }
-                aria-label={local.isCameraEnabled ? 'Turn camera off' : 'Turn camera on'}
-                aria-pressed={local.isCameraEnabled}
-                aria-busy={cameraBusy}
-                title="Camera · V"
-                disabled={cameraBusy}
-                onClick={camera}
-              >
-                <span
-                  className="control-symbol"
-                  key={String(local.isCameraEnabled)}
-                  aria-hidden="true"
+                  <span
+                    className="control-symbol"
+                    key={String(local.isMicrophoneEnabled)}
+                    aria-hidden="true"
+                  >
+                    {local.isMicrophoneEnabled ? <Mic /> : <MicOff />}
+                  </span>
+                </button>
+                <span>Microphone</span>
+              </div>
+              <div className="toolbar-tool">
+                <button
+                  className={
+                    'control media-control camera-control ' + (!local.isCameraEnabled ? 'off' : '')
+                  }
+                  aria-label={local.isCameraEnabled ? 'Turn camera off' : 'Turn camera on'}
+                  aria-pressed={local.isCameraEnabled}
+                  aria-busy={cameraBusy}
+                  title="Camera · V"
+                  disabled={cameraBusy}
+                  onClick={camera}
                 >
-                  {local.isCameraEnabled ? <Video /> : <VideoOff />}
-                </span>
-              </button>
-              <span>Camera</span>
-            </div>
-            <div className="toolbar-tool desktop-call-action">
-              <button
-                className="control dock-settings"
-                title="Device settings"
-                aria-label="Device settings"
-                aria-haspopup="dialog"
-                aria-expanded={settings}
-                onClick={() => setSettings(true)}
+                  <span
+                    className="control-symbol"
+                    key={String(local.isCameraEnabled)}
+                    aria-hidden="true"
+                  >
+                    {local.isCameraEnabled ? <Video /> : <VideoOff />}
+                  </span>
+                </button>
+                <span>Camera</span>
+              </div>
+              <div
+                className={
+                  'toolbar-tool desktop-call-action ' + (local.isScreenShareEnabled ? 'active' : '')
+                }
               >
-                <Settings2 aria-hidden="true" />
-              </button>
-              <span>Device settings</span>
+                <button
+                  className="control"
+                  aria-label={local.isScreenShareEnabled ? 'Stop sharing screen' : 'Share screen'}
+                  title="Share screen · S"
+                  onClick={screen}
+                >
+                  <ScreenShare />
+                </button>
+                <span>Share screen</span>
+              </div>
             </div>
-            <div
-              className={
-                'toolbar-tool desktop-call-action ' + (local.isScreenShareEnabled ? 'active' : '')
-              }
-            >
-              <button
-                className="control"
-                aria-label={local.isScreenShareEnabled ? 'Stop sharing screen' : 'Share screen'}
-                title="Share screen · S"
-                onClick={screen}
-              >
-                <ScreenShare />
-              </button>
-              <span>Share screen</span>
-            </div>
-            <div className="toolbar-tool desktop-call-action">
-              <button
-                className="control"
-                aria-label="Send a reaction"
-                ref={reactionTrigger}
-                title="Send a reaction"
-                aria-expanded={reactions}
-                onClick={() => setReactions((v) => !v)}
-              >
-                <Smile />
-              </button>
-              <span>React</span>
-            </div>
-            <button
-              className="control dock-action hand-control desktop-call-action"
-              type="button"
-              aria-pressed={raised}
-              aria-label={raised ? 'Lower hand' : 'Raise hand'}
-              title={raised ? 'Lower hand' : 'Raise hand'}
-              disabled={!data || handBusy}
-              aria-busy={handBusy}
-              onClick={hand}
-            >
-              <RaiseHandIcon raised={raised} />
-              <span>{raised ? 'Lower hand' : 'Raise hand'}</span>
-            </button>
-            <button
-              className="control dock-action desktop-call-action"
-              type="button"
-              aria-label={recordLabel}
-              title={recordLabel}
-              aria-pressed={isRecording}
-              disabled={!data || recording.phase === 'selecting' || recording.phase === 'saving'}
-              onClick={() => (isRecording ? void recording.stop() : setConfirmRecording(true))}
-            >
-              {isRecording ? (
-                <Square aria-hidden="true" />
-              ) : recording.phase === 'idle' ? (
-                <Disc aria-hidden="true" />
-              ) : (
-                <LoaderCircle className="spin" aria-hidden="true" />
-              )}
-              <span>
-                {isRecording
-                  ? duration((now - recording.started) / 1000)
-                  : recording.phase === 'saving'
-                    ? 'Saving'
-                    : 'Record'}
-              </span>
-            </button>
-            <button
-              type="button"
-              className="control dock-action mobile-call-action"
-              aria-label="Open Chat"
-              aria-pressed={panel === 'chat'}
-              disabled={!data}
-              onClick={(event) => selectTool('chat', event.detail === 0)}
-            >
-              <MessageSquare aria-hidden="true" />
-              <span>Chat</span>
-            </button>
-            <button
-              type="button"
-              className="control dock-action mobile-call-action"
-              aria-label="More meeting controls"
-              aria-description={isRecording ? 'Recording is on' : undefined}
-              aria-haspopup="dialog"
-              aria-expanded={mobileMore}
-              ref={mobileMoreTrigger}
-              disabled={!data}
-              onClick={() => {
-                setReactions(false);
-                setMobileMore(true);
-              }}
-            >
-              <Ellipsis aria-hidden="true" />
-              <span>More</span>
-              {isRecording && <i className="mobile-recording-dot" aria-hidden="true" />}
-            </button>
             <button
               className="control danger leave-call"
               aria-label="Leave meeting"
@@ -820,6 +733,100 @@ function MeetingInterior({ id }: { id: string }) {
             >
               <Phone aria-hidden="true" />
             </button>
+            <div className="dock-wing">
+              <div className="toolbar-tool desktop-call-action">
+                <button
+                  className="control"
+                  aria-label="Send a reaction"
+                  ref={reactionTrigger}
+                  title="Send a reaction"
+                  aria-expanded={reactions}
+                  onClick={() => setReactions((v) => !v)}
+                >
+                  <Smile />
+                </button>
+                <span>React</span>
+              </div>
+              <button
+                className="control dock-action hand-control desktop-call-action"
+                type="button"
+                aria-pressed={raised}
+                aria-label={raised ? 'Lower hand' : 'Raise hand'}
+                title={raised ? 'Lower hand' : 'Raise hand'}
+                disabled={!data || handBusy}
+                aria-busy={handBusy}
+                onClick={hand}
+              >
+                <RaiseHandIcon raised={raised} />
+                <span>{raised ? 'Lower hand' : 'Raise hand'}</span>
+              </button>
+              <button
+                className="control dock-action desktop-call-action"
+                type="button"
+                aria-label={recordLabel}
+                title={recordLabel}
+                aria-pressed={isRecording}
+                disabled={!data || recording.phase === 'selecting' || recording.phase === 'saving'}
+                onClick={() => (isRecording ? void recording.stop() : setConfirmRecording(true))}
+              >
+                {isRecording ? (
+                  <Square aria-hidden="true" />
+                ) : recording.phase === 'idle' ? (
+                  <Disc aria-hidden="true" />
+                ) : (
+                  <LoaderCircle className="spin" aria-hidden="true" />
+                )}
+                <span>
+                  {isRecording
+                    ? duration((now - recording.started) / 1000)
+                    : recording.phase === 'saving'
+                      ? 'Saving'
+                      : 'Record'}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="control dock-action mobile-call-action"
+                aria-label="Open Chat"
+                aria-pressed={panel === 'chat'}
+                disabled={!data}
+                onClick={(event) => selectTool('chat', event.detail === 0)}
+              >
+                <MessageSquare aria-hidden="true" />
+                <span>Chat</span>
+              </button>
+              <button
+                type="button"
+                className="control dock-action mobile-call-action"
+                aria-label="More meeting controls"
+                aria-description={isRecording ? 'Recording is on' : undefined}
+                aria-haspopup="dialog"
+                aria-expanded={mobileMore}
+                ref={mobileMoreTrigger}
+                disabled={!data}
+                onClick={() => {
+                  setReactions(false);
+                  setMobileMore(true);
+                }}
+              >
+                <Ellipsis aria-hidden="true" />
+                <span>More</span>
+                {isRecording && <i className="mobile-recording-dot" aria-hidden="true" />}
+              </button>
+              <div className="toolbar-tool desktop-call-action">
+                <button
+                  className="control dock-settings"
+                  title="Device settings"
+                  aria-label="Device settings"
+                  aria-haspopup="dialog"
+                  aria-expanded={settings}
+                  onClick={() => setSettings(true)}
+                >
+                  <Settings2 aria-hidden="true" />
+                </button>
+                <span>Device settings</span>
+              </div>
+            </div>
           </div>
         </footer>
       </div>
@@ -920,29 +927,47 @@ function MeetingInterior({ id }: { id: string }) {
         }}
       />
       <Shortcuts open={shortcuts} onClose={() => setShortcuts(false)} />
-      <Dialog open={settings} onClose={() => setSettings(false)} title="Device settings">
-        <label className="hand-sound-setting">
-          <span>
-            Hand-raise sounds<small>A soft chime when someone raises a hand.</small>
+      <Dialog
+        open={settings}
+        onClose={() => setSettings(false)}
+        title="Device settings"
+        className="call-settings-dialog"
+        headingIcon={
+          <span className="call-settings-icon">
+            <Settings2 size={20} aria-hidden="true" />
           </span>
-          <input type="checkbox" checked={handSounds.enabled} onChange={handSounds.toggle} />
-        </label>
-        <label>
-          Microphone
-          <MediaDeviceSelect kind="audioinput" />
-        </label>
-        <label>
-          Camera
-          <MediaDeviceSelect kind="videoinput" />
-        </label>
-        <CameraBlur
+        }
+      >
+        {settings && (
+          <div className="meeting-inputs">
+            <MeetingDeviceSelect
+              kind="audioinput"
+              key={String(local.isMicrophoneEnabled) + '-mic'}
+            />
+            <MeetingDeviceSelect
+              kind="videoinput"
+              key={String(local.isCameraEnabled) + '-camera'}
+            />
+          </div>
+        )}
+        <CameraBackground
           track={local.localParticipant.getTrackPublication(Track.Source.Camera)?.videoTrack}
           cameraOn={local.isCameraEnabled}
           showPreview={settings}
+          cameraBusy={cameraBusy}
+          onEnable={camera}
         />
-        <p className="panel-helper">
-          Headphones help prevent echo. Your browser controls permission to access these devices.
-        </p>
+        <button
+          type="button"
+          className="chime-setting"
+          role="switch"
+          aria-checked={handSounds.enabled}
+          onClick={handSounds.toggle}
+        >
+          <BellRing size={16} aria-hidden="true" />
+          Hand-raise sounds
+          <span className="chime-switch" aria-hidden="true" />
+        </button>
       </Dialog>
       <LeaveMeetingDialog
         open={leaving}

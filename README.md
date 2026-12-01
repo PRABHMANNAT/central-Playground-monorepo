@@ -44,9 +44,9 @@ To present a live website, expand **Present a tab or window**. Use **Open window
 
 On macOS or Linux, open the meeting in Helium and use **Open window**. Other participants can watch in their own browsers. [Helium project and official downloads](https://github.com/imputnet/helium)
 
-### Blur your camera background
+### Choose a camera background
 
-During a call, turn on your camera and open **Device settings → Background blur**. The preview shows the same effect other participants receive. Blur stays on when you hide the preview or turn your camera off and back on. Switch it off to share the original picture again.
+During a call, open **Device settings → Background** and turn on your camera. Choose Blur, Linen, Loft or Atrium to change the background everyone sees. The live preview shows your selection. Close settings to keep it or choose Original to remove the effect.
 
 The browser downloads the model from Playground Meet and processes camera frames on your device. This requires WebGL 2 and a compatible browser video pipeline. No API key or paid processing service is required.
 

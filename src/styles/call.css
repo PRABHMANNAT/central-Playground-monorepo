@@ -1854,22 +1854,6 @@
 .transcript-draft {
   color: var(--muted);
 }
-.camera-background {
-  display: grid;
-  gap: 8px;
-}
-.camera-background-preview {
-  width: 100%;
-  max-height: 20vh;
-  object-fit: contain;
-  border-radius: 8px;
-  background: #101918;
-  transform: scaleX(-1);
-}
-.camera-background .button {
-  justify-content: space-between;
-}
-
 .chat-media {
   margin-inline-start: 31px;
   max-width: 420px;

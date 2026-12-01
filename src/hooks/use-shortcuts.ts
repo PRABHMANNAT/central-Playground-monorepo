@@ -6,6 +6,7 @@ export function useShortcuts(actions: Record<string, () => void>) {
       const target = e.target as HTMLElement;
       if (
         target.closest('input,textarea,select,[contenteditable=true],dialog[open]') ||
+        document.querySelector('dialog.dialog:modal') ||
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
