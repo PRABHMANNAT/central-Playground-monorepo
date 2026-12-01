@@ -431,6 +431,74 @@
 .meeting-shell .call-dock .off {
   background: #ffffff0d;
 }
+.meeting-shell .call-dock .media-control {
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+.meeting-shell .call-dock .media-control[aria-pressed='true'] {
+  background: #efefeb;
+  color: #242624;
+  box-shadow:
+    inset 0 1px #fff9,
+    0 2px 5px #0002;
+}
+.meeting-shell .call-dock .media-control:hover {
+  transform: translateY(-1px);
+}
+.meeting-shell .call-dock .media-control:active {
+  transform: scale(0.94);
+}
+.meeting-shell .call-dock .media-control[aria-busy='true'] {
+  cursor: progress;
+  box-shadow: inset 0 0 0 1px #ffffff45;
+}
+.control-symbol {
+  display: grid;
+  place-items: center;
+}
+.mic-control .control-symbol {
+  animation: microphone-settle 240ms ease-out both;
+}
+.mic-control[aria-pressed='true'] .control-symbol {
+  animation-name: microphone-open;
+}
+@keyframes microphone-open {
+  0% {
+    transform: translateY(3px) scale(0.8);
+    opacity: 0.4;
+  }
+  65% {
+    transform: translateY(-1px) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes microphone-settle {
+  0% {
+    transform: scale(0.85) rotate(-8deg);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meeting-shell .call-dock .media-control {
+    transition: none;
+  }
+  .meeting-shell .call-dock .media-control:is(:hover, :active) {
+    transform: none;
+  }
+  .mic-control .control-symbol {
+    animation: none;
+  }
+}
 .meeting-shell .call-dock .dock-action {
   width: auto;
   min-width: 56px;

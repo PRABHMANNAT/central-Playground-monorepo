@@ -185,6 +185,8 @@ function MeetingInterior({ id }: { id: string }) {
   const participants = useParticipants();
   const cameraChanging = useRef(false);
   const [cameraBusy, setCameraBusy] = useState(false);
+  const microphoneChanging = useRef(false);
+  const [microphoneBusy, setMicrophoneBusy] = useState(false);
   const handChanging = useRef(false);
   const [handBusy, setHandBusy] = useState(false);
   const sharedSearchId = data?.meeting.state.browserSearch?.id;
@@ -255,10 +257,18 @@ function MeetingInterior({ id }: { id: string }) {
   const host = data?.meeting.host === data?.me.id;
   const raised = data?.members.find((m) => m.id === data.me.id)?.hand || false;
   const toggle = useCallback((p: Panel) => setPanel((current) => (current === p ? null : p)), []);
-  const mic = useCallback(() => {
-    void local.localParticipant
-      .setMicrophoneEnabled(!local.isMicrophoneEnabled)
-      .catch((e) => toast(e.message));
+  const mic = useCallback(async () => {
+    if (microphoneChanging.current) return;
+    microphoneChanging.current = true;
+    setMicrophoneBusy(true);
+    try {
+      await local.localParticipant.setMicrophoneEnabled(!local.isMicrophoneEnabled);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not change the microphone.');
+    } finally {
+      microphoneChanging.current = false;
+      setMicrophoneBusy(false);
+    }
   }, [local.localParticipant, local.isMicrophoneEnabled, toast]);
   const camera = useCallback(async () => {
     if (cameraChanging.current) return;
@@ -605,12 +615,23 @@ function MeetingInterior({ id }: { id: string }) {
           <div className="call-dock">
             <div className="toolbar-tool">
               <button
-                className={'control ' + (!local.isMicrophoneEnabled ? 'off' : '')}
+                className={
+                  'control media-control mic-control ' + (!local.isMicrophoneEnabled ? 'off' : '')
+                }
                 aria-label={local.isMicrophoneEnabled ? 'Mute microphone' : 'Unmute microphone'}
+                aria-pressed={local.isMicrophoneEnabled}
+                aria-busy={microphoneBusy}
+                disabled={microphoneBusy}
                 title="Microphone · M"
                 onClick={mic}
               >
-                {local.isMicrophoneEnabled ? <Mic /> : <MicOff />}
+                <span
+                  className="control-symbol"
+                  key={String(local.isMicrophoneEnabled)}
+                  aria-hidden="true"
+                >
+                  {local.isMicrophoneEnabled ? <Mic /> : <MicOff />}
+                </span>
               </button>
               <span>Microphone</span>
             </div>
