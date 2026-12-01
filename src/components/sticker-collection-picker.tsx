@@ -20,8 +20,6 @@ const collectionArt: Record<string, string> = {
   Faces: 'moods',
   'Critter crew': 'wildlife',
   'Arcade & party': 'party',
-  'Hardware & tech': 'hardware',
-  'Developer logos': 'developer',
 };
 const collections = Object.entries(reactionPacks).map(([key, items]) => ({
   key,

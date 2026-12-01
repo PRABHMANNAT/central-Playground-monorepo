@@ -34,13 +34,14 @@ for (const id of ['desk', 'moods', 'wildlife', 'party', 'hardware', 'developer',
     path: id === 'react' ? 'react-button.webp' : `collection-art/${id}.webp`,
   });
 }
+// Bulk runs preserve the original technology logos.
 const targets = sample.length
   ? sample.map((id) => {
       const asset = assets.get(id);
       if (!asset) throw new Error('Unknown sticker ' + id);
       return asset;
     })
-  : [...assets.values()];
+  : [...assets.values()].filter(({ path }) => !path.startsWith('tech-3d/'));
 
 const html = `<!doctype html><meta charset="utf-8">
 <script type="importmap">{"imports":{"three":"/three/three.module.js","three/addons/geometries/RoundedBoxGeometry.js":"/rounded.js"}}</script>

@@ -34,8 +34,10 @@ it('shows three defaults and restores at most six unique library items', () => {
   ).toEqual(['jensen', 'elon', 'laughing', 'docker']);
 });
 
-it('keeps pinned IDs and ships distinct transparent WebP artwork for the six 3D collections', () => {
-  expect(Object.keys(reactionPacks['Hardware & tech'])).toHaveLength(105);
+it('keeps pinned IDs and ships distinct transparent WebP artwork', () => {
+  expect(Object.keys(reactionPacks['Critter crew'])).toHaveLength(35);
+  expect(Object.keys(reactionPacks['Arcade & party'])).toHaveLength(61);
+  expect(Object.keys(reactionPacks['Hardware & tech'])).toHaveLength(102);
   expect(Object.keys(reactionPacks['Developer logos'])).toHaveLength(111);
   for (const id of [
     'github',
@@ -64,10 +66,30 @@ it('keeps pinned IDs and ships distinct transparent WebP artwork for the six 3D 
       bytes.includes(Buffer.from('ALPH')) ||
       (bytes.toString('ascii', 12, 16) === 'VP8L' && !!(bytes[24] & 0x10));
     if (!Object.hasOwn(photoPacks['City postcards'], id)) expect(alpha, id).toBe(true);
-    if (path.includes('/tech-3d/') || id.startsWith('fl-'))
-      hashes.add(createHash('sha256').update(bytes).digest('hex'));
+    if (path.includes('/tech-3d/') || id.startsWith('fl-')) {
+      const hash = createHash('sha256').update(bytes).digest('hex');
+      expect(hashes.has(hash), id).toBe(false);
+      hashes.add(hash);
+    }
   }
-  expect(hashes.size).toBe(590);
+});
+
+it('hides retired variants from selection and renders them in earlier messages', () => {
+  for (const [id, label, folder] of [
+    ['fl-rat', 'Rat', 'packs'],
+    ['fl-fireworks', 'Fireworks', 'packs'],
+    ['hw-fairphone', 'Fairphone', 'tech-3d'],
+  ]) {
+    const image = '/reactions/' + folder + '/' + id + '.webp';
+    expect(readFavorites(JSON.stringify([id]))).toEqual([]);
+    expect(actionInput.safeParse({ type: 'chat', sticker: id }).success).toBe(false);
+    expect(actionInput.safeParse({ type: 'reaction', emoji: id }).success).toBe(false);
+    expect(stickerLabel(id)).toBe(label);
+    expect(stickerImage(id)).toBe(image);
+    expect(existsSync('public' + image)).toBe(true);
+  }
+  expect(reactionPacks['Critter crew']).not.toHaveProperty('fl-dragon-face');
+  expect(reactionPacks.Faces).toHaveProperty('fl-dragon-face');
 });
 
 it('ships 80 tech avatars and 20 world leader avatars with distinct artwork', () => {

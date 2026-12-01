@@ -34,11 +34,14 @@ export const reactionNames: Record<string, string> = Object.assign(
 );
 export const defaultFavorites = ['jensen', 'elon', 'laughing'];
 export const legacyReactions = ['👏', '❤️', '🎉', '👍', '💡', '😂'];
-export function stickerLabel(id: string) {
-  if (Object.hasOwn(reactionNames, id)) return reactionNames[id];
+function getRetiredSticker(id: string) {
   if (Object.hasOwn(retiredStickers, id))
     return retiredStickers[id as keyof typeof retiredStickers];
-  return id;
+}
+export function stickerLabel(id: string) {
+  if (Object.hasOwn(reactionNames, id)) return reactionNames[id];
+  const sticker = getRetiredSticker(id);
+  return typeof sticker === 'string' ? sticker : (sticker?.label ?? id);
 }
 export function validReaction(value: string) {
   return Object.hasOwn(reactionNames, value) || legacyReactions.includes(value);
@@ -63,8 +66,12 @@ export function readFavorites(raw: string | null): string[] {
 
 export function stickerImage(id: string) {
   if (['ship', 'build', 'hotfix'].includes(id)) return null;
-  // Previously sent stickers remain readable after their pack leaves the library.
-  if (Object.hasOwn(retiredStickers, id)) return '/reactions/packs/' + id + '.webp';
+  // Previously sent stickers remain visible after leaving the library.
+  const retired = getRetiredSticker(id);
+  if (retired) {
+    const folder = typeof retired === 'string' ? 'packs' : retired.folder;
+    return '/reactions/' + folder + '/' + id + '.webp';
+  }
   if (!Object.hasOwn(reactionNames, id)) return null;
   if (id.startsWith('photo-')) return '/reactions/photos/' + id + '.webp';
   if (Object.hasOwn(illustratedMemes, id)) return '/reactions/memes/' + id + '.webp';
