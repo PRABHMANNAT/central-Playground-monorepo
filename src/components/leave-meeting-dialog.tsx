@@ -1,6 +1,6 @@
 'use client';
 import { useId, useRef, useState } from 'react';
-import { ArrowUpRight, LoaderCircle, LogOut, PhoneOff, Video } from 'lucide-react';
+import { LoaderCircle, LogOut, PhoneOff, Video } from 'lucide-react';
 import { Dialog } from './dialog';
 
 export function LeaveMeetingDialog({
@@ -65,9 +65,27 @@ export function LeaveMeetingDialog({
         </small>
       </div>
       <p id={descriptionId} className="leave-description">
-        Your notes and feedback will be waiting in the meeting recap.
+        Your notes and feedback will be waiting in the recap.
       </p>
-      <div className="leave-options" aria-busy={!!pending}>
+      <p id={descriptionId + '-self'} className="sr-only">
+        {participants > 1 ? 'Everyone else can keep talking.' : 'Continue to your meeting recap.'}
+      </p>
+      {error && (
+        <p className="leave-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="leave-actions" aria-busy={!!pending}>
+        <button
+          type="button"
+          className="leave-stay"
+          aria-label="Stay in meeting"
+          data-autofocus
+          disabled={!!pending}
+          onClick={close}
+        >
+          Stay
+        </button>
         <button
           type="button"
           className="leave-option leave-self"
@@ -76,24 +94,19 @@ export function LeaveMeetingDialog({
           disabled={!!pending}
           onClick={() => void choose('leave')}
         >
-          <span className="leave-option-icon">
-            <LogOut size={21} aria-hidden="true" />
-          </span>
-          <span className="leave-option-copy">
-            <strong>{pending === 'leave' ? 'Leaving…' : 'Leave meeting'}</strong>
-            <small id={descriptionId + '-self'}>
-              {participants > 1
-                ? 'Everyone else can keep talking.'
-                : 'Continue to your meeting recap.'}
-            </small>
-          </span>
           {pending === 'leave' ? (
-            <LoaderCircle size={18} className="spin" aria-hidden="true" />
+            <LoaderCircle size={16} className="spin" aria-hidden="true" />
           ) : (
-            <ArrowUpRight size={18} className="leave-option-arrow" aria-hidden="true" />
+            <LogOut size={16} aria-hidden="true" />
           )}
+          <span>{pending === 'leave' ? 'Leaving…' : 'Leave meeting'}</span>
         </button>
-        {host && (
+      </div>
+      {host && (
+        <div className="leave-host-action">
+          <p id={descriptionId + '-end'} className="sr-only">
+            Close the room for all participants.
+          </p>
           <button
             type="button"
             className="leave-option leave-end"
@@ -102,37 +115,15 @@ export function LeaveMeetingDialog({
             disabled={!!pending}
             onClick={() => void choose('end')}
           >
-            <span className="leave-option-icon">
-              <PhoneOff size={21} aria-hidden="true" />
-            </span>
-            <span className="leave-option-copy">
-              <strong>
-                {pending === 'end' ? 'Ending for everyone…' : 'End meeting for everyone'}
-              </strong>
-              <small id={descriptionId + '-end'}>Close the room for all participants.</small>
-            </span>
             {pending === 'end' ? (
-              <LoaderCircle size={18} className="spin" aria-hidden="true" />
+              <LoaderCircle size={16} className="spin" aria-hidden="true" />
             ) : (
-              <ArrowUpRight size={18} className="leave-option-arrow" aria-hidden="true" />
+              <PhoneOff size={16} aria-hidden="true" />
             )}
+            <span>{pending === 'end' ? 'Ending for everyone…' : 'End meeting for everyone'}</span>
           </button>
-        )}
-      </div>
-      {error && (
-        <p className="leave-error" role="alert">
-          {error}
-        </p>
+        </div>
       )}
-      <button
-        type="button"
-        className="leave-stay"
-        data-autofocus
-        disabled={!!pending}
-        onClick={close}
-      >
-        Stay in meeting
-      </button>
     </Dialog>
   );
 }
