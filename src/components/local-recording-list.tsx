@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Download, Trash2 } from 'lucide-react';
+import { Download, Trash2, Clapperboard } from 'lucide-react';
 import {
   deleteRecording,
   downloadRecording,
@@ -31,7 +31,9 @@ export function LocalRecordingList({ scope }: { scope: string }) {
   if (!items.length) return null;
   return (
     <section className="recap-card">
-      <h2>Local recordings</h2>
+      <h2>
+        <Clapperboard size={18} aria-hidden="true" /> Local recordings
+      </h2>
       {items.map((item) => (
         <div className="local-recording-row" key={item.id}>
           <div>

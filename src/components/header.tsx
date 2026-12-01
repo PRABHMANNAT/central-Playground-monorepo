@@ -1,7 +1,13 @@
 import Link from 'next/link';
 import { Brand } from './brand';
 import { ThemeToggle } from './theme-toggle';
-export function Header({ action }: { action?: React.ReactNode }) {
+export function Header({
+  action,
+  showTheme = true,
+}: {
+  action?: React.ReactNode;
+  showTheme?: boolean;
+}) {
   return (
     <header className="site-header">
       <Brand />
@@ -9,7 +15,7 @@ export function Header({ action }: { action?: React.ReactNode }) {
         <Link href="/">Meetings</Link>
       </nav>
       <div className="header-actions">
-        <ThemeToggle />
+        {showTheme && <ThemeToggle />}
         {action}
       </div>
     </header>
