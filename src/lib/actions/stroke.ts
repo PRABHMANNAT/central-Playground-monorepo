@@ -2,6 +2,29 @@ import type { Handler } from './context';
 import { invariant } from '../errors';
 export const stroke: Handler = async ({ room, person }, a) => {
   const state = room.state;
+  if (a.type === 'board-erase' || a.type === 'board-restore') {
+    invariant(a.epoch === (state.boardEpoch ?? 0), 409, 'The whiteboard changed. Try again.');
+    if (a.type === 'board-erase') {
+      const erased = state.strokes.filter((s) => a.ids.includes(s.id));
+      if (!erased.length) return;
+      state.boardErasure = { actor: person.id, epoch: a.epoch, strokes: erased };
+      state.strokes = state.strokes.filter((s) => !a.ids.includes(s.id));
+    } else {
+      const erased = state.boardErasure;
+      invariant(
+        erased && erased.actor === person.id && erased.epoch === a.epoch,
+        409,
+        'Only the last eraser can undo this erasure.',
+      );
+      const missing = erased.strokes.filter(
+        (s) => !state.strokes.some((current) => current.id === s.id),
+      );
+      invariant(state.strokes.length + missing.length <= 500, 409, 'The whiteboard is full.');
+      state.strokes.push(...missing);
+      state.boardErasure = null;
+    }
+    return;
+  }
   if (a.type === 'board-share') {
     const presenter = state.boardPresenter;
     if (a.active) {

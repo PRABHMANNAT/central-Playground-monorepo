@@ -69,6 +69,7 @@ export type MeetingLifecycle = {
   mediaClosed?: boolean;
 };
 export type SharedState = {
+  boardErasure?: { actor: string; epoch: number; strokes: Stroke[] } | null;
   lifecycle?: MeetingLifecycle;
   bookmarks?: { id: string; label: string; created: number; author: string; name: string }[];
   actionItems?: ActionItem[];
