@@ -40,6 +40,7 @@ export const handlers: Record<Action['type'], Handler> = {
   'board-erase': stroke,
   'board-restore': stroke,
   'board-insert': stroke,
+  'board-move': stroke,
   'clear-board': clearBoard,
   timer,
   'timer-control': timer,

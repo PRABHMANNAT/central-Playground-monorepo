@@ -3,6 +3,28 @@ import { createDiagram, diagramTemplates } from '../../src/lib/board-templates';
 import { stroke } from '../../src/lib/actions/stroke';
 import { context } from './fixtures';
 import { actionInput } from '../../src/lib/schemas';
+test('group moves preserve authorship, migrate world coordinates and ignore network retries', async () => {
+  const c = context(),
+    diagram = createDiagram('flow', [800, 450], '#171717');
+  await stroke(c, { type: 'board-insert', epoch: 0, ...diagram });
+  const before = c.room.state.strokes.map((s) => s.points[0]);
+  c.person.id = 'collaborator';
+  const move = {
+    type: 'board-move' as const,
+    id: diagram.marks[0].id,
+    operation: crypto.randomUUID(),
+    epoch: 0,
+    dx: 32,
+    dy: -16,
+  };
+  await stroke(c, move);
+  await stroke(c, move);
+  expect(c.room.state.strokes.map((s) => s.points[0])).toEqual(
+    before.map(([x, y]) => [x + 32, y - 16]),
+  );
+  expect(c.room.state.strokes.every((s) => s.author === 'guest')).toBe(true);
+  await expect(stroke(c, { ...move, epoch: 1, operation: crypto.randomUUID() })).rejects.toThrow();
+});
 test('templates insert atomically, preserve authenticated authorship and undo as one group', async () => {
   for (const template of diagramTemplates) {
     const c = context(),

@@ -1,7 +1,27 @@
 import type { Handler } from './context';
 import { invariant } from '../errors';
+import { paperPoints } from '../board-geometry';
 export const stroke: Handler = async ({ room, person }, a) => {
   const state = room.state;
+  if (a.type === 'board-move') {
+    invariant(a.epoch === (state.boardEpoch ?? 0), 409, 'The whiteboard changed. Try again.');
+    if (state.boardMoves?.includes(a.operation)) return;
+    const mark = state.strokes.find((s) => s.id === a.id);
+    invariant(mark, 409, 'That mark was removed.');
+    const moved = state.strokes.map((s) =>
+      s.id === mark.id || (mark.groupId && s.groupId === mark.groupId)
+        ? { ...s, world: true, points: paperPoints(s).map(([x, y]) => [x + a.dx, y + a.dy]) }
+        : s,
+    );
+    invariant(
+      moved.every((s) => s.points.every((p) => p.every((n) => Math.abs(n) <= 1e9))),
+      400,
+      'Move stays outside the canvas coordinate limit.',
+    );
+    state.strokes = moved;
+    state.boardMoves = [...(state.boardMoves ?? []).slice(-49), a.operation];
+    return;
+  }
   if (a.type === 'board-insert') {
     invariant(a.epoch === (state.boardEpoch ?? 0), 409, 'The whiteboard changed. Try again.');
     const ids = new Set(a.marks.map((mark) => mark.id));

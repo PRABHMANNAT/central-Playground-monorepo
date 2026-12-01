@@ -23,6 +23,7 @@ import {
   Redo2,
   Type,
   Workflow,
+  MousePointer2,
 } from 'lucide-react';
 import {
   drawingPoints,
@@ -41,7 +42,7 @@ import type { PanelProps } from './types';
 import { useToast } from '../providers';
 import { BoardColorPicker } from '../board-color-picker';
 import { BoardShapePicker } from '../board-shape-picker';
-import { hitStroke } from '@/lib/board-hit-test';
+import { hitStroke, pickStroke } from '@/lib/board-hit-test';
 import { BoardInk as Ink } from '../board-ink';
 import { labelPoints } from '@/lib/board-label';
 import { createDiagram, diagramTemplates, type DiagramTemplate } from '@/lib/board-templates';
@@ -57,6 +58,7 @@ type Draft = {
 };
 const pens = [
   { id: 'hand', name: 'Pan canvas', icon: Hand },
+  { id: 'select', name: 'Select and move', icon: MousePointer2 },
   { id: 'pen', name: 'Pen', icon: Pencil },
   { id: 'eraser', name: 'Eraser', icon: Eraser },
   { id: 'line', name: 'Line', icon: Minus },
@@ -78,16 +80,19 @@ export function BoardPanel({
   const drag = useRef<{
     pointer: number;
     start: Point;
-    kind: 'pan' | 'crop' | 'erase';
+    kind: 'pan' | 'crop' | 'erase' | 'move';
     epoch: number;
   } | null>(null);
   const erased = useRef(new Set<string>());
   const [erasing, setErasing] = useState<string[]>([]);
+  const moveSource = useRef<Stroke[]>([]);
+  const [moving, setMoving] = useState<Stroke[]>([]);
+  const [lastMove, setLastMove] = useState<{ id: string; dx: number; dy: number } | null>(null);
   const [redo, setRedo] = useState<Stroke[][]>([]);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [template, setTemplate] = useState<DiagramTemplate>('flow');
   const active = useRef<Draft | null>(null);
-  const [tool, setTool] = useState<BoardTool | 'hand' | 'eraser' | 'text'>('pen'),
+  const [tool, setTool] = useState<BoardTool | 'hand' | 'eraser' | 'text' | 'select'>('pen'),
     [width, setWidth] = useState(4),
     [color, setColor] = useState('#171717'),
     [draft, setDraft] = useState<Stroke | null>(null),
@@ -131,6 +136,9 @@ export function BoardPanel({
     setErasing([]);
     setRedo([]);
     setLabelPoint(null);
+    setMoving([]);
+    moveSource.current = [];
+    setLastMove(null);
   }, [epoch]);
   const endpoint = '/api/meetings/' + meeting.id + '/actions';
   const transmitting = useRef(false);
@@ -187,7 +195,19 @@ export function BoardPanel({
   function move(e: PointerEvent<SVGSVGElement>) {
     const gesture = drag.current;
     if (gesture?.pointer === e.pointerId) {
-      if (gesture.kind === 'erase') {
+      if (gesture.kind === 'move') {
+        const point = position(e);
+        setMoving(
+          moveSource.current.map((mark) => ({
+            ...mark,
+            world: true,
+            points: paperPoints(mark).map(([x, y]) => [
+              x + point[0] - gesture.start[0],
+              y + point[1] - gesture.start[1],
+            ]),
+          })),
+        );
+      } else if (gesture.kind === 'erase') {
         const point = position(e);
         for (const mark of state.strokes)
           if (erased.current.size < 50 && hitStroke(mark, point, 12 / viewport.zoom, gesture.start))
@@ -219,6 +239,32 @@ export function BoardPanel({
       move(e);
       drag.current = null;
       viewport.interacting.current = false;
+      if (gesture.kind === 'move') {
+        const point = position(e),
+          dx = point[0] - gesture.start[0],
+          dy = point[1] - gesture.start[1],
+          id = moveSource.current[0]?.id;
+        setSaving(true);
+        try {
+          if (
+            id &&
+            (dx || dy) &&
+            (await send({
+              type: 'board-move',
+              id,
+              operation: crypto.randomUUID(),
+              epoch: gesture.epoch,
+              dx,
+              dy,
+            }))
+          )
+            setLastMove({ id, dx, dy });
+        } finally {
+          setSaving(false);
+          setMoving([]);
+          moveSource.current = [];
+        }
+      }
       if (gesture.kind === 'erase') {
         const ids = [...erased.current];
         erased.current.clear();
@@ -256,7 +302,10 @@ export function BoardPanel({
         epoch: d.epoch,
         points: mark.points as Point[],
       });
-      if (saved) setRedo([]);
+      if (saved) {
+        setRedo([]);
+        setLastMove(null);
+      }
     } finally {
       setSaving(false);
       setDraft(null);
@@ -279,11 +328,12 @@ export function BoardPanel({
   const ink = useMemo(
     () =>
       state.strokes
-        .filter((s) => !erasing.includes(s.id))
+        .filter((s) => !erasing.includes(s.id) && !moving.some((mark) => mark.id === s.id))
+        .concat(moving)
         .map((s) => <Ink key={s.id} stroke={s} />),
-    [state.strokes, erasing],
+    [state.strokes, erasing, moving],
   );
-  const locked = busy || saving || !!draft;
+  const locked = busy || saving || !!draft || !!moving.length;
   const { view, zoom } = viewport;
   const exportArea = !exportOpen
     ? null
@@ -442,6 +492,19 @@ export function BoardPanel({
             e.currentTarget.focus({ preventScroll: true });
             e.currentTarget.setPointerCapture(e.pointerId);
             viewport.interacting.current = true;
+            if (tool === 'select' && !selecting && e.button === 0) {
+              const mark = pickStroke(state.strokes, position(e), 8 / zoom);
+              if (!mark) {
+                viewport.interacting.current = false;
+                return;
+              }
+              moveSource.current = mark.groupId
+                ? state.strokes.filter((s) => s.groupId === mark.groupId)
+                : [mark];
+              setMoving(moveSource.current);
+              drag.current = { pointer: e.pointerId, start: position(e), kind: 'move', epoch };
+              return;
+            }
             if (tool === 'text' && !selecting && e.button === 0) {
               viewport.interacting.current = false;
               setLabelPoint(position(e));
@@ -465,7 +528,7 @@ export function BoardPanel({
               }
               return;
             }
-            if (tool === 'text') return;
+            if (tool === 'text' || tool === 'select') return;
             const d = {
               id: crypto.randomUUID(),
               pointer: e.pointerId,
@@ -486,6 +549,8 @@ export function BoardPanel({
               drag.current = null;
               erased.current.clear();
               setErasing([]);
+              setMoving([]);
+              moveSource.current = [];
               viewport.interacting.current = false;
             }
             if (active.current?.pointer === e.pointerId) {
@@ -511,6 +576,16 @@ export function BoardPanel({
             );
           })}
           {draft && <Ink stroke={draft} />}
+          {!!moving.length && (
+            <rect
+              {...inkBounds(moving)}
+              fill="none"
+              stroke="#7e93b6"
+              strokeWidth={1 / zoom}
+              strokeDasharray="5 4"
+              pointerEvents="none"
+            />
+          )}
           {selecting && selection && (
             <rect
               {...selection}
@@ -592,12 +667,26 @@ export function BoardPanel({
             </button>
           )}
           <button
-            aria-label="Undo my last mark"
-            title="Undo my last mark"
-            disabled={!mine || locked}
+            aria-label={lastMove ? 'Undo last move' : 'Undo my last mark'}
+            title={lastMove ? 'Undo last move' : 'Undo my last mark'}
+            disabled={(!mine && !lastMove) || locked}
             onClick={() =>
-              mine &&
               void act(async () => {
+                if (lastMove) {
+                  if (
+                    await send({
+                      type: 'board-move',
+                      ...lastMove,
+                      dx: -lastMove.dx,
+                      dy: -lastMove.dy,
+                      epoch,
+                      operation: crypto.randomUUID(),
+                    })
+                  )
+                    setLastMove(null);
+                  return;
+                }
+                if (!mine) return;
                 if (await send({ type: 'board-undo', id: mine.id }))
                   setRedo((items) => [
                     ...items.slice(-19),
