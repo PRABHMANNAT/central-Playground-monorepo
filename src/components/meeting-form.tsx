@@ -64,7 +64,7 @@ export function MeetingForm({
             setScheduleError('');
           }}
         >
-          <Video size={18} aria-hidden="true" /> New meeting
+          <Video size={20} strokeWidth={1.7} aria-hidden="true" /> New meeting
         </button>
         <button
           type="button"
@@ -76,7 +76,7 @@ export function MeetingForm({
             setZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
           }}
         >
-          <CalendarClock size={18} aria-hidden="true" /> Schedule
+          <CalendarClock size={20} strokeWidth={1.7} aria-hidden="true" /> Schedule
         </button>
         <button
           type="button"
@@ -88,7 +88,7 @@ export function MeetingForm({
             setScheduleError('');
           }}
         >
-          <LinkIcon size={18} aria-hidden="true" /> Join with link
+          <LinkIcon size={20} strokeWidth={1.7} aria-hidden="true" /> Join with link
         </button>
       </div>
       {scheduled && mode === 'schedule' ? (
