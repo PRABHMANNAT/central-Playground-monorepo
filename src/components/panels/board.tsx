@@ -20,6 +20,7 @@ import {
   Crop,
   Eraser,
   RotateCcw,
+  Redo2,
 } from 'lucide-react';
 import {
   drawingPoints,
@@ -97,6 +98,7 @@ export function BoardPanel({
   } | null>(null);
   const erased = useRef(new Set<string>());
   const [erasing, setErasing] = useState<string[]>([]);
+  const [redo, setRedo] = useState<Stroke[]>([]);
   const active = useRef<Draft | null>(null);
   const [tool, setTool] = useState<BoardTool | 'hand' | 'eraser'>('pen'),
     [width, setWidth] = useState(4),
@@ -135,6 +137,9 @@ export function BoardPanel({
     setDraft(null);
     viewport.interacting.current = false;
     drag.current = null;
+    erased.current.clear();
+    setErasing([]);
+    setRedo([]);
   }, [epoch]);
   const endpoint = '/api/meetings/' + meeting.id + '/actions';
   const transmitting = useRef(false);
@@ -251,7 +256,7 @@ export function BoardPanel({
     const mark = renderDraft(d);
     setSaving(true);
     try {
-      await send({
+      const saved = await send({
         type: 'stroke',
         id: d.id,
         color: d.color,
@@ -260,6 +265,7 @@ export function BoardPanel({
         epoch: d.epoch,
         points: mark.points as Point[],
       });
+      if (saved) setRedo([]);
     } finally {
       setSaving(false);
       setDraft(null);
@@ -582,9 +588,40 @@ export function BoardPanel({
             aria-label="Undo my last mark"
             title="Undo my last mark"
             disabled={!mine || locked}
-            onClick={() => mine && void act(() => send({ type: 'board-undo', id: mine.id }))}
+            onClick={() =>
+              mine &&
+              void act(async () => {
+                if (await send({ type: 'board-undo', id: mine.id }))
+                  setRedo((items) => [...items.slice(-19), mine]);
+              })
+            }
           >
             <Undo2 size={16} />
+          </button>
+          <button
+            aria-label="Redo my last mark"
+            title="Redo my last mark"
+            disabled={!redo.length || locked}
+            onClick={() =>
+              void act(async () => {
+                const mark = redo.at(-1)!;
+                if (
+                  await send({
+                    type: 'stroke',
+                    id: mark.id,
+                    color: mark.color,
+                    world: mark.world,
+                    wide: mark.wide,
+                    width: mark.width,
+                    points: mark.points as Point[],
+                    epoch,
+                  })
+                )
+                  setRedo((items) => items.slice(0, -1));
+              })
+            }
+          >
+            <Redo2 size={16} />
           </button>
           {host && (
             <button
