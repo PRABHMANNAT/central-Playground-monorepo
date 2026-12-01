@@ -1,0 +1,499 @@
+.meeting-shell dialog.call-area {
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: auto;
+  height: auto;
+  color: inherit;
+  background: transparent;
+  overflow: visible;
+}
+.meeting-shell dialog.call-area[open] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  padding: clamp(8px, 1.5vw, 22px);
+  background: #101010;
+}
+.meeting-shell .call-area[data-board-open='true'] {
+  grid-template-columns: minmax(0, 1fr) clamp(100px, 17%, 174px);
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+  gap: 10px;
+}
+.board-people {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 4px 8px;
+  font-size: 12px;
+  font-weight: 550;
+  color: #ededed;
+}
+.board-people b {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 12px;
+  background: #292929;
+  font-size: 11px;
+}
+.meeting-shell .call-area[data-board-open='true'] > .video-grid:not([open]) {
+  align-self: start;
+  height: fit-content;
+  max-height: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+  padding: 4px;
+  border: 1px solid #303030;
+  border-radius: 13px;
+  background: #171717;
+  color: #eee;
+  color-scheme: dark;
+}
+.call-area[data-board-open='true'] .video-grid:not([open]) > .local {
+  order: 1;
+}
+.meeting-shell .call-area[data-board-open='true'] .video-grid:not([open]) .tile-identity strong {
+  font:
+    550 12px/1.25 Manrope,
+    sans-serif;
+}
+.meeting-shell .call-area[data-board-open='true'] .video-grid:not([open]) .tile-avatar {
+  gap: 7px;
+}
+@media (min-width: 601px) {
+  .meeting-shell .call-area[data-board-open='true'] .video-grid:not([open]) .tile-avatar > .avatar {
+    width: 33px;
+    height: 33px;
+    font-size: 13px;
+  }
+  .meeting-shell .call-area[data-board-open='true'] .video-grid:not([open]) .avatar-mic {
+    display: grid;
+    width: 16px;
+    height: 16px;
+    border-width: 1px;
+  }
+  .call-area[data-board-open='true'] .video-grid:not([open]) .avatar-mic svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+.meeting-shell
+  .call-area[data-board-open='true']
+  .video-grid:not([open])
+  .tile:has(video)
+  .tile-label {
+  display: flex;
+  bottom: 5px;
+  left: 5px;
+  max-width: calc(100% - 10px);
+  font-size: 10px;
+  padding: 2px 6px;
+}
+.board-studio {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: 17px;
+  background: #fff;
+  color: #191919;
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+.board-studio :is(button, select) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 6px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #222;
+  line-height: 1.2;
+  font-size: 12px;
+  font-weight: 550;
+}
+.board-studio :is(button, select):hover {
+  background: #efefee;
+}
+.board-studio button:disabled {
+  opacity: 0.37;
+  cursor: default;
+}
+.board-studio :is(button, select):focus-visible {
+  outline: 2px solid #515151;
+  outline-offset: -2px;
+}
+.board-head,
+.board-title,
+.board-head-actions,
+.board-caption,
+.board-zoom,
+.board-tools,
+.board-dialog-actions,
+.board-crop-prompt {
+  display: flex;
+  align-items: center;
+}
+.board-head {
+  gap: 10px;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-bottom: 1px solid #ddd;
+}
+.board-title {
+  gap: 10px;
+  min-width: 0;
+}
+.board-title > div {
+  min-width: 0;
+}
+.board-emblem {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #222;
+  color: white;
+}
+.board-title h2 {
+  font:
+    650 16px/1.3 Manrope,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.board-title p,
+.board-caption {
+  font-size: 11px;
+  color: #626262;
+}
+.board-title p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board-head-actions {
+  flex: none;
+  gap: 2px;
+}
+.board-studio :is(.board-share, .board-primary),
+.board-tools button[aria-pressed='true'] {
+  background: #212121;
+  color: white;
+}
+.board-studio :is(.board-share, .board-primary):hover,
+.board-tools button[aria-pressed='true']:hover {
+  background: #393939;
+}
+.board-desk {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.board-sheet {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: #fafaf8;
+  background-image: radial-gradient(circle at 1px 1px, #cfcfcd 0.9px, transparent 1px);
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.board-sheet:focus-visible {
+  outline: 2px solid #737373;
+  outline-offset: -2px;
+}
+.board-sheet[data-pan='true'] {
+  cursor: grab;
+}
+.board-sheet[data-pan='true']:active {
+  cursor: grabbing;
+}
+.board-crop-prompt {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  top: 12px;
+  gap: 2px;
+  padding: 4px;
+  max-width: calc(100% - 24px);
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1px solid #dededc;
+  border-radius: 13px;
+  box-shadow: 0 2px 8px #0000000d;
+}
+.board-tools {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.board-tools button {
+  gap: 6px;
+  padding-inline: 11px;
+}
+.board-zoom button {
+  padding: 5px;
+}
+.board-tools select {
+  width: auto;
+  margin-left: 6px;
+  border: 1px solid #dedede;
+  background: white;
+}
+.board-tools select:disabled {
+  opacity: 0.45;
+}
+.board-empty-hint {
+  position: absolute;
+  inset: 50% 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #686868;
+  font-size: 13px;
+}
+.board-caption {
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-top: 1px solid #dededb;
+  background: white;
+}
+.board-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 2px;
+  background: #fff;
+  border: 1px solid #dededb;
+  border-radius: 11px;
+  box-shadow: 0 2px 6px #0000000b;
+}
+.board-history {
+  flex: none;
+}
+.board-history {
+  display: flex;
+  align-items: center;
+  border-left: 1px solid #ddd;
+  padding-left: 4px;
+}
+@container (max-width: 345px) {
+  .board-head .board-share span {
+    display: none;
+  }
+  .board-title p {
+    max-width: 110px;
+  }
+  .board-caption {
+    padding-inline: 4px;
+    gap: 3px;
+  }
+}
+.board-zoom output {
+  min-width: 36px;
+  color: #303030;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.board-zoom button:last-child {
+  border-left-color: #ddd;
+  border-radius: 0 8px 8px 0;
+  margin-left: 3px;
+}
+.board-crop-prompt {
+  padding-left: 12px;
+  gap: 8px;
+  font-size: 12px;
+}
+.board-crop-prompt button,
+.board-dialog-actions button:first-child,
+.board-studio .board-choose {
+  background: #efefee;
+}
+.board-studio .dialog {
+  background: white;
+  color: #222;
+  border: 1px solid #ddd;
+  border-radius: 18px;
+}
+.board-studio .dialog::backdrop {
+  background: #10101070;
+}
+.board-studio .dialog-card {
+  padding: 24px;
+  gap: 16px;
+}
+.board-studio .dialog h2 {
+  font:
+    650 22px/1.3 Manrope,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.board-export-options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.board-export-options legend {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #555;
+}
+.board-export-options label {
+  flex-direction: row;
+  align-items: center;
+  cursor: pointer;
+  padding: 7px 9px;
+  min-height: 36px;
+  border: 1px solid #dedede;
+  border-radius: 9px;
+  font-weight: 500;
+}
+.board-export-options label:has(:checked) {
+  border-color: #333;
+  background: #f2f2f2;
+}
+.board-export-options input {
+  width: auto;
+  accent-color: #222;
+}
+.board-print-preview {
+  width: 100%;
+  height: min(21vh, 150px);
+  background: #eaeaea;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+.board-dialog-actions {
+  justify-content: flex-end;
+  gap: 7px;
+}
+@container (max-width: 520px) {
+  .board-export-label,
+  .board-restore-label,
+  .board-emblem {
+    display: none;
+  }
+  .board-head {
+    flex-wrap: wrap;
+    padding: 7px 9px;
+    gap: 4px;
+  }
+  .board-head-actions {
+    margin-left: auto;
+  }
+  .board-tools button {
+    min-width: 42px;
+    min-height: 42px;
+    padding: 6px;
+  }
+  .board-tools button span {
+    display: none;
+  }
+  .board-tools {
+    gap: 1px;
+  }
+  .board-tools select {
+    margin: 0;
+    padding-inline: 3px;
+  }
+  .board-zoom {
+    right: 7px;
+    bottom: 7px;
+  }
+  .board-caption {
+    position: relative;
+    justify-content: center;
+  }
+  .board-history {
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: 7px;
+    padding: 2px;
+    border: 1px solid #dededb;
+    border-radius: 11px;
+    background: #fff;
+  }
+}
+@container (max-width: 270px) {
+  .board-caption {
+    flex-wrap: wrap;
+  }
+  .board-history {
+    position: static;
+    border: 0;
+    padding: 0;
+  }
+}
+@media (max-width: 600px) {
+  .meeting-shell .call-area[data-board-open='true'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 56px;
+    gap: 5px;
+  }
+  .meeting-shell .call-area[data-board-open='true'] > .video-grid:not([open]) {
+    grid-row: 2;
+    grid-column: 1;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 3px;
+    height: 56px;
+  }
+  .meeting-shell .call-area[data-board-open='true'] .video-grid:not([open]) > .tile {
+    width: 78px;
+    height: 54px;
+  }
+  .meeting-shell .call-area[data-board-open='true'] .video-grid:not([open]) .tile-avatar {
+    gap: 2px;
+  }
+  .board-people {
+    flex-direction: column;
+    gap: 1px;
+    font-size: 10px;
+    padding-inline: 4px;
+  }
+  .board-people b {
+    display: none;
+  }
+  .meeting-shell .call-area[data-board-open='true']:has(> .stage-note) {
+    grid-template-rows: auto minmax(0, 1fr) 56px;
+  }
+  .meeting-shell .call-area[data-board-open='true']:has(> .stage-note) > .video-grid:not([open]) {
+    grid-row: 3;
+  }
+}
+
+.meeting-shell .call-area[data-board-solo='true'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.meeting-shell .call-area[data-board-solo='true']:has(> .stage-note) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.meeting-shell .call-area[data-board-solo='true'] > .video-grid:not([open]) {
+  display: none;
+}

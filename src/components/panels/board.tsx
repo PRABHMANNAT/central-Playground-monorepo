@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import {
   Pencil,
   Minus,
@@ -12,16 +12,24 @@ import {
   Download,
   X,
   PanelsTopLeft,
+  Hand,
+  Plus,
+  Scan,
+  ScanLine,
+  FileDown,
+  Crop,
 } from 'lucide-react';
 import {
   drawingPoints,
   paperPoints,
   isDot,
-  boardWidth,
-  boardHeight,
+  inkBounds,
+  type BoardRect,
   type BoardTool,
   type Point,
 } from '@/lib/board-geometry';
+import { useBoardViewport } from '@/hooks/use-board-viewport';
+import { Dialog } from '../dialog';
 import { request } from '@/lib/client';
 import type { Stroke } from '@/lib/types';
 import type { PanelProps } from './types';
@@ -57,6 +65,7 @@ function Ink({ stroke }: { stroke: Stroke }) {
   );
 }
 const pens = [
+  { id: 'hand', name: 'Pan canvas', icon: Hand },
   { id: 'pen', name: 'Pen', icon: Pencil },
   { id: 'line', name: 'Line', icon: Minus },
   { id: 'rectangle', name: 'Rectangle', icon: Square },
@@ -73,37 +82,43 @@ export function BoardPanel({
     state = meeting.state,
     presenter = state.boardPresenter,
     epoch = state.boardEpoch ?? 0;
-  const dialog = useRef<HTMLDialogElement>(null),
-    active = useRef<Draft | null>(null);
-  const [tool, setTool] = useState<BoardTool>('pen'),
+  const viewport = useBoardViewport(state.strokes);
+  const drag = useRef<{ pointer: number; start: Point; kind: 'pan' | 'crop' } | null>(null);
+  const active = useRef<Draft | null>(null);
+  const [tool, setTool] = useState<BoardTool | 'hand'>('pen'),
     [width, setWidth] = useState(4),
     [draft, setDraft] = useState<Stroke | null>(null),
     [saving, setSaving] = useState(false),
     [busy, setBusy] = useState(false),
     [confirmClear, setConfirmClear] = useState(false);
   const toast = useToast();
-  useLayoutEffect(() => {
-    const el = dialog.current!;
-    el.close();
-    if (expanded) el.showModal();
-    else el.show();
-    return () => el.close();
-  }, [expanded]);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [scope, setScope] = useState<'all' | 'view' | 'area'>('all');
+  const [selecting, setSelecting] = useState(false);
+  const [selection, setSelection] = useState<BoardRect | null>(null);
+  const [exportError, setExportError] = useState('');
+  function cancelSelection() {
+    drag.current = null;
+    viewport.interacting.current = false;
+    setSelecting(false);
+    setExportOpen(true);
+  }
   useEffect(() => {
-    if (!expanded) return;
+    if (!selecting) return;
     function escape(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        onExpand(false);
-      }
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      cancelSelection();
     }
     window.addEventListener('keydown', escape, true);
     return () => window.removeEventListener('keydown', escape, true);
-  }, [expanded, onExpand]);
+  }, [selecting]);
   useEffect(() => {
     active.current = null;
     setDraft(null);
+    viewport.interacting.current = false;
+    drag.current = null;
   }, [epoch]);
   const endpoint = '/api/meetings/' + meeting.id + '/actions';
   const transmitting = useRef(false);
@@ -117,6 +132,7 @@ export function BoardPanel({
     transmitting.current = true;
     void request(endpoint, {
       type: 'board-preview',
+      world: true,
       epoch: d.epoch,
       id: d.id,
       width: d.width,
@@ -134,9 +150,7 @@ export function BoardPanel({
     return () => window.clearInterval(tick);
   }, [endpoint]);
   function position(e: PointerEvent<SVGSVGElement>): Point {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const unit = (n: number) => Math.round(Math.max(0, Math.min(1, n)) * 10000) / 10000;
-    return [unit((e.clientX - rect.left) / rect.width), unit((e.clientY - rect.top) / rect.height)];
+    return viewport.point(e.clientX, e.clientY);
   }
   function renderDraft(d: Draft): Stroke {
     return {
@@ -145,11 +159,28 @@ export function BoardPanel({
       name: me.name,
       color: '#171717',
       width: d.width,
-      wide: true,
+      world: true,
       points: drawingPoints(d.tool, [...d.points]),
     };
   }
+  function crop(start: Point, end: Point): BoardRect {
+    return {
+      x: Math.min(start[0], end[0]),
+      y: Math.min(start[1], end[1]),
+      width: Math.abs(start[0] - end[0]),
+      height: Math.abs(start[1] - end[1]),
+    };
+  }
   function move(e: PointerEvent<SVGSVGElement>) {
+    const gesture = drag.current;
+    if (gesture?.pointer === e.pointerId) {
+      if (gesture.kind === 'crop') setSelection(crop(gesture.start, position(e)));
+      else {
+        viewport.pan(gesture.start[0] - e.clientX, gesture.start[1] - e.clientY);
+        gesture.start = [e.clientX, e.clientY];
+      }
+      return;
+    }
     const d = active.current;
     if (!d || d.pointer !== e.pointerId) return;
     const next = position(e),
@@ -163,10 +194,25 @@ export function BoardPanel({
     setDraft(renderDraft(d));
   }
   async function finish(e: PointerEvent<SVGSVGElement>) {
+    const gesture = drag.current;
+    if (gesture?.pointer === e.pointerId) {
+      move(e);
+      drag.current = null;
+      viewport.interacting.current = false;
+      if (gesture.kind === 'crop') {
+        const area = crop(gesture.start, position(e));
+        if (Math.min(area.width, area.height) * viewport.zoom >= 4) {
+          setSelecting(false);
+          setExportOpen(true);
+        } else setSelection(null);
+      }
+      return;
+    }
     const d = active.current;
     if (!d || d.pointer !== e.pointerId) return;
     move(e);
     active.current = null;
+    viewport.interacting.current = false;
     const mark = renderDraft(d);
     setSaving(true);
     try {
@@ -174,7 +220,7 @@ export function BoardPanel({
         type: 'stroke',
         id: d.id,
         color: '#171717',
-        wide: true,
+        world: true,
         width: d.width,
         epoch: d.epoch,
         points: mark.points as Point[],
@@ -198,81 +244,268 @@ export function BoardPanel({
     ([id, s]) => id !== me.id && s.expires > Date.now() + (data.clockOffset ?? 0),
   );
   const mine = state.strokes.findLast((s) => s.author === me.id);
-  const last = state.strokes.at(-1);
-  const author = last?.name ?? data.members.find((m) => m.id === last?.author)?.name;
+  const ink = useMemo(
+    () => state.strokes.map((s) => <Ink key={s.id} stroke={s} />),
+    [state.strokes],
+  );
   const locked = busy || saving || !!draft;
+  const { view, zoom } = viewport;
+  const exportArea = !exportOpen
+    ? null
+    : scope === 'area'
+      ? selection
+      : scope === 'view'
+        ? view
+        : inkBounds(state.strokes);
+  function chooseArea() {
+    setScope('area');
+    setSelection(null);
+    setExportError('');
+    setExportOpen(false);
+    setSelecting(true);
+    requestAnimationFrame(() => viewport.sheet.current?.focus());
+  }
+  const spacing = 24 * zoom * 2 ** -Math.floor(Math.log2(zoom));
   return (
-    <dialog
-      ref={dialog}
-      className={'board-studio' + (expanded ? ' board-full' : '')}
-      aria-label="Whiteboard workspace"
-      onCancel={(e) => {
-        e.preventDefault();
-        onExpand(false);
-      }}
-    >
-      <div className="board-top">
-        <header className="board-head">
-          <div className="board-title">
+    <section className="board-studio" aria-label="Whiteboard workspace">
+      <header className="board-head">
+        <div className="board-title">
+          <span className="board-emblem">
             <PanelsTopLeft size={19} />
+          </span>
+          <div>
             <h2>Whiteboard</h2>
+            <p role="status">
+              {saving
+                ? 'Saving mark...'
+                : remote.length
+                  ? remote.map(([, s]) => s.name).join(', ') + ' drawing'
+                  : presenter
+                    ? 'Presented by ' + presenter.name
+                    : state.strokes.length
+                      ? state.strokes.length + (state.strokes.length === 1 ? ' mark' : ' marks')
+                      : 'Meeting canvas'}
+            </p>
           </div>
-          <div className="board-head-actions">
-            {(!presenter || presenter.id === me.id || host) && (
-              <button
-                className="board-share"
-                disabled={locked}
-                onClick={() =>
-                  void act(async () => {
-                    if (await send({ type: 'board-share', active: !presenter })) onExpand(false);
-                  })
-                }
-              >
-                <Presentation size={15} />
-                {presenter ? 'Stop sharing' : 'Share to all'}
-              </button>
-            )}
+        </div>
+        <div className="board-head-actions">
+          {(!presenter || presenter.id === me.id || host) && (
             <button
-              title="Export PDF"
-              aria-label="Export PDF"
-              disabled={locked || remote.length > 0}
-              onClick={() =>
-                void act(async () => {
-                  const { downloadBoardPdf } = await import('@/lib/board-pdf');
-                  await downloadBoardPdf(state.strokes, meeting.id, meeting.title);
-                })
-              }
+              className="board-share"
+              title={presenter ? 'Stop sharing' : 'Share to all'}
+              aria-label={presenter ? 'Stop sharing' : 'Share to all'}
+              disabled={locked}
+              onClick={() => void act(() => send({ type: 'board-share', active: !presenter }))}
             >
-              <Download size={16} />
-              <span>PDF</span>
+              <Presentation size={16} />
+              <span>{presenter ? 'Stop sharing' : 'Share to all'}</span>
             </button>
-            <button
-              title={expanded ? 'Exit fullscreen' : 'Fullscreen'}
-              aria-label={expanded ? 'Exit fullscreen' : 'Fullscreen'}
-              onClick={() => onExpand(!expanded)}
-            >
-              {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-            </button>
-            {!presenter && (
-              <button title="Close whiteboard" aria-label="Close whiteboard" onClick={onClose}>
-                <X size={16} />
-              </button>
+          )}
+          <button
+            title="Export PDF"
+            aria-label="Export PDF"
+            disabled={locked || !state.strokes.length}
+            onClick={() => {
+              setScope('all');
+              setExportError('');
+              setSelection(null);
+              setSelecting(false);
+              setExportOpen(true);
+            }}
+          >
+            <FileDown size={16} />
+            <span className="board-export-label">Export PDF</span>
+          </button>
+          <button
+            title={expanded ? 'Exit fullscreen' : 'Fullscreen'}
+            aria-label={expanded ? 'Exit fullscreen' : 'Fullscreen'}
+            onClick={() => onExpand(!expanded)}
+          >
+            {expanded ? (
+              <>
+                <Minimize2 size={17} />
+                <span className="board-restore-label">Exit fullscreen</span>
+              </>
+            ) : (
+              <Maximize2 size={17} />
             )}
+          </button>
+          {!presenter && (
+            <button title="Close whiteboard" aria-label="Close whiteboard" onClick={onClose}>
+              <X size={17} />
+            </button>
+          )}
+        </div>
+      </header>
+      <div className="board-desk">
+        {!selecting && !state.strokes.length && !draft && !remote.length && (
+          <p className="board-empty-hint">
+            <Pencil size={18} />
+            {tool === 'hand'
+              ? 'Drag to pan'
+              : tool === 'line'
+                ? 'Drag to draw a line'
+                : tool === 'rectangle'
+                  ? 'Drag to draw a rectangle'
+                  : 'Draw anywhere to start'}
+          </p>
+        )}
+        {selecting && (
+          <div className="board-crop-prompt">
+            <Crop size={16} />
+            Drag an area to export<button onClick={cancelSelection}>Cancel</button>
           </div>
-        </header>
-        <div className="board-tools" role="toolbar" aria-label="Drawing tools">
+        )}
+        <svg
+          ref={viewport.sheet}
+          className="board-sheet"
+          data-pan={!selecting && tool === 'hand'}
+          viewBox={[view.x, view.y, view.width, view.height].join(' ')}
+          preserveAspectRatio="none"
+          style={{
+            backgroundSize: spacing + 'px ' + spacing + 'px',
+            backgroundPosition:
+              ((-view.x * zoom) % spacing) + 'px ' + ((-view.y * zoom) % spacing) + 'px',
+          }}
+          tabIndex={0}
+          aria-describedby="board-navigation-hint"
+          onKeyDown={(e) => {
+            if (viewport.interacting.current) return;
+            const offsets: Record<string, Point> = {
+              ArrowLeft: [-80, 0],
+              ArrowRight: [80, 0],
+              ArrowUp: [0, -80],
+              ArrowDown: [0, 80],
+            };
+            const offset = offsets[e.key];
+            if (offset) {
+              e.preventDefault();
+              viewport.pan(...offset);
+            }
+            if (e.key === '+' || e.key === '=') {
+              e.preventDefault();
+              viewport.scale(1.25);
+            }
+            if (e.key === '-') {
+              e.preventDefault();
+              viewport.scale(0.8);
+            }
+          }}
+          aria-label="Collaborative drawing canvas"
+          role="img"
+          onPointerDown={(e) => {
+            if (
+              active.current ||
+              drag.current ||
+              busy ||
+              saving ||
+              (e.button !== 0 && e.button !== 1)
+            )
+              return;
+            e.preventDefault();
+            e.currentTarget.focus({ preventScroll: true });
+            e.currentTarget.setPointerCapture(e.pointerId);
+            viewport.interacting.current = true;
+            if (selecting || tool === 'hand' || e.button === 1) {
+              drag.current = {
+                pointer: e.pointerId,
+                kind: selecting ? 'crop' : 'pan',
+                start: selecting ? position(e) : [e.clientX, e.clientY],
+              };
+              if (selecting) setSelection(null);
+              return;
+            }
+            const d = {
+              id: crypto.randomUUID(),
+              pointer: e.pointerId,
+              epoch,
+              tool,
+              width,
+              points: [position(e)],
+            };
+            active.current = d;
+            setDraft(renderDraft(d));
+            preview(d);
+          }}
+          onPointerMove={move}
+          onPointerUp={(e) => void finish(e)}
+          onLostPointerCapture={(e) => {
+            if (drag.current?.pointer === e.pointerId) {
+              drag.current = null;
+              viewport.interacting.current = false;
+            }
+            if (active.current?.pointer === e.pointerId) {
+              viewport.interacting.current = false;
+              active.current = null;
+              setDraft(null);
+            }
+          }}
+        >
+          {ink}
+          {remote.map(([id, s]) => {
+            const end = paperPoints({ ...s, wide: true }).at(-1)!;
+            return (
+              <g key={id}>
+                <Ink stroke={{ ...s, wide: true, color: '#171717', author: id }} />
+                <svg x={end[0] + 8} y={end[1] + 8} width="205" height="40">
+                  <rect width="205" height="38" rx="8" fill="#171717" />
+                  <text x="10" y="26" fill="white" fontSize="23">
+                    {s.name}
+                  </text>
+                </svg>
+              </g>
+            );
+          })}
+          {draft && <Ink stroke={draft} />}
+          {selecting && selection && (
+            <rect
+              {...selection}
+              fill="#17171712"
+              stroke="#202020"
+              strokeDasharray="6 4"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+        </svg>
+        <div className="board-zoom" role="group" aria-label="Canvas view">
+          <button title="Zoom out" aria-label="Zoom out" onClick={() => viewport.scale(0.8)}>
+            <Minus size={15} />
+          </button>
+          <output aria-label="Zoom level">{Math.round(zoom * 100)}%</output>
+          <button title="Zoom in" aria-label="Zoom in" onClick={() => viewport.scale(1.25)}>
+            <Plus size={15} />
+          </button>
+          <button
+            title="Fit drawing"
+            aria-label="Fit drawing"
+            onClick={() => viewport.fit(state.strokes)}
+          >
+            <Scan size={16} />
+          </button>
+        </div>
+      </div>
+      <footer className="board-caption">
+        <div
+          className="board-tools"
+          role="group"
+          aria-label="Drawing tools"
+          aria-disabled={selecting}
+        >
           {pens.map(({ id, name, icon: Icon }) => (
             <button
               key={id}
+              disabled={selecting}
               aria-label={name}
               title={name}
               aria-pressed={tool === id}
               onClick={() => setTool(id)}
             >
-              <Icon size={16} />
+              <Icon size={17} />
+              <span>{id === 'hand' ? 'Pan' : name}</span>
             </button>
           ))}
           <select
+            disabled={selecting || tool === 'hand'}
             aria-label="Stroke weight"
             value={width}
             onChange={(e) => setWidth(Number(e.target.value))}
@@ -281,6 +514,8 @@ export function BoardPanel({
             <option value={4}>Medium</option>
             <option value={9}>Bold</option>
           </select>
+        </div>
+        <div className="board-history" role="group" aria-label="Edit history">
           <button
             aria-label="Undo my last mark"
             title="Undo my last mark"
@@ -299,89 +534,94 @@ export function BoardPanel({
               <Trash2 size={15} />
             </button>
           )}
-          {confirmClear && (
-            <div className="board-confirm">
-              <span>Clear all marks?</span>
-              <button onClick={() => setConfirmClear(false)}>Cancel</button>
-              <button
-                onClick={() => {
-                  setConfirmClear(false);
-                  void act(() => send({ type: 'clear-board' }));
-                }}
-              >
-                Clear
-              </button>
-            </div>
-          )}
         </div>
-      </div>
-      <div className="board-desk">
-        <svg
-          className="board-sheet"
-          viewBox={`0 0 ${boardWidth} ${boardHeight}`}
-          aria-label="Collaborative drawing canvas"
-          role="img"
-          onPointerDown={(e) => {
-            if (active.current || busy || saving || e.button !== 0) return;
-            const d = {
-              id: crypto.randomUUID(),
-              pointer: e.pointerId,
-              epoch,
-              tool,
-              width,
-              points: [position(e)],
-            };
-            active.current = d;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            setDraft(renderDraft(d));
-            preview(d);
-          }}
-          onPointerMove={move}
-          onPointerUp={(e) => void finish(e)}
-          onLostPointerCapture={(e) => {
-            if (active.current?.pointer === e.pointerId) {
-              active.current = null;
-              setDraft(null);
-            }
-          }}
-        >
-          {state.strokes.map((s) => (
-            <Ink key={s.id} stroke={s} />
-          ))}
-          {remote.map(([id, s]) => {
-            const end = s.points.at(-1)!;
-            return (
-              <g key={id}>
-                <Ink stroke={{ ...s, wide: true, color: '#171717', author: id }} />
-                <svg
-                  x={Math.min(1390, end[0] * boardWidth + 8)}
-                  y={Math.min(850, end[1] * boardHeight + 8)}
-                  width="205"
-                  height="40"
-                >
-                  <rect width="205" height="38" rx="8" fill="#171717" />
-                  <text x="10" y="26" fill="white" fontSize="23">
-                    {s.name}
-                  </text>
-                </svg>
-              </g>
-            );
-          })}
-          {draft && <Ink stroke={draft} />}
-        </svg>
-      </div>
-      <footer className="board-caption">
-        <span>{presenter ? 'Presented by ' + presenter.name : 'Meeting canvas'}</span>
-        <span role="status">
-          {draft
-            ? me.name + ' is drawing'
-            : remote.length
-              ? remote.map(([, s]) => s.name).join(', ') + ' · drawing'
-              : author
-                ? 'Last mark by ' + author
-                : 'No marks yet'}
+        <span className="sr-only" id="board-navigation-hint">
+          Use the hand tool or arrow keys to pan. Use plus and minus to zoom.
         </span>
       </footer>
-    </dialog>
+      <Dialog open={confirmClear} onClose={() => setConfirmClear(false)} title="Clear whiteboard?">
+        <p>This removes all marks for everyone in the meeting.</p>
+        <div className="board-dialog-actions">
+          <button onClick={() => setConfirmClear(false)}>Cancel</button>
+          <button
+            className="board-primary"
+            onClick={() => {
+              setConfirmClear(false);
+              void act(() => send({ type: 'clear-board' }));
+            }}
+          >
+            Clear whiteboard
+          </button>
+        </div>
+      </Dialog>
+      <Dialog open={exportOpen} onClose={() => setExportOpen(false)} title="Export whiteboard">
+        <fieldset className="board-export-options">
+          <legend>PDF area</legend>
+          {(['all', 'view', 'area'] as const).map((id, i) => (
+            <label key={id}>
+              <input
+                type="radio"
+                name="pdf-area"
+                checked={scope === id}
+                onChange={() => {
+                  setScope(id);
+                  setExportError('');
+                }}
+              />
+              {['All marks', 'Current view', 'Custom area'][i]}
+            </label>
+          ))}
+        </fieldset>
+        {scope === 'area' && (
+          <button className="board-choose" onClick={chooseArea}>
+            <ScanLine size={16} />
+            {selection ? 'Redraw area' : 'Select area on canvas'}
+          </button>
+        )}
+        {exportArea && (
+          <svg
+            className="board-print-preview"
+            aria-label="PDF preview"
+            role="img"
+            viewBox={[exportArea.x, exportArea.y, exportArea.width, exportArea.height].join(' ')}
+          >
+            <svg
+              x={exportArea.x}
+              y={exportArea.y}
+              width={exportArea.width}
+              height={exportArea.height}
+              viewBox={[exportArea.x, exportArea.y, exportArea.width, exportArea.height].join(' ')}
+            >
+              <rect {...exportArea} fill="white" />
+              {ink}
+            </svg>
+          </svg>
+        )}
+        {exportError && <p role="alert">{exportError}</p>}
+        <div className="board-dialog-actions">
+          <button onClick={() => setExportOpen(false)}>Cancel</button>
+          <button
+            className="board-primary"
+            disabled={!exportArea || busy}
+            onClick={async () => {
+              if (!exportArea) return;
+              setBusy(true);
+              try {
+                const { downloadBoardPdf } = await import('@/lib/board-pdf');
+                await downloadBoardPdf(state.strokes, meeting.id, meeting.title, exportArea);
+                setExportOpen(false);
+              } catch (e) {
+                setExportError(e instanceof Error ? e.message : 'PDF export failed.');
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <Download size={16} />
+            Download PDF
+          </button>
+        </div>
+      </Dialog>
+    </section>
   );
 }
