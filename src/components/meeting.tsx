@@ -437,7 +437,7 @@ function MeetingInterior({ id }: { id: string }) {
             {host && waiting > 0 && <b className="toolbar-count">{waiting}</b>}
           </button>
           <button
-            className="button secondary"
+            className="button secondary room-invite"
             aria-label="Invite people"
             onClick={() =>
               navigator.clipboard
