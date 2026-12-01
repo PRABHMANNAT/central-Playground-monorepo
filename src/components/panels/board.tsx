@@ -21,6 +21,7 @@ import {
   Eraser,
   RotateCcw,
   Redo2,
+  Type,
 } from 'lucide-react';
 import {
   drawingPoints,
@@ -41,6 +42,7 @@ import { BoardColorPicker } from '../board-color-picker';
 import { BoardShapePicker } from '../board-shape-picker';
 import { hitStroke } from '@/lib/board-hit-test';
 import { BoardInk as Ink } from '../board-ink';
+import { labelPoints } from '@/lib/board-label';
 
 type Draft = {
   id: string;
@@ -56,6 +58,7 @@ const pens = [
   { id: 'pen', name: 'Pen', icon: Pencil },
   { id: 'eraser', name: 'Eraser', icon: Eraser },
   { id: 'line', name: 'Line', icon: Minus },
+  { id: 'text', name: 'Text label', icon: Type },
 ] as const;
 export function BoardPanel({
   data,
@@ -80,7 +83,7 @@ export function BoardPanel({
   const [erasing, setErasing] = useState<string[]>([]);
   const [redo, setRedo] = useState<Stroke[]>([]);
   const active = useRef<Draft | null>(null);
-  const [tool, setTool] = useState<BoardTool | 'hand' | 'eraser'>('pen'),
+  const [tool, setTool] = useState<BoardTool | 'hand' | 'eraser' | 'text'>('pen'),
     [width, setWidth] = useState(4),
     [color, setColor] = useState('#171717'),
     [draft, setDraft] = useState<Stroke | null>(null),
@@ -93,6 +96,9 @@ export function BoardPanel({
   const [selecting, setSelecting] = useState(false);
   const [selection, setSelection] = useState<BoardRect | null>(null);
   const [exportError, setExportError] = useState('');
+  const [labelPoint, setLabelPoint] = useState<Point | null>(null);
+  const [labelText, setLabelText] = useState('');
+  const [fontSize, setFontSize] = useState(24);
   function cancelSelection() {
     drag.current = null;
     erased.current.clear();
@@ -120,6 +126,7 @@ export function BoardPanel({
     erased.current.clear();
     setErasing([]);
     setRedo([]);
+    setLabelPoint(null);
   }, [epoch]);
   const endpoint = '/api/meetings/' + meeting.id + '/actions';
   const transmitting = useRef(false);
@@ -431,6 +438,12 @@ export function BoardPanel({
             e.currentTarget.focus({ preventScroll: true });
             e.currentTarget.setPointerCapture(e.pointerId);
             viewport.interacting.current = true;
+            if (tool === 'text' && !selecting && e.button === 0) {
+              viewport.interacting.current = false;
+              setLabelPoint(position(e));
+              setLabelText('');
+              return;
+            }
             if (selecting || tool === 'hand' || tool === 'eraser' || e.button === 1) {
               drag.current = {
                 pointer: e.pointerId,
@@ -541,7 +554,7 @@ export function BoardPanel({
             </button>
           ))}
           <select
-            disabled={selecting || tool === 'hand'}
+            disabled={selecting || tool === 'hand' || tool === 'eraser' || tool === 'text'}
             aria-label="Stroke weight"
             value={width}
             onChange={(e) => setWidth(Number(e.target.value))}
@@ -593,6 +606,8 @@ export function BoardPanel({
                     world: mark.world,
                     wide: mark.wide,
                     width: mark.width,
+                    text: mark.text,
+                    fontSize: mark.fontSize,
                     points: mark.points as Point[],
                     epoch,
                   })
@@ -632,6 +647,87 @@ export function BoardPanel({
             Clear whiteboard
           </button>
         </div>
+      </Dialog>
+      <Dialog
+        open={!!labelPoint}
+        onClose={() => setLabelPoint(null)}
+        title="Add a label"
+        dismissible={!busy}
+      >
+        <form
+          className="stack"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (!labelPoint || busy) return;
+            setBusy(true);
+            try {
+              if (
+                await send({
+                  type: 'stroke',
+                  id: crypto.randomUUID(),
+                  world: true,
+                  epoch,
+                  color,
+                  width: 2,
+                  text: labelText.trim(),
+                  fontSize,
+                  points: labelPoints(labelText.trim(), labelPoint, fontSize),
+                })
+              ) {
+                setLabelPoint(null);
+                setRedo([]);
+              }
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <label>
+            Label text
+            <textarea
+              aria-label="Label text"
+              data-autofocus
+              required
+              maxLength={240}
+              value={labelText}
+              onChange={(event) => setLabelText(event.target.value)}
+              rows={3}
+              placeholder="Describe a step or decision"
+            />
+          </label>
+          <small>Up to three lines, 80 characters per line.</small>
+          <label>
+            Text size
+            <select
+              aria-label="Text size"
+              value={fontSize}
+              onChange={(event) => setFontSize(Number(event.target.value))}
+            >
+              {[16, 24, 32, 48].map((size) => (
+                <option key={size} value={size}>
+                  {size} px
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="board-dialog-actions">
+            <button type="button" onClick={() => setLabelPoint(null)}>
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="board-primary"
+              disabled={
+                busy ||
+                !labelText.trim() ||
+                labelText.split('\n').length > 3 ||
+                labelText.split('\n').some((line) => line.length > 80)
+              }
+            >
+              Add label
+            </button>
+          </div>
+        </form>
       </Dialog>
       <Dialog open={exportOpen} onClose={() => setExportOpen(false)} title="Export whiteboard">
         <fieldset className="board-export-options">
