@@ -34,6 +34,7 @@ import { request } from '@/lib/client';
 import type { Stroke } from '@/lib/types';
 import type { PanelProps } from './types';
 import { useToast } from '../providers';
+import { BoardColorPicker } from '../board-color-picker';
 
 type Draft = {
   id: string;
@@ -41,6 +42,7 @@ type Draft = {
   epoch: number;
   tool: BoardTool;
   width: number;
+  color: string;
   points: Point[];
 };
 function Ink({ stroke }: { stroke: Stroke }) {
@@ -87,6 +89,7 @@ export function BoardPanel({
   const active = useRef<Draft | null>(null);
   const [tool, setTool] = useState<BoardTool | 'hand'>('pen'),
     [width, setWidth] = useState(4),
+    [color, setColor] = useState('#171717'),
     [draft, setDraft] = useState<Stroke | null>(null),
     [saving, setSaving] = useState(false),
     [busy, setBusy] = useState(false),
@@ -136,6 +139,7 @@ export function BoardPanel({
       epoch: d.epoch,
       id: d.id,
       width: d.width,
+      color: d.color,
       points: sample,
     })
       .catch(() => {})
@@ -157,7 +161,7 @@ export function BoardPanel({
       id: d.id,
       author: me.id,
       name: me.name,
-      color: '#171717',
+      color: d.color,
       width: d.width,
       world: true,
       points: drawingPoints(d.tool, [...d.points]),
@@ -219,7 +223,7 @@ export function BoardPanel({
       await send({
         type: 'stroke',
         id: d.id,
-        color: '#171717',
+        color: d.color,
         world: true,
         width: d.width,
         epoch: d.epoch,
@@ -421,6 +425,7 @@ export function BoardPanel({
               epoch,
               tool,
               width,
+              color,
               points: [position(e)],
             };
             active.current = d;
@@ -446,7 +451,7 @@ export function BoardPanel({
             const end = paperPoints({ ...s, wide: true }).at(-1)!;
             return (
               <g key={id}>
-                <Ink stroke={{ ...s, wide: true, color: '#171717', author: id }} />
+                <Ink stroke={{ ...s, wide: true, color: s.color ?? '#171717', author: id }} />
                 <svg x={end[0] + 8} y={end[1] + 8} width="205" height="40">
                   <rect width="205" height="38" rx="8" fill="#171717" />
                   <text x="10" y="26" fill="white" fontSize="23">
@@ -514,6 +519,7 @@ export function BoardPanel({
             <option value={4}>Medium</option>
             <option value={9}>Bold</option>
           </select>
+          <BoardColorPicker color={color} onChange={setColor} disabled={selecting || locked} />
         </div>
         <div className="board-history" role="group" aria-label="Edit history">
           <button
