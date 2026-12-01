@@ -1019,9 +1019,9 @@
 /* Reaction tray and searchable sticker shelf */
 .meeting-shell .sticker-picker {
   display: grid;
-  gap: 8px;
-  padding: 10px 12px;
-  width: 228px;
+  gap: 6px;
+  padding: 8px 14px;
+  width: 252px;
   max-width: calc(100vw - 24px);
   border-radius: 20px;
   background: var(--surface);
@@ -1160,11 +1160,12 @@
 .sticker-quick {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+  gap: 6px;
 }
 .meeting-shell .sticker-quick button {
   min-width: 44px;
-  min-height: 48px;
+  min-height: 44px;
+  padding-block: 3px;
   transition:
     transform 180ms ease,
     background 180ms ease;
