@@ -66,51 +66,58 @@
   border-color: var(--chat-accent);
 }
 .chat-panel .chat-empty {
-  gap: 8px;
+  margin: auto;
+  width: 100%;
+  padding: 18px 8px;
+  gap: 6px;
   text-align: center;
+  font-family: Manrope, sans-serif;
 }
 .meeting-shell .chat-empty-icon {
   position: relative;
-  width: 84px;
-  height: 68px;
-  margin-bottom: 6px;
-  background: transparent;
-  box-shadow: none;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 9px;
+  border: 1px solid #404040;
+  border-radius: 21px;
+  background: linear-gradient(150deg, #454545, #191919 65%);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 #ffffff35,
+    0 5px 14px #0002;
   transform: none;
 }
-.chat-empty-icon svg {
+.chat-empty-dots {
   position: absolute;
-  stroke-width: 1.4;
+  display: flex;
+  gap: 3px;
+  bottom: -3px;
+  right: -6px;
+  padding: 7px;
+  border-radius: 9px;
+  background: var(--chat-paper);
+  border: 1px solid var(--chat-line);
 }
-.chat-bubble-back {
-  top: 4px;
-  right: 4px;
-  transform: scaleX(-1) rotate(-6deg);
-  fill: #b6d8c7;
-  color: #3c7566;
-}
-.chat-bubble-front {
-  left: 5px;
-  bottom: 3px;
-  transform: rotate(-7deg);
-  fill: #306e5b;
-  color: #306e5b;
-}
-.chat-bubble-front :is(path:not(:first-child), circle, line) {
-  stroke: white;
+.chat-empty-dots i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--chat-text);
 }
 .chat-empty strong {
   color: var(--chat-text);
   font:
-    650 19px/1.3 Manrope,
+    700 18px/1.3 Manrope,
     sans-serif;
   letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
 .chat-empty small {
-  max-width: 215px;
-  font-size: 13px;
-  line-height: 1.5;
+  max-width: 23ch;
+  font-size: 12px;
+  line-height: 1.55;
   color: var(--chat-muted);
 }
 .meeting-shell .chat-message {
@@ -219,7 +226,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .chat-panel .chat-empty-icon {
-    animation: chat-arrive 200ms ease-out;
+    animation: chat-arrive 260ms ease-out both;
+  }
+  .chat-empty-dots {
+    animation: chat-arrive 230ms 100ms ease-out both;
   }
   @keyframes chat-arrive {
     from {

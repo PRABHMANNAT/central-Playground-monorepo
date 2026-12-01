@@ -2,8 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useParticipants } from '@livekit/components-react';
 import {
-  MessageCircle,
-  MessageCircleMore,
+  MessagesSquare,
   ArrowUp,
   ClipboardPaste,
   Copy,
@@ -390,14 +389,22 @@ export function ChatPanel({ data, send }: PanelProps) {
         {!thread.length && (
           <div className="chat-empty">
             <div className="chat-empty-icon" aria-hidden="true">
-              <MessageCircle className="chat-bubble-back" size={44} />
-              <MessageCircleMore className="chat-bubble-front" size={51} />
+              {recipient ? (
+                <LockKeyhole size={29} strokeWidth={1.55} />
+              ) : (
+                <MessagesSquare size={33} strokeWidth={1.55} />
+              )}
+              <span className="chat-empty-dots">
+                <i />
+                <i />
+                <i />
+              </span>
             </div>
             <strong>{recipient ? 'Direct chat with ' + audience : 'Start the conversation'}</strong>
             <small>
               {recipient
                 ? 'Visible to the two of you.'
-                : 'Messages here are visible to everyone in the meeting.'}
+                : 'Send the first message to everyone here.'}
             </small>
           </div>
         )}
