@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Poll } from '@/lib/types';
+import { playChime } from '@/lib/interface-chime';
 
 const preference = 'meet-poll-sounds';
 export function usePollSounds(polls: Poll[] | undefined, me: string | undefined) {
@@ -43,23 +44,7 @@ export function usePollSounds(polls: Poll[] | undefined, me: string | undefined)
       else if (!old.closed && p.closed) frequencies = [523, 392];
       else if (p.votes[me] !== old.votes[me]) frequencies = [784];
     }
-    frequencies.forEach((frequency, i) => {
-      const start = ctx.currentTime + i * 0.09;
-      const tone = ctx.createOscillator(),
-        gain = ctx.createGain();
-      tone.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.045, start + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.14);
-      tone.connect(gain);
-      gain.connect(ctx.destination);
-      tone.onended = () => {
-        tone.disconnect();
-        gain.disconnect();
-      };
-      tone.start(start);
-      tone.stop(start + 0.15);
-    });
+    playChime(ctx, frequencies, 0.045);
   }, [polls, me, enabled]);
   return {
     enabled,
