@@ -14,7 +14,6 @@ export function Home() {
       <main id="main" className="home-main">
         <div className="home-heading">
           <h1>Meet with your team.</h1>
-          <p>Start a video call, schedule one for later, or join with a link.</p>
         </div>
         <div className="meetings-workspace">
           <MeetingForm
