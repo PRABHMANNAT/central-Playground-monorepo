@@ -53,7 +53,12 @@ async function main() {
   assert.deepEqual(Buffer.from(await range.arrayBuffer()), bytes.subarray(999995, 1000006));
   const invalid = await fetch(url, { headers: { ...headers, Range: `bytes=${bytes.length}-` } });
   assert.equal(invalid.status, 416);
-  for (const emoji of [...defaultFavorites, 'nvidia', 'docker', 'go-rocket', 'fl-robot'])
+  const retiredReaction = 'go-rocket';
+  await host.call(room + '/actions', { type: 'reaction', emoji: retiredReaction }, 400);
+  const retiredImage = stickerImage(retiredReaction);
+  assert.ok(retiredImage);
+  assert.equal((await fetch(base + retiredImage, { method: 'HEAD' })).status, 200);
+  for (const emoji of [...defaultFavorites, 'nvidia', 'docker', 'fl-robot'])
     await host.call(room + '/actions', { type: 'reaction', emoji });
   const snapshot = await guest.call(room + '/state');
   assert.equal(snapshot.events.filter((e: { kind: string }) => e.kind === 'attachment').length, 1);
