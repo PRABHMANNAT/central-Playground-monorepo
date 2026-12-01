@@ -40,6 +40,7 @@ export type Stroke = {
   author: string;
   name?: string;
   wide?: boolean;
+  world?: boolean;
   width?: number;
   color: string;
   points: number[][];
@@ -80,7 +81,14 @@ export type SharedState = {
   boardEpoch?: number;
   boardPreviews?: Record<
     string,
-    { id: string; name: string; points: number[][]; width: number; expires: number }
+    {
+      id: string;
+      name: string;
+      points: number[][];
+      width: number;
+      expires: number;
+      world?: boolean;
+    }
   >;
   timer: { endsAt: number; duration: number; pausedSeconds?: number };
   review: { url: string; task: string };

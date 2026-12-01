@@ -28,7 +28,11 @@ export const safeUrl = z.union([
     .max(2000)
     .refine((v) => new URL(v).protocol === 'https:', 'Use an HTTPS product URL'),
 ]);
-const boardPoint = z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]);
+const boardCoordinate = z.number().min(-1e9).max(1e9);
+const boardPoint = z.tuple([boardCoordinate, boardCoordinate]);
+function validBoardSpace(mark: { world?: boolean; points: number[][] }) {
+  return mark.world || mark.points.every((point) => point.every((n) => n >= 0 && n <= 1));
+}
 export const chatRecipient = z.string().min(1).max(80).optional();
 const chatLocation = z.union([
   z.object({
@@ -87,28 +91,31 @@ export const actionInput = z.discriminatedUnion('type', [
     option: z.number().int().min(0).max(5),
   }),
   z.object({ type: z.literal('close-poll'), pollId: z.string().max(60) }),
-  z.object({
-    type: z.literal('stroke'),
-    id: z.string().uuid(),
-    wide: z.boolean().optional(),
-    width: z.number().int().min(1).max(12).optional(),
-    epoch: z.number().int().nonnegative().optional(),
-    color: z.enum(['#171717', '#FF7548', '#123B3F', '#0864B6', '#8b5cf6']),
-    points: z
-      .array(z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]))
-      .min(2)
-      .max(500),
-  }),
+  z
+    .object({
+      type: z.literal('stroke'),
+      id: z.string().uuid(),
+      wide: z.boolean().optional(),
+      world: z.boolean().optional(),
+      width: z.number().int().min(1).max(12).optional(),
+      epoch: z.number().int().nonnegative().optional(),
+      color: z.enum(['#171717', '#FF7548', '#123B3F', '#0864B6', '#8b5cf6']),
+      points: z.array(boardPoint).min(2).max(500),
+    })
+    .refine(validBoardSpace, 'Invalid sheet coordinates'),
   z.object({ type: z.literal('clear-board') }),
   z.object({ type: z.literal('board-share'), active: z.boolean() }),
   z.object({ type: z.literal('board-undo'), id: z.uuid() }),
-  z.object({
-    type: z.literal('board-preview'),
-    id: z.uuid(),
-    epoch: z.number().int().nonnegative(),
-    width: z.number().int().min(1).max(12),
-    points: z.array(boardPoint).min(1).max(50),
-  }),
+  z
+    .object({
+      type: z.literal('board-preview'),
+      world: z.boolean().optional(),
+      id: z.uuid(),
+      epoch: z.number().int().nonnegative(),
+      width: z.number().int().min(1).max(12),
+      points: z.array(boardPoint).min(1).max(50),
+    })
+    .refine(validBoardSpace, 'Invalid sheet coordinates'),
   z.object({
     type: z.literal('action-item'),
     id: z.uuid(),

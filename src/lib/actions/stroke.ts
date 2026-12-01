@@ -36,6 +36,7 @@ export const stroke: Handler = async ({ room, person }, a) => {
     previews[person.id] = {
       id: a.id,
       name: person.name,
+      world: a.world,
       points: a.points,
       width: a.width,
       expires: Date.now() + 4500,
@@ -56,6 +57,7 @@ export const stroke: Handler = async ({ room, person }, a) => {
     author: person.id,
     name: person.name,
     wide: a.wide,
+    world: a.world,
     width: a.width,
     color: a.color,
     points: a.points,
