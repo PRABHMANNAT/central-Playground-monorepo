@@ -51,6 +51,7 @@ export const handlers: Record<Action['type'], Handler> = {
   decision: outcomes,
   review,
   browser,
+  'browser-remove-link': browser,
   'browser-search': browser,
   'browser-stop-search': browser,
   'browser-annotate': browser,

@@ -447,55 +447,11 @@
     width: min(65%, 900px);
   }
 }
-.browser-panel form,
-.browser-preview,
-.browser-results {
-  gap: 8px;
-}
-.browser-address {
-  display: flex;
-  gap: 8px;
-}
-.browser-address input {
-  min-width: 0;
-}
 .browser-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-}
-.browser-row .text-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.browser-shared,
-.browser-preview-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper-2);
-}
-.browser-shared-info {
-  display: grid;
-  flex: 1 1 160px;
-  min-width: 0;
-}
-.browser-shared-info span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  color: var(--muted);
-}
-.browser-preview-toolbar strong {
-  overflow-wrap: anywhere;
 }
 .browser-preview iframe {
   width: 100%;
@@ -503,29 +459,6 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fff;
-}
-.browser-results button {
-  justify-content: space-between;
-  text-align: left;
-}
-.browser-results button span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.browser-empty {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 16px;
-  border: 1px dashed var(--line);
-  border-radius: 8px;
-}
-.browser-present {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
 }
 .meeting-shell .panel-heading {
   padding: 18px 20px;
@@ -936,53 +869,8 @@
   background: var(--ink);
   color: var(--paper);
 }
-.meeting-shell .room-panel[hidden],
-.browser-panel > [hidden] {
+.meeting-shell .room-panel[hidden] {
   display: none;
-}
-.browser-tabs {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  overflow-x: auto;
-  padding: 3px;
-  border-radius: 9px;
-  background: var(--paper-2);
-}
-.browser-tab {
-  display: flex;
-  flex: 0 0 auto;
-  max-width: 165px;
-  color: var(--muted);
-  border-radius: 7px;
-}
-.browser-tab[data-selected='true'] {
-  background: var(--ink);
-  color: var(--paper);
-}
-.browser-tab button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  min-height: 36px;
-  padding: 0 9px;
-  color: inherit;
-  font-size: 12px;
-}
-.browser-tab button svg {
-  flex: none;
-}
-.browser-tab button span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.browser-tab button.browser-tab-close {
-  padding-inline: 5px 8px;
-}
-.browser-tabs .icon-button {
-  flex: none;
 }
 .browser-preview-stage {
   position: relative;

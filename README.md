@@ -212,26 +212,14 @@ Open **Whiteboard** to draw on the room’s shared canvas. **Share to all** puts
 
 ## Browse and present together
 
-| If you want to…                     | Use                                                                                                                                                                                                                                                                                                        |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Find a source before sharing it** | In **Browse**, enter a topic and select **Search**. The Mwmbl results start private. Use **Share to all** to let the room see the list. An address offers **Open in new tab** and, for eligible public HTTPS pages, **Preview**. Clear the input to revisit recent entries for the call.                   |
-| **Give everyone a page to inspect** | In **Meeting tabs**, keep up to five personal tabs with their own history. Enter an address or search Wikipedia. Use **Share page**, then **Annotate** to draw over an embedded preview. Turn annotation off to interact with the page again. The host or sharer can clear marks or stop sharing the page. |
-| **Show exactly what you’re doing**  | Select **Present a tab or window → Choose tab or window**, or **Share screen** on the toolbar. Choose the surface in your browser’s picker. Everyone can watch as you scroll or navigate. Use this for sites that block embedded previews. Select **Stop presenting** or **Stop sharing** to finish.       |
+Open **Shared browser** from the meeting tools.
 
-| Browse privately                                                                                      | Annotate a shared page                                                                                             |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| ![Website address in Browse with Open in new tab and Preview actions](docs/assets/guide/browser.webp) | ![Meeting tabs showing the workshop’s sample route guide with a drawn annotation](docs/assets/guide/annotate.webp) |
-
-<details>
-<summary>See personal tabs, presentation choices and the audience’s view</summary>
-
-| Personal tabs                                                                                  | Presentation controls                                                                                     |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| ![Personal meeting tab with an address or Wikipedia search field](docs/assets/guide/tabs.webp) | ![Presentation dialog with the browser capture button and window options](docs/assets/guide/present.webp) |
+1. Paste a website address or enter a topic in **Website or search**. Search results are private until you share a result or choose **Share results**.
+2. Choose **Share link** to add a public HTTPS page to **Room links**. Everyone can open it in their own tab or copy the address. The room keeps the 12 latest links. Hosts and the person who shared a link can remove it.
+3. For sites that allow embedding, use **Preview in Meet** on the latest shared link. **Annotate** shares marks with the room. Use **Close preview** to return to the links.
+4. To show everyone the same page as you browse, select **Present a tab or window**. Open the page in a regular tab, then pick that tab or window in your browser’s capture picker. This also works for sites that block embedded previews. Select **Stop presenting** to finish.
 
 ![Guest’s gallery showing the presenter’s shared route slide and two participants](docs/assets/guide/screen-share.webp)
-
-</details>
 
 ### Helium browser
 

@@ -70,7 +70,6 @@ import { useToast } from './providers';
 import { VideoTile } from './video-tile';
 import { BoardPanel } from './panels/board';
 import { SidePanel } from './panels';
-import type { BrowserTabId } from './panels/browser';
 import type { Panel } from './panels/types';
 import { ReactionGlyph, ReactionPicker, Reactions } from './reactions';
 import { MeetingConfetti } from './meeting-confetti';
@@ -206,7 +205,6 @@ function MeetingInterior({
     room = useRoomContext();
   const { canPlayAudio, startAudio } = useAudioPlayback(room);
   const [panel, setPanel] = useState<Panel | null>(null),
-    [browserTab, setBrowserTab] = useState<BrowserTabId>('browse'),
     [boardOpen, setBoardOpen] = useState(false),
     [boardExpanded, setBoardExpanded] = useState(false),
     [reactions, setReactions] = useState(false),
@@ -239,16 +237,11 @@ function MeetingInterior({
   const [microphoneBusy, setMicrophoneBusy] = useState(false);
   const handChanging = useRef(false);
   const [handBusy, setHandBusy] = useState(false);
-  const sharedSearchId = data?.meeting.state.browserSearch?.id;
+  const hasRoomLinks = !!(data?.meeting.state.browser || data?.meeting.state.browserLinks?.length);
+  const hasSharedSearch = !!data?.meeting.state.browserSearch;
   const sharedNoteId = data?.meeting.state.liveNote?.id;
   const sharedNoteOwner = data?.meeting.state.liveNote?.owner;
   const meId = data?.me.id;
-  useEffect(() => {
-    if (sharedSearchId) {
-      setBrowserTab('browse');
-      setPanel('browser');
-    }
-  }, [sharedSearchId]);
   useEffect(() => {
     if (sharedNoteId && meId && sharedNoteOwner !== meId) setPanel('notes');
   }, [sharedNoteId, sharedNoteOwner, meId]);
@@ -578,15 +571,9 @@ function MeetingInterior({
             <h2 className="sr-only">In this meeting</h2>
             <div className="stage-heading">
               <div className="stage-actions">
-                {(data?.meeting.state.browser || sharedSearchId) && panel !== 'browser' && (
-                  <button
-                    className="gallery-button"
-                    onClick={() => {
-                      setBrowserTab(sharedSearchId ? 'browse' : 'shared');
-                      setPanel('browser');
-                    }}
-                  >
-                    <Globe size={14} /> {sharedSearchId ? 'Shared search' : 'Shared page'}
+                {(hasRoomLinks || hasSharedSearch) && panel !== 'browser' && (
+                  <button className="gallery-button" onClick={() => setPanel('browser')}>
+                    <Globe size={14} /> {hasRoomLinks ? 'Room links' : 'Shared search'}
                   </button>
                 )}
                 {focused && (
@@ -691,8 +678,6 @@ function MeetingInterior({
                 speech={speech}
                 translation={translation}
                 browser={{
-                  selected: browserTab,
-                  select: setBrowserTab,
                   presenting: local.isScreenShareEnabled,
                   present: (surface) => toggleScreenShare(surface),
                 }}

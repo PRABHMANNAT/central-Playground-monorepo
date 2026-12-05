@@ -32,9 +32,21 @@ export function BrowserPresentDialog({
     >
       <p id={description}>
         {supported
-          ? 'Pick the tab or window you want everyone to see. They’ll follow along as you browse.'
+          ? destination
+            ? 'Open the page in your browser first. Then choose its tab or window so everyone can follow along.'
+            : 'Choose an open tab or window so everyone can follow along as you browse.'
           : 'This browser can open and share links. Use a desktop browser to present a live tab or window.'}
       </p>
+      {destination && (
+        <a
+          className="button secondary"
+          href={destination}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <ExternalLink size={15} aria-hidden="true" /> Open page in new tab
+        </a>
+      )}
       {supported && (
         <button
           className="button primary"

@@ -115,13 +115,13 @@ export type SharedState = {
         name: string;
       })
     | null;
-  browser?: {
-    url: string;
-    sharedBy: string;
-    name: string;
-    id?: string;
-    annotations?: BrowserStroke[];
-  } | null;
+  browser?:
+    | (BrowserLink & {
+        id?: string;
+        annotations?: BrowserStroke[];
+      })
+    | null;
+  browserLinks?: BrowserLink[];
 };
 export type Snapshot = {
   meeting: Meeting;
@@ -140,4 +140,5 @@ export const emptyState = (): SharedState => ({
   review: { url: '', task: '' },
 });
 
+export type BrowserLink = { url: string; sharedBy: string; name: string; title?: string };
 export type BrowserStroke = { id: string; points: [number, number][] };

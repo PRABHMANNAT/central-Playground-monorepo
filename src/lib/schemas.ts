@@ -3,6 +3,15 @@ import { z } from 'zod';
 import { maxBrowserUrl, parseBrowserUrl } from './browser-url';
 import { maxSearchQuery, maxSearchResults } from './browser-search';
 import { feedbackCharacterLimit } from './rating-feedback';
+const browserPageUrl = z
+  .string()
+  .max(maxBrowserUrl)
+  .transform((value, ctx) => {
+    const url = parseBrowserUrl(value);
+    if (url) return url.href;
+    ctx.addIssue({ code: 'custom', message: 'Enter a public HTTPS page URL.' });
+    return z.NEVER;
+  });
 export const displayName = z.string().trim().min(1).max(60);
 export const username = z
   .string()
@@ -218,17 +227,10 @@ export const actionInput = z.discriminatedUnion('type', [
   z.object({ type: z.literal('browser-stop-search'), shareId: z.uuid() }),
   z.object({
     type: z.literal('browser'),
-    url: z
-      .string()
-      .max(maxBrowserUrl)
-      .transform((value, ctx) => {
-        const url = parseBrowserUrl(value);
-        if (url) return url.href;
-        ctx.addIssue({ code: 'custom', message: 'Enter a public HTTPS page URL.' });
-        return z.NEVER;
-      })
-      .nullable(),
+    url: browserPageUrl.nullable(),
+    title: z.string().trim().min(1).max(240).optional(),
   }),
+  z.object({ type: z.literal('browser-remove-link'), url: browserPageUrl }),
   z.object({
     type: z.literal('browser-annotate'),
     shareId: z.uuid(),

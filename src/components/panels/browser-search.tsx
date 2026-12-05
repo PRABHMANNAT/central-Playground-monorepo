@@ -1,23 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  ChevronRight,
-  Clock3,
-  ExternalLink,
-  Globe,
-  Search,
-  Share2,
-  X,
-} from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { ArrowUpRight, Search, Share2, X } from 'lucide-react';
 import { resolveBrowserInput } from '@/lib/browser-destination';
-import { maxSearchQuery, searchWeb, type BrowserSearch } from '@/lib/browser-search';
-import { opensInBrowserTab, parseBrowserUrl } from '@/lib/browser-url';
+import { maxSearchQuery, type BrowserSearch } from '@/lib/browser-search';
+import { maxBrowserUrl, parseBrowserUrl } from '@/lib/browser-url';
 import type { PanelProps } from './types';
 
-type Preview = { search: BrowserSearch } | { url: string };
+type ShareLink = (url: string, title?: string) => Promise<void>;
 
 export function BrowserSearchPanel({
   data,
@@ -25,112 +15,108 @@ export function BrowserSearchPanel({
   send,
   address,
   setAddress,
-  sharingPage,
-  shareExternalPage,
-  renderPage,
-  visible,
+  sharingLink,
+  shareLink,
+  children,
 }: PanelProps & {
   address: string;
-  sharingPage: boolean;
-  shareExternalPage: (url: string) => Promise<void>;
   setAddress: (address: string) => void;
-  renderPage: (url: string) => ReactNode;
-  visible: boolean;
+  sharingLink: boolean;
+  shareLink: ShareLink;
+  children: ReactNode;
 }) {
+  const inputId = useId();
   const shared = data.meeting.state.browserSearch;
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const [privateFor, setPrivateFor] = useState<string | null>(null);
+  const [results, setResults] = useState<BrowserSearch | null>(null);
+  const [dismissedSearch, setDismissedSearch] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  const [recent, setRecent] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const external = useRef<HTMLAnchorElement>(null);
   const current = useRef<AbortController | null>(null);
+
   useEffect(() => () => current.current?.abort(), []);
-  useEffect(() => {
-    if (!visible) setPrivateFor(null);
-  }, [visible]);
-  const showShared = !!shared && privateFor !== shared.id;
+
   const query = address.trim();
   const destination = resolveBrowserInput(query);
-  const isSearch = destination?.kind === 'search';
   const publicPage = destination?.kind === 'page' ? parseBrowserUrl(destination.url) : null;
-
-  function remember() {
-    setRecent((items) => [query, ...items.filter((item) => item !== query)].slice(0, 4));
-  }
+  const showShared = !!shared && dismissedSearch !== shared.id;
 
   function changeAddress(value: string) {
-    setAddress(value);
     current.current?.abort();
+    current.current = null;
     setBusy(false);
     setError('');
-    if (!value.trim()) setPreview(null);
+    setAddress(value);
+    setResults(null);
   }
 
   async function browse() {
-    current.current?.abort();
-    current.current = null;
+    if (destination?.kind !== 'search' || busy) return;
     setError('');
-    setBusy(false);
-    if (!destination) return;
-    remember();
-    setPrivateFor(shared?.id ?? null);
-    setPreview(null);
-    if (!isSearch) {
-      const page = parseBrowserUrl(destination.url);
-      if (page) setPreview({ url: page.href });
-      else setError('Enter a public HTTPS address to preview a website in Meet.');
-      return;
-    }
+    setResults(null);
+    setDismissedSearch(shared?.id ?? null);
     if (query.length > maxSearchQuery) {
-      setError(`Keep your search under ${maxSearchQuery + 1} characters.`);
+      setError('Keep your search to ' + maxSearchQuery + ' characters.');
       return;
     }
     const controller = new AbortController();
     current.current = controller;
     setBusy(true);
     try {
-      const search = await searchWeb(
-        query,
-        AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
-      );
-      if (!controller.signal.aborted) setPreview({ search });
-    } catch {
+      const response = await fetch('/api/meetings/' + data.meeting.id + '/browser-search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(9000)]),
+      });
+      const search = await response.json();
+      if (!response.ok) throw new Error(search.error);
+      if (!controller.signal.aborted) setResults(search);
+    } catch (failure) {
       if (!controller.signal.aborted)
-        setError('Search is unavailable. Open the search in a new tab or try again.');
+        setError(
+          failure instanceof Error && failure.name === 'Error' && failure.message
+            ? failure.message
+            : 'Search is unavailable here. Try opening it in a new tab.',
+        );
     } finally {
-      if (!controller.signal.aborted) setBusy(false);
+      if (current.current === controller) {
+        current.current = null;
+        setBusy(false);
+      }
     }
   }
 
   async function publish(search: BrowserSearch) {
     setSending(true);
     try {
-      if (await send({ type: 'browser-search', ...search })) setPrivateFor(null);
+      if (await send({ type: 'browser-search', ...search })) setDismissedSearch(null);
     } finally {
       setSending(false);
     }
   }
+
   return (
-    <section className="browser-search-panel" aria-label="Search in Meet">
+    <>
       <form
+        className="browser-search-form"
         onSubmit={(event) => {
           event.preventDefault();
           if (destination?.kind === 'page') external.current?.click();
           else void browse();
         }}
       >
-        <label htmlFor="browser-launch-address">Website or search</label>
+        <label htmlFor={inputId}>Website or search</label>
         <div className="browser-query-field">
           <Search size={17} aria-hidden="true" />
           <input
-            id="browser-launch-address"
+            id={inputId}
             ref={input}
             value={address}
-            maxLength={2000}
-            placeholder="Website or search terms"
+            maxLength={maxBrowserUrl}
+            placeholder="Paste a link or search the web"
             autoComplete="off"
             spellCheck={false}
             autoCapitalize="none"
@@ -139,13 +125,14 @@ export function BrowserSearchPanel({
           {!!address && (
             <button
               type="button"
+              className="browser-icon-action"
               aria-label="Clear address"
               onClick={() => {
                 changeAddress('');
                 input.current?.focus();
               }}
             >
-              <X size={15} />
+              <X size={15} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -154,34 +141,28 @@ export function BrowserSearchPanel({
             <>
               <a
                 ref={external}
-                className="button primary"
+                className={'button ' + (publicPage ? 'secondary' : 'primary')}
                 href={destination.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={remember}
               >
-                Open in new tab <ArrowUpRight size={16} />
+                Open in new tab <ArrowUpRight size={15} aria-hidden="true" />
               </a>
-              {publicPage &&
-                (opensInBrowserTab(publicPage) ? (
-                  <button
-                    className="button secondary"
-                    type="button"
-                    disabled={sharingPage}
-                    onClick={() => void shareExternalPage(publicPage.href)}
-                  >
-                    Share link <Share2 size={14} />
-                  </button>
-                ) : (
-                  <button className="button secondary" type="button" onClick={() => void browse()}>
-                    Preview
-                  </button>
-                ))}
+              {publicPage && (
+                <button
+                  className="button primary"
+                  type="button"
+                  disabled={sharingLink}
+                  onClick={() => void shareLink(publicPage.href)}
+                >
+                  <Share2 size={15} aria-hidden="true" /> Share link
+                </button>
+              )}
             </>
           ) : (
             <>
               <button className="button primary" disabled={!destination || busy}>
-                {busy ? 'Searching…' : 'Search'} <Search size={15} />
+                <Search size={15} aria-hidden="true" /> {busy ? 'Searching…' : 'Search'}
               </button>
               {destination && (
                 <a
@@ -189,56 +170,45 @@ export function BrowserSearchPanel({
                   href={destination.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={remember}
                 >
-                  Search in new tab <ArrowUpRight size={14} />
+                  Search in new tab <ArrowUpRight size={15} aria-hidden="true" />
                 </a>
               )}
             </>
           )}
         </div>
-      </form>
-      {!query && !showShared && recent.length > 0 && (
-        <section className="browser-recent" aria-label="Recent addresses and searches">
-          <header>
-            <strong>Recent</strong>
-            <button type="button" onClick={() => setRecent([])}>
-              Clear history
-            </button>
-          </header>
-          {recent.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => {
-                setAddress(item);
-                input.current?.focus();
-              }}
-            >
-              <Clock3 size={14} />
-              <span>{item}</span>
-              <ArrowUpRight size={13} />
-            </button>
-          ))}
-        </section>
-      )}
-      {query && !destination && (
-        <p className="error-message" role="alert">
-          Enter a website address or search words.
-        </p>
-      )}
-      {error && (
-        <p className="error-message" role="alert">
-          {error}
-        </p>
-      )}
-      {busy && (
+        {query && !destination && (
+          <p className="panel-helper" role="alert">
+            Enter a website address or search terms.
+          </p>
+        )}
+        {error && (
+          <p className="panel-helper" role="alert">
+            {error}
+          </p>
+        )}
+        {destination?.kind === 'search' && (error || results?.results.length === 0) && (
+          <a
+            className="text-button browser-search-switch"
+            href={
+              'https://en.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(query)
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Search Wikipedia <ArrowUpRight size={13} aria-hidden="true" />
+          </a>
+        )}
         <span className="sr-only" role="status">
-          Searching the web…
+          {busy ? 'Searching the web…' : results ? results.results.length + ' results found.' : ''}
         </span>
-      )}
+      </form>
+      {children}
       {shared && !showShared && (
-        <button className="text-button" onClick={() => setPrivateFor(null)}>
+        <button
+          className="text-button browser-search-switch"
+          onClick={() => setDismissedSearch(null)}
+        >
           View shared search
         </button>
       )}
@@ -246,9 +216,9 @@ export function BrowserSearchPanel({
         <SearchList
           key={shared.id}
           search={shared}
-          by={shared.name}
-          renderPage={renderPage}
-          visible={visible}
+          information={'Shared by ' + shared.name}
+          shareLink={shareLink}
+          sharingLink={sharingLink}
           actions={
             <>
               {(host || shared.sharedBy === data.me.id) && (
@@ -264,105 +234,92 @@ export function BrowserSearchPanel({
                     }
                   }}
                 >
-                  Stop sharing
+                  Remove shared search
                 </button>
               )}
-              {preview && (
-                <button className="text-button" onClick={() => setPrivateFor(shared.id)}>
-                  My preview
+              {results && (
+                <button className="text-button" onClick={() => setDismissedSearch(shared.id)}>
+                  My results
                 </button>
               )}
             </>
           }
         />
       ) : (
-        preview &&
-        ('search' in preview ? (
+        results && (
           <SearchList
-            key={preview.search.query}
-            search={preview.search}
-            renderPage={renderPage}
-            visible={visible}
+            search={results}
+            information="Only you"
+            shareLink={shareLink}
+            sharingLink={sharingLink}
             actions={
-              preview.search.results.length > 0 && (
+              results.results.length > 0 && (
                 <button
-                  className="button primary small"
+                  className="button secondary"
                   disabled={sending}
-                  onClick={() => void publish(preview.search)}
+                  onClick={() => void publish(results)}
                 >
-                  <Share2 size={14} /> Share to all
+                  <Share2 size={15} aria-hidden="true" /> Share results
                 </button>
               )
             }
           />
-        ) : (
-          visible && renderPage(preview.url)
-        ))
+        )
       )}
-    </section>
+    </>
   );
 }
 
 function SearchList({
   search,
-  by,
+  information,
   actions,
-  renderPage,
-  visible,
+  shareLink,
+  sharingLink,
 }: {
   search: BrowserSearch;
-  by?: string;
+  information: string;
   actions: ReactNode;
-  renderPage: (url: string) => ReactNode;
-  visible: boolean;
+  shareLink: ShareLink;
+  sharingLink: boolean;
 }) {
-  const [page, setPage] = useState<string | null>(null);
   return (
-    <section
-      className="search-sheet"
-      aria-label={by ? 'Shared search results' : 'Private search results'}
-    >
+    <section className="search-sheet" aria-label="Search results">
       <header>
-        <small>{by ? 'Shared by ' + by : 'Only you'} · Mwmbl</small>
+        <small>{information}</small>
         <h3>{search.query}</h3>
-        <div className="browser-launch-actions">{actions}</div>
+        {actions && <div className="browser-query-actions">{actions}</div>}
       </header>
-      {page ? (
-        <>
-          <button className="text-button" onClick={() => setPage(null)}>
-            <ArrowLeft size={14} /> Back to results
-          </button>
-          {visible && renderPage(page)}
-        </>
-      ) : search.results.length ? (
+      {search.results.length > 0 ? (
         <ol>
-          {search.results.map((result) => (
-            <li key={result.url}>
-              <button className="search-hit" onClick={() => setPage(result.url)}>
-                <small>
-                  <Globe size={12} />
-                  {new URL(result.url).hostname}
-                </small>
-                <strong>
-                  {result.title} <ChevronRight size={13} />
-                </strong>
-                {result.snippet && <span>{result.snippet}</span>}
-              </button>
-              <a
-                className="browser-hit-external"
-                href={result.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={'Open ' + result.title + ' in a new tab'}
-                title="Open in new tab"
-              >
-                <ExternalLink size={15} />
-              </a>
-            </li>
-          ))}
+          {search.results.map((result) => {
+            const url = parseBrowserUrl(result.url);
+            if (!url) return null;
+            return (
+              <li key={result.url}>
+                <a className="search-hit" href={url.href} target="_blank" rel="noopener noreferrer">
+                  <small>{url.hostname}</small>
+                  <strong>
+                    {result.title} <ArrowUpRight size={13} aria-hidden="true" />
+                  </strong>
+                  {result.snippet && <span>{result.snippet}</span>}
+                </a>
+                <button
+                  type="button"
+                  className="button secondary"
+                  aria-label={'Share ' + result.title}
+                  disabled={sharingLink}
+                  onClick={() => void shareLink(url.href, result.title)}
+                >
+                  <Share2 size={16} aria-hidden="true" />
+                  Share
+                </button>
+              </li>
+            );
+          })}
         </ol>
       ) : (
-        <p className="panel-helper">No results. Try a different search.</p>
+        <p className="panel-helper">No results. Try another search or open it in a new tab.</p>
       )}
     </section>
   );

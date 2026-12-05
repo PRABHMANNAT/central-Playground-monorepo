@@ -18,11 +18,13 @@ async function main() {
   assert.equal((await guest.call(path + '/join', {})).status, 'waiting');
   await guest.call(path + '/token', {}, 403);
   await guest.call(path + '/state', undefined, 403);
+  await guest.call(path + '/browser-search', { query: 'web' }, 403);
   await outsider.call(path + '/summary', undefined, 403);
   await guest.call(path + '/transcript', undefined, 403);
   await act(guest, { type: 'admit', memberId: gp.id }, 403);
   await act(guest, { type: 'browser', url: 'https://example.com/' }, 403);
   await act(host, { type: 'admit', memberId: gp.id });
+  await guest.call(path + '/browser-search', { query: '' }, 400);
   const caption = {
     type: 'transcript',
     segment: randomUUID(),
@@ -78,9 +80,14 @@ async function main() {
   await act(host, { type: 'browser', url: null });
   const cleared = await guest.call(path + '/state');
   assert.equal(cleared.meeting.state.browser, null);
+  assert.equal(cleared.meeting.state.browserLinks.length, 1);
+  assert.equal(cleared.meeting.state.browserLinks[0].url, page.url);
   const browserEvents = cleared.events.filter((e: any) => e.kind === 'browser');
   assert.equal(browserEvents.length, 3);
   assert.ok(browserEvents.every((e: any) => !e.payload.url));
+  await act(outsider, { type: 'browser-remove-link', url: page.url }, 403);
+  await act(guest, { type: 'browser-remove-link', url: page.url });
+  assert.deepEqual((await host.call(path + '/state')).meeting.state.browserLinks, []);
   console.log(
     'PASS shared browser updates, room isolation, annotation sync, permissions, and URL history',
   );

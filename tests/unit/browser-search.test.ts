@@ -45,6 +45,27 @@ test('shared search payloads require bounded results and public HTTPS links', ()
   }
 });
 
+test('room links retain older pages, preserve attribution, and cap the list', async () => {
+  const ctx = context();
+  const legacy = { url: 'https://example.com/legacy', sharedBy: 'legacy', name: 'Earlier guest' };
+  ctx.room.state.browser = legacy;
+  for (let index = 0; index < 11; index++) {
+    await browser(ctx, { type: 'browser', url: 'https://example.com/' + index });
+  }
+  expect(ctx.room.state.browserLinks).toHaveLength(12);
+  expect(ctx.room.state.browserLinks?.at(-1)).toMatchObject(legacy);
+  const url = 'https://example.com/10';
+  const activeId = ctx.room.state.browser?.id;
+  const viewer = { ...ctx, person: { ...ctx.person, id: 'viewer' } };
+  await browser(viewer, { type: 'browser', url });
+  expect(ctx.room.state.browserLinks?.[0]).toMatchObject({ url, sharedBy: ctx.person.id });
+  expect(ctx.room.state.browser?.id).toBe(activeId);
+  await browser(ctx, { type: 'browser', url: 'https://example.com/latest', title: 'Latest link' });
+  expect(ctx.room.state.browserLinks).toHaveLength(12);
+  expect(ctx.room.state.browserLinks?.[0]).toMatchObject({ title: 'Latest link' });
+  expect(ctx.room.state.browserLinks?.some((link) => link.url === legacy.url)).toBe(false);
+});
+
 test('web results retain provider order, join text fragments and skip duplicate or private URLs', async () => {
   const hit = {
     url: 'https://example.com/',
