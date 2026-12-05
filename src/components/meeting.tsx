@@ -928,6 +928,7 @@ function MeetingInterior({
         <div className="mobile-more-grid" role="group" aria-label="Call actions">
           <button
             type="button"
+            data-sharing={local.isScreenShareEnabled}
             aria-label={local.isScreenShareEnabled ? 'Stop sharing screen' : 'Share screen'}
             aria-pressed={local.isScreenShareEnabled}
             onClick={() => {

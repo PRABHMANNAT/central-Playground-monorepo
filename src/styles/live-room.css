@@ -702,7 +702,7 @@
   color: #e7e7e7;
   font-weight: 600;
 }
-.meeting-shell .dock-action:is([aria-pressed='true'], [data-sharing='true']) {
+.meeting-shell .dock-action[aria-pressed='true'] {
   background: #ffffff24;
   color: #e0e0e0;
 }
