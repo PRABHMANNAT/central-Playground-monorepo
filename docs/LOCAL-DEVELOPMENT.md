@@ -15,7 +15,7 @@ Guest sessions expire after seven days. Register from the homepage before expiry
 - **503 calling not configured:** check all LIVEKIT_* settings and restart Next.js.
 - **403 origin not allowed:** match the address-bar origin and APP_URL exactly.
 - **No microphone/camera:** grant permission deliberately; close another application using the device. Joining muted is supported.
-- **No sound on mobile:** tap the enable-audio prompt; mobile browsers require user activation.
+- **No sound on mobile:** if the browser blocks playback, tap **Enable meeting audio** (the speaker button in the meeting header).
 - **Works locally but not remotely:** localhost URLs are not reachable from another device. Configure public WSS, certificates and media firewall/TURN routes.
 - **Room ended:** start a new meeting; ended rooms cannot issue new tokens.
 - **Unsaved notes:** drafts remain in sessionStorage per room/user in that tab. Copy the draft before loading a newer shared revision.

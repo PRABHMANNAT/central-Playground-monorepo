@@ -1015,13 +1015,3 @@
     transform: none !important;
   }
 }
-body:has(.home-page) .toast {
-  background: #242424;
-  border-color: #444;
-  color: #fff;
-  font-family:
-    Manrope,
-    -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
-}

@@ -411,15 +411,15 @@ The room action API also supports a host-controlled countdown (start, pause, res
 
 ### Troubleshooting
 
-| What you see                            | What to try                                                                                                                                                                                              |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Waiting for the host**                | Ask the host to open **People** and admit your name. An admitted guest can reconnect to a locked room.                                                                                                   |
-| **Unable to connect**                   | Use **Try again** or **Back to preview**. For a local install, check the LiveKit process, media URL and credentials.                                                                                     |
-| **No camera, microphone or audio**      | Check browser permissions, select the intended device and close apps holding the camera. Tap the enable-audio prompt if the browser shows it. A physical phone needs a trusted HTTPS origin for capture. |
-| **A website opens separately**          | Use **Open in new tab**. If everyone needs to follow your clicks, present that tab or window.                                                                                                            |
-| **A recap has no recording**            | Check the recording device and browser. If you chose a file, look in that folder. For a download, also check the browser’s downloads list.                                                               |
-| **A local page loads but writes fail**  | Match the address bar to `APP_URL` exactly. `localhost` and `127.0.0.1` are different origins.                                                                                                           |
-| **Meeting not found or page not found** | Recheck the invite or return to **Your meetings**. Open the history entry for an ended meeting to reach its recap.                                                                                       |
+| What you see                            | What to try                                                                                                                                                                                                                             |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Waiting for the host**                | Ask the host to open **People** and admit your name. An admitted guest can reconnect to a locked room.                                                                                                                                  |
+| **Unable to connect**                   | Use **Try again** or **Back to preview**. For a local install, check the LiveKit process, media URL and credentials.                                                                                                                    |
+| **No camera, microphone or audio**      | Check browser permissions, select the intended device and close apps holding the camera. If the browser blocks playback, use **Enable meeting audio** in the meeting header. A physical phone needs a trusted HTTPS origin for capture. |
+| **A website opens separately**          | Use **Open in new tab**. If everyone needs to follow your clicks, present that tab or window.                                                                                                                                           |
+| **A recap has no recording**            | Check the recording device and browser. If you chose a file, look in that folder. For a download, also check the browser’s downloads list.                                                                                              |
+| **A local page loads but writes fail**  | Match the address bar to `APP_URL` exactly. `localhost` and `127.0.0.1` are different origins.                                                                                                                                          |
+| **Meeting not found or page not found** | Recheck the invite or return to **Your meetings**. Open the history entry for an ended meeting to reach its recap.                                                                                                                      |
 
 <details>
 <summary>See the missing meeting and missing page screens</summary>

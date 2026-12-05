@@ -767,12 +767,6 @@
 .recap-page .marker {
   border-left-color: var(--muted);
 }
-body:has(.recap-page) .toast {
-  background: #222;
-  color: #fff;
-  border-color: #444;
-}
-
 @media (max-width: 860px) {
   .recap-grid {
     grid-template-columns: minmax(0, 1fr) 280px;

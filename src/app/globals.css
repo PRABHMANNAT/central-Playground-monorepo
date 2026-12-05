@@ -281,28 +281,54 @@ svg {
 }
 .toast {
   position: fixed;
-  bottom: 26px;
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  bottom: calc(24px + env(safe-area-inset-bottom));
   z-index: 100;
   display: flex;
   align-items: center;
-  gap: 20px;
-  background: var(--ink);
-  color: var(--paper);
-  border: 1px solid var(--line);
-  padding: 14px 18px;
-  max-width: min(90vw, 620px);
+  gap: 10px;
   width: max-content;
-  border-radius: 10px;
-  box-shadow: var(--shadow);
+  max-width: min(560px, calc(100% - 24px));
+  margin-inline: auto;
+  padding: 0 4px 0 16px;
+  background: #fff;
+  color: #171717;
+  border: 1px solid #e2e2e2;
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px #0001,
+    0 8px 28px #0003;
   font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.toast > svg {
+  flex: none;
+}
+.toast > span {
+  flex: 1;
+  min-width: 0;
+  padding-block: 10px;
+  overflow-wrap: anywhere;
 }
 .toast button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
   border: 0;
-  background: none;
-  color: inherit;
-  display: flex;
+  border-radius: 50%;
+  background: #f3f3f3 content-box;
+  color: #333;
+}
+.toast button:hover {
+  background-color: #e7e7e7;
+}
+.toast button:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: -6px;
 }
 .error-message {
   color: #a93d29;
@@ -437,66 +463,14 @@ em {
   height: 25px;
 }
 
-body .toast[data-variant='recording'],
-body:has(.meeting-shell) .toast {
-  background: #fff;
-  color: #171717;
-  border: 1px solid #ddd;
-  border-radius: 16px;
-  padding: 14px 16px;
-  gap: 12px;
-  font:
-    600 13px/1.5 Manrope,
-    sans-serif;
-  box-shadow: 0 6px 28px #0003;
-}
-body .toast[data-variant='recording'] > svg {
-  flex: none;
-}
-body .toast[data-variant='recording'] button {
-  color: #343434;
-  background: #f2f2f1;
-  border-radius: 50%;
-}
-
 .meeting-shell .call-dock {
   anchor-name: --meeting-toast-dock;
 }
 body:has(.meeting-shell) .toast {
   --meeting-toast-dock-inset: calc(max(8px, env(safe-area-inset-bottom)) + 76px);
   --meeting-toast-width: min(560px, calc(100% - 24px));
-  inset-inline: 0;
   bottom: calc(var(--meeting-toast-dock-inset) + 10px);
   width: var(--meeting-toast-width);
-  max-width: none;
-  margin-inline: auto;
-  transform: none;
-  gap: 10px;
-  padding: 0 4px 0 14px;
-}
-body:has(.meeting-shell) .toast > span {
-  flex: 1;
-  min-width: 0;
-  padding-block: 8px;
-  overflow-wrap: anywhere;
-}
-body:has(.meeting-shell) .toast button {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 8px;
-  border-radius: 50%;
-  background: #f2f2f1 content-box;
-  color: #343434;
-}
-body:has(.meeting-shell) .toast button:hover {
-  background-color: #e5e5e3;
-}
-body:has(.meeting-shell) .toast button:focus-visible {
-  outline: 2px solid #737370;
-  outline-offset: -6px;
 }
 @media (max-width: 720px) {
   /* The phone toolbar frames both the dock and the call clock. */

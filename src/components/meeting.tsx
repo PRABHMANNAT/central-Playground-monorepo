@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation';
 import {
   LiveKitRoom,
   RoomAudioRenderer,
-  StartAudio,
+  useAudioPlayback,
   useTracks,
   useLocalParticipant,
   useConnectionState,
@@ -44,6 +44,7 @@ import {
   Globe,
   MessageSquare,
   Ellipsis,
+  VolumeX,
 } from 'lucide-react';
 import { request } from '@/lib/client';
 import { duration } from '@/lib/format';
@@ -203,6 +204,7 @@ function MeetingInterior({
   const { data, error, act } = useRoomState(id),
     toast = useToast(),
     room = useRoomContext();
+  const { canPlayAudio, startAudio } = useAudioPlayback(room);
   const [panel, setPanel] = useState<Panel | null>(null),
     [browserTab, setBrowserTab] = useState<BrowserTabId>('browse'),
     [boardOpen, setBoardOpen] = useState(false),
@@ -488,6 +490,19 @@ function MeetingInterior({
           <h1>{data?.meeting.title || 'Meeting'}</h1>
         </div>
         <div className="room-header-right">
+          {!canPlayAudio && (
+            <button
+              type="button"
+              className="button secondary room-audio"
+              aria-label="Enable meeting audio"
+              title="Enable meeting audio"
+              onClick={() => {
+                void startAudio().catch(() => toast('Could not enable meeting audio. Try again.'));
+              }}
+            >
+              <VolumeX size={18} aria-hidden="true" />
+            </button>
+          )}
           <RecordingStatusButton
             recorders={recorders}
             open={recordingDetails}
@@ -533,7 +548,6 @@ function MeetingInterior({
       <span className="sr-only" role="status">
         {recorders.length > 0 ? `Recording: ${recorders.map((p) => p.name).join(', ')}` : ''}
       </span>
-      <StartAudio label="Click to enable meeting audio" className="button primary" />
       <div className="live-stage">
         {soloEndsAt && !isExpanded && !boardExpanded ? (
           <MeetingEndNotice endsAt={soloEndsAt} now={serverNow} />

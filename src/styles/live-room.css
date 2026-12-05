@@ -61,6 +61,19 @@
 .meeting-shell .room-header .icon-button {
   background: transparent;
 }
+.meeting-shell .room-header .room-audio {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #171717;
+  box-shadow: 0 2px 5px #0001;
+}
+.meeting-shell .room-header .room-audio:hover {
+  background: #f4f4f4;
+}
 .meeting-shell .room-header .room-people {
   min-height: 44px;
   border: 1px solid #333;
