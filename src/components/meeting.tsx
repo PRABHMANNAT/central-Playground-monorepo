@@ -38,6 +38,7 @@ import {
   Phone,
   Users,
   Copy,
+  Ellipsis,
   LoaderCircle,
   Settings2,
   BellRing,
@@ -85,8 +86,9 @@ import type { Action } from '@/lib/schemas';
 import { meetingAvatarAttribute, type MeetingAvatar } from '@/lib/meeting-avatars';
 
 const persistentPanels: Panel[] = ['browser', 'chat', 'notes', 'polls'];
+const phonePrimaryTools = ['chat'] as const;
 const phoneQuickTools = ['board', 'notes'] as const;
-const phoneMoreTools = ['chat', 'polls', 'transcript', 'browser'] as const;
+const phoneMoreTools = ['polls', 'transcript', 'browser'] as const;
 
 function PhoneControl({ label, children, ...props }: ComponentProps<'button'> & { label: string }) {
   return (
@@ -222,7 +224,7 @@ function MeetingInterior({
     [shortcuts, setShortcuts] = useState(false),
     [leaving, setLeaving] = useState(false),
     [settings, setSettings] = useState<'devices' | 'background' | null>(null),
-    [phoneSettings, setPhoneSettings] = useState(false),
+    [phoneOptions, setPhoneOptions] = useState(false),
     [confirmRecording, setConfirmRecording] = useState(false),
     [recordingDetails, setRecordingDetails] = useState(false),
     [pinnedTrack, setPinnedTrack] = useState<string | null>(null),
@@ -237,7 +239,7 @@ function MeetingInterior({
     const media = window.matchMedia('(max-width: 720px)');
     const update = () => {
       if (!media.matches) {
-        setPhoneSettings(false);
+        setPhoneOptions(false);
         setSettings((current) => (current === 'background' ? null : current));
       }
     };
@@ -281,7 +283,7 @@ function MeetingInterior({
       return;
     setExpandedTrack(null);
     setBoardExpanded(false);
-    setPhoneSettings(false);
+    setPhoneOptions(false);
     setPanel('polls');
     requestAnimationFrame(() => {
       document.querySelector('[data-panel="polls"] .panel-content')?.scrollTo({ top: 0 });
@@ -930,17 +932,15 @@ function MeetingInterior({
               >
                 <ReactionGlyph />
               </PhoneControl>
-              <PhoneControl
-                label={local.isScreenShareEnabled ? 'Stop share' : 'Share screen'}
-                data-sharing={local.isScreenShareEnabled}
-                aria-label={screenLabel}
-                aria-pressed={local.isScreenShareEnabled}
-                onClick={screen}
-              >
-                <ScreenShare aria-hidden="true" />
-              </PhoneControl>
+              <MeetingToolButtons
+                active={panel}
+                ready={!!data}
+                transcribing={speech.status === 'on'}
+                include={phonePrimaryTools}
+                onSelect={selectTool}
+              />
             </div>
-            <div className="phone-control-row" role="group" aria-label="Meeting tools and settings">
+            <div className="phone-control-row" role="group" aria-label="Meeting tools">
               <MeetingToolButtons
                 active={panel ?? (showBoard ? 'board' : null)}
                 ready={!!data}
@@ -970,37 +970,50 @@ function MeetingInterior({
                 {recordIcon}
               </PhoneControl>
               <PhoneControl
-                label="Settings"
-                aria-label="Settings and more tools"
+                label="More options"
+                data-sharing={local.isScreenShareEnabled}
+                aria-description={local.isScreenShareEnabled ? 'Screen sharing is on' : undefined}
                 aria-haspopup="dialog"
-                aria-expanded={phoneSettings}
+                aria-expanded={phoneOptions}
                 onClick={() => {
                   setReactions(false);
-                  setPhoneSettings(true);
+                  setPhoneOptions(true);
                 }}
               >
-                <Settings2 aria-hidden="true" />
+                <Ellipsis aria-hidden="true" />
               </PhoneControl>
             </div>
           </div>
         </footer>
       </div>
       <Dialog
-        open={phoneSettings}
-        onClose={() => setPhoneSettings(false)}
-        title="Meeting settings"
+        open={phoneOptions}
+        onClose={() => setPhoneOptions(false)}
+        title="More options"
         className="mobile-meeting-menu"
       >
         <div
           className="phone-settings-shortcuts"
           role="group"
-          aria-label="Device and camera settings"
+          aria-label="Screen sharing and device settings"
         >
+          <PhoneControl
+            label={local.isScreenShareEnabled ? 'Stop sharing' : 'Share screen'}
+            data-sharing={local.isScreenShareEnabled}
+            aria-label={screenLabel}
+            aria-pressed={local.isScreenShareEnabled}
+            onClick={() => {
+              setPhoneOptions(false);
+              screen();
+            }}
+          >
+            <ScreenShare aria-hidden="true" />
+          </PhoneControl>
           <PhoneControl
             label="Devices"
             aria-label="Device settings"
             onClick={() => {
-              setPhoneSettings(false);
+              setPhoneOptions(false);
               setSettings('devices');
             }}
           >
@@ -1010,7 +1023,7 @@ function MeetingInterior({
             label="Background"
             aria-label="Camera background"
             onClick={() => {
-              setPhoneSettings(false);
+              setPhoneOptions(false);
               setSettings('background');
             }}
           >
@@ -1024,7 +1037,7 @@ function MeetingInterior({
             transcribing={speech.status === 'on'}
             include={phoneMoreTools}
             onSelect={(tool, keyboard) => {
-              setPhoneSettings(false);
+              setPhoneOptions(false);
               selectTool(tool, keyboard);
             }}
           />
