@@ -278,7 +278,12 @@
 .background-presets {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(4px, 1vw, 8px);
+  gap: 10px clamp(4px, 1vw, 8px);
+}
+@media (max-width: 420px) {
+  .background-presets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .background-presets button {
   display: grid;

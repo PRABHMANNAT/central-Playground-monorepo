@@ -73,7 +73,7 @@ Use the controls beneath **Camera preview** to test the microphone and camera. *
 
 ![Prejoin screen showing Mira’s camera-off avatar, microphone and camera controls, and Join meeting](docs/assets/guide/preview.webp)
 
-In a call, open **Device settings → Background**. Turn on your camera and choose **Blur**, **Linen**, **Loft** or **Atrium**. Check the preview and select **Original** to restore the camera image. Background processing runs on your device and requires WebGL 2 and a compatible browser video pipeline. The same dialog has the **Speaking request chime** switch.
+In a call, open **Device settings → Background**. Turn on your camera and choose **Blur** or one of 11 scenes, from **Linen** and **Loft** to **Skyline** and **Alpine**. Check the preview and select **Original** to restore the camera image. Background processing runs on your device and requires WebGL 2 and a compatible browser video pipeline. The same dialog has the **Speaking request chime** switch.
 
 | Pick a portrait before joining                                                                   | Change devices or the camera background during a call                                                                                 |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |

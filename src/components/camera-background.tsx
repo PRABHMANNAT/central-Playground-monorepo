@@ -8,7 +8,21 @@ import type {
   SwitchBackgroundProcessorOptions,
 } from '@livekit/track-processors';
 
-const presets = ['Original', 'Blur', 'Linen', 'Loft', 'Atrium'] as const;
+const presets = [
+  'Original',
+  'Blur',
+  'Linen',
+  'Loft',
+  'Atrium',
+  'Cove',
+  'Study',
+  'Skyline',
+  'Garden',
+  'Gallery',
+  'Alpine',
+  'Dunes',
+  'Nightfall',
+] as const;
 type Preset = (typeof presets)[number];
 const processorName = 'playground-camera-background';
 const choices = new WeakMap<BackgroundProcessorWrapper, Preset>();
@@ -18,10 +32,10 @@ function activeProcessor(track?: LocalVideoTrack) {
   if (processor?.name === processorName) return processor as BackgroundProcessorWrapper;
 }
 
-function sceneImage(preset: Preset) {
+function sceneImage(preset: Preset, folder = '/camera') {
   return preset === 'Original' || preset === 'Blur'
     ? undefined
-    : `/camera/${preset.toLowerCase()}.webp`;
+    : `${folder}/${preset.toLowerCase()}.webp`;
 }
 
 export function CameraBackground({
@@ -167,7 +181,7 @@ export function CameraBackground({
         aria-busy={!!pending}
       >
         {presets.map((preset) => {
-          const src = sceneImage(preset);
+          const src = sceneImage(preset, '/camera/thumbnails');
           return (
             <button
               key={preset}
