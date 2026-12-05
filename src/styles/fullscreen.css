@@ -1,56 +1,57 @@
-.meeting-shell dialog.video-grid[open] {
-  background: #111;
-  color: #eee;
-  color-scheme: dark;
-  gap: 12px;
-  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+.meeting-shell[data-fullscreen] {
+  --stage: #111;
 }
-.fullscreen-controls {
-  justify-content: flex-start;
-  gap: 22px;
-  padding: 5px 7px 9px;
+.meeting-shell[data-fullscreen] .live-stage {
+  margin-inline: 0;
+  border-radius: 0;
 }
-.fullscreen-controls .brand {
-  flex: none;
-  gap: 7px;
-  font-size: 21px;
-  letter-spacing: -1px;
-  color: #f1f1f1;
+.meeting-shell[data-fullscreen] .room-body {
+  padding: 0 max(8px, env(safe-area-inset-right), 1.4vw) 0
+    max(8px, env(safe-area-inset-left), 1.4vw);
 }
-.fullscreen-controls .brand-mark {
-  width: 25px;
-  height: 25px;
+.meeting-shell[data-fullscreen='board'] .room-body {
+  padding-top: 8px;
 }
-.fullscreen-controls .brand-divider {
+.meeting-shell .call-area[data-board-expanded='true'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.meeting-shell .call-area[data-board-expanded='true'] > .video-grid,
+.meeting-shell[data-fullscreen='video'] .call-area > .board-studio {
   display: none;
 }
-.fullscreen-controls .meet-word {
-  padding: 3px 10px;
-  border: 1px solid #ffffff24;
-  border-radius: 99px;
-  font-size: 12px;
-  letter-spacing: 0;
-  color: #e0e0e0;
-}
-.fullscreen-meeting {
+.meeting-shell .video-grid[data-fullscreen] {
+  display: flex;
+  max-width: none;
+  margin: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  color: #b5b5b5;
 }
-.fullscreen-actions {
+.meeting-shell .video-grid[data-fullscreen] > .tile {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: clamp(12px, 1.65vw, 24px);
+}
+.video-grid[data-fullscreen] > .tile:not([data-expanded='true']),
+.video-grid[data-fullscreen] .tile-actions {
+  display: none;
+}
+.meeting-shell .video-grid[data-fullscreen] .tile video {
+  object-fit: contain;
+  background: #101010;
+}
+.fullscreen-controls {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 9px;
-  min-width: 0;
-  margin-left: auto;
+  flex: none;
+  gap: 8px;
+  padding: 8px max(8px, env(safe-area-inset-right), 1.4vw) 8px
+    max(8px, env(safe-area-inset-left), 1.4vw);
 }
 .presenter-picker {
   position: relative;
-  width: min(205px, 26vw);
+  width: min(205px, 50vw);
   min-width: 0;
 }
 .presenter-picker summary,
@@ -139,6 +140,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  flex: none;
+  min-height: 44px;
   border: 1px solid #ffffff70;
   border-radius: 99px;
   padding: 10px 17px;
@@ -153,46 +156,12 @@
 .fullscreen-exit:hover {
   background: #fff;
 }
-.fullscreen-controls :is(button, select):focus-visible {
+.fullscreen-controls button:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
-.meeting-shell .video-grid[open] > .tile {
-  border-radius: 19px;
-}
 @media (max-width: 720px) {
-  .fullscreen-controls {
-    flex-wrap: wrap;
-    gap: 7px;
-    padding-inline: 2px;
-  }
-  .fullscreen-controls .brand {
-    font-size: 18px;
-  }
-  .fullscreen-controls .brand-mark {
-    width: 22px;
-    height: 22px;
-  }
-  .fullscreen-meeting {
-    display: none;
-  }
-  .fullscreen-actions {
-    display: contents;
-  }
   .fullscreen-controls .fullscreen-exit {
-    order: 1;
-    margin-left: auto;
     padding-inline: 10px;
-  }
-  .presenter-picker {
-    order: 2;
-    flex-basis: 100%;
-    width: 100%;
-    max-width: none;
-  }
-}
-@media (max-width: 360px) {
-  .fullscreen-controls .brand > span:nth-child(2) {
-    display: none;
   }
 }

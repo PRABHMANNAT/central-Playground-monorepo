@@ -349,12 +349,12 @@
   color: #fafafa;
   border-radius: 99px;
 }
-.meeting-shell .call-area[data-board-open='false'] > .video-grid:not([open]) {
+.meeting-shell .call-area[data-board-open='false'] > .video-grid:not([data-fullscreen]) {
   max-width: min(100%, 1440px, 153dvh);
   gap: clamp(6px, 1vw, 11px);
   background: transparent;
 }
-.meeting-shell .video-grid:not([open]) .tile {
+.meeting-shell .video-grid:not([data-fullscreen]) .tile {
   border: 0;
   border-radius: clamp(12px, 1.65vw, 24px);
   isolation: isolate;
@@ -455,7 +455,7 @@
   font-size: 12px;
   line-height: 1.5;
 }
-.call-area[data-board-open='true'] .video-grid:not([open]) .avatar-mic {
+.call-area[data-board-open='true'] .video-grid .avatar-mic {
   display: none;
 }
 .meeting-shell .tile.speaking::after {
@@ -859,13 +859,13 @@
   }
   .meeting-shell
     .call-area[data-board-open='false']
-    > .video-grid[data-layout='gallery']:not([open]) {
+    > .video-grid[data-layout='gallery']:not([data-fullscreen]) {
     grid-auto-rows: minmax(110px, 1fr);
   }
-  .meeting-shell .video-grid[data-count='4'][data-layout='gallery']:not([open]) {
+  .meeting-shell .video-grid[data-count='4'][data-layout='gallery']:not([data-fullscreen]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .meeting-shell .video-grid:not([open]) .tile {
+  .meeting-shell .video-grid:not([data-fullscreen]) .tile {
     min-height: 0;
   }
   .meeting-shell .room-toolbar {
@@ -963,16 +963,6 @@
   font-size: 16px;
   font-weight: 550;
   font-variant-numeric: tabular-nums;
-}
-.video-grid[open] > .meeting-end-notice {
-  margin: 0;
-}
-.call-area[open] > .meeting-end-notice {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-.meeting-shell .call-area[data-board-open='true']:has(> .meeting-end-notice) {
-  grid-template-rows: auto minmax(0, 1fr);
 }
 @media (max-width: 600px) {
   .meeting-end-notice {

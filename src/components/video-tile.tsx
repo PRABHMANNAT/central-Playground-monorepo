@@ -35,7 +35,7 @@ export function VideoTile({
   pinned?: boolean;
   onPin?: () => void;
   expanded: boolean;
-  onExpand: () => void;
+  onExpand: (button: HTMLButtonElement) => void;
 }) {
   const microphoneOn = track.participant.isMicrophoneEnabled;
   const speaking = useIsSpeaking(track.participant) && microphoneOn;
@@ -156,9 +156,8 @@ export function VideoTile({
         )}
         <button
           aria-label={`Fullscreen ${track.participant.name || 'Guest'}${screen ? ' screen share' : ''}`}
-          aria-haspopup="dialog"
           title="Fullscreen"
-          onClick={onExpand}
+          onClick={(event) => onExpand(event.currentTarget)}
         >
           <Maximize />
         </button>

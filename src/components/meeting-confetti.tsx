@@ -44,15 +44,7 @@ function ConfettiBurst({ event, age }: { event: Event; age: number }) {
   );
 }
 
-export function MeetingConfetti({
-  events,
-  now,
-  target,
-}: {
-  events: Event[] | undefined;
-  now: number;
-  target: HTMLElement | null;
-}) {
+export function MeetingConfetti({ events, now }: { events: Event[] | undefined; now: number }) {
   const baseline = useRef<number | null>(null);
   useEffect(() => {
     // A participant entering a room should not replay its reaction history.
@@ -76,6 +68,6 @@ export function MeetingConfetti({
         <ConfettiBurst key={event.id} event={event} age={now - event.created} />
       ))}
     </div>,
-    target ?? document.body,
+    document.body,
   );
 }

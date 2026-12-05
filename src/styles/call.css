@@ -1774,7 +1774,7 @@
 .call-area[data-board-open='true'] > .stage-heading {
   display: none;
 }
-.meeting-shell .call-area[data-board-open='true'] > .video-grid:not(:where([open])) {
+.meeting-shell .call-area[data-board-open='true'] > .video-grid {
   grid-column: 2;
   grid-row: 1;
   display: flex;
@@ -1787,7 +1787,7 @@
   margin: 0;
   overflow: auto;
 }
-.meeting-shell .call-area[data-board-open='true'] .video-grid:not(:where([open])) > .tile {
+.meeting-shell .call-area[data-board-open='true'] .video-grid > .tile {
   flex: none;
   width: 100%;
   height: auto;
@@ -1795,35 +1795,27 @@
   min-height: 0;
   border-radius: 9px;
 }
-.meeting-shell .call-area[data-board-open='true'] :where(.video-grid:not([open])) .tile-avatar {
+.meeting-shell .call-area[data-board-open='true'] :where(.video-grid) .tile-avatar {
   padding: 2px;
   gap: 2px;
 }
-.meeting-shell
-  .call-area[data-board-open='true']
-  :where(.video-grid:not([open]))
-  .tile-avatar
-  > .avatar {
+.meeting-shell .call-area[data-board-open='true'] :where(.video-grid) .tile-avatar > .avatar {
   width: 26px;
   height: 26px;
   font-size: 11px;
 }
-.call-area[data-board-open='true'] :where(.video-grid:not([open])) .tile-identity strong {
+.call-area[data-board-open='true'] :where(.video-grid) .tile-identity strong {
   font-size: 10px;
 }
-.call-area[data-board-open='true'] :where(.video-grid:not([open])) .tile-identity small,
-.call-area[data-board-open='true'] :where(.video-grid:not([open])) .tile-label {
+.call-area[data-board-open='true'] :where(.video-grid) .tile-identity small,
+.call-area[data-board-open='true'] :where(.video-grid) .tile-label {
   display: none;
 }
-.meeting-shell .call-area[data-board-open='true'] :where(.video-grid:not([open])) .tile-actions {
+.meeting-shell .call-area[data-board-open='true'] :where(.video-grid) .tile-actions {
   right: 3px;
   top: 3px;
 }
-.meeting-shell
-  .call-area[data-board-open='true']
-  :where(.video-grid:not([open]))
-  .tile-actions
-  button {
+.meeting-shell .call-area[data-board-open='true'] :where(.video-grid) .tile-actions button {
   width: 22px;
   height: 22px;
 }
@@ -2317,61 +2309,4 @@
 .local-recording-row small {
   display: block;
   color: var(--muted);
-}
-
-/* The same grid becomes a modal so tracks stay attached to their video elements. */
-.meeting-shell dialog.video-grid:not([open]) {
-  position: static;
-}
-.meeting-shell dialog.video-grid[open] {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  background: var(--paper);
-  color: var(--ink);
-}
-.fullscreen-controls {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  flex: none;
-  gap: 8px;
-}
-.fullscreen-controls select {
-  min-width: 0;
-  max-width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 0 8px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 14px;
-}
-.fullscreen-controls :is(select, button) {
-  min-height: 44px;
-}
-.fullscreen-controls button {
-  flex-shrink: 0;
-}
-.meeting-shell .video-grid[open] > .tile {
-  flex: 1;
-  min-height: 0;
-  border-radius: 10px;
-}
-.meeting-shell .video-grid[open] > .tile:not([data-expanded='true']),
-.meeting-shell .video-grid[open] .tile-actions {
-  display: none;
-}
-.meeting-shell .video-grid[open] .tile video {
-  object-fit: contain;
-  background: #101010;
 }

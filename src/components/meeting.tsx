@@ -230,8 +230,7 @@ function MeetingInterior({
     [pinnedTrack, setPinnedTrack] = useState<string | null>(null),
     [expandedTrack, setExpandedTrack] = useState<string | null>(null),
     [now, setNow] = useState(Date.now());
-  const videoGrid = useRef<HTMLDialogElement>(null);
-  const workspace = useRef<HTMLDialogElement>(null);
+  const fullscreenTrigger = useRef<HTMLButtonElement>(null);
   const exitFullscreen = useRef<HTMLButtonElement>(null);
   const reactionTrigger = useRef<HTMLButtonElement>(null);
   const phoneReactionTrigger = useRef<HTMLButtonElement>(null);
@@ -323,16 +322,16 @@ function MeetingInterior({
   const trackKey = (t: (typeof tracks)[number]) => t.participant.identity + ':' + t.source;
   const isExpanded = expandedTrack !== null && tracks.some((t) => trackKey(t) === expandedTrack);
   if (expandedTrack !== null && !isExpanded) setExpandedTrack(null);
+  const presenterId = data?.meeting.state.boardPresenter?.id;
+  const showBoard = !!data && (boardOpen || !!presenterId);
+  const isBoardExpanded = showBoard && boardExpanded && !isExpanded;
 
   useLayoutEffect(() => {
-    const grid = videoGrid.current;
-    if (!grid) return;
-    // Keep the gallery and its video elements mounted when entering or switching fullscreen.
     if (isExpanded) {
-      if (!grid.open) grid.showModal();
       exitFullscreen.current?.focus();
-    } else if (grid.open) {
-      grid.close();
+    } else {
+      if (document.activeElement === document.body) fullscreenTrigger.current?.focus();
+      fullscreenTrigger.current = null;
     }
   }, [isExpanded]);
 
@@ -427,9 +426,13 @@ function MeetingInterior({
       h: hand,
       c: () => toggle('chat'),
       '?': () => setShortcuts(true),
-      escape: () => setPanel(null),
+      escape: () => {
+        if (panel) setPanel(null);
+        else if (isExpanded) setExpandedTrack(null);
+        else if (isBoardExpanded) setBoardExpanded(false);
+      },
     };
-  }, [active, mic, camera, screen, hand, toggle]);
+  }, [active, mic, camera, screen, hand, toggle, panel, isExpanded, isBoardExpanded]);
   useShortcuts(keys);
   useEffect(() => {
     if (data?.meeting.ended) {
@@ -445,15 +448,6 @@ function MeetingInterior({
       ? data?.meeting.state.lifecycle?.soloEndsAt
       : undefined;
   const serverNow = now + (data?.clockOffset ?? 0);
-  const presenterId = data?.meeting.state.boardPresenter?.id;
-  const showBoard = !!data && (boardOpen || !!presenterId);
-  useLayoutEffect(() => {
-    const el = workspace.current;
-    if (!el) return;
-    if (showBoard && boardExpanded) {
-      if (!el.open) el.showModal();
-    } else if (el.open) el.close();
-  }, [showBoard, boardExpanded]);
   useEffect(() => {
     if (!showBoard) setBoardExpanded(false);
   }, [showBoard]);
@@ -486,13 +480,14 @@ function MeetingInterior({
   const toggleRecording = () => (isRecording ? void recording.stop() : setConfirmRecording(true));
 
   function selectTool(tool: MeetingTool | 'bookmarks', keyboard: boolean) {
-    const opening = tool === 'board' ? !!presenterId || !showBoard || !!panel : panel !== tool;
+    const opening =
+      tool === 'board' ? isExpanded || !!presenterId || !showBoard || !!panel : panel !== tool;
     if (tool === 'board') {
+      setExpandedTrack(null);
       setBoardOpen(opening);
       setBoardExpanded(false);
       setPanel(null);
     } else {
-      setBoardExpanded(false);
       toggle(tool);
     }
     if (keyboard && opening)
@@ -508,7 +503,11 @@ function MeetingInterior({
     else phoneReactionTrigger.current?.focus();
   }
   return (
-    <main className="meeting-shell" id={active ? 'main' : undefined}>
+    <main
+      className="meeting-shell"
+      id={active ? 'main' : undefined}
+      data-fullscreen={isExpanded ? 'video' : isBoardExpanded ? 'board' : undefined}
+    >
       <header className="room-header">
         <Brand />
         <div className="room-title">
@@ -575,32 +574,36 @@ function MeetingInterior({
         {recorders.length > 0 ? `Recording: ${recorders.map((p) => p.name).join(', ')}` : ''}
       </span>
       <div className="live-stage">
-        {soloEndsAt && !isExpanded && !boardExpanded ? (
-          <MeetingEndNotice endsAt={soloEndsAt} now={serverNow} />
-        ) : null}
+        {soloEndsAt && <MeetingEndNotice endsAt={soloEndsAt} now={serverNow} />}
+        {isExpanded && (
+          <FullscreenHeader
+            selected={expandedTrack ?? ''}
+            tiles={tracks.map((t) => ({
+              id: trackKey(t),
+              name: t.participant.name || 'Guest',
+              avatar: participantAvatar(t.participant),
+              source: t.source === Track.Source.ScreenShare ? 'Screen share' : 'Camera',
+              local: t.participant.isLocal,
+            }))}
+            onSelect={setExpandedTrack}
+            onExit={() => setExpandedTrack(null)}
+            exitRef={exitFullscreen}
+          />
+        )}
         <div className="room-body">
-          <dialog
-            ref={workspace}
+          <div
             className="call-area"
-            data-board-open={showBoard}
+            data-board-open={showBoard && !isExpanded}
+            data-board-expanded={isBoardExpanded}
             data-board-solo={
               showBoard &&
+              !isExpanded &&
               participants.length === 1 &&
               tracks.length === 1 &&
               tracks[0].participant.isLocal &&
               !local.isCameraEnabled
             }
-            role={boardExpanded ? undefined : 'presentation'}
-            aria-label={boardExpanded ? 'Fullscreen whiteboard' : undefined}
-            onCancel={(event) => {
-              if (event.target !== event.currentTarget) return;
-              event.preventDefault();
-              setBoardExpanded(false);
-            }}
           >
-            {soloEndsAt && boardExpanded && !isExpanded ? (
-              <MeetingEndNotice endsAt={soloEndsAt} now={serverNow} />
-            ) : null}
             <h2 className="sr-only">In this meeting</h2>
             <div className="stage-heading">
               <div className="stage-actions">
@@ -609,7 +612,7 @@ function MeetingInterior({
                     <Globe size={14} /> {hasRoomLinks ? 'Room links' : 'Shared search'}
                   </button>
                 )}
-                {focused && (
+                {focused && !isExpanded && (
                   <button className="gallery-button" onClick={() => setPinnedTrack(null)}>
                     <LayoutGrid size={14} /> Back to gallery
                   </button>
@@ -621,7 +624,7 @@ function MeetingInterior({
                 data={data}
                 host={host}
                 send={send}
-                expanded={boardExpanded}
+                expanded={isBoardExpanded}
                 onExpand={setBoardExpanded}
                 onClose={() => {
                   setBoardExpanded(false);
@@ -629,15 +632,11 @@ function MeetingInterior({
                 }}
               />
             )}
-            <dialog
-              ref={videoGrid}
+            <div
               className="video-grid"
-              role={isExpanded ? undefined : 'presentation'}
-              aria-label={isExpanded ? 'Meeting fullscreen' : undefined}
-              onCancel={(event) => {
-                event.preventDefault();
-                setExpandedTrack(null);
-              }}
+              role={isExpanded ? 'region' : undefined}
+              aria-label={isExpanded ? 'Fullscreen video' : undefined}
+              data-fullscreen={isExpanded || undefined}
               data-count={tracks.length}
               data-many={tracks.length > 4}
               data-layout={focused ? 'focus' : 'gallery'}
@@ -649,39 +648,16 @@ function MeetingInterior({
                   <b>{participants.length}</b>
                 </div>
               )}
-              {isExpanded && (
-                <FullscreenHeader
-                  title={data?.meeting.title || 'Meeting'}
-                  selected={expandedTrack ?? ''}
-                  tiles={tracks.map((t) => ({
-                    id: trackKey(t),
-                    name: t.participant.name || 'Guest',
-                    avatar: participantAvatar(t.participant),
-                    source: t.source === Track.Source.ScreenShare ? 'Screen share' : 'Camera',
-                    local: t.participant.isLocal,
-                  }))}
-                  onSelect={setExpandedTrack}
-                  onExit={() => setExpandedTrack(null)}
-                  exitRef={exitFullscreen}
-                  recordingStatus={
-                    <RecordingStatusButton
-                      recorders={recorders}
-                      open={recordingDetails}
-                      onClick={() => setRecordingDetails(true)}
-                    />
-                  }
-                />
-              )}
-              {soloEndsAt && isExpanded ? (
-                <MeetingEndNotice endsAt={soloEndsAt} now={serverNow} />
-              ) : null}
               {visibleTracks.map((t) => (
                 <VideoTile
                   key={trackKey(t)}
                   track={t}
                   pinned={focused === trackKey(t)}
                   expanded={expandedTrack === trackKey(t)}
-                  onExpand={() => setExpandedTrack(trackKey(t))}
+                  onExpand={(button) => {
+                    fullscreenTrigger.current = button;
+                    setExpandedTrack(trackKey(t));
+                  }}
                   onPin={
                     tracks.length > 1
                       ? () => setPinnedTrack(focused === trackKey(t) ? null : trackKey(t))
@@ -690,7 +666,7 @@ function MeetingInterior({
                   raised={data?.members.find((m) => m.id === t.participant.identity)?.hand || false}
                 />
               ))}
-            </dialog>
+            </div>
             {data && <Reactions events={data.events} now={serverNow} />}
             {panel !== 'transcript' && translation.language !== 'en' && translation.live && (
               <div className="live-translation" role="status">
@@ -698,7 +674,7 @@ function MeetingInterior({
                 <span lang={translation.language}>{translation.live.text}</span>
               </div>
             )}
-          </dialog>
+          </div>
           {data &&
             (panel && !persistentPanels.includes(panel)
               ? [...persistentPanels, panel]
@@ -740,13 +716,7 @@ function MeetingInterior({
             onRestoreFocus={restoreReactionFocus}
           />
         )}
-        <MeetingConfetti
-          events={data?.events}
-          now={serverNow}
-          target={
-            isExpanded ? videoGrid.current : showBoard && boardExpanded ? workspace.current : null
-          }
-        />
+        <MeetingConfetti events={data?.events} now={serverNow} />
         <footer className="room-toolbar" aria-label="Meeting controls">
           <div className="call-clock" data-connected={connection === ConnectionState.Connected}>
             <i aria-hidden="true" />
