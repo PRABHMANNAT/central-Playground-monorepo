@@ -1,6 +1,6 @@
 import type { BrowserSearch } from './browser-search';
 
-export type Person = { id: string; name: string; account: boolean };
+export type Person = { id: string; name: string; account: boolean; admin?: true };
 export type Member = {
   avatar?: string | null;
   id: string;

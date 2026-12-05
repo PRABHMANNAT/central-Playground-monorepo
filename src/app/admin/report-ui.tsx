@@ -1,0 +1,51 @@
+import Link from 'next/link';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import styles from './admin.module.css';
+
+function dateFormatter(timeZone: string) {
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium', timeZone });
+}
+
+const timeFormat = (() => {
+  try {
+    return dateFormatter(process.env.MEET_ADMIN_TIME_ZONE || 'UTC');
+  } catch {
+    return dateFormatter('UTC');
+  }
+})();
+export const adminTimeZone = timeFormat.resolvedOptions().timeZone;
+
+export function AdminTime({ value }: { value: string | number | null }) {
+  if (value === null) return <span aria-label="Unavailable">—</span>;
+  const date = new Date(Number(value));
+  return <time dateTime={date.toISOString()}>{timeFormat.format(date)}</time>;
+}
+
+export function AdminPagination({
+  page,
+  more,
+  label,
+  href,
+}: {
+  page: number;
+  more: boolean;
+  label: string;
+  href: (page: number) => string;
+}) {
+  if (page <= 1 && !more) return null;
+  return (
+    <nav className={styles.pagination} aria-label={label}>
+      {page > 1 && (
+        <Link href={href(page - 1)}>
+          <ArrowLeft size={15} aria-hidden="true" /> Previous
+        </Link>
+      )}
+      <span>Page {page}</span>
+      {more && (
+        <Link href={href(page + 1)}>
+          Next <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      )}
+    </nav>
+  );
+}

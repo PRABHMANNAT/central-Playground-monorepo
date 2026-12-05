@@ -27,6 +27,12 @@ export default function Privacy() {
           meeting audio on that device. The meeting server receives recording status only. The
           recorder can download or delete their browser copy from the meeting recap.
         </p>
+        <h2>Meeting attendance</h2>
+        <p>
+          Meeting administrators can see when the preview was opened and when participants connected
+          or disconnected, along with the display names and account types available at those times.
+          A visitor without a known identity may appear anonymously.
+        </p>
         <h2>Shared means shared.</h2>
         <p>
           Admitted participants can access shared collaboration content and download meeting

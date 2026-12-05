@@ -1,6 +1,6 @@
 # Integrating with Playground
 
-The existing Playground application is not in this repository, so its sign-in system has not been modified. Meet provides a secure integration boundary plus links back to the parent brand.
+Playground and Meet run as separate applications. The founder workspace can send a signed handoff to Meet from its existing Playground session.
 
 ## Single-use sign-in
 
@@ -28,4 +28,4 @@ Hosts share an HTTPS product URL and a task in Review. Participants open the pro
 
 Meeting URLs use `/room/<random-code>`. To integrate an invite button, link to that URL. Room creation requires an existing same-origin Meet session; cross-site create requests are intentionally rejected. For a deeper integration, add a narrowly scoped server-to-server API instead of weakening Origin checks.
 
-Ratings and summaries can be retrieved by an admitted participant’s session. The current app does not provide an administrator data API or parent-site data sync; implement explicit scoped authorization before exposing either.
+Ratings and summaries can be retrieved by an admitted participant’s session. The Meet admin dashboard is protected by a separate administrator role. To link the same administrator to Playground sign-in, set `MEET_ADMIN_PLAYGROUND_SUBJECT` to that person’s existing Supabase user ID. A local founder identity from the landing app is issued as `local:<account-id>`. Set `PLAYGROUND_MEET_ORIGIN` in the founder app to the Meet origin. Meet verifies the signed assertion before granting access.

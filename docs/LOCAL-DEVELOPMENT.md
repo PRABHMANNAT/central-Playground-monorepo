@@ -10,6 +10,12 @@ PGlite creates its directory on first request. Initial startup may take a few se
 
 Guest sessions expire after seven days. Register from the homepage before expiry to keep ownership across devices. Tests create explicitly named local rooms and accounts; use a disposable test database if you do not want these mixed with development data.
 
+## Meeting administrator
+
+With the app stopped for an embedded PGlite database, pass a generated password of at least 24 characters through the `MEET_ADMIN_PASSWORD` environment variable and run `npm run admin:provision -- <username> "<display name>"`. This creates the single administrator for the database and refuses to promote a pre-existing username. Remove the password from the environment after provisioning. The password is stored as a hash in the database.
+
+Open `/admin` to sign in and review attendance and link opens. Link tracking starts when the updated app runs. Attendance also requires the signed LiveKit webhook. For local LiveKit, set `webhook.api_key` to `devkey` and `webhook.urls` to a list containing `http://127.0.0.1:3000/api/livekit/webhook` in the media server configuration. Production uses its own signing key and HTTPS endpoint.
+
 ## Common issues
 
 - **503 calling not configured:** check all LIVEKIT_* settings and restart Next.js.

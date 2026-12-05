@@ -7,11 +7,14 @@ const cookie = 'pg_meet_session';
 export async function currentPerson(): Promise<Person | null> {
   const value = (await cookies()).get(cookie)?.value;
   if (!value) return null;
-  const [person] = await query<Person>(
-    'SELECT p.id,p.name,p.account FROM people p JOIN sessions s ON s.person=p.id WHERE s.hash=$1 AND s.expires>$2',
+  const [person] = await query<Omit<Person, 'admin'> & { admin: boolean }>(
+    `SELECT p.id,p.name,p.account,EXISTS(SELECT 1 FROM meet_admin a WHERE a.person=p.id) AS admin
+     FROM people p JOIN sessions s ON s.person=p.id WHERE s.hash=$1 AND s.expires>$2`,
     [digest(value), Date.now()],
   );
-  return person || null;
+  if (!person) return null;
+  const { admin, ...identity } = person;
+  return admin ? { ...identity, admin: true } : identity;
 }
 export async function requirePerson() {
   const person = await currentPerson();

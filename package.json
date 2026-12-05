@@ -17,6 +17,7 @@
     "test:scheduling": "tsx tests/scheduling.ts",
     "test:media": "tsx tests/media.ts",
     "db:cleanup": "tsx scripts/cleanup.ts",
+    "admin:provision": "tsx scripts/provision-admin.ts",
     "test:edges": "tsx tests/edge-cases.ts",
     "format": "prettier --write src tests scripts docs README.md DESIGN.md *.json *.ts *.mjs *.yaml .github/workflows/*.yml",
     "format:check": "prettier --check src tests scripts docs README.md DESIGN.md *.json *.ts *.mjs *.yaml .github/workflows/*.yml"

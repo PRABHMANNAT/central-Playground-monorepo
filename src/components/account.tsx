@@ -1,5 +1,6 @@
 'use client';
 import { useId, useState } from 'react';
+import Link from 'next/link';
 import {
   ArrowRight,
   Eye,
@@ -78,6 +79,11 @@ export function Account({
         </p>
         {person?.account ? (
           <div className="stack account-content">
+            {person.admin && (
+              <Link href="/admin" className="button primary full" onClick={() => setOpen(false)}>
+                Meeting admin <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            )}
             {error && (
               <p role="alert" className="account-error">
                 {error}

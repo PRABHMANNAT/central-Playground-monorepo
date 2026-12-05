@@ -9,6 +9,7 @@ import { limit } from '@/lib/rate-limit';
 import type { Meeting } from '@/lib/types';
 const joinInput = z.object({
   avatar: z.custom<MeetingAvatar>(isMeetingAvatar, 'Choose an avatar from the list.').nullish(),
+  visitId: z.uuid().optional(),
 });
 
 export const POST = (req: Request, { params }: { params: Promise<{ id: string }> }) =>
@@ -16,7 +17,7 @@ export const POST = (req: Request, { params }: { params: Promise<{ id: string }>
     sameOrigin(req);
     const p = await requirePerson();
     const { id } = await params;
-    const { avatar } = req.body ? joinInput.parse(await body(req)) : { avatar: undefined };
+    const { avatar, visitId } = req.body ? joinInput.parse(await body(req)) : {};
     await getRoom(id);
     await limit('join:' + p.id, 30);
     return transaction(async (db) => {
@@ -31,6 +32,13 @@ export const POST = (req: Request, { params }: { params: Promise<{ id: string }>
         [id, p.id],
       );
       invariant(m?.status !== 'denied', 403, 'The host has declined your request.');
+      if (visitId) {
+        await db.query(
+          `UPDATE meeting_visits SET person=$3,name=$4,account=$5
+           WHERE room=$1 AND id=$2 AND person IS NULL AND opened_at>=$6`,
+          [id, visitId, p.id, p.name, p.account, Date.now() - 86400000],
+        );
+      }
       if (m && avatar !== undefined) {
         const updated = await db.query(
           'UPDATE members SET avatar=$3 WHERE room=$1 AND person=$2 AND avatar IS DISTINCT FROM $3 RETURNING person',

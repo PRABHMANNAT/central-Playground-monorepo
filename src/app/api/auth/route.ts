@@ -44,10 +44,9 @@ export const POST = (req: Request) =>
       await createSession(id);
       return { person: { id, name, account: true } };
     }
-    const [user] = await query<{ id: string; name: string; password: string }>(
-      input.username
-        ? 'SELECT id,name,password FROM people WHERE lower(username)=$1'
-        : 'SELECT id,name,password FROM people WHERE email=$1',
+    const [user] = await query<{ id: string; name: string; password: string; admin: boolean }>(
+      `SELECT p.id,p.name,p.password,EXISTS(SELECT 1 FROM meet_admin a WHERE a.person=p.id) AS admin
+       FROM people p WHERE ${input.username ? 'lower(p.username)' : 'p.email'}=$1`,
       [identifier],
     );
     invariant(
@@ -57,5 +56,7 @@ export const POST = (req: Request) =>
     );
     await revokeSession();
     await createSession(user.id);
-    return { person: { id: user.id, name: user.name, account: true } };
+    return {
+      person: { id: user.id, name: user.name, account: true, ...(user.admin && { admin: true }) },
+    };
   });

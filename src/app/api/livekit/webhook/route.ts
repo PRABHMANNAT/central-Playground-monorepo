@@ -1,7 +1,8 @@
 import { WebhookReceiver } from 'livekit-server-sdk';
 import { mediaConfig, roomService } from '@/lib/livekit';
-import { query } from '@/lib/db';
+import { query, store } from '@/lib/db';
 import { readBody } from '@/lib/read-body';
+import { recordAttendance } from '@/lib/attendance';
 export async function POST(req: Request) {
   const { key, secret } = mediaConfig();
   let event;
@@ -22,7 +23,10 @@ export async function POST(req: Request) {
     );
     if (!allowed) {
       await roomService().removeParticipant(room, person);
+      return new Response('OK');
     }
   }
+  if (['participant_joined', 'participant_left', 'room_finished'].includes(event.event))
+    await recordAttendance((await store()).db, event);
   return new Response('OK');
 }

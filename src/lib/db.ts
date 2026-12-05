@@ -6,7 +6,11 @@ import { HttpError } from './errors';
 export type DB = {
   query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
 };
-type Store = { db: DB; transaction: <T>(fn: (db: DB) => Promise<T>) => Promise<T> };
+type Store = {
+  db: DB;
+  transaction: <T>(fn: (db: DB) => Promise<T>) => Promise<T>;
+  close: () => Promise<void>;
+};
 const globalStore = globalThis as typeof globalThis & { meetStore?: Promise<Store> };
 async function initialize(): Promise<Store> {
   if (process.env.DATABASE_URL) {
@@ -38,6 +42,7 @@ async function initialize(): Promise<Store> {
     pool.on('error', () => console.error('An idle database connection failed.'));
     return {
       db: pool,
+      close: () => pool.end(),
       transaction: async (fn) => {
         const client = await pool.connect();
         try {
@@ -61,7 +66,7 @@ async function initialize(): Promise<Store> {
   await mkdir(path, { recursive: true });
   const db = new PGlite(path);
   await db.exec(schema);
-  return { db, transaction: (fn) => db.transaction((tx) => fn(tx as DB)) };
+  return { db, transaction: (fn) => db.transaction((tx) => fn(tx as DB)), close: () => db.close() };
 }
 export const store = () =>
   (globalStore.meetStore ??= initialize().catch((error) => {

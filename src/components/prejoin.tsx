@@ -52,6 +52,7 @@ export function Prejoin({
       videoId: '',
     });
   const toast = useToast();
+  const visit = useRef<{ room: string; id: string; recorded: Promise<unknown> } | null>(null);
   const copyReset = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     setCopied(false);
@@ -71,6 +72,23 @@ export function Prejoin({
     ])
       .then(([i, s]) => {
         if (!active) return;
+        if (visit.current?.room !== id && typeof crypto.randomUUID === 'function') {
+          const visitId = crypto.randomUUID();
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 2500);
+          visit.current = {
+            room: id,
+            id: visitId,
+            recorded: fetch('/api/meetings/' + id + '/visit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ visitId }),
+              signal: controller.signal,
+            })
+              .catch(() => {})
+              .finally(() => clearTimeout(timeout)),
+          };
+        }
         setInfo(i);
         setName((draft) => draft ?? s.person?.name ?? '');
       })
@@ -195,9 +213,11 @@ export function Prejoin({
                   setError('');
                   try {
                     await request('/api/session', { name: displayName });
+                    const opening = visit.current?.room === id ? visit.current : null;
+                    await opening?.recorded;
                     const { status } = await request<{ status: string }>(
                       `/api/meetings/${id}/join`,
-                      { avatar: avatar ?? null },
+                      { avatar: avatar ?? null, visitId: opening?.id },
                     );
                     if (status === 'admitted') onJoin(devices, info.title);
                     else setWaiting(true);
@@ -242,6 +262,9 @@ export function Prejoin({
                     {info?.host ? 'You’re the host' : 'Host approval required'}
                   </p>
                 )}
+                <p className="panel-helper">
+                  Meeting administrators can review link opens and attendance.
+                </p>
               </form>
             )}
             {showPreview && (

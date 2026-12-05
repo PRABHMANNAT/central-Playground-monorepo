@@ -14,8 +14,8 @@ export default function PlaygroundSignIn() {
       setError('Your Playground sign-in link is missing its token.');
       return;
     }
-    request('/api/auth/sso', { token })
-      .then(() => location.replace('/'))
+    request<{ admin: boolean }>('/api/auth/sso', { token })
+      .then(({ admin }) => location.replace(admin ? '/admin' : '/'))
       .catch((e) => setError(e.message));
   }, []);
   return (
