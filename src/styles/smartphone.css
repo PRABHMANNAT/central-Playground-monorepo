@@ -9,7 +9,7 @@
 .device-settings > summary .device-settings-short {
   display: none;
 }
-.meeting-shell .call-dock .mobile-call-action {
+.meeting-shell .phone-call-dock {
   display: none;
 }
 .recap-header-date {
@@ -291,53 +291,93 @@
     flex-direction: column;
     align-self: center;
     flex: none;
-    gap: 5px;
-    width: min(380px, calc(100% - 16px));
+    gap: 6px;
+    width: min(410px, calc(100% - 16px));
     min-height: 0;
-    margin: 9px 8px 10px;
-    padding: 8px 10px 7px;
-    border: 1px solid #ffffff26;
-    border-radius: 24px;
-    background: linear-gradient(150deg, #2d2d2def, #1d1d1def);
-    box-shadow:
-      inset 0 1px #ffffff0c,
-      0 8px 24px #0005;
-    backdrop-filter: blur(12px);
-  }
-  .meeting-shell .call-dock {
-    order: 1;
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
+    margin: 8px 8px max(8px, env(safe-area-inset-bottom));
     padding: 0;
-    gap: 4px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
   }
-  .meeting-shell .call-dock .desktop-call-action {
+  .meeting-shell .room-toolbar > .call-dock {
     display: none;
   }
-  .meeting-shell .call-dock .mobile-call-action {
-    position: relative;
+  .meeting-shell .phone-call-dock {
+    order: 1;
     display: grid;
+    gap: 5px;
+    width: 100%;
   }
-  .meeting-shell .call-dock .control,
-  .meeting-shell .call-dock .dock-action {
-    width: 46px;
-    height: 46px;
-    min-width: 44px;
-    padding: 0;
-    border-radius: 18px;
+  .phone-control-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    padding: 4px;
+    border: 1px solid #ffffff24;
+    border-radius: 19px;
+    background: linear-gradient(150deg, #2b2b2b, #1e1e1e);
+    box-shadow: inset 0 1px #ffffff0d;
   }
-  .meeting-shell .call-dock .dock-action {
-    font-size: 10px;
-    gap: 2px;
+  .phone-control-row + .phone-control-row {
+    background: #202020;
   }
-  .meeting-shell .call-dock .leave-call {
-    margin-left: 0;
-    border-radius: 50%;
+  .phone-control-row > button,
+  .phone-settings-tools > button,
+  .phone-settings-shortcuts > button {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    min-width: 0;
+    min-height: 48px;
+    gap: 4px;
+    padding: 3px 1px;
+    border-radius: 13px;
+    color: #f6f6f5;
+    text-align: center;
+    font-size: clamp(10px, 2.7vw, 11px);
+    font-weight: 630;
+    line-height: 1.15;
+  }
+  .phone-control-row > button > svg,
+  .phone-settings-tools > button > svg,
+  .phone-settings-shortcuts > button > svg {
+    width: 18px;
+    height: 18px;
+    color: inherit;
+  }
+  .phone-control-row > button .reaction-glyph {
+    width: 18px;
+    height: 18px;
+  }
+  .phone-control-row > button > span {
+    text-wrap: balance;
+  }
+  .phone-control-row .phone-media-control {
+    background: #ffffff0c;
+  }
+  .phone-control-row .phone-media-control[aria-pressed='false'] > svg {
+    color: #c4c4c4;
+  }
+  .phone-control-row > button:is([aria-pressed='true'], [aria-expanded='true']),
+  .phone-settings-tools > button[aria-pressed='true'] {
+    background: #ffffff20;
+  }
+  .phone-control-row .leave-call {
+    background: #a43f43;
+    color: #fff;
+  }
+  .phone-control-row > button[data-recording='true'] {
+    background: #623438;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .phone-control-row > button:enabled:active,
+  .phone-settings-shortcuts > button:enabled:active,
+  .phone-settings-tools > button:enabled:active {
+    transform: scale(0.97);
+  }
+  .phone-call-dock button:focus-visible,
+  .mobile-meeting-menu button:focus-visible {
+    outline: 2px solid #f7f7f6;
+    outline-offset: -2px;
   }
   .meeting-shell .call-clock {
     order: 2;
@@ -357,15 +397,6 @@
   .meeting-shell .call-clock time {
     margin-left: 2px;
     padding-left: 8px;
-  }
-  .mobile-recording-dot {
-    position: absolute;
-    top: 4px;
-    right: 8px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #e56e73;
   }
   .meeting-shell .room-panel {
     inset: auto 6px 6px;
@@ -389,7 +420,9 @@
     border-radius: 50%;
   }
   .meeting-shell .reactions-menu {
-    bottom: 106px;
+    --phone-toolbar-clearance: calc(max(8px, env(safe-area-inset-bottom)) + 135px);
+    bottom: calc(var(--phone-toolbar-clearance) + 8px);
+    bottom: calc(anchor(--meeting-toast-dock top, var(--phone-toolbar-clearance)) + 8px);
   }
   .dialog.mobile-meeting-menu {
     position: fixed;
@@ -398,9 +431,9 @@
     max-width: 460px;
     max-height: min(80dvh, 600px);
     margin: 0 auto;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
+    border: 1px solid #ffffff25;
+    border-radius: 22px;
+    background: #252525;
     color: #fff;
     font-family:
       Manrope,
@@ -408,25 +441,21 @@
       BlinkMacSystemFont,
       sans-serif;
     color-scheme: dark;
-    box-shadow: none;
+    box-shadow: 0 16px 40px #0007;
   }
   .mobile-meeting-menu::backdrop {
     background: #0006;
     backdrop-filter: blur(3px);
   }
   .mobile-meeting-menu .dialog-card {
-    padding: 0 0 2px;
-    gap: 8px;
-  }
-  .mobile-meeting-menu .section-heading {
-    padding-inline: 10px 2px;
+    padding: 12px;
+    gap: 10px;
   }
   .mobile-meeting-menu .section-heading h2 {
     color: #fff;
     font-size: 18px;
     font-weight: 650;
     letter-spacing: -0.025em;
-    text-shadow: 0 1px 4px #0008;
   }
   .mobile-meeting-menu .section-heading .icon-button {
     flex: none;
@@ -437,51 +466,27 @@
     background: #2b2b2bef;
     color: #fff;
   }
-  .mobile-more-grid {
+  .phone-settings-shortcuts,
+  .phone-settings-tools {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 3px;
-    padding: 5px;
-    border: 1px solid #ffffff2b;
-    border-radius: 18px;
-    background: linear-gradient(145deg, #484847dc, #242424e8 80%);
-    box-shadow: inset 0 1px #ffffff1a;
-    backdrop-filter: blur(16px) saturate(1.15);
+    gap: 6px;
   }
-  .mobile-more-grid > button {
+  .phone-settings-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .phone-settings-shortcuts > button {
+    min-height: 54px;
+    background: #ffffff10;
+  }
+  .phone-settings-tools {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-top: 6px;
+    border-top: 1px solid #ffffff20;
+  }
+  .phone-settings-tools > button {
     position: relative;
-    display: grid;
-    grid-template-rows: 22px auto;
-    align-content: start;
-    align-items: center;
-    justify-items: center;
-    gap: 5px;
-    min-width: 0;
-    min-height: 62px;
-    padding: 7px 1px 4px;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    background: transparent;
-    color: #f5f5f4;
-    text-align: center;
-    font-size: clamp(10px, 2.65vw, 11px);
-    font-weight: 600;
-    line-height: 1.2;
   }
-  .mobile-more-grid > button > svg {
-    width: 19px;
-    height: 19px;
-    color: inherit;
-  }
-  .mobile-more-grid > button[aria-pressed='true'] {
-    background: #ffffff24;
-    border-color: #ffffff38;
-  }
-  .mobile-more-grid > button > span {
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-  }
-  .mobile-more-grid .transcript-on {
+  .phone-settings-tools .transcript-on {
     position: absolute;
     top: 8px;
     right: 8px;
@@ -489,14 +494,6 @@
     height: 5px;
     border-radius: 50%;
     background: #ade6b5;
-  }
-  .mobile-more-grid > button:enabled:active {
-    background: #ffffff20;
-    transform: scale(0.98);
-  }
-  .mobile-meeting-menu button:focus-visible {
-    outline: 2px solid #efefec;
-    outline-offset: -2px;
   }
 
   .recap-page .site-header {
@@ -657,7 +654,9 @@
     animation: none;
   }
   .recap-topbar .recap-back:active,
-  .mobile-more-grid > button:enabled:active {
+  .phone-control-row > button:enabled:active,
+  .phone-settings-shortcuts > button:enabled:active,
+  .phone-settings-tools > button:enabled:active {
     transform: none;
   }
 }

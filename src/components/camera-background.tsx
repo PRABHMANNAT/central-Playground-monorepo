@@ -42,12 +42,14 @@ export function CameraBackground({
   track,
   cameraOn,
   showPreview,
+  standalone = false,
   cameraBusy,
   onEnable,
 }: {
   track?: LocalVideoTrack;
   cameraOn: boolean;
   showPreview: boolean;
+  standalone?: boolean;
   cameraBusy: boolean;
   onEnable: () => Promise<boolean | undefined>;
 }) {
@@ -148,22 +150,24 @@ export function CameraBackground({
   if (!showPreview) return null;
   return (
     <section className="camera-background" aria-label="Camera background">
-      <div className="background-heading">
-        <h3>Background</h3>
-        {!cameraOn && (
-          <button
-            type="button"
-            disabled={cameraBusy}
-            onClick={async () => {
-              setError('');
-              if ((await onEnable()) === false)
-                setError('Check camera access in your browser and try again.');
-            }}
-          >
-            <Video size={15} aria-hidden="true" /> {cameraBusy ? 'Starting…' : 'Turn camera on'}
-          </button>
-        )}
-      </div>
+      {(!standalone || !cameraOn) && (
+        <div className="background-heading">
+          {!standalone && <h3>Background</h3>}
+          {!cameraOn && (
+            <button
+              type="button"
+              disabled={cameraBusy}
+              onClick={async () => {
+                setError('');
+                if ((await onEnable()) === false)
+                  setError('Check camera access in your browser and try again.');
+              }}
+            >
+              <Video size={15} aria-hidden="true" /> {cameraBusy ? 'Starting…' : 'Turn camera on'}
+            </button>
+          )}
+        </div>
+      )}
       {cameraOn && track && (
         <video
           className="camera-background-preview"

@@ -36,12 +36,12 @@ export function MeetingToolButtons({
   ready,
   transcribing,
   onSelect,
-  excludeChat = false,
-}: MeetingToolsProps & { excludeChat?: boolean }) {
+  include,
+}: MeetingToolsProps & { include?: readonly MeetingTool[] }) {
   return (
     <>
       {tools
-        .filter((tool) => !excludeChat || tool.id !== 'chat')
+        .filter((tool) => !include || include.includes(tool.id))
         .map(({ id, label, shortLabel, icon: Icon }) => (
           <button
             key={id}

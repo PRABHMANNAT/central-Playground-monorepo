@@ -481,7 +481,7 @@ body:has(.meeting-shell) .toast {
     anchor-name: --meeting-toast-dock;
   }
   body:has(.meeting-shell) .toast {
-    --meeting-toast-dock-inset: calc(max(8px, env(safe-area-inset-bottom)) + 92px);
+    --meeting-toast-dock-inset: calc(max(8px, env(safe-area-inset-bottom)) + 135px);
   }
 }
 @supports (bottom: anchor(--meeting-toast-dock top)) {

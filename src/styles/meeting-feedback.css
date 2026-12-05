@@ -450,15 +450,15 @@
   height: 21px;
 }
 .meeting-shell .call-dock .hand-control[aria-pressed='true'],
-.meeting-shell .mobile-more-grid .hand-control[aria-pressed='true'],
+.meeting-shell .phone-control-row .hand-control[aria-pressed='true'],
 .meeting-shell .call-dock .dock-action[data-sharing='true'],
-.meeting-shell .mobile-more-grid button[data-sharing='true'] {
+.meeting-shell .phone-control-row button[data-sharing='true'] {
   color: #382911;
   background: linear-gradient(155deg, #fff1d6, #edce96);
   box-shadow: inset 0 1px #fff9;
 }
 .meeting-shell .call-dock .dock-action[data-sharing='true'],
-.meeting-shell .mobile-more-grid button[data-sharing='true'] {
+.meeting-shell .phone-control-row button[data-sharing='true'] {
   color: #171717;
 }
 .meeting-shell .call-dock .dock-action[data-sharing='true'] {
