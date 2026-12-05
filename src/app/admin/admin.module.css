@@ -98,6 +98,43 @@
   border-radius: 10px;
 }
 
+.content .endTrigger {
+  color: #962c2f;
+  border-color: #debbbb;
+}
+
+.endDialog {
+  width: min(460px, calc(100% - 32px));
+  color: #191919;
+  background: #fff;
+}
+
+.endDialog p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.endDialog p[role='alert'] {
+  color: #962c2f;
+}
+
+.endActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.endActions .endConfirm {
+  color: #fff;
+  background: #a23136;
+  border-color: #a23136;
+}
+
+.endActions .endConfirm:hover:enabled {
+  background: #89282d;
+}
+
 .tableArea {
   overflow-x: auto;
   background: var(--surface);

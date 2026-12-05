@@ -1,9 +1,14 @@
 import 'server-only';
 import { cache } from 'react';
 import { notFound, redirect } from 'next/navigation';
-import { currentPerson } from './session';
-import { query } from './db';
+import { currentPerson, requirePerson } from './session';
+import { query, transaction } from './db';
 import { validMeetingId } from './ids';
+import { endMeeting } from './actions/end';
+import { invariant } from './errors';
+import { roomService } from './livekit';
+import { limit } from './rate-limit';
+import type { Meeting } from './types';
 
 type Timestamp = string | number | null;
 export type AdminMeeting = {
@@ -16,6 +21,7 @@ export type AdminMeeting = {
   connectedAt: Timestamp;
   endedAt: Timestamp;
   ended: boolean;
+  disconnectPending: boolean;
   attendees: number;
   openings: number;
 };
@@ -46,6 +52,7 @@ async function requireAdmin() {
 const meetingFields = `
   r.id,r.title,r.host,p.name AS "hostName",r.created,r.ended,
   r.scheduled_at AS "scheduledAt",(r.state->>'transcriptClosedAt')::bigint AS "endedAt",
+  COALESCE((r.state->>'adminDisconnectPending')::boolean,false) AS "disconnectPending",
   (SELECT MIN(a.joined_at) FROM meeting_attendance a WHERE a.room=r.id) AS "connectedAt",
   (SELECT count(DISTINCT a.person)::int FROM meeting_attendance a
     WHERE a.room=r.id AND a.joined_at IS NOT NULL) AS attendees,
@@ -98,4 +105,54 @@ export async function adminMeeting(id: string, attendancePage: number, openingPa
     openings: openings.slice(0, detailsPage),
     moreOpenings: openings.length > detailsPage,
   };
+}
+
+export async function adminEndMeeting(id: string) {
+  const person = await requirePerson();
+  invariant(person.admin, 403, 'Administrator access is required.');
+  invariant(validMeetingId(id), 404, 'Meeting not found.');
+  await limit('admin-end-meeting:' + person.id, 30);
+
+  const disconnect = await transaction(async (db) => {
+    const {
+      rows: [room],
+    } = await db.query<Meeting>('SELECT * FROM rooms WHERE id=$1 FOR UPDATE', [id]);
+    invariant(room, 404, 'Meeting not found.');
+    if (room.ended) return room.state.adminDisconnectPending === true;
+
+    const endedAt = Date.now();
+    endMeeting(room, endedAt);
+    room.state.adminDisconnectPending = true;
+    await db.query('UPDATE rooms SET state=$1,ended=TRUE,revision=revision+1 WHERE id=$2', [
+      JSON.stringify(room.state),
+      id,
+    ]);
+    await db.query(
+      'INSERT INTO events(room,kind,actor,name,payload,created) VALUES($1,$2,$3,$4,$5,$6)',
+      [
+        id,
+        'end',
+        person.id,
+        person.name,
+        JSON.stringify({ type: 'end', reason: 'administrator' }),
+        endedAt,
+      ],
+    );
+    return true;
+  });
+  if (!disconnect) return { ok: true };
+
+  try {
+    await roomService(5).deleteRoom(id);
+  } catch (error) {
+    if (!(error && typeof error === 'object' && 'code' in error && error.code === 'not_found')) {
+      return {
+        ok: true,
+        warning:
+          'The meeting is closed to new joins. The media server could not confirm that everyone disconnected. Retry disconnection.',
+      };
+    }
+  }
+  await query("UPDATE rooms SET state=state - 'adminDisconnectPending' WHERE id=$1", [id]);
+  return { ok: true };
 }

@@ -4,6 +4,7 @@ import { adminMeeting, adminPageNumber } from '@/lib/admin';
 import { duration } from '@/lib/format';
 import { AdminPagination, AdminTime, adminTimeZone } from '../../report-ui';
 import styles from '../../admin.module.css';
+import { AdminMeetingEnd } from './end-meeting';
 
 export default async function Page({
   params,
@@ -44,6 +45,13 @@ export default async function Page({
             Hosted by {meeting.hostName}. Times are shown in {adminTimeZone}.
           </p>
         </div>
+        {(!meeting.ended || meeting.disconnectPending) && (
+          <AdminMeetingEnd
+            id={id}
+            title={meeting.title}
+            disconnectPending={meeting.disconnectPending}
+          />
+        )}
       </div>
       <dl className={styles.facts}>
         <div>

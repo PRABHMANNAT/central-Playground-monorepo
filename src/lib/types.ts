@@ -90,6 +90,7 @@ export type SharedState = {
     editable: boolean;
   } | null;
   transcriptClosedAt?: number;
+  adminDisconnectPending?: boolean;
   polls: Poll[];
   strokes: Stroke[];
   boardPresenter?: { id: string; name: string } | null;
