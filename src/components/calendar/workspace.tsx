@@ -175,15 +175,18 @@ export function ScheduleWorkspace({
             <section className="cal-upcoming-list">
               {upcoming[0] && (
                 <div className="cal-next">
-                  <div>
+                  <div className="cal-next-info">
                     <small>
                       {upcoming[0].start > now
                         ? 'Next meeting · ' + countdown(upcoming[0].start - now)
                         : 'In progress'}
                     </small>
-                    <h2>{upcoming[0].title}</h2>
+                    <h3>{upcoming[0].title}</h3>
                     <p>
-                      {format(upcoming[0].start, zone)} · {upcoming[0].minutes} min
+                      <time dateTime={new Date(upcoming[0].start).toISOString()}>
+                        {format(upcoming[0].start, zone)}
+                      </time>
+                      <span>{upcoming[0].minutes} min</span>
                     </p>
                   </div>
                   <a className="cal-row-join" href={roomPath(upcoming[0].id)}>

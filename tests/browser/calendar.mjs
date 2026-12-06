@@ -59,7 +59,7 @@ try {
     if ((await meetingsView.getAttribute('aria-pressed')) !== 'true') await meetingsView.click();
     await meetingSections.getByRole('button', { name, exact: true }).click();
   };
-  await schedule.getByLabel('Calendar view').waitFor();
+  await schedule.getByRole('combobox', { name: 'Calendar view' }).waitFor();
   assert.equal(
     await schedule.getByRole('button', { name: 'Schedule meeting', exact: true }).count(),
     0,
@@ -134,9 +134,18 @@ try {
     .getByRole('group', { name: 'Meeting views' })
     .getByRole('button', { name: 'Calendar' })
     .click();
-  await b.getByLabel('Calendar view').selectOption('Day');
-  await b.getByLabel('Calendar view').selectOption('Week');
-  await b.getByLabel('Calendar view').selectOption('Month');
+  const calendarView = b.getByRole('combobox', { name: 'Calendar view' });
+  for (const name of ['Day', 'Week']) {
+    await calendarView.click();
+    await b.getByRole('option', { name, exact: true }).click();
+    assert.equal(await calendarView.textContent(), name);
+  }
+  await calendarView.press('Home');
+  await calendarView.press('Enter');
+  assert.equal(await calendarView.textContent(), 'Month');
+  await calendarView.press('Enter');
+  await calendarView.press('Escape');
+  assert.equal(await calendarView.getAttribute('aria-expanded'), 'false');
   await a.reload();
   await a.goto(base + '/schedule?event=' + event.id);
   await review.getByText('Accepted', { exact: true }).waitFor();
@@ -291,7 +300,7 @@ try {
   );
   await a.setViewportSize({ width: 390, height: 844 });
   await a.goto(base + '/schedule');
-  await a.getByLabel('Calendar view').waitFor();
+  await a.getByRole('combobox', { name: 'Calendar view' }).waitFor();
   assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await a.goto(base + '/');
   await views.getByRole('button', { name: 'Invitations' }).waitFor();
@@ -312,7 +321,7 @@ try {
   assert.ok(recentResponse.ok());
   assert.ok(!(await recentResponse.json()).meetings.some((meeting) => meeting.id === event.id));
   await views.getByRole('button', { name: 'Calendar' }).click();
-  await schedule.getByLabel('Calendar view').waitFor();
+  await schedule.getByRole('combobox', { name: 'Calendar view' }).waitFor();
   const scheduled = schedule.getByRole('button', { name: /^Studio review.*Scheduled$/ });
   if (!(await scheduled.count()))
     await schedule.getByRole('button', { name: 'Next period' }).click();

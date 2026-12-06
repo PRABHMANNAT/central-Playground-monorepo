@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Eye, EyeOff, LogOut, Shield } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Shield } from 'lucide-react';
 import { request } from '@/lib/client';
 import styles from './admin.module.css';
 
@@ -94,39 +94,5 @@ export function AdminSignIn({ signedIn }: { signedIn: boolean }) {
         </button>
       </form>
     </section>
-  );
-}
-
-export function AdminSignOut() {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  async function signOut() {
-    setBusy(true);
-    setError('');
-    try {
-      await request('/api/session', undefined, 'DELETE');
-      router.replace('/admin');
-      router.refresh();
-    } catch {
-      setError('Sign-out failed. Try again.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div>
-      <button
-        type="button"
-        className={styles.signOut}
-        disabled={busy}
-        onClick={() => void signOut()}
-      >
-        <LogOut size={15} aria-hidden="true" /> {busy ? 'Signing out…' : 'Sign out'}
-      </button>
-      {error && <p role="alert">{error}</p>}
-    </div>
   );
 }

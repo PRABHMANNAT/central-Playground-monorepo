@@ -33,27 +33,30 @@ export default async function Page({
             <span>Access</span>
           </div>
         )}
-        {users.map((u) => (
-          <Link href={'/admin/users/' + encodeURIComponent(u.id)} key={u.id}>
-            <div className={styles.directoryIdentity}>
-              <span className={styles.directoryAvatar} aria-hidden="true">
-                {initials(u.name)}
-              </span>
-              <div className={styles.userLabel}>
-                <strong>{u.name}</strong>
-                <small>{u.username ? '@' + u.username : 'Linked account'}</small>
+        {users.map((u) => {
+          const access = u.admin ? 'Admin' : u.suspended ? 'Suspended' : 'Active';
+          return (
+            <Link href={'/admin/users/' + encodeURIComponent(u.id)} key={u.id}>
+              <div className={styles.directoryIdentity}>
+                <span className={styles.directoryAvatar} aria-hidden="true">
+                  {initials(u.name)}
+                </span>
+                <div className={styles.userLabel}>
+                  <strong>{u.name}</strong>
+                  <small>{u.username ? '@' + u.username : 'Linked account'}</small>
+                </div>
               </div>
-            </div>
-            <span className={styles.dateCell}>
-              <span className={base.visuallyHidden}>Latest activity </span>
-              <AdminTime value={Math.max(Number(u.lastMeeting), Number(u.signedIn)) || null} />
-            </span>
-            <span className={styles.status} data-suspended={u.suspended}>
-              {u.admin ? 'Admin' : u.suspended ? 'Suspended' : 'Active'}
-            </span>
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
-        ))}
+              <span className={styles.dateCell}>
+                <span className={base.visuallyHidden}>Latest activity </span>
+                <AdminTime value={Math.max(Number(u.lastMeeting), Number(u.signedIn)) || null} />
+              </span>
+              <span className={styles.status} data-access={access.toLowerCase()}>
+                {access}
+              </span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          );
+        })}
         {!users.length && <p>No accounts found.</p>}
       </section>
       <AdminPagination

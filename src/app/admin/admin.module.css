@@ -179,20 +179,6 @@
 .clearSearch:hover {
   text-decoration: underline;
 }
-.reportToolbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.reportToolbar .reportSearch {
-  margin: 0;
-}
-.reportToolbar .signOut {
-  margin-inline-start: auto;
-}
 
 .content :global(.button) {
   min-height: 44px;
@@ -286,7 +272,8 @@
 }
 
 .meetingActivity thead {
-  background: #f6f6f2;
+  background: #202020;
+  color: #fff;
 }
 
 .meetingActivity th,
@@ -467,7 +454,6 @@
 }
 
 .backToMeet,
-.signOut,
 .pagination a,
 .quickEnd,
 .ended {
@@ -488,7 +474,6 @@
 }
 
 .backToMeet,
-.signOut,
 .pagination a[rel='next'] {
   border-color: #272725;
   border-radius: 999px;
@@ -538,14 +523,12 @@
 }
 
 .backToMeet:hover,
-.signOut:hover:enabled,
 .quickEnd:hover:enabled,
 .pagination a:hover {
   filter: brightness(0.92);
 }
 
 .backToMeet:focus-visible,
-.signOut:focus-visible,
 .quickEnd:focus-visible,
 .pagination a:focus-visible {
   outline: 2px solid var(--ink);

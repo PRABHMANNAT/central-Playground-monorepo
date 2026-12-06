@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, useId } from 'react';
 import { Temporal } from '@js-temporal/polyfill';
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { localDate, type CalendarEvent } from '@/lib/calendar/model';
+import { MeetingOptionPicker } from '../meeting-option-picker';
 import { format, dayPlus } from './shared';
 
 function meetingStatus(event: CalendarEvent, now: number) {
@@ -23,6 +24,12 @@ const statusLabel = {
   scheduled: 'Scheduled',
   'in-progress': 'In progress',
 };
+const calendarViews = [
+  { id: 'Month', name: 'Month' },
+  { id: 'Week', name: 'Week' },
+  { id: 'Day', name: 'Day' },
+] as const;
+
 export function CalendarGrid({
   events,
   zone,
@@ -38,7 +45,7 @@ export function CalendarGrid({
 }) {
   const today = localDate(now, zone),
     [selected, select] = useState(today),
-    [mode, view] = useState<'Month' | 'Week' | 'Day'>('Month');
+    [mode, view] = useState<(typeof calendarViews)[number]['id']>('Month');
   const day = Temporal.PlainDate.from(selected),
     base = mode === 'Month' ? day.with({ day: 1 }) : day,
     first = mode === 'Day' ? selected : base.subtract({ days: base.dayOfWeek - 1 }).toString();
@@ -118,15 +125,16 @@ export function CalendarGrid({
         <button aria-label="Next period" onClick={() => shift(1)}>
           <ChevronRight size={16} />
         </button>
-        <select
-          aria-label="Calendar view"
-          value={mode}
-          onChange={(e) => view(e.target.value as typeof mode)}
-        >
-          {['Month', 'Week', 'Day'].map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
+        <div className="cal-view-picker">
+          <MeetingOptionPicker
+            compact
+            label="Calendar view"
+            icon={CalendarDays}
+            options={calendarViews}
+            value={mode}
+            onChange={view}
+          />
+        </div>
       </div>
       {mode === 'Month' ? (
         <div key={base.toString()} className="cal-month">
@@ -224,9 +232,6 @@ export function CalendarGrid({
           id={selectionId}
           ref={selectionRef}
         >
-          <span className="cal-selection-icon" aria-hidden="true">
-            <CalendarDays size={17} />
-          </span>
           <div className="cal-selection-info" role="status">
             <div className="cal-selection-title">
               <strong>{preview.title}</strong>

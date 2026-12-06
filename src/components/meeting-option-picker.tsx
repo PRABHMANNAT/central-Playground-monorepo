@@ -11,6 +11,7 @@ export function MeetingOptionPicker<Value extends string>({
   options,
   value,
   onChange,
+  compact = false,
   disabled = false,
   pending = false,
   emptyLabel = 'No options available',
@@ -21,6 +22,7 @@ export function MeetingOptionPicker<Value extends string>({
   options: readonly MeetingOption<Value>[];
   value: Value;
   onChange: (value: Value) => void;
+  compact?: boolean;
   disabled?: boolean;
   pending?: boolean;
   emptyLabel?: string;
@@ -69,7 +71,7 @@ export function MeetingOptionPicker<Value extends string>({
       const below = innerHeight - bounds.bottom - 18;
       const above = bounds.top - 18;
       const height = Math.min(300, Math.max(below, above));
-      const width = Math.min(Math.max(bounds.width, 286), right - left);
+      const width = Math.min(Math.max(bounds.width, compact ? 152 : 286), right - left);
       const opensBelow = below >= height;
       popup.style.width = width + 'px';
       popup.style.maxHeight = height + 'px';
@@ -98,7 +100,7 @@ export function MeetingOptionPicker<Value extends string>({
       window.removeEventListener('resize', dismiss);
       window.removeEventListener('scroll', scrolled, true);
     };
-  }, [open, dismiss]);
+  }, [open, dismiss, compact]);
 
   useLayoutEffect(() => {
     const popup = menu.current;
@@ -164,9 +166,11 @@ export function MeetingOptionPicker<Value extends string>({
 
   return (
     <div className="meeting-input" ref={root}>
-      <label className="meeting-input-label" htmlFor={id + '-trigger'}>
-        {label}
-      </label>
+      {!compact && (
+        <label className="meeting-input-label" htmlFor={id + '-trigger'}>
+          {label}
+        </label>
+      )}
       <div className="meeting-device-picker">
         <button
           id={id + '-trigger'}
@@ -191,9 +195,11 @@ export function MeetingOptionPicker<Value extends string>({
           }}
           onKeyDown={handleKey}
         >
-          <span className="meeting-device-icon">
-            <Icon size={17} aria-hidden="true" />
-          </span>
+          {!compact && (
+            <span className="meeting-device-icon">
+              <Icon size={17} aria-hidden="true" />
+            </span>
+          )}
           <span
             className="meeting-device-value"
             id={id + '-value'}
