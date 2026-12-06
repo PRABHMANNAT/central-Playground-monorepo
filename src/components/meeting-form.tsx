@@ -124,15 +124,17 @@ export function MeetingForm({
           >
             <LinkIcon size={16} /> Copy invite link
           </button>
-          <Link className="button secondary full" href={meetingPath(scheduled.id)}>
-            Open meeting <ArrowRight size={16} />
-          </Link>
-          {person?.account && (
-            <Link className="button secondary full" href={'/?event=' + scheduled.id + '#calendar'}>
-              Meeting details
+          <div className="schedule-followups">
+            <Link className="button schedule-open" href={meetingPath(scheduled.id)}>
+              Open meeting <ArrowRight size={15} aria-hidden="true" />
             </Link>
-          )}
-          <button className="button secondary full" onClick={() => setScheduled(null)}>
+            {person?.account && (
+              <Link className="button secondary" href={'/?event=' + scheduled.id + '#calendar'}>
+                Meeting details
+              </Link>
+            )}
+          </div>
+          <button className="button schedule-reset" onClick={() => setScheduled(null)}>
             Schedule another meeting
           </button>
           <p className="muted">

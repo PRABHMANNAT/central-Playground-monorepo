@@ -206,6 +206,32 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+.schedule-followups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.schedule-followups > .button {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+.schedule-confirmation .schedule-open {
+  border: 1px solid #c9d7ca;
+  background: #e8efe7;
+  color: #244531;
+  box-shadow: inset 0 1px #fff9;
+}
+.schedule-confirmation .schedule-open:hover {
+  background: #dce9dd;
+}
+.schedule-confirmation .schedule-reset {
+  min-height: 44px;
+  border-color: transparent;
+  color: #41413f;
+}
+.schedule-confirmation .schedule-reset:hover {
+  background: #ececea;
+}
 .schedule-confirmation h2 {
   display: flex;
   align-items: center;
