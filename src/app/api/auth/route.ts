@@ -54,14 +54,15 @@ export const POST = (req: Request) =>
       401,
       'Username or password is incorrect.',
     );
+    const admin = Boolean(user.admin && input.username);
     invariant(
-      raw.adminOnly !== true || user.admin,
+      raw.adminOnly !== true || admin,
       403,
       'This account does not have administrator access.',
     );
     await revokeSession();
-    await createSession(user.id);
+    await createSession(user.id, admin);
     return {
-      person: { id: user.id, name: user.name, account: true, ...(user.admin && { admin: true }) },
+      person: { id: user.id, name: user.name, account: true, ...(admin && { admin: true }) },
     };
   });

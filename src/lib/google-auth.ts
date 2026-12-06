@@ -17,13 +17,12 @@ const flowAudience = 'playground-meet:google-flow';
 const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 const lifetime = 600;
 
-export const googleMode = z.enum(['login', 'register', 'admin', 'link']);
+export const googleMode = z.enum(['login', 'register']);
 export const googleReturnPage = z.enum(['/', '/meetings']);
 const flowSchema = z.object({
   mode: googleMode,
   returnPage: googleReturnPage,
   origin: z.string(),
-  person: z.string().optional(),
   state: z.string(),
   nonce: z.string(),
   verifier: z.string(),
@@ -106,8 +105,7 @@ export async function readGoogleFlow(config: Config) {
 
 export async function googleRedirect(flow: Flow | null, result?: string) {
   const origin = flow?.origin ?? appOrigin();
-  const admin = flow?.mode === 'admin' || flow?.mode === 'link';
-  const url = new URL(admin ? '/admin' : (flow?.returnPage ?? '/'), origin);
+  const url = new URL(flow?.returnPage ?? '/', origin);
   if (result) {
     url.searchParams.set('google', result);
     if (flow?.mode === 'register') url.searchParams.set('account', 'register');
@@ -156,7 +154,6 @@ export async function googleIdentity(config: Config, flow: Flow, code: string) {
 export class GoogleAccountError extends HttpError {}
 
 export async function resolveGoogleAccount(
-  flow: Flow,
   identity: Awaited<ReturnType<typeof googleIdentity>>,
   person: Person | null,
 ) {
@@ -168,20 +165,7 @@ export async function resolveGoogleAccount(
         [identity.subject],
       )
     ).rows;
-    if (flow.mode === 'link') {
-      if (!person?.admin || person.id !== flow.person) throw new GoogleAccountError(403, 'admin');
-      const linked = await db.query(
-        'INSERT INTO meet_google_identities(subject,person) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING person',
-        [identity.subject, person.id],
-      );
-      if (!linked.rows.length && account?.person !== person.id)
-        throw new GoogleAccountError(409, 'conflict');
-      return person.id;
-    }
-    if (flow.mode === 'admin') {
-      if (!account?.admin) throw new GoogleAccountError(403, 'admin');
-      return account.person;
-    }
+    if (account?.admin) throw new GoogleAccountError(403, 'admin');
     if (account) return account.person;
 
     const [guest] =
@@ -189,7 +173,8 @@ export async function resolveGoogleAccount(
         ? []
         : (
             await db.query<{ id: string }>(
-              'SELECT id FROM people WHERE id=$1 AND NOT account FOR UPDATE',
+              `SELECT id FROM people WHERE id=$1 AND NOT account
+               AND NOT EXISTS(SELECT 1 FROM meet_admin WHERE person=$1) FOR UPDATE`,
               [person.id],
             )
           ).rows;

@@ -8,7 +8,7 @@ export async function currentPerson(): Promise<Person | null> {
   const value = (await cookies()).get(cookie)?.value;
   if (!value) return null;
   const [person] = await query<Omit<Person, 'admin'> & { admin: boolean }>(
-    `SELECT p.id,p.name,p.account,EXISTS(SELECT 1 FROM meet_admin a WHERE a.person=p.id) AS admin
+    `SELECT p.id,p.name,p.account,s.admin_password AND EXISTS(SELECT 1 FROM meet_admin a WHERE a.person=p.id) AS admin
      FROM people p JOIN sessions s ON s.person=p.id WHERE s.hash=$1 AND s.expires>$2`,
     [digest(value), Date.now()],
   );
@@ -21,13 +21,14 @@ export async function requirePerson() {
   if (!person) throw new HttpError(401, 'Please enter your name to continue.');
   return person;
 }
-export async function createSession(person: string) {
+export async function createSession(person: string, adminPassword = false) {
   const raw = opaqueId();
   const expires = Date.now() + 7 * 86400000;
-  await query('INSERT INTO sessions(hash,person,expires) VALUES($1,$2,$3)', [
+  await query('INSERT INTO sessions(hash,person,expires,admin_password) VALUES($1,$2,$3,$4)', [
     digest(raw),
     person,
     expires,
+    adminPassword,
   ]);
   (await cookies()).set(cookie, raw, {
     httpOnly: true,

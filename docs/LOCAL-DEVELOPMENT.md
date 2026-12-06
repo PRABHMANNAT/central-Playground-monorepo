@@ -20,7 +20,7 @@ Open `/admin` to sign in and review attendance and link opens. Link tracking sta
 
 Create a **Web application** OAuth client in Google Cloud and register the exact callback URL for the app. For a local instance on port 5179, use `http://localhost:5179/api/auth/google/callback`. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and restart the app. If the consent screen is in testing mode, add the Google accounts you intend to use to its test users. [Google OAuth client setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid)
 
-**Continue with Google** works from Welcome back and Create an account. To use Google in `/admin`, first sign in with your admin username and password, then select **Link Google account** in the dashboard. Meet uses the provider's verified account ID. Public Google sign-in creates regular accounts.
+**Continue with Google** is available from Welcome back and Create an account. Meet uses the provider's verified account ID to sign in to a regular account. Administrators sign in at `/admin` with their username and password.
 
 ## Common issues
 

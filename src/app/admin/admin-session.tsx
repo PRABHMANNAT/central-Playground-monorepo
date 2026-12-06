@@ -3,35 +3,23 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Eye, EyeOff, LogOut, Shield } from 'lucide-react';
-import { GoogleSignIn, googleFeedback } from '@/components/google-sign-in';
 import { request } from '@/lib/client';
-import type { Person } from '@/lib/types';
 import styles from './admin.module.css';
 
-export function AdminSignIn({
-  signedIn,
-  googleEnabled,
-  googleStatus,
-}: {
-  signedIn: boolean;
-  googleEnabled: boolean;
-  googleStatus?: string;
-}) {
+export function AdminSignIn({ signedIn }: { signedIn: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [visible, setVisible] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const feedback = error || (!submitted && googleFeedback(googleStatus));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const form = new FormData(event.currentTarget);
     setBusy(true);
-    setSubmitted(true);
     setError('');
     try {
-      await request<{ person: Person }>('/api/auth', {
+      await request('/api/auth', {
         mode: 'login',
         adminOnly: true,
         username: form.get('username'),
@@ -57,12 +45,6 @@ export function AdminSignIn({
           ? 'Sign in with the administrator account to continue.'
           : 'Sign in to view meeting activity.'}
       </p>
-      <GoogleSignIn enabled={googleEnabled} mode="admin" disabled={busy} />
-      {feedback && (
-        <p className="error-message" role="alert">
-          {feedback}
-        </p>
-      )}
       <form onSubmit={submit} aria-busy={busy}>
         <label>
           Username
@@ -102,6 +84,11 @@ export function AdminSignIn({
             </button>
           </span>
         </label>
+        {error && (
+          <p className="error-message" role="alert">
+            {error}
+          </p>
+        )}
         <button className="button primary" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'} <ArrowRight size={16} aria-hidden="true" />
         </button>
@@ -110,15 +97,7 @@ export function AdminSignIn({
   );
 }
 
-export function AdminSignOut({
-  googleEnabled,
-  googleLinked,
-  googleStatus,
-}: {
-  googleEnabled: boolean;
-  googleLinked: boolean;
-  googleStatus?: string;
-}) {
+export function AdminSignOut() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -139,20 +118,14 @@ export function AdminSignOut({
 
   return (
     <div>
-      <div className={styles.sessionActions}>
-        {googleEnabled && !googleLinked && <GoogleSignIn enabled mode="link" disabled={busy} />}
-        <button
-          type="button"
-          className="button secondary"
-          disabled={busy}
-          onClick={() => void signOut()}
-        >
-          <LogOut size={15} aria-hidden="true" /> {busy ? 'Signing out…' : 'Sign out'}
-        </button>
-      </div>
-      {googleStatus && googleFeedback(googleStatus) && (
-        <p role={googleStatus === 'linked' ? 'status' : 'alert'}>{googleFeedback(googleStatus)}</p>
-      )}
+      <button
+        type="button"
+        className="button secondary"
+        disabled={busy}
+        onClick={() => void signOut()}
+      >
+        <LogOut size={15} aria-hidden="true" /> {busy ? 'Signing out…' : 'Sign out'}
+      </button>
       {error && <p role="alert">{error}</p>}
     </div>
   );

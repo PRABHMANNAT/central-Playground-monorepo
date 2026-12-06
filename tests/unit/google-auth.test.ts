@@ -78,7 +78,7 @@ test('exchanges a Google code using PKCE and checks the signed identity and nonc
   }
 });
 
-test('requires an authenticated administrator to link Google and prevents cross-account linking', async () => {
+test('keeps Google sign-in public and rejects a previously linked administrator', async () => {
   const { transaction } = await import('../../src/lib/db');
   const db = new PGlite();
   vi.mocked(transaction).mockImplementation((fn) => db.transaction(fn));
@@ -87,43 +87,16 @@ test('requires an authenticated administrator to link Google and prevents cross-
     await db.exec(`
       INSERT INTO people(id,name,account) VALUES('admin','Administrator',TRUE),('guest','Guest',FALSE);
       INSERT INTO meet_admin(person) VALUES('admin');
+      INSERT INTO meet_google_identities(subject,person) VALUES('google-subject-admin','admin');
     `);
-    const flow = {
-      origin: 'http://localhost:5179',
-      returnPage: '/' as const,
-      state: 'state',
-      nonce: 'nonce',
-      verifier: 'verifier',
-    };
     const google = { subject: 'google-subject-admin', name: 'Google Admin' };
-    const admin = { id: 'admin', name: 'Administrator', account: true, admin: true } as const;
-    await expect(
-      resolveGoogleAccount({ ...flow, mode: 'admin' }, google, null),
-    ).rejects.toMatchObject({ status: 403 });
-    await expect(
-      resolveGoogleAccount({ ...flow, mode: 'link', person: 'someone-else' }, google, admin),
-    ).rejects.toMatchObject({ status: 403 });
-    await expect(
-      resolveGoogleAccount({ ...flow, mode: 'link', person: admin.id }, google, admin),
-    ).resolves.toBe(admin.id);
-    await expect(resolveGoogleAccount({ ...flow, mode: 'admin' }, google, null)).resolves.toBe(
-      admin.id,
-    );
+    await expect(resolveGoogleAccount(google, null)).rejects.toMatchObject({ status: 403 });
 
     const ordinary = { subject: 'google-subject-guest', name: 'Google Guest' };
     const guest = { id: 'guest', name: 'Guest', account: false };
-    await expect(
-      resolveGoogleAccount({ ...flow, mode: 'register' }, ordinary, guest),
-    ).resolves.toBe(guest.id);
-    await expect(resolveGoogleAccount({ ...flow, mode: 'login' }, ordinary, null)).resolves.toBe(
-      guest.id,
-    );
-    await expect(
-      resolveGoogleAccount({ ...flow, mode: 'admin' }, ordinary, null),
-    ).rejects.toMatchObject({ status: 403 });
-    await expect(
-      resolveGoogleAccount({ ...flow, mode: 'link', person: admin.id }, ordinary, admin),
-    ).rejects.toMatchObject({ status: 409 });
+    await expect(resolveGoogleAccount(ordinary, guest)).resolves.toBe(guest.id);
+    await expect(resolveGoogleAccount(ordinary, null)).resolves.toBe(guest.id);
+    expect((await db.query('SELECT person FROM meet_admin')).rows).toEqual([{ person: 'admin' }]);
   } finally {
     await db.close();
   }

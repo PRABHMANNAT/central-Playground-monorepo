@@ -11,11 +11,7 @@ export function googleFeedback(status: string | null | undefined) {
     case 'unavailable':
       return 'Google sign-in is unavailable here.';
     case 'admin':
-      return 'Sign in with your admin password first, then link your Google account.';
-    case 'conflict':
-      return 'This Google account or admin account is already linked.';
-    case 'linked':
-      return 'Google account linked.';
+      return 'Use your username and password to access Meeting admin.';
     case 'retry':
       return 'Google sign-in could not finish. Please try again.';
     default:
@@ -29,12 +25,11 @@ export function GoogleSignIn({
   disabled = false,
 }: {
   enabled: boolean;
-  mode: 'login' | 'register' | 'admin' | 'link';
+  mode: 'login' | 'register';
   disabled?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const linking = mode === 'link';
   async function start() {
     setBusy(true);
     setError('');
@@ -48,7 +43,7 @@ export function GoogleSignIn({
     }
   }
   return (
-    <div className={styles.option} data-link={linking}>
+    <div className={styles.option}>
       <button
         className={styles.button}
         type="button"
@@ -57,15 +52,13 @@ export function GoogleSignIn({
         onClick={start}
       >
         <img src="/brand/google-sign-in.png" alt="" width={18} height={18} />
-        {busy ? 'Opening Google…' : linking ? 'Link Google account' : 'Continue with Google'}
+        {busy ? 'Opening Google…' : 'Continue with Google'}
       </button>
       {!enabled && <p>Google sign-in is unavailable here.</p>}
       {error && <p role="alert">{error}</p>}
-      {!linking && (
-        <div className={styles.divider}>
-          <span>or use your username</span>
-        </div>
-      )}
+      <div className={styles.divider}>
+        <span>or use your username</span>
+      </div>
     </div>
   );
 }

@@ -52,10 +52,7 @@ async function main() {
         throw new Error(
           'That username already exists. Existing accounts are never promoted by this command.',
         );
-      await db.query(
-        'INSERT INTO meet_admin(person,playground_sso_owner) VALUES($1,NOT EXISTS(SELECT 1 FROM meet_admin))',
-        [id],
-      );
+      await db.query('INSERT INTO meet_admin(person) VALUES($1)', [id]);
     });
   } finally {
     await database.close();

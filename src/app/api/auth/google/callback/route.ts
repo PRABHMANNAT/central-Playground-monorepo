@@ -20,8 +20,7 @@ export async function GET(req: Request) {
 
   try {
     const identity = await googleIdentity(config, flow, code);
-    const id = await resolveGoogleAccount(flow, identity, await currentPerson());
-    if (flow.mode === 'link') return googleRedirect(flow, 'linked');
+    const id = await resolveGoogleAccount(identity, await currentPerson());
     await revokeSession();
     await createSession(id);
     return googleRedirect(flow);

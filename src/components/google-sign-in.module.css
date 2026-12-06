@@ -4,10 +4,6 @@
   margin: 16px 0;
 }
 
-.option[data-link='true'] {
-  margin: 0;
-}
-
 .button {
   display: inline-flex;
   align-items: center;

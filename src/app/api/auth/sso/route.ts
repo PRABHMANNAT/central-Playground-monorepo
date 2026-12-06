@@ -1,6 +1,6 @@
 import { api, body, sameOrigin } from '@/lib/http';
 import { verifySSO } from '@/lib/sso';
-import { query, transaction } from '@/lib/db';
+import { transaction } from '@/lib/db';
 import { createSession, revokeSession } from '@/lib/session';
 import { digest } from '@/lib/ids';
 import { limit } from '@/lib/rate-limit';
@@ -19,23 +19,14 @@ export const POST = (req: Request) =>
         [p.jti, Number(p.exp) * 1000],
       );
       if (!used.rows.length) throw new HttpError(409, 'This sign-in link has already been used.');
-      const adminSubject = process.env.MEET_ADMIN_PLAYGROUND_SUBJECT;
-      if (adminSubject && p.sub === adminSubject) {
-        const [admin] = (
-          await db.query<{ person: string }>(
-            'SELECT person FROM meet_admin WHERE playground_sso_owner',
-          )
-        ).rows;
-        if (admin) return { id: admin.person, admin: true };
-      }
       const id = 'pg_' + digest(p.sub!);
       await db.query(
         'INSERT INTO people(id,name,account) VALUES($1,$2,TRUE) ON CONFLICT(id) DO UPDATE SET name=$2',
         [id, p.name],
       );
-      return { id, admin: false };
+      return id;
     });
     await revokeSession();
-    await createSession(identity.id);
-    return { ok: true, admin: identity.admin };
+    await createSession(identity);
+    return { ok: true, admin: false };
   });

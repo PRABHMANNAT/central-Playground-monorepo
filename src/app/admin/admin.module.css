@@ -97,12 +97,6 @@
   color: var(--muted);
 }
 
-.sessionActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .signIn label,
 .search label {
   display: grid;
