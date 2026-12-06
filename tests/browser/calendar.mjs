@@ -215,13 +215,14 @@ try {
   await waitFor(async () => (await peak()) > 0.001);
   await a.getByRole('button', { name: 'Stop', exact: true }).click();
   await waitFor(async () => (await peak()) < 0.0001);
-  const sound = a.getByLabel('Alert sound');
+  const sound = a.getByRole('combobox', { name: 'Alert sound' });
   for (const [option, hz] of [
-    ['bell', 659.25],
-    ['digital', 784],
-    ['rise', 392],
+    ['Twin bell', 659.25],
+    ['Digital alarm', 784],
+    ['Morning rise', 392],
   ]) {
-    await sound.selectOption(option);
+    await sound.click();
+    await a.getByRole('option', { name: option, exact: true }).click();
     await a.evaluate(() => {
       window.calendarAudioTest.frequencies = [];
     });

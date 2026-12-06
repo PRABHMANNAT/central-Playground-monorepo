@@ -249,6 +249,20 @@
   font-size: 12px;
   font-weight: 660;
 }
+.cal-sound-picker .meeting-input {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+.cal-notification-dialog .dialog-card .cal-sound-picker button.meeting-input-control {
+  justify-content: flex-start;
+  min-height: 40px;
+  gap: 7px;
+  padding: 4px 8px 4px 5px;
+  border-radius: 10px;
+}
+.cal-sound-picker .meeting-device-value strong {
+  font-size: 12px;
+}
 
 .cal-dialog .cal-reminder-form :is(input[name='times'], select) {
   border-color: #cfcfcf;

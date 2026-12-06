@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { usePathname } from 'next/navigation';
-import { Bell, Check, Moon, Volume2, Square, Monitor, X } from 'lucide-react';
+import { AudioLines, Bell, Check, Moon, Volume2, Square, Monitor, X } from 'lucide-react';
+import { MeetingOptionPicker } from '../meeting-option-picker';
 import { act, countdown } from './shared';
 import type { ReminderRoom } from '@/lib/calendar/reminders';
 import { defaultPrefs, roomPath, type ReminderSound } from '@/lib/calendar/model';
@@ -119,6 +120,11 @@ export function ring(volume: number, long: boolean, sound: ReminderSound) {
     if (playing === bus) stopChime();
   };
 }
+
+const soundOptions = (Object.keys(sounds) as ReminderSound[]).map((id) => ({
+  id,
+  name: sounds[id].label,
+}));
 export async function enableDesktop() {
   if (!('Notification' in window) || !('serviceWorker' in navigator))
     throw Error('Desktop alerts are unavailable in this browser.');
@@ -239,22 +245,18 @@ export function ReminderSettings({
         </label>
       </div>
       <div className="cal-reminder-sound">
-        <label>
-          Alert sound
-          <select
+        <div className="cal-sound-picker">
+          <MeetingOptionPicker
+            label="Alert sound"
+            icon={AudioLines}
+            options={soundOptions}
             value={sound}
-            onChange={(e) => {
+            onChange={(value) => {
               stopPreview();
-              setSound(e.target.value as ReminderSound);
+              setSound(value);
             }}
-          >
-            {Object.entries(sounds).map(([id, option]) => (
-              <option key={id} value={id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        </div>
         <div className="cal-tools cal-sound-actions">
           <button type="button" className="cal-sound-preview" onClick={previewSound}>
             <Volume2 size={15} aria-hidden="true" /> Preview
