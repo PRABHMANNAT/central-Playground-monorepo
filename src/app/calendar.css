@@ -1097,6 +1097,7 @@
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .cal-item small {
   color: inherit;
@@ -1105,7 +1106,6 @@
   opacity: 0.86;
 }
 .cal-item span {
-  white-space: nowrap;
   font-weight: 650;
 }
 .cal-selection {
@@ -1212,6 +1212,12 @@
   }
   .cal-month .cal-item small {
     font-size: 9px;
+  }
+}
+@container (max-width: 340px) {
+  .cal-month-toolbar h2 {
+    flex-basis: 100%;
+    margin-bottom: 2px;
   }
 }
 .cal-slots-heading {
