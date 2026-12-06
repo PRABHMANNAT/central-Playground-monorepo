@@ -43,6 +43,9 @@
   align-content: start;
   gap: 12px;
 }
+.workspaceBody {
+  min-width: 0;
+}
 .switcher,
 .nav {
   display: flex;

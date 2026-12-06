@@ -77,23 +77,25 @@ export function AdminHome({
           </button>
         )}
       </div>
-      {active === 'history' ? (
-        children
-      ) : active === 'monitor' ? (
-        <AdminMonitor compact />
-      ) : (
-        <ScheduleWorkspace
-          key={JSON.stringify([compose, eventId, initialTitle])}
-          view={active}
-          person={person}
-          loading={loading}
-          compose={compose}
-          eventId={eventId}
-          initialTitle={initialTitle}
-          schedule={schedule}
-          setInspecting={setInspecting}
-        />
-      )}
+      <div className={styles.workspaceBody}>
+        {active === 'history' ? (
+          children
+        ) : active === 'monitor' ? (
+          <AdminMonitor compact />
+        ) : (
+          <ScheduleWorkspace
+            key={JSON.stringify([compose, eventId, initialTitle])}
+            view={active}
+            person={person}
+            loading={loading}
+            compose={compose}
+            eventId={eventId}
+            initialTitle={initialTitle}
+            schedule={schedule}
+            setInspecting={setInspecting}
+          />
+        )}
+      </div>
     </div>
   );
 }

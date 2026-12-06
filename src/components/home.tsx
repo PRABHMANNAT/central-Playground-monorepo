@@ -61,10 +61,10 @@ export function Home({
         }
       />
       <main id="main" className="home-main">
-        <div className="home-heading">
-          <h1>Meet with your team.</h1>
-        </div>
         <div className="meetings-workspace">
+          <div className="home-heading">
+            <h1>Meet with your team.</h1>
+          </div>
           <MeetingForm
             person={person}
             onChange={setPerson}
