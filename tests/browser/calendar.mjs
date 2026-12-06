@@ -308,6 +308,9 @@ try {
   assert.equal(await scheduled.getAttribute('aria-pressed'), 'true');
   const preview = schedule.locator('.cal-selection');
   await preview.getByRole('status').filter({ hasText: 'Studio review' }).waitFor();
+  assert.equal(await preview.getAttribute('data-status'), 'scheduled');
+  await preview.getByText('Scheduled', { exact: true }).waitFor();
+  assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await preview.getByRole('button', { name: 'Meeting details' }).click();
   await schedule.getByRole('dialog').getByRole('heading', { name: 'Studio review' }).waitFor();
   await a.keyboard.press('Escape');
