@@ -20,14 +20,8 @@ export default async function Page({
 
   return (
     <>
+      <h1 className={styles.visuallyHidden}>Meeting activity</h1>
       <div className={styles.heading}>
-        <div>
-          <h1>Meeting activity</h1>
-          <p>
-            Open a meeting to review attendance and link activity. Times are shown in{' '}
-            {adminTimeZone}.
-          </p>
-        </div>
         <AdminSignOut />
       </div>
       <form action="/admin" className={styles.search}>
@@ -61,7 +55,9 @@ export default async function Page({
               <tr>
                 <th scope="col">Meeting</th>
                 <th scope="col">Host</th>
-                <th scope="col">Created</th>
+                <th scope="col" title={adminTimeZone}>
+                  Created
+                </th>
                 <th scope="col" className={styles.countCell}>
                   Attendees
                 </th>
