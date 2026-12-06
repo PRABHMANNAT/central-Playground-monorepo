@@ -213,15 +213,15 @@
   width: 39px;
   min-height: 22px;
   padding: 0;
-  border: 1px solid #8c8c8c;
+  border: 1px solid #2d6a4a;
   border-radius: 20px;
-  background: #dedede;
+  background: #337452;
   cursor: pointer;
 }
 
 .cal-dialog .cal-dnd input:checked {
-  border-color: #181818;
-  background: #181818;
+  border-color: #973248;
+  background: #a63850;
 }
 
 .cal-dnd input::before {
@@ -347,6 +347,12 @@
   border-color: #d1d1d1;
   background: white;
   color: #242424;
+}
+.cal-notification-dialog .dialog-card .cal-reminder-actions button.cal-desktop-enable {
+  border-color: #a8c1b0;
+  background: #eaf4ed;
+  color: #214c36;
+  font-weight: 700;
 }
 
 .cal-notification-dialog .dialog-card .cal-sound-actions button.cal-sound-stop {

@@ -270,6 +270,7 @@ export function ReminderSettings({
       <div className="cal-reminder-actions">
         <button
           type="button"
+          className="cal-desktop-enable"
           onClick={() =>
             enableDesktop()
               .then(setMsg)
