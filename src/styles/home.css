@@ -232,12 +232,44 @@
 .schedule-confirmation .schedule-reset:hover {
   background: #ececea;
 }
-.schedule-confirmation h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 20px;
-  margin-bottom: 12px;
+.schedule-result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid #dbe6da;
+  border-radius: 15px;
+  background: #f1f6f0;
+}
+.schedule-result-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #dfece0;
+  color: #31583b;
+}
+.schedule-result h2 {
+  margin: 0 0 5px;
+  color: #223428;
+  font-size: 17px;
+  font-weight: 720;
+}
+.schedule-confirmation .schedule-result p {
+  margin: 0;
+  color: #25352a;
+  font-size: 14px;
+  font-weight: 650;
+}
+.schedule-result small {
+  display: block;
+  margin-top: 4px;
+  color: #526256;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 .history-actions {
   display: flex;

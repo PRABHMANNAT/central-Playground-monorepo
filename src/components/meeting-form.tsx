@@ -94,20 +94,24 @@ export function MeetingForm({
       </div>
       {scheduled && mode === 'schedule' ? (
         <div className="stack schedule-confirmation">
-          <div role="status">
-            <h2>
-              <Check size={20} /> Meeting scheduled
-            </h2>
-            <p>{scheduled.title}</p>
-            <p>
-              <time dateTime={new Date(scheduled.at).toISOString()}>
-                {new Date(scheduled.at).toLocaleString(undefined, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })}
-              </time>{' '}
-              · {zone}
-            </p>
+          <div className="schedule-result" role="status">
+            <span className="schedule-result-icon">
+              <Check size={19} strokeWidth={2.3} aria-hidden="true" />
+            </span>
+            <div>
+              <h2>Meeting scheduled</h2>
+              <p>{scheduled.title}</p>
+              <small>
+                <time dateTime={new Date(scheduled.at).toISOString()}>
+                  {new Date(scheduled.at).toLocaleString(undefined, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}
+                </time>
+                {' · '}
+                {zone}
+              </small>
+            </div>
           </div>
           <label>
             Invite link
