@@ -291,6 +291,15 @@ try {
     await schedule.getByRole('button', { name: 'Next period' }).click();
   await scheduled.waitFor();
   assert.equal(await scheduled.getAttribute('data-status'), 'scheduled');
+  await scheduled.click();
+  assert.equal(await scheduled.getAttribute('aria-pressed'), 'true');
+  const preview = schedule.locator('.cal-selection');
+  await preview.getByRole('status').filter({ hasText: 'Studio review' }).waitFor();
+  await preview.getByRole('button', { name: 'Meeting details' }).click();
+  await schedule.getByRole('dialog').getByRole('heading', { name: 'Studio review' }).waitFor();
+  await a.keyboard.press('Escape');
+  await preview.getByRole('button', { name: 'Close meeting preview' }).click();
+  assert.equal(await scheduled.getAttribute('aria-pressed'), 'false');
   await call('edit', {
     ...event,
     id: event.id,

@@ -1,7 +1,7 @@
 'use client';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import { Temporal } from '@js-temporal/polyfill';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { localDate, type CalendarEvent } from '@/lib/calendar/model';
 import { format, dayPlus } from './shared';
 
@@ -43,6 +43,12 @@ export function CalendarGrid({
     base = mode === 'Month' ? day.with({ day: 1 }) : day,
     first = mode === 'Day' ? selected : base.subtract({ days: base.dayOfWeek - 1 }).toString();
   const scroll = useRef<HTMLDivElement>(null);
+  const selectionRef = useRef<HTMLDivElement>(null);
+  const selectionId = useId();
+  const [eventId, selectEvent] = useState('');
+  useEffect(() => {
+    if (eventId) selectionRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [eventId]);
   useEffect(() => {
     if (mode !== 'Month' && scroll.current) {
       const hour = Temporal.Now.zonedDateTimeISO(zone).hour;
@@ -69,8 +75,14 @@ export function CalendarGrid({
     const key = localDate(e.start, zone);
     buckets.set(key, [...(buckets.get(key) ?? []), e]);
   }
+  const preview = events.find((e) => e.id === eventId && days.includes(localDate(e.start, zone)));
+  const previewStatus = preview ? meetingStatus(preview, now) : null;
+  const navigate = (date: string) => {
+    selectEvent('');
+    select(date);
+  };
   const shift = (n: number) =>
-    select(
+    navigate(
       day
         .add(mode === 'Month' ? { months: n } : { days: n * (mode === 'Week' ? 7 : 1) })
         .toString(),
@@ -86,7 +98,9 @@ export function CalendarGrid({
         data-status={status}
         title={label}
         aria-label={label}
-        onClick={() => onEvent(e)}
+        aria-pressed={preview?.id === e.id}
+        aria-controls={preview?.id === e.id ? selectionId : undefined}
+        onClick={() => selectEvent(e.id)}
       >
         <small>{time}</small>
         <span>{e.title}</span>
@@ -97,7 +111,7 @@ export function CalendarGrid({
     <section>
       <div className="cal-tools cal-month-toolbar">
         <h2>{day.toLocaleString('en', { month: 'long', year: 'numeric' })}</h2>
-        <button onClick={() => select(today)}>Today</button>
+        <button onClick={() => navigate(today)}>Today</button>
         <button aria-label="Previous period" onClick={() => shift(-1)}>
           <ChevronLeft size={16} />
         </button>
@@ -138,7 +152,7 @@ export function CalendarGrid({
                     className="cal-day-more"
                     aria-label={`See all meetings on ${d}`}
                     onClick={() => {
-                      select(d);
+                      navigate(d);
                       view('Day');
                     }}
                   >
@@ -202,6 +216,29 @@ export function CalendarGrid({
           <li data-status="pending">Pending or tentative</li>
           <li data-status="ended">Past or ended</li>
         </ul>
+      )}
+      {preview && previewStatus && (
+        <div className="cal-selection" id={selectionId} ref={selectionRef}>
+          <div className="cal-selection-info" role="status">
+            <strong>{preview.title}</strong>
+            <small>
+              {format(preview.start, zone)} · {preview.minutes} min · {statusLabel[previewStatus]}
+            </small>
+          </div>
+          <button onClick={() => onEvent(preview)}>Meeting details</button>
+          <button
+            aria-label="Close meeting preview"
+            onClick={() => {
+              selectEvent('');
+              const item = selectionRef.current
+                ?.closest('section')
+                ?.querySelector<HTMLElement>('.cal-item[aria-pressed="true"]');
+              item?.focus({ preventScroll: true });
+            }}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
       )}
     </section>
   );
