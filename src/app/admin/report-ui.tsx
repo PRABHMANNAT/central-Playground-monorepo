@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import styles from './admin.module.css';
 
 function dateFormatter(timeZone: string) {
@@ -19,6 +19,40 @@ export function AdminTime({ value }: { value: string | number | null }) {
   if (value === null) return <span aria-label="Unavailable">—</span>;
   const date = new Date(Number(value));
   return <time dateTime={date.toISOString()}>{timeFormat.format(date)}</time>;
+}
+
+export function AdminSearch({
+  action,
+  label,
+  placeholder,
+  query,
+}: {
+  action: string;
+  label: string;
+  placeholder: string;
+  query: string;
+}) {
+  return (
+    <form className={styles.reportSearch} role="search" aria-label={label} action={action}>
+      <label className={styles.reportSearchField}>
+        <Search size={17} aria-hidden="true" />
+        <span className={styles.visuallyHidden}>{label}</span>
+        <input
+          name="q"
+          type="search"
+          defaultValue={query}
+          maxLength={100}
+          placeholder={placeholder}
+        />
+      </label>
+      <button className="button primary">Search</button>
+      {query && (
+        <Link className={styles.clearSearch} href={action}>
+          Clear
+        </Link>
+      )}
+    </form>
+  );
 }
 
 export function AdminPagination({

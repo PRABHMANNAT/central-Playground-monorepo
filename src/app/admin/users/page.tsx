@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { Search, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { adminPageNumber, requireAdmin } from '@/lib/admin';
 import { registeredUsers } from '@/lib/admin-insights';
 import { initials } from '@/lib/format';
-import { AdminPagination, AdminTime } from '../report-ui';
+import { AdminPagination, AdminSearch, AdminTime } from '../report-ui';
 import base from '../admin.module.css';
 import styles from '@/components/admin-dashboard.module.css';
 export default async function Page({
@@ -19,21 +19,12 @@ export default async function Page({
   return (
     <>
       <h1 className={base.visuallyHidden}>User management</h1>
-      <form className={base.search} action="/admin/users">
-        <label>
-          Find an account
-          <input name="q" defaultValue={q} maxLength={100} placeholder="Name or username" />
-        </label>
-        <button className="button primary">
-          <Search size={16} />
-          Search
-        </button>
-        {q && (
-          <Link className="button secondary" href="/admin/users">
-            Clear
-          </Link>
-        )}
-      </form>
+      <AdminSearch
+        action="/admin/users"
+        label="Find an account"
+        placeholder="Name or username"
+        query={q}
+      />
       <section className={styles.directory} aria-label="Registered accounts">
         {users.length > 0 && (
           <div className={styles.directoryLabels} aria-hidden="true">
