@@ -1,8 +1,26 @@
 export const schema = `
 CREATE TABLE IF NOT EXISTS people(id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT UNIQUE,password TEXT,account BOOLEAN NOT NULL DEFAULT FALSE);
 ALTER TABLE people ADD COLUMN IF NOT EXISTS username TEXT;
+ALTER TABLE people ADD COLUMN IF NOT EXISTS registered_at BIGINT;
+ALTER TABLE people ADD COLUMN IF NOT EXISTS last_sign_in BIGINT;
+ALTER TABLE people ADD COLUMN IF NOT EXISTS suspended_at BIGINT;
+CREATE OR REPLACE FUNCTION meet_stamp_registration() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.account AND (TG_OP='INSERT' OR NOT OLD.account) THEN
+    NEW.registered_at := (extract(epoch FROM statement_timestamp()) * 1000)::bigint;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE OR REPLACE TRIGGER meet_registration BEFORE INSERT OR UPDATE OF account ON people
+  FOR EACH ROW EXECUTE FUNCTION meet_stamp_registration();
+CREATE INDEX IF NOT EXISTS people_registration ON people(registered_at) WHERE account;
 CREATE UNIQUE INDEX IF NOT EXISTS people_username ON people(lower(username)) WHERE username IS NOT NULL;
 CREATE TABLE IF NOT EXISTS meet_admin(person TEXT PRIMARY KEY REFERENCES people(id));
+CREATE TABLE IF NOT EXISTS account_access_events(
+  id BIGSERIAL PRIMARY KEY,person TEXT NOT NULL REFERENCES people(id),
+  actor TEXT NOT NULL REFERENCES people(id),suspended BOOLEAN NOT NULL,changed_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS access_events_by_person ON account_access_events(person,id DESC);
 DO $migration$
 BEGIN
   IF EXISTS (
@@ -21,6 +39,8 @@ CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,title TEXT NOT NULL,host TE
 ALTER TABLE rooms ADD COLUMN IF NOT EXISTS scheduled_at BIGINT;
 CREATE TABLE IF NOT EXISTS members(room TEXT REFERENCES rooms(id) ON DELETE CASCADE,person TEXT REFERENCES people(id),status TEXT NOT NULL,hand BOOLEAN NOT NULL DEFAULT FALSE,joined BIGINT NOT NULL,PRIMARY KEY(room,person));
 ALTER TABLE members ADD COLUMN IF NOT EXISTS avatar TEXT;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS connection_quality TEXT;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS quality_at BIGINT;
 CREATE TABLE IF NOT EXISTS meeting_visits(
   room TEXT NOT NULL REFERENCES rooms(id) ON DELETE CASCADE, id UUID NOT NULL,
   person TEXT REFERENCES people(id), name TEXT, account BOOLEAN, opened_at BIGINT NOT NULL,
@@ -34,6 +54,8 @@ CREATE TABLE IF NOT EXISTS meeting_attendance(
   PRIMARY KEY(room,connection)
 );
 CREATE INDEX IF NOT EXISTS meeting_attendance_by_room ON meeting_attendance(room,joined_at,connection) WHERE joined_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS attendance_person_recent ON meeting_attendance(person,joined_at DESC) WHERE joined_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS rooms_host_created ON rooms(host,created DESC);
 CREATE TABLE IF NOT EXISTS events(id BIGSERIAL PRIMARY KEY,room TEXT REFERENCES rooms(id) ON DELETE CASCADE,kind TEXT NOT NULL,actor TEXT NOT NULL,name TEXT NOT NULL,payload JSONB NOT NULL,created BIGINT NOT NULL);
 CREATE INDEX IF NOT EXISTS events_room_id ON events(room,id);
 CREATE INDEX IF NOT EXISTS captions_by_room ON events(room,id) WHERE kind='transcript';

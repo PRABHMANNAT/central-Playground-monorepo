@@ -217,6 +217,18 @@ function MeetingInterior({
     toast = useToast(),
     room = useRoomContext();
   const { canPlayAudio, startAudio } = useAudioPlayback(room);
+  useEffect(() => {
+    if (!active) return;
+    const report = () => {
+      const quality = room.localParticipant.connectionQuality;
+      if (room.state === ConnectionState.Connected && quality !== 'unknown') {
+        void request(`/api/meetings/${id}/quality`, { quality }).catch(() => {});
+      }
+    };
+    report();
+    const timer = setInterval(report, 30000);
+    return () => clearInterval(timer);
+  }, [active, id, room]);
   const [panel, setPanel] = useState<Panel | null>(null),
     [boardOpen, setBoardOpen] = useState(false),
     [boardExpanded, setBoardExpanded] = useState(false),

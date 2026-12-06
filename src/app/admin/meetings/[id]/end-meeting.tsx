@@ -11,10 +11,12 @@ export function AdminMeetingEnd({
   id,
   title,
   disconnectPending,
+  onEnded,
 }: {
   id: string;
   title: string;
   disconnectPending: boolean;
+  onEnded?: () => void;
 }) {
   const router = useRouter();
   const descriptionId = useId();
@@ -35,7 +37,10 @@ export function AdminMeetingEnd({
           'POST',
         );
         setWarning(result.warning ?? '');
-        if (!result.warning) setOpen(false);
+        if (!result.warning) {
+          setOpen(false);
+          onEnded?.();
+        }
         router.refresh();
       } catch (failure) {
         setError(

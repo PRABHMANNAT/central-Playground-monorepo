@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { notFound, redirect } from 'next/navigation';
-import { currentPerson, requirePerson } from './session';
+import { currentPerson } from './session';
 import { query, transaction } from './db';
 import { validMeetingId } from './ids';
 import { endMeeting } from './actions/end';
@@ -45,8 +45,15 @@ const meetingsPage = 20;
 
 export const adminViewer = cache(currentPerson);
 
-async function requireAdmin() {
+export async function requireAdmin() {
   if (!(await adminViewer())?.admin) redirect('/admin');
+}
+
+export async function requireAdminAccount() {
+  const person = await adminViewer();
+  invariant(person, 401, 'Please sign in to continue.');
+  invariant(person.admin, 403, 'Administrator access is required.');
+  return person;
 }
 
 const meetingFields = `
@@ -108,8 +115,7 @@ export async function adminMeeting(id: string, attendancePage: number, openingPa
 }
 
 export async function adminEndMeeting(id: string) {
-  const person = await requirePerson();
-  invariant(person.admin, 403, 'Administrator access is required.');
+  const person = await requireAdminAccount();
   invariant(validMeetingId(id), 404, 'Meeting not found.');
   await limit('admin-end-meeting:' + person.id, 30);
 

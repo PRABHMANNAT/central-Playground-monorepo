@@ -1,5 +1,9 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
+import { PanelsTopLeft } from 'lucide-react';
+import { AdminHome } from './admin-home';
+import styles from './admin-dashboard.module.css';
 import { Header } from './header';
 import { Account } from './account';
 import { MeetingForm } from './meeting-form';
@@ -8,9 +12,25 @@ import { useSession } from '@/hooks/use-session';
 export function Home() {
   const { person, setPerson, loading } = useSession();
   const [meetingsVersion, setMeetingsVersion] = useState(0);
+  const history = (
+    <History personId={person?.id} sessionLoading={loading} version={meetingsVersion} />
+  );
   return (
     <div className="home-page">
-      <Header showTheme={false} action={<Account person={person} onChange={setPerson} />} />
+      <Header
+        showTheme={false}
+        action={
+          <>
+            {person?.admin && (
+              <Link className={styles.entry} href="/admin/analytics" aria-label="Admin workspace">
+                <PanelsTopLeft size={16} />
+                <span>Admin workspace</span>
+              </Link>
+            )}
+            <Account person={person} onChange={setPerson} />
+          </>
+        }
+      />
       <main id="main" className="home-main">
         <div className="home-heading">
           <h1>Meet with your team.</h1>
@@ -21,7 +41,7 @@ export function Home() {
             onChange={setPerson}
             onScheduled={() => setMeetingsVersion((value) => value + 1)}
           />
-          <History personId={person?.id} sessionLoading={loading} version={meetingsVersion} />
+          {person?.admin ? <AdminHome key={person.id}>{history}</AdminHome> : history}
         </div>
       </main>
     </div>

@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { query } from './db';
+import { query, transaction } from './db';
 import { opaqueId, digest } from './ids';
 import { HttpError } from './errors';
 import type { Person } from './types';
@@ -18,7 +18,7 @@ export async function currentPerson(): Promise<Person | null> {
     `SELECT p.id,p.name,p.account,
       s.admin_password AND EXISTS(SELECT 1 FROM meet_admin a WHERE a.person=p.id) AS admin,
       lower(p.username)=ANY($3::text[]) AS "playgroundAvatarAccount"
-     FROM people p JOIN sessions s ON s.person=p.id WHERE s.hash=$1 AND s.expires>$2`,
+     FROM people p JOIN sessions s ON s.person=p.id WHERE s.hash=$1 AND s.expires>$2 AND p.suspended_at IS NULL`,
     [digest(value), Date.now(), playgroundAvatarAccounts],
   );
   if (!person) return null;
@@ -39,12 +39,22 @@ export async function requirePerson() {
 export async function createSession(person: string, adminPassword = false) {
   const raw = opaqueId();
   const expires = Date.now() + 7 * 86400000;
-  await query('INSERT INTO sessions(hash,person,expires,admin_password) VALUES($1,$2,$3,$4)', [
-    digest(raw),
-    person,
-    expires,
-    adminPassword,
-  ]);
+  await transaction(async (db) => {
+    const result = await db.query<{ account: boolean }>(
+      'SELECT account FROM people WHERE id=$1 AND suspended_at IS NULL FOR UPDATE',
+      [person],
+    );
+    if (!result.rows.length) throw new HttpError(403, 'This account is suspended.');
+    await db.query('INSERT INTO sessions(hash,person,expires,admin_password) VALUES($1,$2,$3,$4)', [
+      digest(raw),
+      person,
+      expires,
+      adminPassword,
+    ]);
+    if (result.rows[0].account) {
+      await db.query('UPDATE people SET last_sign_in=$2 WHERE id=$1', [person, Date.now()]);
+    }
+  });
   (await cookies()).set(cookie, raw, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',

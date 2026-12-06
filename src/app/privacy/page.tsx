@@ -33,6 +33,12 @@ export default function Privacy() {
           or disconnected, along with the display names and account types available at those times.
           A visitor without a known identity may appear anonymously.
         </p>
+        <p>
+          Administrators can see account registration and last sign-in times, meeting history, and
+          platform usage totals. During a call, the app reports connection quality so administrators
+          can monitor live rooms. Administrators can end meetings, suspend an account, or restore
+          access. The service records who changed account access and when.
+        </p>
         <h2>Shared means shared.</h2>
         <p>
           Admitted participants can access shared collaboration content and download meeting

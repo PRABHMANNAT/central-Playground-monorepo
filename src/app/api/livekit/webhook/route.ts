@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     const room = event.room.name,
       person = event.participant.identity;
     const [allowed] = await query(
-      'SELECT m.person FROM members m JOIN rooms r ON r.id=m.room WHERE m.room=$1 AND m.person=$2 AND m.status=$3 AND r.ended=FALSE',
+      'SELECT m.person FROM members m JOIN rooms r ON r.id=m.room JOIN people p ON p.id=m.person WHERE m.room=$1 AND m.person=$2 AND m.status=$3 AND r.ended=FALSE AND p.suspended_at IS NULL',
       [room, person, 'admitted'],
     );
     if (!allowed) {

@@ -159,13 +159,15 @@ export async function resolveGoogleAccount(
 ) {
   return transaction(async (db) => {
     const [account] = (
-      await db.query<{ person: string; admin: boolean }>(
-        `SELECT g.person, EXISTS(SELECT 1 FROM meet_admin a WHERE a.person=g.person) AS admin
-         FROM meet_google_identities g WHERE g.subject=$1`,
+      await db.query<{ person: string; admin: boolean; suspended: boolean }>(
+        `SELECT g.person, p.suspended_at IS NOT NULL AS suspended,
+           EXISTS(SELECT 1 FROM meet_admin a WHERE a.person=g.person) AS admin
+         FROM meet_google_identities g JOIN people p ON p.id=g.person WHERE g.subject=$1`,
         [identity.subject],
       )
     ).rows;
     if (account?.admin) throw new GoogleAccountError(403, 'admin');
+    if (account?.suspended) throw new GoogleAccountError(403, 'suspended');
     if (account) return account.person;
 
     const [guest] =

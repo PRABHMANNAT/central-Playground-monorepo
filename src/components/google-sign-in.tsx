@@ -12,6 +12,8 @@ export function googleFeedback(status: string | null | undefined) {
       return 'Google sign-in hasn’t been set up for this site.';
     case 'admin':
       return 'Use your username and password to access Meeting admin.';
+    case 'suspended':
+      return 'Your account is suspended. Contact a Playground administrator.';
     case 'retry':
       return 'Google sign-in could not finish. Please try again.';
     default:
