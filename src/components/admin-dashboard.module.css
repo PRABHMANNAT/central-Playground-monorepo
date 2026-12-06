@@ -168,7 +168,7 @@
   font-weight: 660;
   margin: 0;
 }
-.monitorHead p,
+.monitorTools time,
 .footnote,
 .axis,
 .chartHead small,
@@ -177,8 +177,18 @@
   color: var(--muted, #60645d);
   font-size: 12px;
 }
-.monitorHead p {
-  margin: 4px 0 0;
+.monitorHead {
+  flex-wrap: wrap;
+}
+.monitorTools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+}
+.monitorTools time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .refresh {
   flex: none;
@@ -195,13 +205,24 @@
 .liveStats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 20px 0 0;
-  padding: 16px 0;
-  border-block: 1px solid var(--line, #ddd);
+  gap: 10px;
+  margin: 15px 0 0;
 }
-.liveStats > div + div {
-  padding-left: 16px;
-  border-left: 1px solid var(--line, #ddd);
+.liveStats > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 6px;
+  padding: clamp(10px, 2vw, 16px);
+  border: 1px solid var(--line, #ddd);
+  border-radius: 12px;
+  background: #8881;
+}
+.liveStats dt {
+  grid-column: 1 / -1;
+}
+.liveStats svg {
+  align-self: center;
+  color: var(--muted, #62635e);
 }
 .liveStats dt {
   color: var(--muted, #62635e);
@@ -224,12 +245,20 @@
   color: var(--muted, #60645d);
   font-size: 13px;
 }
+.monitorEmpty {
+  margin-block: 12px;
+  padding: 15px;
+  border: 1px dashed var(--line, #ddd);
+  border-radius: 12px;
+}
+.monitorEmpty svg {
+  flex: none;
+}
 .links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line, #ddd);
+  margin-top: 12px;
 }
 .links a {
   min-height: 44px;

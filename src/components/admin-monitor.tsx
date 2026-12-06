@@ -53,32 +53,31 @@ export function AdminMonitor({ compact = false }: { compact?: boolean }) {
   return (
     <section className={styles.monitor} aria-label="Live meeting monitor">
       <div className={styles.monitorHead}>
-        <div>
-          <Heading>
-            <Radio size={19} />
-            Live meeting monitor
-          </Heading>
-          <p>
-            {report
-              ? 'Updated ' +
-                new Date(report.updatedAt).toLocaleTimeString(undefined, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  second: '2-digit',
-                })
-              : 'Platform-wide activity'}
-          </p>
+        <Heading>
+          <Radio size={19} aria-hidden="true" />
+          Live meeting monitor
+        </Heading>
+        <div className={styles.monitorTools}>
+          {report && (
+            <time dateTime={new Date(report.updatedAt).toISOString()}>
+              Updated{' '}
+              {new Date(report.updatedAt).toLocaleTimeString(undefined, {
+                hour: 'numeric',
+                minute: '2-digit',
+              })}
+            </time>
+          )}
+          <button
+            type="button"
+            aria-label="Refresh live meetings"
+            title="Refresh live meetings"
+            className={styles.refresh}
+            disabled={busy}
+            onClick={refresh}
+          >
+            <RefreshCw size={16} aria-hidden="true" />
+          </button>
         </div>
-        <button
-          type="button"
-          aria-label="Refresh live meetings"
-          title="Refresh live meetings"
-          className={styles.refresh}
-          disabled={busy}
-          onClick={refresh}
-        >
-          <RefreshCw size={16} />
-        </button>
       </div>
       {error ? (
         <p role="alert" className={styles.quiet}>
@@ -94,10 +93,12 @@ export function AdminMonitor({ compact = false }: { compact?: boolean }) {
             <div>
               <dt>Ongoing meetings</dt>
               <dd>{meetings.length}</dd>
+              <Video size={18} aria-hidden="true" />
             </div>
             <div>
               <dt>Connected participants</dt>
               <dd>{meetings.reduce((total, r) => total + r.participants, 0)}</dd>
+              <Users size={18} aria-hidden="true" />
             </div>
           </dl>
           {visible.length ? (
@@ -136,7 +137,7 @@ export function AdminMonitor({ compact = false }: { compact?: boolean }) {
             </ul>
           ) : (
             <div className={styles.monitorEmpty}>
-              <Video size={18} />
+              <Video size={18} aria-hidden="true" />
               No meetings are live right now.
             </div>
           )}
