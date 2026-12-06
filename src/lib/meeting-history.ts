@@ -6,7 +6,7 @@ const options = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(30),
   page: z.coerce.number().int().min(1).max(100000).default(1),
   q: z.string().trim().max(100).default(''),
-  status: z.enum(['all', 'upcoming', 'available', 'ended']).default('all'),
+  status: z.enum(['all', 'upcoming', 'available', 'ended', 'recent']).default('all'),
 });
 
 export async function listMeetingHistory(
@@ -28,17 +28,16 @@ export async function listMeetingHistory(
      FROM rooms r JOIN members m ON m.room=r.id WHERE ${scope}`,
     values,
   );
-  const total = counts[status];
+  const total = status === 'recent' ? counts.available + counts.ended : counts[status];
   const pages = Math.max(1, Math.ceil(total / limit));
   const page = Math.min(requestedPage, pages);
-  const filter =
-    status === 'all'
-      ? 'TRUE'
-      : status === 'upcoming'
-        ? upcoming
-        : status === 'available'
-          ? available
-          : 'r.ended';
+  const filter = {
+    all: 'TRUE',
+    upcoming,
+    available,
+    ended: 'r.ended',
+    recent: `r.ended OR (${available})`,
+  }[status];
   const meetings = await query<MeetingSummary>(
     `SELECT r.id,r.title,r.created,r.ended,r.host,p.name AS "hostName",
        r.scheduled_at AS "scheduledAt",

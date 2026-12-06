@@ -142,12 +142,18 @@ export function History({
   personId,
   sessionLoading = false,
   version = 0,
+  recentOnly = false,
 }: {
   personId?: string;
   sessionLoading?: boolean;
   version?: number;
+  recentOnly?: boolean;
 }) {
-  const { data, loading, error, retry } = useMeetingHistory(personId, { limit: 4, version });
+  const { data, loading, error, retry } = useMeetingHistory(personId, {
+    limit: 4,
+    version,
+    status: recentOnly ? 'recent' : 'all',
+  });
   const items = data?.meetings.slice(0, 4) ?? [];
   const [expanded, setExpanded] = useState(false);
   const contentId = useId();
@@ -157,10 +163,12 @@ export function History({
     const timer = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
-  const upcoming = items.filter((item) => !item.ended && Number(item.scheduledAt) > now);
-  const recent = items.filter(
-    (item) => item.ended || !item.scheduledAt || Number(item.scheduledAt) <= now,
-  );
+  const upcoming = recentOnly
+    ? []
+    : items.filter((item) => !item.ended && Number(item.scheduledAt) > now);
+  const recent = recentOnly
+    ? items
+    : items.filter((item) => item.ended || !item.scheduledAt || Number(item.scheduledAt) <= now);
   return (
     <section className="history-section" id="recent" aria-labelledby="recent-heading">
       <div className="history-heading">

@@ -39,6 +39,12 @@ try {
   const launch = a.locator('#start');
   const schedule = a.getByRole('region', { name: 'Schedule' });
   const views = a.getByRole('group', { name: 'Meeting views' });
+  const meetingsView = views.getByRole('button', { name: 'Meetings', exact: true });
+  const meetingSections = a.getByRole('group', { name: 'Meetings sections' });
+  const openMeetingSection = async (name) => {
+    if ((await meetingsView.getAttribute('aria-pressed')) !== 'true') await meetingsView.click();
+    await meetingSections.getByRole('button', { name, exact: true }).click();
+  };
   await schedule.getByLabel('Calendar view').waitFor();
   assert.equal(
     await schedule.getByRole('button', { name: 'Schedule meeting', exact: true }).count(),
@@ -57,7 +63,7 @@ try {
   await schedule.getByRole('heading', { name: 'No invitations yet' }).waitFor();
   await schedule.getByRole('button', { name: 'Sent' }).click();
   await schedule.getByRole('heading', { name: 'No sent invitations' }).waitFor();
-  await views.getByRole('button', { name: 'Upcoming' }).click();
+  await openMeetingSection('Upcoming');
   await schedule.getByRole('heading', { name: 'Your schedule is clear' }).waitFor();
   await schedule.getByRole('button', { name: 'Schedule a meeting' }).click();
   await a.getByRole('dialog', { name: 'Schedule meeting' }).waitFor();
@@ -73,7 +79,7 @@ try {
   await a.getByRole('button', { name: 'Use 06:00 AM' }).click();
   await launch.getByRole('button', { name: 'Schedule meeting', exact: true }).click();
   await launch.getByRole('heading', { name: 'Meeting scheduled' }).waitFor();
-  await views.getByRole('button', { name: 'Upcoming' }).click();
+  await openMeetingSection('Upcoming');
   await schedule.getByRole('button', { name: /^Quick home meeting/ }).waitFor();
   assert.equal(new URL(a.url()).pathname, '/');
   assert.equal(await a.getByRole('link', { name: 'Booking Links', exact: true }).count(), 0);
@@ -168,7 +174,7 @@ try {
   await publicPage.waitForURL('**/reservation#*');
   await publicPage.getByRole('link', { name: 'Open meeting' }).waitFor();
   await a.goto(base + '/schedule/upcoming');
-  await views.getByRole('button', { name: 'Meeting history' }).click();
+  await openMeetingSection('History');
   await a.locator('#recent').waitFor();
   assert.equal(await schedule.getByRole('button', { name: 'Notifications' }).count(), 0);
   await a.getByRole('banner').getByRole('button', { name: 'Notifications' }).click();
@@ -272,18 +278,20 @@ try {
   await views.getByRole('button', { name: 'Invitations' }).waitFor();
   assert.deepEqual(await views.getByRole('button').allTextContents(), [
     'Calendar',
-    'Meeting history',
-    'Upcoming',
+    'Meetings',
     'Invitations',
   ]);
   assert.equal(
     await views.getByRole('button', { name: 'Calendar' }).getAttribute('aria-pressed'),
     'true',
   );
-  await views.getByRole('button', { name: 'Upcoming' }).click();
+  await openMeetingSection('Upcoming');
   await schedule.getByRole('button', { name: /^Studio review/ }).waitFor();
-  await views.getByRole('button', { name: 'Meeting history' }).click();
+  await openMeetingSection('History');
   await a.locator('#recent').waitFor();
+  const recentResponse = await alpha.request.get(base + '/api/meetings?status=recent');
+  assert.ok(recentResponse.ok());
+  assert.ok(!(await recentResponse.json()).meetings.some((meeting) => meeting.id === event.id));
   await views.getByRole('button', { name: 'Calendar' }).click();
   await schedule.getByLabel('Calendar view').waitFor();
   const scheduled = schedule.getByRole('button', { name: /^Studio review.*Scheduled$/ });

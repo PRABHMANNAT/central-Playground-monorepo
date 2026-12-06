@@ -33,7 +33,12 @@ export function Home({
     inbox || inspecting || view === 'invitations',
   );
   const history = (
-    <History personId={person?.id} sessionLoading={loading} version={meetingsVersion} />
+    <History
+      personId={person?.id}
+      sessionLoading={loading}
+      version={meetingsVersion}
+      recentOnly={!!person?.account}
+    />
   );
   return (
     <div className="home-page">

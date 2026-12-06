@@ -38,6 +38,7 @@ export function AdminHome({
       : person?.account && (view === 'upcoming' || view === 'invitations' || view === 'booking')
         ? view
         : 'calendar';
+  const inMeetings = active === 'upcoming' || active === 'history';
   const setPanel = (next: Exclude<typeof active, 'booking'>) => {
     if (next === active) return;
     const params = next === 'history' || next === 'monitor' ? 'panel' : 'view';
@@ -50,25 +51,24 @@ export function AdminHome({
           <CalendarDays size={16} />
           Calendar
         </button>
-        <button aria-pressed={active === 'history'} onClick={() => setPanel('history')}>
-          <History size={16} />
-          Meeting history
+        <button
+          aria-pressed={inMeetings}
+          onClick={() => {
+            if (!inMeetings) setPanel(person?.account ? 'upcoming' : 'history');
+          }}
+        >
+          <CalendarClock size={16} aria-hidden="true" />
+          Meetings
         </button>
         {person?.account && (
-          <>
-            <button aria-pressed={active === 'upcoming'} onClick={() => setPanel('upcoming')}>
-              <CalendarClock size={16} />
-              Upcoming
-            </button>
-            <button
-              className={styles.invitationTab}
-              aria-pressed={active === 'invitations'}
-              onClick={() => setPanel('invitations')}
-            >
-              <Inbox size={16} />
-              Invitations
-            </button>
-          </>
+          <button
+            className={styles.invitationTab}
+            aria-pressed={active === 'invitations'}
+            onClick={() => setPanel('invitations')}
+          >
+            <Inbox size={16} />
+            Invitations
+          </button>
         )}
         {admin && (
           <button aria-pressed={active === 'monitor'} onClick={() => setPanel('monitor')}>
@@ -78,6 +78,16 @@ export function AdminHome({
         )}
       </div>
       <div className={styles.workspaceBody}>
+        {inMeetings && person?.account && (
+          <div className={styles.agendaSwitcher} role="group" aria-label="Meetings sections">
+            <button aria-pressed={active === 'upcoming'} onClick={() => setPanel('upcoming')}>
+              <CalendarClock size={15} aria-hidden="true" /> Upcoming
+            </button>
+            <button aria-pressed={active === 'history'} onClick={() => setPanel('history')}>
+              <History size={15} aria-hidden="true" /> History
+            </button>
+          </div>
+        )}
         {active === 'history' ? (
           children
         ) : active === 'monitor' ? (

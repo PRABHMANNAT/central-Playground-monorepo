@@ -14,7 +14,7 @@ export function useMeetingHistory(
   }: {
     limit?: number;
     page?: number;
-    status?: MeetingHistoryStatus;
+    status?: MeetingHistoryStatus | 'recent';
     q?: string;
     version?: number;
   } = {},
