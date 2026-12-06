@@ -33,7 +33,14 @@ jobs:
       - id: inspect
         env:
           APP: ${{ inputs.app || 'all' }}
-        run: python3 scripts/playground.py plan "$APP"
+          MANUAL_WRITE: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
+          SYNC_SETTING: ${{ vars.SYNC_ENABLED }}
+        run: |
+          if [[ "$MANUAL_WRITE" == true && ( "$APP" == all || "$SYNC_SETTING" == false ) ]]; then
+            echo "A manual release requires one application and an unsuspended publisher." >&2
+            exit 1
+          fi
+          python3 scripts/playground.py plan "$APP"
   applications:
     needs: plan
     if: needs.plan.outputs.pending == 'true'
@@ -45,6 +52,6 @@ jobs:
       app: ${{ matrix.app }}
       node: ${{ matrix.node }}
       state: ${{ matrix.state }}
-      write: ${{ vars.SYNC_ENABLED == 'true' && (github.event_name == 'push' || inputs.dry_run == false) }}
+      write: ${{ (github.event_name == 'push' && vars.SYNC_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && !inputs.dry_run && inputs.app != 'all' && vars.SYNC_ENABLED != 'false') }}
     secrets:
       sync_token: ${{ secrets.PLAYGROUND_SYNC_TOKEN }}

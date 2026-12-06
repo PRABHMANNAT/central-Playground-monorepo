@@ -166,7 +166,7 @@ def publish(app, source):
     if not (os.environ.get("GITHUB_ACTIONS") == "true" and
             os.environ.get("GITHUB_REPOSITORY") == CENTRAL and
             os.environ.get("GITHUB_REF") == "refs/heads/main" and
-            os.environ.get("SYNC_ENABLED") == "true" and os.environ.get("SYNC_TOKEN")):
+            os.environ.get("PUBLISH_AUTHORIZED") == "true" and os.environ.get("SYNC_TOKEN")):
         raise RuntimeError("Production writes require the enabled central main workflow")
     latest = subprocess.check_output(["gh", "api", f"repos/{CENTRAL}/git/ref/heads/main",
                                       "--jq", ".object.sha"], text=True).strip()
