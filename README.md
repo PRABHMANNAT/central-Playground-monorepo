@@ -1,6 +1,6 @@
 # Playground development workspace
 
-Open this folder in Codex. Each application has its own lockfile and deploys from its original GitHub repository. The private central repository owns reviewed changes.
+Open this folder in Codex. Each application has its own lockfile and original GitHub repository. Landing, product and Meet use their Vercel Git connections. The current original CRM main suspends Vercel Git deployments while its Oracle configuration is under review. The private central repository owns reviewed changes.
 
 | Folder | Application | Target hostname |
 | --- | --- | --- |
