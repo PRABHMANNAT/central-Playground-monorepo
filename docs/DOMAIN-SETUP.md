@@ -1,26 +1,36 @@
-# Domain setup and controlled cutover
+# Live domain assignments and verification
 
 GoDaddy's DNS tab for tryplayground.net identifies **Vercel** as DNS provider. The active nameservers reported by Vercel are ns1.vercel-dns.com and ns2.vercel-dns.com. At GoDaddy open Domain Portfolio → tryplayground.net → DNS → DNS Records to confirm delegation. **There are zero GoDaddy records to add with this delegation.** Keep the existing nameservers, registration and renewal settings.
 
-All five hostnames already resolve to Vercel. The domain-config API reported misconfigured=false for each, while a fresh HTTPS request returned 404 DEPLOYMENT_NOT_FOUND for all five. Routing a production hostname to an existing project can therefore make it live immediately. DNS resolution alone does not prove that an application is assigned or healthy.
+All five HTTPS addresses opened in the browser on 7 December 2026. The production projects belong to Prabh projects; the authoritative Vercel DNS zone belongs to a separate team. Five provider-issued TXT records at _vercel.tryplayground.net verified the project assignments. All 17 pre-existing zone records were still present with their original names, types and values after the change.
 
-| Owner-relative name | Intended assignment | Vercel-issued DNS guidance if external DNS is ever required |
+The apex and www previously had unverified assignments on the older playground project, with the apex redirecting to www. Both were moved to the landing project with owner approval. The old project's playground-theta-red.vercel.app address remains assigned.
+
+| Owner-relative name | Verified live assignment | Vercel-issued DNS guidance if external DNS is ever required |
 | --- | --- | --- |
 | @ | playgrounds-tester-landing-website | A 216.150.1.1 and A 216.150.16.1 |
 | www | Same landing project, permanent 308 redirect to https://tryplayground.net | CNAME 5cf0c2db0e24a5f6.vercel-dns-016.com. |
 | app | market-research | CNAME 02682207c9bde711.vercel-dns-017.com. |
 | meet | playground-meet | CNAME 60b52bfd280ecf7e.vercel-dns-017.com. |
-| crm | crmsystem | CNAME 0b3b70c442e05ebb.vercel-dns-017.com. |
+| crm | crmsystem, temporary 307 redirect to crmsystem-seven.vercel.app | CNAME 0b3b70c442e05ebb.vercel-dns-017.com. |
 
-These are provider recommendations recorded on 7 December 2026. With Vercel-managed DNS and working resolution, check project assignment first. Keep the project's default vercel.app URLs. Obtain any ownership TXT challenge directly from the target project's Domains screen and copy its exact name and value to Vercel DNS. No ownership challenge was established during inventory.
+These are provider recommendations recorded on 7 December 2026. With Vercel-managed DNS and working resolution, check project assignment first. Keep the project's default vercel.app URLs. Obtain any ownership TXT challenge directly from the target project's Domains screen and copy its exact name and value to Vercel DNS. The production project must be verified for the exact hostname. Keep each current verification record distinguishable from other TXT values on the same name.
 
-## Operator sequence
+## Observed routes
 
-1. Confirm the four project IDs and current successful production deployments in DEPLOYMENT.md. The newly linked landing project serves its default Vercel address. Its hosted workspace database, intake/email and scheduled-job settings require owner-authorised configuration and feature verification before cutover.
-2. In the authoritative Vercel Domains dashboard capture the existing zone and aliases privately. Preserve MX, SPF, DKIM, DMARC, CAA, unrelated CNAME and TXT verification entries, TTLs and redirect settings. Check each intended hostname for an existing assignment. Stop if a transfer or reassignment is offered.
-3. Complete the app checks, provider callback registrations and isolated session/role tests from ENVIRONMENT.md. Obtain explicit cutover approval for the host and environment changes. In that existing project's Settings → Domains → Add Domain, enter the hostname and select Production. For www use the landing project and Redirect to tryplayground.net, status 308. Check that Vercel reports Valid Configuration, ownership verification and certificate issuance. Bringing CRM live requires the internal-access checks in DEPLOYMENT.md.
-4. Verify DNS, TLS, the intended response and actual application identity. Exercise a signed-in and signed-out journey using test users. For Meet check a two-person call, calendar invitation and callback. Capture the production deployment ID and the time of the verification.
-5. Only if authoritative DNS later changes to GoDaddy, use Portfolio → domain → DNS → Add New Record. Enter the type, relative name and freshly confirmed **project-specific** value. Edit only a conflicting record for that exact service after recording its prior value and TTL. Do not add these optional external records now.
+| Request | HTTPS result |
+| --- | --- |
+| https://tryplayground.net/ | 200, landing homepage |
+| https://www.tryplayground.net/ | 308 to the apex, then 200. /about?check=domain retained its path and query. |
+| https://app.tryplayground.net/ | 307 to /founder on the same host, then 200, Playground dashboard |
+| https://meet.tryplayground.net/ | 200, Playground Meet |
+| https://crm.tryplayground.net/ | 307 to the existing CRM origin, then 200. /login also resolves there. A signed-out GET of /v1/projects follows the redirect and returns 401. |
+
+CRM uses the existing origin and its existing session. Direct CRM hosting on the branded hostname remains subject to the security and Oracle/Vercel review in DEPLOYMENT.md. This change verifies website entry points. Provider callbacks, email delivery, media sessions and hosted signup have separate checks in ENVIRONMENT.md and DEPLOYMENT.md.
+
+## Rechecking or rolling back
+
+Use the appropriate Vercel team's project Domains screen for routing and the authoritative team's DNS screen for TXT verification. Preserve the default vercel.app addresses. For rollback, disconnect only the affected custom hostname or restore its previous project redirect. Recreating the older pending apex/www assignments would restore their prior unavailable state. Remove only the matching new TXT value if its verification is intentionally retired. Preserve all pre-existing DNS records.
 
 ```powershell
 Resolve-DnsName tryplayground.net -Type NS
