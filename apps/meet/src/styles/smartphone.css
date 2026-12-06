@@ -1,0 +1,659 @@
+.history-desktop-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.history-mobile-toggle {
+  display: none;
+}
+.device-settings > summary .device-settings-short {
+  display: none;
+}
+.meeting-shell .phone-call-dock {
+  display: none;
+}
+.recap-header-date {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .home-page .home-heading {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 24px;
+    gap: 0;
+  }
+  .home-page .home-heading h1 {
+    width: 100%;
+    font-size: clamp(26px, 7vw, 32px);
+    line-height: 1.2;
+  }
+  .home-page .home-heading > p {
+    display: none;
+  }
+  .home-page #recent {
+    padding: 16px;
+    border-radius: 20px;
+  }
+  .home-page #recent .history-heading {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 0;
+  }
+  .home-page #recent h2#recent-heading {
+    flex: 1;
+    min-width: 0;
+  }
+  #recent .history-desktop-title {
+    display: none;
+  }
+  .history-mobile-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #eee;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 550;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .history-mobile-toggle > svg:last-child {
+    margin-left: auto;
+    color: #92928d;
+    transition: transform 180ms ease;
+  }
+  .history-mobile-toggle[aria-expanded='true'] > svg:last-child {
+    transform: rotate(180deg);
+  }
+  .history-preview-body[data-expanded='false'] {
+    display: none;
+  }
+  .history-preview-body[data-expanded='true'] {
+    margin-top: 8px;
+  }
+  .home-page #recent .history-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 8px;
+    min-height: 60px;
+    padding-block: 8px;
+  }
+  .home-page #recent .history-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .home-page #recent .history-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .home-page #recent .history-info p {
+    gap: 2px 6px;
+    margin-top: 2px;
+  }
+  .home-page #recent .history-actions {
+    grid-column: 3;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 3px;
+  }
+  .home-page #recent .history-action {
+    min-width: 44px;
+    padding-inline: 10px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .home-page #recent .history-actions .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .history-mobile-toggle:focus-visible {
+    outline: 2px solid #aaa;
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+  .dialog.account-dialog {
+    width: min(440px, calc(100vw - 48px));
+    max-height: calc(100dvh - 48px);
+    border-radius: 24px;
+  }
+  .account-dialog .dialog-card {
+    padding: 24px 20px;
+    gap: 20px;
+  }
+  .account-dialog .dialog-title-group {
+    gap: 10px;
+    padding-right: 52px;
+  }
+  .account-dialog .section-heading h2 {
+    font-size: 22px;
+  }
+  .account-dialog .account-symbol {
+    width: 44px;
+    height: 44px;
+  }
+
+  .prejoin-shell .site-header {
+    padding: 12px 16px;
+    gap: 8px 14px;
+  }
+  .prejoin-shell .brand {
+    font-size: 18px;
+  }
+  .prejoin-meeting-context {
+    padding-top: 8px;
+    gap: 8px;
+  }
+  .prejoin-meeting-context h1 {
+    font-size: 13px;
+  }
+  .prejoin-main {
+    min-height: 0;
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .prejoin-grid {
+    gap: 16px;
+  }
+  .preview-stage {
+    min-height: 198px;
+    aspect-ratio: auto;
+    border-radius: 18px;
+  }
+  .preview-label {
+    top: 12px;
+    left: 14px;
+    font-size: 10px;
+  }
+  .preview-placeholder {
+    width: 100%;
+    padding: 34px 12px 16px;
+  }
+  .preview-placeholder .avatar,
+  .preview-portrait {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 9px;
+    font-size: 23px;
+  }
+  .preview-name {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .preview-placeholder h3 {
+    margin-top: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .preview-placeholder p {
+    margin-top: 6px;
+    max-width: none;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .preview-toolbar {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 10px;
+    padding: 5px;
+    border: 1px solid #ffffff15;
+    border-radius: 99px;
+    background: #181818;
+  }
+  .preview-controls {
+    display: contents;
+  }
+  .preview-toggle {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 4px;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .preview-toggle svg {
+    width: 16px;
+    height: 16px;
+  }
+  .preview-toolbar .device-settings {
+    position: static;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .device-settings > summary {
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 4px;
+    gap: 0;
+    font-size: 11px;
+  }
+  .device-settings > summary > span {
+    gap: 5px;
+  }
+  .device-settings > summary .device-settings-long,
+  .device-settings > summary .device-settings-chevron {
+    display: none;
+  }
+  .device-settings > summary .device-settings-short {
+    display: inline;
+  }
+  .device-settings-panel {
+    top: calc(100% + 8px);
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: min(340px, 55dvh);
+    z-index: 8;
+  }
+  .device-selectors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .prejoin-shell .join-card {
+    padding: 22px;
+    border-radius: 20px;
+  }
+  .join-heading {
+    margin-bottom: 20px;
+  }
+  .join-heading h2 {
+    font-size: 24px;
+  }
+  .join-card .stack {
+    gap: 14px;
+  }
+  .join-card .invite-box {
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+
+  .meeting-shell .meeting-rail {
+    display: none;
+  }
+  .meeting-shell .room-body {
+    padding: 8px 8px 0;
+  }
+  .meeting-shell .room-toolbar {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-self: center;
+    flex: none;
+    gap: 6px;
+    width: min(410px, calc(100% - 16px));
+    min-height: 0;
+    margin: 8px 8px max(8px, env(safe-area-inset-bottom));
+    padding: 0;
+  }
+  .meeting-shell .room-toolbar > .call-dock {
+    display: none;
+  }
+  .meeting-shell .phone-call-dock {
+    order: 1;
+    display: grid;
+    gap: 5px;
+    width: 100%;
+  }
+  .phone-control-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    padding: 4px;
+    border: 1px solid #ffffff24;
+    border-radius: 19px;
+    background: linear-gradient(150deg, #2b2b2b, #1e1e1e);
+    box-shadow: inset 0 1px #ffffff0d;
+  }
+  .phone-control-row + .phone-control-row {
+    background: #202020;
+  }
+  .phone-control-row > button,
+  .phone-settings-tools > button,
+  .phone-settings-shortcuts > button {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    min-width: 0;
+    min-height: 48px;
+    gap: 4px;
+    padding: 3px 1px;
+    border-radius: 13px;
+    color: #f6f6f5;
+    text-align: center;
+    font-size: clamp(10px, 2.7vw, 11px);
+    font-weight: 630;
+    line-height: 1.15;
+  }
+  .phone-control-row > button > svg,
+  .phone-settings-tools > button > svg,
+  .phone-settings-shortcuts > button > svg {
+    width: 18px;
+    height: 18px;
+    color: inherit;
+  }
+  .phone-control-row > button .reaction-glyph {
+    width: 18px;
+    height: 18px;
+  }
+  .phone-control-row > button > span {
+    text-wrap: balance;
+  }
+  .phone-control-row .phone-media-control {
+    background: #ffffff0c;
+  }
+  .phone-control-row .phone-media-control[aria-pressed='false'] > svg {
+    color: #c4c4c4;
+  }
+  .phone-control-row > button:is([aria-pressed='true'], [aria-expanded='true']),
+  .phone-settings-tools > button[aria-pressed='true'] {
+    background: #ffffff20;
+  }
+  .phone-control-row .leave-call {
+    background: #a43f43;
+    color: #fff;
+  }
+  .phone-control-row > button[data-recording='true'] {
+    background: #623438;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .phone-control-row > button:enabled:active,
+  .phone-settings-shortcuts > button:enabled:active,
+  .phone-settings-tools > button:enabled:active {
+    transform: scale(0.97);
+  }
+  .phone-call-dock button:focus-visible,
+  .mobile-meeting-menu button:focus-visible {
+    outline: 2px solid #f7f7f6;
+    outline-offset: -2px;
+  }
+  .meeting-shell .call-clock {
+    order: 2;
+    align-self: center;
+    margin: 0;
+    gap: 6px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .meeting-shell .call-clock i {
+    width: 5px;
+    height: 5px;
+  }
+  .meeting-shell .call-clock[data-connected='true'] i {
+    background: #9bc7ab;
+  }
+  .meeting-shell .call-clock time {
+    margin-left: 2px;
+    padding-left: 8px;
+  }
+  .meeting-shell .room-panel {
+    inset: auto 6px 6px;
+    width: auto;
+    height: min(72dvh, 620px);
+    max-height: calc(100% - 8px);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 12px 40px #0005;
+    overflow: hidden;
+  }
+  .meeting-shell .room-panel .panel-heading {
+    padding: 12px 14px;
+  }
+  .meeting-shell .room-panel .panel-heading h2 {
+    font-size: 20px;
+  }
+  .meeting-shell .room-panel .panel-heading > .icon-button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+  .meeting-shell .reactions-menu {
+    --phone-toolbar-clearance: calc(max(8px, env(safe-area-inset-bottom)) + 135px);
+    bottom: calc(var(--phone-toolbar-clearance) + 8px);
+    bottom: calc(anchor(--meeting-toast-dock top, var(--phone-toolbar-clearance)) + 8px);
+  }
+  .dialog.mobile-meeting-menu {
+    position: fixed;
+    inset: auto 12px max(12px, env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 460px;
+    max-height: min(80dvh, 600px);
+    margin: 0 auto;
+    border: 1px solid #ffffff25;
+    border-radius: 22px;
+    background: #252525;
+    color: #fff;
+    font-family:
+      Manrope,
+      -apple-system,
+      BlinkMacSystemFont,
+      sans-serif;
+    color-scheme: dark;
+    box-shadow: 0 16px 40px #0007;
+  }
+  .mobile-meeting-menu::backdrop {
+    background: #0006;
+    backdrop-filter: blur(3px);
+  }
+  .mobile-meeting-menu .dialog-card {
+    padding: 12px;
+    gap: 10px;
+  }
+  .mobile-meeting-menu .section-heading h2 {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+  }
+  .mobile-meeting-menu .section-heading .icon-button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #ffffff30;
+    border-radius: 50%;
+    background: #2b2b2bef;
+    color: #fff;
+  }
+  .phone-settings-shortcuts,
+  .phone-settings-tools {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .phone-settings-shortcuts > button {
+    min-height: 54px;
+    background: #ffffff10;
+  }
+  .phone-settings-tools {
+    padding-top: 6px;
+    border-top: 1px solid #ffffff20;
+  }
+  .phone-settings-tools > button {
+    position: relative;
+  }
+  .phone-settings-tools .transcript-on {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #ade6b5;
+  }
+
+  .recap-page .site-header {
+    gap: 10px;
+  }
+  .recap-header-date {
+    display: block;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: clamp(10px, 3.1vw, 12px);
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .recap-page .recap {
+    padding-inline: 16px;
+  }
+  .recap-topbar {
+    margin-bottom: 16px;
+  }
+  .recap-topbar .recap-back {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    justify-content: center;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 18px;
+    border: 1px solid #303030;
+    border-radius: 99px;
+    background: linear-gradient(150deg, #3b3b3b, #1c1c1c 70%);
+    color: #fff;
+    box-shadow:
+      inset 0 1px #ffffff25,
+      0 4px 10px #0002;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .recap-back::after {
+    content: '';
+    position: absolute;
+    inset: -40% -30%;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 35%, #ffffff2b 50%, transparent 65%);
+    transform: translateX(-110%);
+    animation: mobile-recap-shine 1000ms 250ms ease-out both;
+  }
+  .recap-topbar .recap-back:active {
+    transform: scale(0.985);
+    box-shadow: inset 0 1px #ffffff35;
+  }
+  .recap-topbar .recap-back:focus-visible {
+    outline: 3px solid #96968c;
+    outline-offset: 3px;
+  }
+  .recap-topbar .recap-date {
+    display: none;
+  }
+  .recap-overview {
+    padding: 22px 18px 0;
+    border-radius: 22px;
+  }
+  .recap-overview-top {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    text-align: center;
+    gap: 20px;
+    padding-bottom: 16px;
+  }
+  .recap-status {
+    justify-content: center;
+    font-size: 11px;
+  }
+  .recap-heading h1 {
+    font-size: clamp(28px, 7.5vw, 34px);
+  }
+  .recap-heading > p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .recap-stats {
+    gap: 6px;
+    padding-block: 10px 12px;
+  }
+  .recap-page .recap-stats > div {
+    padding: 8px 9px;
+    border: 1px solid #ffffff13;
+    border-radius: 11px;
+    background: #ffffff04;
+  }
+  .recap-stats dt {
+    gap: 5px;
+    font-size: clamp(10px, 2.8vw, 12px);
+    line-height: 1.3;
+  }
+  .recap-stats dt svg {
+    flex: none;
+    width: 13px;
+    height: 13px;
+  }
+  .recap-stats dd {
+    margin-top: 3px;
+    font-size: clamp(20px, 5.6vw, 24px);
+    line-height: 1.2;
+  }
+  .recap-stats small {
+    margin-top: 3px;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+  @keyframes mobile-recap-shine {
+    from {
+      transform: translateX(-110%);
+    }
+    to {
+      transform: translateX(110%);
+    }
+  }
+}
+@media (max-width: 380px) {
+  .prejoin-main {
+    padding: 14px;
+  }
+  .prejoin-shell .join-card {
+    padding: 20px;
+  }
+  .home-page #recent .history-row[data-kind='scheduled'] .history-info {
+    grid-column: 2 / -1;
+  }
+  .home-page #recent .history-row[data-kind='scheduled'] .history-actions {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 720px) and (max-height: 700px) {
+  .preview-stage {
+    min-height: 172px;
+  }
+  .preview-placeholder p {
+    display: none;
+  }
+  .preview-placeholder {
+    padding-top: 30px;
+  }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .history-mobile-toggle > svg:last-child,
+  .recap-topbar .recap-back {
+    transition: none;
+  }
+  .recap-back::after {
+    display: none;
+    animation: none;
+  }
+  .recap-topbar .recap-back:active,
+  .phone-control-row > button:enabled:active,
+  .phone-settings-shortcuts > button:enabled:active,
+  .phone-settings-tools > button:enabled:active {
+    transform: none;
+  }
+}

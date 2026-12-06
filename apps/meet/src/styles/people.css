@@ -1,0 +1,199 @@
+.meeting-shell [data-panel='people'] .panel-content {
+  padding: 14px;
+  font-family: Manrope, sans-serif;
+}
+.people-group + .people-group {
+  margin-top: 18px;
+}
+.people-group .people-section-title {
+  gap: 7px;
+  margin: 0 2px 8px;
+  font:
+    700 13px/1.45 Manrope,
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.people-group .people-section-title > svg {
+  color: var(--muted);
+}
+.people-group .people-section-title > span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  border-radius: 7px;
+}
+.people-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 0 12px;
+  box-shadow: 0 2px 7px #15151508;
+}
+.meeting-shell .people-list .member {
+  min-height: 65px;
+  gap: 9px;
+  padding: 10px 0;
+}
+.people-list .member + .member {
+  border-top: 1px solid var(--line);
+}
+.meeting-shell .people-list .member-info strong {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.people-list .member-self {
+  font-weight: 500;
+  color: var(--muted);
+}
+.meeting-shell .people-list .member-info small {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.people-list .member-actions {
+  align-items: center;
+  gap: 8px;
+}
+.people-list .member-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 36px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 650;
+}
+.people-list .member-action svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.8;
+}
+.people-list .member-action:is(.admit, .decline) {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px #ffffff40,
+    0 1px 3px #0001;
+}
+.people-list .member-action:is(.admit, .decline) svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.3;
+}
+.people-list .member-action.admit {
+  color: #fff;
+  border-color: #244735;
+  background: linear-gradient(150deg, #437256, #244735);
+}
+.people-list .member-action.decline {
+  color: #9a3140;
+  border-color: #e7c9ce;
+  background: #fff6f6;
+}
+.people-list .member-action.remove {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0;
+  border-radius: 9px;
+  color: #74686a;
+  background: transparent;
+}
+.people-list .member-action.remove:hover {
+  color: #992638;
+  background: #fff1f2;
+}
+.people-list .member-action:enabled:hover {
+  filter: brightness(0.94);
+}
+.people-list .member-action:focus-visible {
+  outline: 2px solid #262626;
+  outline-offset: 2px;
+}
+.member-remove-dialog h2 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.people-settings {
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-2);
+}
+.people-settings summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 12px;
+  font-weight: 650;
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 13px;
+  background: linear-gradient(155deg, #343434, #181818 85%);
+  color: #fff;
+  box-shadow: inset 0 1px #ffffff28;
+}
+.people-settings[open] summary {
+  border-radius: 13px 13px 0 0;
+}
+.people-settings summary:hover {
+  background: #313131;
+}
+.people-settings summary::-webkit-details-marker {
+  display: none;
+}
+.people-settings summary svg:last-child {
+  margin-left: auto;
+}
+.people-settings[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.people-settings summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.people-settings > div {
+  margin: 0 12px;
+  padding-block: 4px;
+  border-top: 1px solid var(--line);
+}
+.meeting-shell .people-settings .toggle-row {
+  min-height: 44px;
+  padding: 0;
+  gap: 8px;
+}
+.people-settings .toggle-row span {
+  flex: 1;
+}
+.meeting-shell .people-list .member .avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--avatar-bg);
+  color: var(--avatar-fg);
+  font:
+    750 13px/1 Manrope,
+    sans-serif;
+  letter-spacing: -0.035em;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--avatar-fg) 18%, transparent);
+}
+.meeting-shell .people-list .member .avatar:not(:has(img)) {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--avatar-bg) 55%, white),
+    var(--avatar-bg) 65%
+  );
+}
+.people-list .avatar-status {
+  width: 11px;
+  height: 11px;
+  right: -1px;
+  bottom: -1px;
+}

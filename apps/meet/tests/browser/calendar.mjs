@@ -1,0 +1,331 @@
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { chromium } from 'playwright';
+const base = process.env.TEST_BASE_URL || 'http://localhost:3000';
+const browser = await chromium.launch();
+const id = randomBytes(4).toString('hex'),
+  password = randomBytes(18).toString('hex');
+const alpha = await browser.newContext({ timezoneId: 'Asia/Kolkata', locale: 'en-US' }),
+  beta = await browser.newContext({ timezoneId: 'Australia/Sydney', locale: 'en-US' }),
+  external = await browser.newContext();
+async function post(ctx, path, data) {
+  const r = await ctx.request.post(base + path, { data, headers: { Origin: base } });
+  assert.ok(r.ok(), path + ' ' + r.status() + ' ' + (await r.text()));
+  return r.json();
+}
+async function register(ctx, name) {
+  await post(ctx, '/api/auth', { mode: 'register', username: name + id, password, name });
+}
+async function workspace(ctx) {
+  return (await ctx.request.get(base + '/api/schedule')).json();
+}
+const call = (action, fields) => post(alpha, '/api/schedule', { action, ...fields });
+const waitFor = async (fn, timeout = 15000) => {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    if (await fn()) return;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  assert.fail('Timed out waiting for browser state');
+};
+try {
+  await register(alpha, 'planner');
+  await register(beta, 'guest');
+  assert.equal((await external.request.get(base + '/api/schedule')).status(), 401);
+  const a = await alpha.newPage(),
+    b = await beta.newPage();
+  await a.setViewportSize({ width: 990, height: 724 });
+  await a.goto(base + '/');
+  const launch = a.locator('#start');
+  const schedule = a.getByRole('region', { name: 'Schedule' });
+  const views = a.getByRole('group', { name: 'Meeting views' });
+  const meetingsView = views.getByRole('button', { name: 'Meetings', exact: true });
+  const meetingSections = a.getByRole('group', { name: 'Meetings sections' });
+  const openMeetingSection = async (name) => {
+    if ((await meetingsView.getAttribute('aria-pressed')) !== 'true') await meetingsView.click();
+    await meetingSections.getByRole('button', { name, exact: true }).click();
+  };
+  await schedule.getByLabel('Calendar view').waitFor();
+  assert.equal(
+    await schedule.getByRole('button', { name: 'Schedule meeting', exact: true }).count(),
+    0,
+  );
+  await schedule.getByText('Search and time zone', { exact: true }).click();
+  await schedule.getByLabel('Display time zone').waitFor();
+  await schedule.getByText('Search and time zone', { exact: true }).click();
+  await schedule
+    .getByRole('button', { name: /^Schedule on / })
+    .first()
+    .click();
+  await a.getByRole('dialog', { name: 'Schedule meeting' }).waitFor();
+  await a.getByRole('button', { name: 'Close dialog' }).click();
+  await views.getByRole('button', { name: 'Invitations' }).click();
+  await schedule.getByRole('heading', { name: 'No invitations yet' }).waitFor();
+  await schedule.getByRole('button', { name: 'Sent' }).click();
+  await schedule.getByRole('heading', { name: 'No sent invitations' }).waitFor();
+  await openMeetingSection('Upcoming');
+  await schedule.getByRole('heading', { name: 'Your schedule is clear' }).waitFor();
+  await schedule.getByRole('button', { name: 'Schedule a meeting' }).click();
+  await a.getByRole('dialog', { name: 'Schedule meeting' }).waitFor();
+  await a.getByRole('button', { name: 'Close dialog' }).click();
+  await launch.getByRole('button', { name: 'Schedule', exact: true }).click();
+  await launch.getByLabel('Meeting name').fill('Quick home meeting');
+  await launch.getByRole('button', { name: 'Date', exact: true }).click();
+  await a.getByRole('button', { name: 'Tomorrow', exact: true }).click();
+  await launch.getByRole('button', { name: 'Time', exact: true }).click();
+  await a.getByRole('listbox', { name: 'Hour' }).getByRole('option', { name: '06' }).click();
+  await a.getByRole('listbox', { name: 'Minute' }).getByRole('option', { name: '00' }).click();
+  await a.getByRole('listbox', { name: 'Period' }).getByRole('option', { name: 'AM' }).click();
+  await a.getByRole('button', { name: 'Use 06:00 AM' }).click();
+  await launch.getByRole('button', { name: 'Schedule meeting', exact: true }).click();
+  await launch.getByRole('heading', { name: 'Meeting scheduled' }).waitFor();
+  await openMeetingSection('Upcoming');
+  await schedule.getByRole('button', { name: /^Quick home meeting/ }).waitFor();
+  assert.equal(new URL(a.url()).pathname, '/');
+  assert.equal(await a.getByRole('link', { name: 'Booking Links', exact: true }).count(), 0);
+  await a.getByRole('banner').getByRole('button', { name: 'planner', exact: true }).click();
+  await a.getByRole('link', { name: 'Booking settings' }).click();
+  await schedule.getByText('Publish booking page').waitFor();
+  assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await a.goto(base + '/schedule?new=1');
+  assert.equal(new URL(a.url()).pathname, '/');
+  await a.getByLabel('Meeting title', { exact: true }).fill('Studio review');
+  const tomorrow = new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10);
+  await a.getByLabel('Date', { exact: true }).fill(tomorrow);
+  await a.getByLabel('Start time').fill('13:30');
+  await a.getByLabel('Invite people').fill('@guest' + id + ', outside@example.test');
+  await a
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Schedule meeting', exact: true })
+    .click();
+  const review = a.getByRole('dialog', { name: 'Studio review' });
+  await review.waitFor();
+  const event = (await workspace(alpha)).events.find((e) => e.title === 'Studio review');
+  assert.ok(event?.id);
+  await b.goto(base + '/schedule/invitations');
+  await b.getByRole('button', { name: /^Studio review/ }).click();
+  await b.getByRole('button', { name: 'Accept', exact: true }).click();
+  await waitFor(async () =>
+    (await workspace(alpha)).events
+      .find((item) => item.id === event.id)
+      ?.invites.some((i) => i.response === 'accepted'),
+  );
+  await b.getByRole('button', { name: 'Close dialog' }).click();
+  await b
+    .getByRole('group', { name: 'Meeting views' })
+    .getByRole('button', { name: 'Calendar' })
+    .click();
+  await b.getByLabel('Calendar view').selectOption('Day');
+  await b.getByLabel('Calendar view').selectOption('Week');
+  await b.getByLabel('Calendar view').selectOption('Month');
+  await a.reload();
+  await a.goto(base + '/schedule?event=' + event.id);
+  await review.getByText('Accepted', { exact: true }).waitFor();
+  await review.getByText('Share or export').click();
+  await waitFor(() =>
+    review
+      .locator('.cal-share-actions img')
+      .evaluateAll(
+        (icons) =>
+          icons.length === 4 && icons.every((icon) => icon.complete && icon.naturalWidth > 0),
+      ),
+  );
+  const download = a.waitForEvent('download');
+  await review.getByRole('button', { name: 'Apple Calendar / ICS' }).click();
+  assert.equal((await download).suggestedFilename(), event.id + '.ics');
+  await review.getByText('Private notes', { exact: true }).click();
+  await review.getByRole('textbox', { name: 'Private notes' }).fill('Private rehearsal notes');
+  await review.getByRole('button', { name: 'Save notes' }).click();
+  await review.getByText('Notes saved.', { exact: true }).waitFor();
+  assert.equal(
+    (await workspace(alpha)).events.find((item) => item.id === event.id).note,
+    'Private rehearsal notes',
+  );
+  assert.equal((await workspace(beta)).events.find((item) => item.id === event.id).note, '');
+  await review.getByRole('button', { name: 'Cancel meeting', exact: true }).click();
+  await review.getByRole('button', { name: 'Keep meeting' }).click();
+  assert.equal(await review.getByRole('button', { name: 'Confirm cancellation' }).count(), 0);
+  const join = review.getByRole('link', { name: 'Join meeting' });
+  assert.equal(await join.getAttribute('href'), '/playground-meet/' + event.id);
+  const room = await alpha.newPage();
+  await room.goto(base + (await join.getAttribute('href')));
+  await room.getByRole('heading', { name: /Join the meeting/ }).waitFor();
+  await room.close();
+  const prof = (await workspace(alpha)).profile;
+  await call('profile', {
+    profile: {
+      ...prof,
+      name: 'Studio host',
+      published: true,
+      days: [1, 2, 3, 4, 5, 6, 7],
+      zone: 'Australia/Sydney',
+    },
+  });
+  const publicPage = await external.newPage();
+  await publicPage.goto(base + '/book/planner' + id);
+  await publicPage.getByRole('heading', { name: 'Meet with Studio host' }).waitFor();
+  await publicPage
+    .getByLabel(/^Date/)
+    .fill(new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10));
+  await publicPage.locator('.cal-slots button').first().click();
+  await publicPage.getByLabel('Your name').fill('External guest');
+  await publicPage.getByLabel('Email', { exact: true }).fill('guest@example.test');
+  await publicPage.getByRole('button', { name: 'Confirm booking' }).click();
+  await publicPage.waitForURL('**/reservation#*');
+  await publicPage.getByRole('link', { name: 'Open meeting' }).waitFor();
+  await a.goto(base + '/schedule/upcoming');
+  await openMeetingSection('History');
+  await a.locator('#recent').waitFor();
+  assert.equal(await schedule.getByRole('button', { name: 'Notifications' }).count(), 0);
+  await a.getByRole('banner').getByRole('button', { name: 'Notifications' }).click();
+  await a.getByText('Reminder preferences', { exact: true }).click();
+  await a.evaluate(() => {
+    const orig = AudioNode.prototype.connect,
+      start = OscillatorNode.prototype.start,
+      stop = OscillatorNode.prototype.stop;
+    window.calendarAudioTest = { last: 0, frequencies: [] };
+    OscillatorNode.prototype.start = function (...args) {
+      window.calendarAudioTest.frequencies.push(this.frequency.value);
+      return start.apply(this, args);
+    };
+    AudioNode.prototype.connect = function (dest, ...rest) {
+      if (dest instanceof AudioDestinationNode) {
+        const analyser = this.context.createAnalyser();
+        orig.call(this, analyser);
+        window.calendarAudioTest.analyser = analyser;
+      }
+      return orig.call(this, dest, ...rest);
+    };
+    OscillatorNode.prototype.stop = function (t) {
+      window.calendarAudioTest.last = Math.max(
+        window.calendarAudioTest.last,
+        t - this.context.currentTime,
+      );
+      return stop.call(this, t);
+    };
+  });
+  await a.getByRole('button', { name: 'Preview', exact: true }).click();
+  assert.ok(
+    await a.evaluate(
+      () => window.calendarAudioTest.last > 9.7 && window.calendarAudioTest.last < 10.1,
+    ),
+  );
+  const peak = () =>
+    a.evaluate(() => {
+      const an = window.calendarAudioTest.analyser;
+      if (!an) return 0;
+      const samples = new Float32Array(an.fftSize);
+      an.getFloatTimeDomainData(samples);
+      return samples.reduce((s, x) => Math.max(s, Math.abs(x)), 0);
+    });
+  await waitFor(async () => (await peak()) > 0.001);
+  await a.getByRole('button', { name: 'Stop', exact: true }).click();
+  await waitFor(async () => (await peak()) < 0.0001);
+  const sound = a.getByRole('combobox', { name: 'Alert sound' });
+  for (const [option, hz] of [
+    ['Twin bell', 659.25],
+    ['Digital alarm', 784],
+    ['Morning rise', 392],
+  ]) {
+    await sound.click();
+    await a.getByRole('option', { name: option, exact: true }).click();
+    await a.evaluate(() => {
+      window.calendarAudioTest.frequencies = [];
+    });
+    await a.getByRole('button', { name: 'Preview', exact: true }).click();
+    await waitFor(async () => (await peak()) > 0.001);
+    assert.equal(await a.evaluate(() => window.calendarAudioTest.frequencies[0]), hz);
+    await a.getByRole('button', { name: 'Stop', exact: true }).click();
+  }
+  await a.getByRole('button', { name: 'Save preferences' }).click();
+  await a.getByText('Preferences saved.', { exact: true }).waitFor();
+  assert.equal((await workspace(alpha)).preferences.sound, 'rise');
+  const feed = await alpha.request.get(base + '/api/schedule?feed=1');
+  assert.equal((await feed.json()).prefs.sound, 'rise');
+  await a.getByRole('button', { name: 'Preview', exact: true }).click();
+  await waitFor(async () => (await peak()) > 0.001);
+  await a.getByText('Reminder preferences', { exact: true }).click();
+  await waitFor(async () => (await peak()) < 0.0001);
+  await a.getByRole('button', { name: 'Close dialog' }).click();
+  const second = await alpha.newPage();
+  await second.goto(base + '/schedule');
+  await call('create', {
+    title: 'Reminder check',
+    start: Date.now() + 55000,
+    minutes: 5,
+    zone: 'UTC',
+    reminders: [1],
+  });
+  await Promise.all([a.reload(), second.reload()]);
+  await waitFor(
+    async () =>
+      (await a.locator('.cal-incoming').count()) +
+        (await second.locator('.cal-incoming').count()) ===
+      1,
+  );
+  const alerted = (await a.locator('.cal-incoming').count()) ? a : second;
+  await alerted.getByLabel('Dismiss reminder').click();
+  assert.equal(
+    (await workspace(alpha)).notices.filter((n) => n.message.includes('In 1 min · Reminder check'))
+      .length,
+    1,
+  );
+  await a.setViewportSize({ width: 390, height: 844 });
+  await a.goto(base + '/schedule');
+  await a.getByLabel('Calendar view').waitFor();
+  assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await a.goto(base + '/');
+  await views.getByRole('button', { name: 'Invitations' }).waitFor();
+  assert.deepEqual(await views.getByRole('button').allTextContents(), [
+    'Calendar',
+    'Meetings',
+    'Invitations',
+  ]);
+  assert.equal(
+    await views.getByRole('button', { name: 'Calendar' }).getAttribute('aria-pressed'),
+    'true',
+  );
+  await openMeetingSection('Upcoming');
+  await schedule.getByRole('button', { name: /^Studio review/ }).waitFor();
+  await openMeetingSection('History');
+  await a.locator('#recent').waitFor();
+  const recentResponse = await alpha.request.get(base + '/api/meetings?status=recent');
+  assert.ok(recentResponse.ok());
+  assert.ok(!(await recentResponse.json()).meetings.some((meeting) => meeting.id === event.id));
+  await views.getByRole('button', { name: 'Calendar' }).click();
+  await schedule.getByLabel('Calendar view').waitFor();
+  const scheduled = schedule.getByRole('button', { name: /^Studio review.*Scheduled$/ });
+  if (!(await scheduled.count()))
+    await schedule.getByRole('button', { name: 'Next period' }).click();
+  await scheduled.waitFor();
+  assert.equal(await scheduled.getAttribute('data-status'), 'scheduled');
+  await scheduled.click();
+  assert.equal(await scheduled.getAttribute('aria-pressed'), 'true');
+  const preview = schedule.locator('.cal-selection');
+  await preview.getByRole('status').filter({ hasText: 'Studio review' }).waitFor();
+  await preview.getByRole('button', { name: 'Meeting details' }).click();
+  await schedule.getByRole('dialog').getByRole('heading', { name: 'Studio review' }).waitFor();
+  await a.keyboard.press('Escape');
+  await preview.getByRole('button', { name: 'Close meeting preview' }).click();
+  assert.equal(await scheduled.getAttribute('aria-pressed'), 'false');
+  await call('edit', {
+    ...event,
+    id: event.id,
+    title: 'Updated studio review',
+    start: event.start + 60000,
+    version: event.version,
+    zone: 'UTC',
+    invites: [],
+  });
+  await call('cancel', { id: event.id });
+  assert.ok((await workspace(beta)).events.find((e) => e.id === event.id).info.cancelled);
+  await a.evaluate(() => window.dispatchEvent(new Event('calendar-updated')));
+  const cancelled = schedule.getByRole('button', { name: /^Updated studio review.*Cancelled$/ });
+  await cancelled.waitFor();
+  assert.equal(await cancelled.getAttribute('data-status'), 'cancelled');
+  console.log(
+    'PASS browser scheduling, RSVP, private calendar, calendar views, room prejoin, ICS, external booking, ten-second audio and stop, multi-tab reminder, mobile layout, reschedule and cancellation',
+  );
+} finally {
+  await browser.close();
+}

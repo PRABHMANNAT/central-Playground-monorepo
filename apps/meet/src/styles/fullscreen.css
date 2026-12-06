@@ -1,0 +1,167 @@
+.meeting-shell[data-fullscreen] {
+  --stage: #111;
+}
+.meeting-shell[data-fullscreen] .live-stage {
+  margin-inline: 0;
+  border-radius: 0;
+}
+.meeting-shell[data-fullscreen] .room-body {
+  padding: 0 max(8px, env(safe-area-inset-right), 1.4vw) 0
+    max(8px, env(safe-area-inset-left), 1.4vw);
+}
+.meeting-shell[data-fullscreen='board'] .room-body {
+  padding-top: 8px;
+}
+.meeting-shell .call-area[data-board-expanded='true'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.meeting-shell .call-area[data-board-expanded='true'] > .video-grid,
+.meeting-shell[data-fullscreen='video'] .call-area > .board-studio {
+  display: none;
+}
+.meeting-shell .video-grid[data-fullscreen] {
+  display: flex;
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+}
+.meeting-shell .video-grid[data-fullscreen] > .tile {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: clamp(12px, 1.65vw, 24px);
+}
+.video-grid[data-fullscreen] > .tile:not([data-expanded='true']),
+.video-grid[data-fullscreen] .tile-actions {
+  display: none;
+}
+.meeting-shell .video-grid[data-fullscreen] .tile video {
+  object-fit: contain;
+  background: #101010;
+}
+.fullscreen-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: none;
+  gap: 8px;
+  padding: 8px max(8px, env(safe-area-inset-right), 1.4vw) 8px
+    max(8px, env(safe-area-inset-left), 1.4vw);
+}
+.presenter-picker {
+  position: relative;
+  width: min(205px, 50vw);
+  min-width: 0;
+}
+.presenter-picker summary,
+.presenter-options button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  text-align: left;
+  color: #f6f6f6;
+  cursor: pointer;
+}
+.presenter-picker summary {
+  list-style: none;
+  border: 1px solid #ffffff38;
+  background: linear-gradient(155deg, #373737, #212121);
+  box-shadow: inset 0 1px #ffffff12;
+}
+.presenter-picker summary::-webkit-details-marker {
+  display: none;
+}
+.presenter-picker summary:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.presenter-picker[open] summary > svg {
+  transform: rotate(180deg);
+}
+.presenter-picker :is(summary, button) > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.presenter-picker :is(strong, small) {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.presenter-picker strong {
+  font-size: 12px;
+  font-weight: 650;
+}
+.presenter-picker small {
+  font-size: 10px;
+  color: #c2c2bf;
+}
+.presenter-picker .avatar {
+  width: 31px;
+  height: 31px;
+  border-radius: 9px;
+  flex: none;
+  overflow: hidden;
+}
+.presenter-picker .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.presenter-options {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  right: 0;
+  padding: 4px;
+  width: max(100%, 200px);
+  max-height: min(45dvh, 320px);
+  overflow: auto;
+  background: #222;
+  border: 1px solid #4c4c4c;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px #0006;
+}
+.presenter-options button {
+  background: transparent;
+  border: 0;
+}
+.presenter-options button:is(:hover, [aria-pressed='true']) {
+  background: #373737;
+}
+.fullscreen-controls .fullscreen-exit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-height: 44px;
+  border: 1px solid #ffffff70;
+  border-radius: 99px;
+  padding: 10px 17px;
+  background: #e7e5e1;
+  color: #232323;
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 8px #0003;
+}
+.fullscreen-exit:hover {
+  background: #fff;
+}
+.fullscreen-controls button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .fullscreen-controls .fullscreen-exit {
+    padding-inline: 10px;
+  }
+}

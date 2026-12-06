@@ -1,0 +1,71 @@
+{
+  "name": "playground-meet",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/prepare-camera.mjs && node scripts/prepare-speech.mjs",
+    "prebuild": "node scripts/prepare-camera.mjs && node scripts/prepare-speech.mjs",
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start",
+    "setup:helium": "powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/setup-helium.ps1",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "tsx tests/integration.ts",
+    "test:links": "tsx tests/links.ts",
+    "test:calendar:browser": "node tests/browser/calendar.mjs",
+    "test:scheduling": "tsx tests/scheduling.ts",
+    "test:media": "tsx tests/media.ts",
+    "db:cleanup": "tsx scripts/cleanup.ts",
+    "admin:provision": "tsx scripts/provision-admin.ts",
+    "test:edges": "tsx tests/edge-cases.ts",
+    "format": "prettier --write src tests scripts docs README.md DESIGN.md *.json *.ts *.mjs *.yaml .github/workflows/*.yml",
+    "format:check": "prettier --check src tests scripts docs README.md DESIGN.md *.json *.ts *.mjs *.yaml .github/workflows/*.yml"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@js-temporal/polyfill": "^0.5.1",
+    "@livekit/components-react": "2.9.25",
+    "@livekit/components-styles": "^1.2.0",
+    "@livekit/track-processors": "0.8.3",
+    "jose": "^6.1.0",
+    "livekit-client": "2.23.0",
+    "livekit-server-sdk": "^2.15.0",
+    "lucide-react": "^0.577.0",
+    "motion": "^12.0.0",
+    "next": "16.4.5",
+    "pdf-lib": "1.17.1",
+    "pg": "^8.16.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "server-only": "^0.0.1",
+    "vosk-browser": "0.0.8",
+    "web-push": "^4.0.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@livekit/rtc-node": "^1.2.1",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/web-push": "^3.6.4",
+    "playwright": "^1.65.2",
+    "prettier": "3.9.10",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "vosk-browser": {
+      "uuid": "11.1.1"
+    }
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
