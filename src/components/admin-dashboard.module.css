@@ -46,6 +46,18 @@
 .workspaceBody {
   min-width: 0;
 }
+@media (min-width: 861px) {
+  .homePanel {
+    display: contents;
+  }
+  .homePanel > .switcher {
+    grid-area: views;
+    align-self: center;
+  }
+  .homePanel > .workspaceBody {
+    grid-area: panel;
+  }
+}
 .switcher,
 .nav {
   display: flex;
