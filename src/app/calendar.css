@@ -600,38 +600,38 @@
   color: #fff;
   box-shadow: inset 0 1px #ffffff14;
 }
-.cal-workspace[data-view='invitations'] .cal-title {
+.cal-workspace.cal-glass .cal-title {
   border-color: var(--line);
 }
-.cal-workspace[data-view='invitations'] .cal-title h2 {
+.cal-workspace.cal-glass .cal-title h2 {
   display: flex;
   align-items: center;
   gap: 9px;
   font-size: 19px;
   font-weight: 550;
 }
-.cal-workspace[data-view='invitations'] .cal-title h2 svg {
+.cal-workspace.cal-glass .cal-title h2 svg {
   flex: none;
   color: #aaa;
 }
-.cal-workspace[data-view='invitations'] .cal-filter-settings :is(summary, .cal-filter) {
+.cal-workspace.cal-glass .cal-filter-settings :is(summary, .cal-filter) {
   border-color: #ffffff26;
   background: #242424;
   color: #ededed;
 }
-.cal-workspace[data-view='invitations'] .cal-filter-settings summary:hover,
-.cal-workspace[data-view='invitations'] .cal-filter-settings[open] summary {
+.cal-workspace.cal-glass .cal-filter-settings summary:hover,
+.cal-workspace.cal-glass .cal-filter-settings[open] summary {
   background: #363636;
 }
-.cal-workspace[data-view='invitations'] .cal-filter-settings .cal-filter {
+.cal-workspace.cal-glass .cal-filter-settings .cal-filter {
   box-shadow: 0 8px 28px #0006;
 }
-.cal-workspace[data-view='invitations'] .cal-filter :is(label, input, select) {
+.cal-workspace.cal-glass .cal-filter :is(label, input, select) {
   border-color: #ffffff30;
   background: #171717;
   color: #ededed;
 }
-.cal-workspace[data-view='invitations'] .cal-filter select {
+.cal-workspace.cal-glass .cal-filter select {
   color-scheme: dark;
 }
 .cal-invitation-list .cal-row {
@@ -655,11 +655,41 @@
   background: #262626;
   color: #ededed;
 }
-.cal-workspace[data-view='invitations'] :is(.cal-title, .cal-invitation-list) :focus-visible {
+.cal-glass :is(.cal-next, .cal-agenda-empty) {
+  border: 1px solid var(--line);
+  background: #ffffff06;
+}
+.cal-glass .cal-agenda-empty .cal-empty-icon {
+  border: 1px solid #ffffff22;
+  background: linear-gradient(150deg, #353535, #232323);
+  color: #eee;
+}
+.cal-workspace.cal-glass .cal-agenda-empty .cal-primary {
+  border-color: #fff;
+  background: #f5f5f5;
+  color: #1b1b1b;
+}
+.cal-glass .cal-upcoming-list .cal-row {
+  border-color: var(--line);
+}
+.cal-glass .cal-upcoming-list .cal-text-button {
+  background: transparent;
+  color: inherit;
+}
+.cal-glass .cal-upcoming-list :is(.cal-row small, .cal-next small) {
+  color: var(--muted);
+}
+.cal-glass .cal-upcoming-list .cal-row > button:last-child {
+  border-color: #ffffff26;
+  border-radius: 99px;
+  background: #262626;
+  color: #ededed;
+}
+.cal-workspace.cal-glass :is(.cal-title, .cal-invitation-list, .cal-upcoming-list) :focus-visible {
   outline-color: #e9e9e9;
 }
 @media (max-width: 440px) {
-  .cal-workspace[data-view='invitations'] .cal-title {
+  .cal-workspace.cal-glass .cal-title {
     flex-wrap: wrap;
   }
 }

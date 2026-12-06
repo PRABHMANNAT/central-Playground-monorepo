@@ -96,10 +96,18 @@ export function ScheduleWorkspace({
     ]),
   );
   return (
-    <section id="calendar" className="cal-workspace" data-view={view} aria-label="Schedule">
+    <section
+      id="calendar"
+      className={
+        view === 'invitations' || view === 'upcoming' ? 'cal-workspace cal-glass' : 'cal-workspace'
+      }
+      data-view={view}
+      aria-label="Schedule"
+    >
       <header className="cal-title">
         <h2>
           {view === 'invitations' && <Inbox size={19} aria-hidden="true" />}
+          {view === 'upcoming' && <CalendarClock size={19} aria-hidden="true" />}
           {titles[view]}
         </h2>
         {data && view !== 'booking' && (
@@ -165,7 +173,7 @@ export function ScheduleWorkspace({
             />
           )}
           {view === 'upcoming' && (
-            <section>
+            <section className="cal-upcoming-list">
               {upcoming[0] && (
                 <div className="cal-next">
                   <div>
