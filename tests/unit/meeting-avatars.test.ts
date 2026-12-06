@@ -3,11 +3,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   avatarCollections,
+  defaultPlaygroundAvatar,
   isMeetingAvatar,
   isPlaygroundAvatar,
+  isPlaygroundPortrait,
+  isSelectableMeetingAvatar,
   meetingAvatarSrc,
   playgroundAvatarCollection,
 } from '../../src/lib/meeting-avatars';
+import encryptedPortraits from '../../src/lib/playground-portraits.json';
 
 test('avatar collections use the requested order and keep all existing identifiers valid', () => {
   expect(avatarCollections.map((collection) => collection.id)).toEqual([
@@ -37,20 +41,31 @@ test('avatar collections use the requested order and keep all existing identifie
   for (const id of ids) expect(existsSync(resolve('public' + meetingAvatarSrc(id)))).toBe(true);
 });
 
-test('all eight Playground logo choices have usable assets and stay out of the public catalog', () => {
+test('the Playground catalog has five logos and three protected portraits', () => {
   expect(playgroundAvatarCollection.options).toHaveLength(8);
+  expect(playgroundAvatarCollection.options[0].id).toBe(defaultPlaygroundAvatar);
   expect(
     avatarCollections.flatMap(({ options }) => options).some(({ id }) => isPlaygroundAvatar(id)),
   ).toBe(false);
   for (const { id } of playgroundAvatarCollection.options) {
-    expect(isMeetingAvatar(id)).toBe(true);
+    expect(isSelectableMeetingAvatar(id)).toBe(true);
     expect(isPlaygroundAvatar(id)).toBe(true);
+    if (isPlaygroundPortrait(id)) {
+      expect(meetingAvatarSrc(id)).toBe(`/api/meeting-avatars/${id}`);
+      expect(existsSync(resolve(`public/meeting-avatars/${id}.png`))).toBe(false);
+      expect(Object.hasOwn(encryptedPortraits, id)).toBe(true);
+      continue;
+    }
     const image = readFileSync(resolve('public' + meetingAvatarSrc(id)));
     expect(image.subarray(1, 4).toString()).toBe('PNG');
     expect(image.readUInt32BE(16)).toBe(256);
     expect(image.readUInt32BE(20)).toBe(256);
   }
-  expect(isMeetingAvatar('playground_9')).toBe(false);
+  for (const retired of ['playground_5', 'playground_7', 'playground_8']) {
+    expect(isMeetingAvatar(retired)).toBe(true);
+    expect(isSelectableMeetingAvatar(retired)).toBe(false);
+  }
+  expect(isMeetingAvatar('playground_12')).toBe(false);
 });
 
 test('new Sikh portraits appear at the end and generated assets are optimized square PNGs', () => {

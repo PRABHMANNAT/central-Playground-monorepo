@@ -1,6 +1,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { decodeJwt } from 'jose';
 import { expect, test, vi } from 'vitest';
+import { GET as getPortrait } from '../../src/app/api/meeting-avatars/[avatar]/route';
 import { POST as join } from '../../src/app/api/meetings/[id]/join/route';
 import { POST as token } from '../../src/app/api/meetings/[id]/token/route';
 import { query, transaction } from '../../src/lib/db';
@@ -11,6 +12,20 @@ import { currentPerson } from '../../src/lib/session';
 const cookie = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('next/headers', () => ({ cookies: async () => cookie }));
 vi.mock('../../src/lib/db', () => ({ query: vi.fn(), transaction: vi.fn() }));
+vi.mock('../../src/lib/playground-portraits.json', async () => {
+  const { createCipheriv, randomBytes } = await import('node:crypto');
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', Buffer.alloc(32, 1), iv);
+  cipher.setAAD(Buffer.from('playground_9'));
+  const encrypted = Buffer.concat([cipher.update('portrait fixture'), cipher.final()]);
+  return {
+    default: {
+      playground_9: [iv, cipher.getAuthTag(), encrypted]
+        .map((part) => part.toString('base64'))
+        .join('.'),
+    },
+  };
+});
 
 test('only the named password-authenticated admins can use the logo in membership and media', async () => {
   const db = new PGlite();
@@ -21,6 +36,7 @@ test('only the named password-authenticated admins can use the logo in membershi
   vi.stubEnv('LIVEKIT_URL', 'ws://localhost:7888');
   vi.stubEnv('LIVEKIT_API_KEY', 'test-key');
   vi.stubEnv('LIVEKIT_API_SECRET', 'not-a-real-livekit-secret-for-testing');
+  vi.stubEnv('PLAYGROUND_PORTRAIT_KEY', Buffer.alloc(32, 1).toString('base64'));
   const id = meetingId();
   const call = (handler: typeof join, avatar: string) =>
     handler(
@@ -31,6 +47,10 @@ test('only the named password-authenticated admins can use the logo in membershi
       }),
       { params: Promise.resolve({ id }) },
     );
+  const readPortrait = () =>
+    getPortrait(new Request(`${origin}/api/meeting-avatars/playground_9`), {
+      params: Promise.resolve({ avatar: 'playground_9' }),
+    });
 
   try {
     await db.exec(schema);
@@ -79,6 +99,30 @@ test('only the named password-authenticated admins can use the logo in membershi
     cookie.get.mockReturnValue({ value: 'prabh-password' });
     expect((await call(join, 'playground_3')).status).toBe(403);
     expect((await call(token, 'playground_3')).status).toBe(403);
+
+    cookie.get.mockReturnValue({ value: 'guest' });
+    expect((await readPortrait()).status).toBe(404);
+    expect((await call(join, 'playground_9')).status).toBe(403);
+    expect((await call(token, 'playground_9')).status).toBe(403);
+
+    cookie.get.mockReturnValue({ value: 'veer-password' });
+    expect(await (await readPortrait()).text()).toBe('portrait fixture');
+    expect((await call(join, 'playground_5')).status).toBe(400);
+    expect((await call(token, 'playground_5')).status).toBe(400);
+    expect((await call(join, 'playground_9')).status).toBe(200);
+    expect(decodeJwt((await (await call(token, 'playground_9')).json()).token).attributes).toEqual({
+      meetingAvatar: 'playground_9',
+    });
+
+    cookie.get.mockReturnValue(undefined);
+    expect((await readPortrait()).status).toBe(404);
+    cookie.get.mockReturnValue({ value: 'guest' });
+    const sharedPortrait = await readPortrait();
+    expect(sharedPortrait.status).toBe(200);
+    expect(sharedPortrait.headers.get('cache-control')).toBe('private, no-store');
+    expect(await sharedPortrait.text()).toBe('portrait fixture');
+    await db.query("UPDATE members SET status='waiting' WHERE person='guest' AND room=$1", [id]);
+    expect((await readPortrait()).status).toBe(404);
   } finally {
     vi.unstubAllEnvs();
     await db.close();

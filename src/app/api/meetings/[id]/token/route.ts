@@ -8,10 +8,16 @@ import type { Meeting } from '@/lib/types';
 import { mediaToken } from '@/lib/livekit';
 import { limit } from '@/lib/rate-limit';
 import { pendingConnectionWindow, recoverMeetingStart } from '@/lib/meeting-lifecycle';
-import { isMeetingAvatar, isPlaygroundAvatar, type MeetingAvatar } from '@/lib/meeting-avatars';
+import {
+  isSelectableMeetingAvatar,
+  isPlaygroundAvatar,
+  type MeetingAvatar,
+} from '@/lib/meeting-avatars';
 
 const tokenInput = z.object({
-  avatar: z.custom<MeetingAvatar>(isMeetingAvatar, 'Choose an avatar from the list.').optional(),
+  avatar: z
+    .custom<MeetingAvatar>(isSelectableMeetingAvatar, 'Choose an avatar from the list.')
+    .optional(),
 });
 
 export const POST = (req: Request, { params }: { params: Promise<{ id: string }> }) =>

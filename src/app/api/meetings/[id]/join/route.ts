@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { isMeetingAvatar, isPlaygroundAvatar, type MeetingAvatar } from '@/lib/meeting-avatars';
+import {
+  isSelectableMeetingAvatar,
+  isPlaygroundAvatar,
+  type MeetingAvatar,
+} from '@/lib/meeting-avatars';
 import { api, body, sameOrigin } from '@/lib/http';
 import { requirePerson } from '@/lib/session';
 import { transaction } from '@/lib/db';
@@ -8,7 +12,9 @@ import { invariant } from '@/lib/errors';
 import { limit } from '@/lib/rate-limit';
 import type { Meeting } from '@/lib/types';
 const joinInput = z.object({
-  avatar: z.custom<MeetingAvatar>(isMeetingAvatar, 'Choose an avatar from the list.').nullish(),
+  avatar: z
+    .custom<MeetingAvatar>(isSelectableMeetingAvatar, 'Choose an avatar from the list.')
+    .nullish(),
   visitId: z.uuid().optional(),
 });
 

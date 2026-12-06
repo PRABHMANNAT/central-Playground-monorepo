@@ -14,7 +14,12 @@ import { meetingPath, meetingInviteUrl } from '@/lib/meeting-links';
 import { Header } from './header';
 import { DevicePreview, type Devices } from './device-preview';
 import { PrejoinAvatarPicker } from './prejoin-avatar-picker';
-import type { MeetingAvatar } from '@/lib/meeting-avatars';
+import {
+  defaultPlaygroundAvatar,
+  isPlaygroundAvatar,
+  isSelectableMeetingAvatar,
+  type MeetingAvatar,
+} from '@/lib/meeting-avatars';
 import { useToast } from './providers';
 import type { Person } from '@/lib/types';
 type Info = {
@@ -29,14 +34,14 @@ type Info = {
 };
 export function Prejoin({
   id,
-  avatar,
+  avatarChoice,
   onAvatarChange,
   onJoin,
 }: {
   id: string;
-  avatar?: MeetingAvatar;
-  onAvatarChange: (avatar?: MeetingAvatar) => void;
-  onJoin: (devices: Devices, roomTitle: string) => void;
+  avatarChoice?: MeetingAvatar | null;
+  onAvatarChange: (avatar: MeetingAvatar | null) => void;
+  onJoin: (devices: Devices, roomTitle: string, avatar?: MeetingAvatar) => void;
 }) {
   const [info, setInfo] = useState<Info | null>(null),
     [name, setName] = useState<string | null>(null),
@@ -52,6 +57,13 @@ export function Prejoin({
       audioId: '',
       videoId: '',
     });
+  let avatar: MeetingAvatar | undefined = playgroundAvatars ? defaultPlaygroundAvatar : undefined;
+  if (avatarChoice === null) avatar = undefined;
+  else if (
+    isSelectableMeetingAvatar(avatarChoice) &&
+    (playgroundAvatars || !isPlaygroundAvatar(avatarChoice))
+  )
+    avatar = avatarChoice;
   const toast = useToast();
   const visit = useRef<{ room: string; id: string; recorded: Promise<unknown> } | null>(null);
   const copyReset = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -112,7 +124,7 @@ export function Prejoin({
           setInfo(i);
           if (i.status === 'admitted' && !previewBusy) {
             setWaiting(false);
-            onJoin(devices, i.title);
+            onJoin(devices, i.title, avatar);
           }
           if (i.status === 'denied' || i.ended) {
             setWaiting(false);
@@ -127,7 +139,7 @@ export function Prejoin({
       active = false;
       clearInterval(t);
     };
-  }, [waiting, id, onJoin, devices, previewBusy]);
+  }, [waiting, id, onJoin, devices, previewBusy, avatar]);
   return (
     <div className="meeting-entry prejoin-shell">
       <Header
@@ -222,7 +234,7 @@ export function Prejoin({
                       `/api/meetings/${id}/join`,
                       { avatar: avatar ?? null, visitId: opening?.id },
                     );
-                    if (status === 'admitted') onJoin(devices, info.title);
+                    if (status === 'admitted') onJoin(devices, info.title, avatar);
                     else setWaiting(true);
                   } catch (e) {
                     setError((e as Error).message);

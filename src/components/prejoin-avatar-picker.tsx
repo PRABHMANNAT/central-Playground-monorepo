@@ -144,22 +144,24 @@ export function PrejoinAvatarPicker({
   avatar?: MeetingAvatar;
   name: string;
   playgroundAvatars: boolean;
-  onChange: (avatar?: MeetingAvatar) => void;
+  onChange: (avatar: MeetingAvatar | null) => void;
   disabled: boolean;
 }) {
   const group = useId();
-  const [collectionIndex, setCollectionIndex] = useState(() =>
-    Math.max(
-      0,
-      allCollections.findIndex(({ options }) => options.some((option) => option.id === avatar)),
-    ),
-  );
+  const [collectionIndex, setCollectionIndex] = useState<number>();
   const collections = playgroundAvatars ? allCollections : avatarCollections;
-  const visibleIndex = collectionIndex < collections.length ? collectionIndex : 0;
-  const choices = collections[visibleIndex].options;
-  const selectedCollection = collections.find(({ options }) =>
+  const selectedIndex = collections.findIndex(({ options }) =>
     options.some((option) => option.id === avatar),
   );
+  const initialIndex =
+    selectedIndex >= 0 ? selectedIndex : playgroundAvatars ? collections.length - 1 : 0;
+  const visibleIndex =
+    collectionIndex !== undefined && collectionIndex < collections.length
+      ? collectionIndex
+      : initialIndex;
+  const choices = collections[visibleIndex].options;
+  const selectedCollection = collections[selectedIndex];
+  const initialsLabel = playgroundAvatars ? 'Use your initials' : 'Default avatar';
 
   return (
     <details className="prejoin-avatar-picker">
@@ -179,16 +181,16 @@ export function PrejoinAvatarPicker({
           disabled={disabled}
         />
         <div className="prejoin-avatar-options">
-          <label title="Default avatar">
+          <label title={initialsLabel}>
             <input
               type="radio"
               name={group}
               checked={!avatar}
-              aria-label="Default avatar"
-              onChange={() => onChange()}
+              aria-label={initialsLabel}
+              onChange={() => onChange(null)}
             />
             <span>
-              <Avatar name={name} /> <small>Default</small>
+              <Avatar name={name} /> <small>{playgroundAvatars ? 'Initials' : 'Default'}</small>
             </span>
           </label>
           {choices.map(({ id, label }) => (

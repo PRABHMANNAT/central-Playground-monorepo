@@ -15,6 +15,7 @@ const collections = [
 
 export type MeetingAvatar = `${(typeof collections)[number]['id'] | 'playground'}_${number}`;
 export const meetingAvatarAttribute = 'meetingAvatar';
+export const defaultPlaygroundAvatar = 'playground_1' satisfies MeetingAvatar;
 
 const vibrantPortraits = [
   { id: 'vibrent_29', label: 'Australian avatar' },
@@ -57,14 +58,14 @@ export const playgroundAvatarCollection = {
   label: 'Playground logo',
   description: 'Admin collection',
   options: [
-    { id: 'playground_1', label: 'Ink · Black logo on white' },
+    { id: defaultPlaygroundAvatar, label: 'Ink · Black logo on white' },
     { id: 'playground_2', label: 'Reverse · White logo on black' },
     { id: 'playground_3', label: 'Acid · Lime logo on forest green' },
     { id: 'playground_4', label: 'Field · Forest green logo on lime' },
-    { id: 'playground_5', label: 'Onyx · 3D black logo' },
     { id: 'playground_6', label: 'Porcelain · 3D white logo' },
-    { id: 'playground_7', label: 'Chrome · 3D silver logo' },
-    { id: 'playground_8', label: 'Jade · 3D green logo' },
+    { id: 'playground_9', label: '3D portrait · Navy turban' },
+    { id: 'playground_10', label: '3D portrait · Round glasses' },
+    { id: 'playground_11', label: '3D portrait · Tied-back hair' },
   ],
 } as const satisfies {
   id: string;
@@ -74,18 +75,37 @@ export const playgroundAvatarCollection = {
 };
 
 const playgroundAvatarIds = new Set<string>(playgroundAvatarCollection.options.map(({ id }) => id));
+const retiredPlaygroundAvatarIds = new Set<string>([
+  'playground_5',
+  'playground_7',
+  'playground_8',
+]);
+const playgroundPortraitIds = new Set<string>(['playground_9', 'playground_10', 'playground_11']);
 const avatarIds = new Set<string>(
   avatarCollections.flatMap(({ options }) => options.map(({ id }) => id)),
 );
 
 export function isPlaygroundAvatar(value: unknown): value is `playground_${number}` {
-  return typeof value === 'string' && playgroundAvatarIds.has(value);
+  return (
+    typeof value === 'string' &&
+    (playgroundAvatarIds.has(value) || retiredPlaygroundAvatarIds.has(value))
+  );
+}
+
+export function isPlaygroundPortrait(value: string) {
+  return playgroundPortraitIds.has(value);
 }
 
 export function isMeetingAvatar(value: unknown): value is MeetingAvatar {
   return typeof value === 'string' && (avatarIds.has(value) || isPlaygroundAvatar(value));
 }
 
+export function isSelectableMeetingAvatar(value: unknown): value is MeetingAvatar {
+  return isMeetingAvatar(value) && !retiredPlaygroundAvatarIds.has(value);
+}
+
 export function meetingAvatarSrc(avatar: MeetingAvatar) {
-  return `/meeting-avatars/${avatar}.png`;
+  return isPlaygroundPortrait(avatar)
+    ? `/api/meeting-avatars/${avatar}`
+    : `/meeting-avatars/${avatar}.png`;
 }
