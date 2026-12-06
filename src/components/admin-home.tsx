@@ -13,17 +13,17 @@ export function AdminHome({
   admin: boolean;
   account: boolean;
 }) {
-  const [live, setLive] = useState<'history' | 'calendar' | 'monitor'>('history');
+  const [live, setLive] = useState<'history' | 'calendar' | 'monitor'>('calendar');
   return (
     <div className={styles.homePanel}>
       <div className={styles.switcher} role="group" aria-label="Meeting views">
-        <button aria-pressed={live === 'history'} onClick={() => setLive('history')}>
-          <History size={16} />
-          Meeting history
-        </button>
         <button aria-pressed={live === 'calendar'} onClick={() => setLive('calendar')}>
           <CalendarDays size={16} />
           Calendar
+        </button>
+        <button aria-pressed={live === 'history'} onClick={() => setLive('history')}>
+          <History size={16} />
+          Meeting history
         </button>
         {admin && (
           <button aria-pressed={live === 'monitor'} onClick={() => setLive('monitor')}>

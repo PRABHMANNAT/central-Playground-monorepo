@@ -163,7 +163,13 @@ try {
   await a.getByLabel('Calendar view').waitFor();
   assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await a.goto(base + '/');
-  await a.getByRole('button', { name: 'Calendar', exact: true }).click();
+  const views = a.getByRole('group', { name: 'Meeting views' }).getByRole('button');
+  assert.deepEqual(await views.allTextContents(), ['Calendar', 'Meeting history']);
+  assert.equal(await views.first().getAttribute('aria-pressed'), 'true');
+  await a.locator('.cal-home-row').filter({ hasText: event.title }).waitFor();
+  await views.nth(1).click();
+  await a.locator('#recent').waitFor();
+  await views.first().click();
   await a.getByRole('link', { name: 'Open calendar' }).waitFor();
   await call('edit', {
     ...event,

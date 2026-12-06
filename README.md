@@ -395,7 +395,7 @@ For a regular account, **Suspend account** opens a confirmation. Suspension revo
 
 ## Calendar, invitations and booking links
 
-Open **Calendar** beside **Meeting history** on the home screen for your next three meetings. **Open calendar** opens the full workspace. Members and administrators have the same personal calendar controls.
+The home screen opens on **Calendar** with your next three meetings. Select **Meeting history** beside it for past meetings, or **Open calendar** for the full scheduling workspace. Members and administrators have the same personal calendar controls.
 
 ![The Schedule workspace showing a month of meetings, a search field and a time-zone selector](docs/assets/guide/calendar-workspace.webp)
 
