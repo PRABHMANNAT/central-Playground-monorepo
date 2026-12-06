@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, Check, Search } from 'lucide-react';
+import { ArrowUpRight, Check, Search, Video } from 'lucide-react';
 import { AdminMeetingEnd } from './meetings/[id]/end-meeting';
 import { adminMeetings, adminPageNumber, adminViewer } from '@/lib/admin';
 import { AdminSignIn, AdminSignOut } from './admin-session';
@@ -50,37 +50,53 @@ export default async function Page({
         )}
       </form>
       {meetings.length ? (
-        <div className={styles.tableArea} role="region" tabIndex={0} aria-label="Meetings">
+        <div
+          className={styles.tableArea + ' ' + styles.meetingActivity}
+          role="region"
+          tabIndex={0}
+          aria-label="Meetings"
+        >
           <table>
             <thead>
               <tr>
-                <th>Meeting</th>
-                <th>Host</th>
-                <th>Created</th>
-                <th>Attendees</th>
-                <th>Link opens</th>
-                <th className={styles.controlCell}>Meeting control</th>
+                <th scope="col">Meeting</th>
+                <th scope="col">Host</th>
+                <th scope="col">Created</th>
+                <th scope="col" className={styles.countCell}>
+                  Attendees
+                </th>
+                <th scope="col" className={styles.countCell}>
+                  Link opens
+                </th>
+                <th scope="col" className={styles.controlCell}>
+                  Meeting control
+                </th>
               </tr>
             </thead>
             <tbody>
               {meetings.map((meeting) => (
                 <tr key={meeting.id}>
                   <th scope="row">
-                    <Link className={styles.meetingLink} href={'/admin/meetings/' + meeting.id}>
-                      {meeting.title} <ArrowUpRight size={15} aria-hidden="true" />
-                    </Link>
-                    {!meeting.ended && (
-                      <span className={styles.secondary}>
-                        {meeting.connectedAt ? 'Started' : 'Awaiting attendance'}
-                      </span>
-                    )}
+                    <div className={styles.meetingIdentity}>
+                      <Video size={35} className={styles.meetingIcon} aria-hidden="true" />
+                      <div>
+                        <Link className={styles.meetingLink} href={'/admin/meetings/' + meeting.id}>
+                          {meeting.title} <ArrowUpRight size={14} aria-hidden="true" />
+                        </Link>
+                        {!meeting.ended && (
+                          <span className={styles.meetingStatus} data-live={!!meeting.connectedAt}>
+                            {meeting.connectedAt ? 'Started' : 'Awaiting attendance'}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </th>
                   <td>{meeting.hostName}</td>
                   <td>
                     <AdminTime value={meeting.created} />
                   </td>
-                  <td>{meeting.attendees}</td>
-                  <td>{meeting.openings}</td>
+                  <td className={styles.countCell}>{meeting.attendees}</td>
+                  <td className={styles.countCell}>{meeting.openings}</td>
                   <td className={styles.controlCell}>
                     {meeting.ended && !meeting.disconnectPending ? (
                       <button type="button" className={styles.ended} disabled>

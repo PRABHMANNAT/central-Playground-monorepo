@@ -215,6 +215,75 @@
   white-space: nowrap;
 }
 
+.meetingActivity {
+  box-shadow: 0 6px 24px rgb(29 30 25 / 5%);
+}
+
+.meetingActivity thead {
+  background: #f6f6f2;
+}
+
+.meetingActivity th,
+.meetingActivity td {
+  vertical-align: middle;
+}
+
+.meetingActivity thead th {
+  white-space: nowrap;
+  font-weight: 650;
+}
+
+.meetingActivity tbody tr:nth-child(even) {
+  background: #fafaf8;
+}
+
+.meetingActivity tbody tr:focus-within,
+.meetingActivity tbody tr:hover {
+  background: #f3f4ee;
+}
+
+.meetingIdentity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-width: 150px;
+}
+
+.meetingIdentity .meetingLink {
+  gap: 5px;
+}
+
+.meetingIdentity .meetingLink svg {
+  color: #63665b;
+}
+
+.meetingIcon {
+  box-sizing: border-box;
+  padding: 8px;
+  background: #f0f1eb;
+  color: #494c43;
+  border: 1px solid #e3e5db;
+  border-radius: 9px;
+}
+
+.meetingStatus {
+  display: block;
+  padding-bottom: 4px;
+  font-size: 11px;
+  font-weight: 550;
+  color: #64665d;
+}
+
+.meetingStatus[data-live='true'] {
+  color: #396337;
+}
+
+.meetingActivity .countCell {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .meetingLink,
 .back,
 .pagination a {
@@ -372,9 +441,9 @@
 }
 
 .ended:disabled {
-  color: #62645e;
-  background: #f2f3ef;
-  border-color: #e3e5df;
+  color: #922940;
+  background: #fbecef;
+  border-color: #efcbd4;
   opacity: 1;
   cursor: default;
 }
