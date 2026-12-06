@@ -662,7 +662,7 @@
 .directory > a,
 .directoryLabels {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(126px, 0.36fr) 88px 15px;
+  grid-template-columns: minmax(0, 1fr) minmax(126px, 0.36fr) 96px 15px;
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
@@ -747,32 +747,25 @@
 .status {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   padding: 4px 8px;
-  border: 1px solid #d3e7d8;
-  border-radius: 99px;
-  background: #edf6ef;
-  color: #24583a;
+  border: 1px solid #dedfd9;
+  border-radius: 6px;
+  color: #50554d;
   font-size: 11px;
   font-weight: 650;
   white-space: nowrap;
 }
-.status::before {
-  content: '';
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
+.status svg {
+  flex: none;
 }
 .status[data-access='admin'] {
-  border-color: #e2d6f0;
-  background: #f3edf9;
-  color: #5d3c84;
+  background: #eeefeb;
+  color: #272b25;
 }
 .status[data-access='suspended'] {
-  border-color: #efd1d8;
-  background: #faedf0;
-  color: #8b304c;
+  border-color: #e7d7d7;
+  color: #862f32;
 }
 @media (max-width: 720px) {
   .metrics {

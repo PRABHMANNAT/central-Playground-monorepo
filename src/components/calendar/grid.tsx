@@ -218,13 +218,6 @@ export function CalendarGrid({
           </div>
         </div>
       )}
-      {events.length > 0 && (
-        <ul className="cal-legend" aria-label="Meeting status colours">
-          <li data-status="scheduled">Scheduled</li>
-          <li data-status="pending">Pending or tentative</li>
-          <li data-status="ended">Past or ended</li>
-        </ul>
-      )}
       {preview && previewStatus && (
         <div
           className="cal-selection"

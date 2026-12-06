@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Check, LockKeyhole, Shield } from 'lucide-react';
 import { adminPageNumber, requireAdmin } from '@/lib/admin';
 import { registeredUsers } from '@/lib/admin-insights';
 import { initials } from '@/lib/format';
@@ -35,6 +35,7 @@ export default async function Page({
         )}
         {users.map((u) => {
           const access = u.admin ? 'Admin' : u.suspended ? 'Suspended' : 'Active';
+          const AccessIcon = u.admin ? Shield : u.suspended ? LockKeyhole : Check;
           return (
             <Link href={'/admin/users/' + encodeURIComponent(u.id)} key={u.id}>
               <div className={styles.directoryIdentity}>
@@ -51,6 +52,7 @@ export default async function Page({
                 <AdminTime value={Math.max(Number(u.lastMeeting), Number(u.signedIn)) || null} />
               </span>
               <span className={styles.status} data-access={access.toLowerCase()}>
+                <AccessIcon size={12} aria-hidden="true" />
                 {access}
               </span>
               <ArrowUpRight size={15} aria-hidden="true" />

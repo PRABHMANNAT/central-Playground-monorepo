@@ -431,28 +431,6 @@
 .cal-item[data-status='cancelled'] span {
   text-decoration: line-through;
 }
-.cal-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  list-style: none;
-  padding: 0;
-  margin: 10px 0 0;
-  color: #596051;
-  font-size: 11px;
-}
-.cal-legend li {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.cal-legend li::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--cal-status-accent, #4c8051);
-}
 .cal-scroll {
   overflow: auto;
   max-height: 65vh;
@@ -863,7 +841,7 @@
   background: #f4f4f4;
   color: #191919;
 }
-.cal-workspace.cal-glass :is(.cal-legend, .cal-day-more, .cal-hour small) {
+.cal-workspace.cal-glass :is(.cal-day-more, .cal-hour small) {
   color: #bfbfbf;
 }
 .cal-workspace.cal-glass .cal-hour > button:first-child {
