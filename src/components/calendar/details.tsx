@@ -1,6 +1,18 @@
 'use client';
 import { useState } from 'react';
-import { CalendarDays, Clock3, Copy, ArrowUpRight } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CalendarDays,
+  CalendarX,
+  ChevronDown,
+  Clock3,
+  Copy,
+  Files,
+  LockKeyhole,
+  Mail,
+  PencilLine,
+  Share2,
+} from 'lucide-react';
 import { Dialog } from '../dialog';
 import { type CalendarEvent, roomPath } from '@/lib/calendar/model';
 import { exportEvent } from '@/lib/calendar/export';
@@ -20,7 +32,8 @@ export function MeetingDetails({
 }) {
   const [msg, message] = useState(''),
     [busy, working] = useState(false),
-    [note, setNote] = useState(e.note);
+    [note, setNote] = useState(e.note),
+    [confirmCancel, setConfirmCancel] = useState(false);
   const owner = e.answer === 'organizer',
     future = e.start > Date.now() && !e.ended,
     active = !e.ended && e.start + e.minutes * 60000 > Date.now(),
@@ -58,19 +71,30 @@ export function MeetingDetails({
     setTimeout(() => URL.revokeObjectURL(url), 3000);
   }
   return (
-    <Dialog open title={e.title} onClose={close} className="cal-dialog">
+    <Dialog
+      open
+      title={e.title}
+      onClose={close}
+      className="cal-dialog cal-meeting-dialog"
+      headingIcon={
+        <span className="cal-dialog-icon">
+          <CalendarDays size={19} aria-hidden="true" />
+        </span>
+      }
+    >
       <div className="cal-detail">
-        <p>
-          <CalendarDays size={18} />
-          {format(e.start, zone)} · {zone}
-        </p>
-        <p>
-          <Clock3 size={18} />
-          {e.minutes} minutes · Hosted by {e.organizer}
-        </p>
+        <div className="cal-meeting-meta">
+          <Clock3 size={17} aria-hidden="true" />
+          <div>
+            <strong>{format(e.start, zone)}</strong>
+            <small>
+              {zone} · {e.minutes} min · Hosted by {e.organizer}
+            </small>
+          </div>
+        </div>
         {e.info.description && <p>{e.info.description}</p>}
         {e.ended && <strong>{e.info.cancelled ? 'Cancelled' : 'Ended'}</strong>}
-        <div className="cal-tools">
+        <div className="cal-tools cal-meeting-links">
           {active && (
             <a className="cal-primary" href={roomPath(e.id)}>
               Join meeting <ArrowUpRight size={16} />
@@ -131,10 +155,15 @@ export function MeetingDetails({
             )}
           </section>
         )}
-        <details>
-          <summary>Share or export</summary>
-          <div className="cal-tools">
-            <button onClick={() => void copy(shareText(e, zone))}>Copy invitation</button>
+        <details className="cal-disclosure" name={`meeting-actions-${e.id}`}>
+          <summary>
+            <Share2 size={17} aria-hidden="true" /> Share or export
+            <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <div className="cal-disclosure-body cal-share-actions">
+            <button onClick={() => void copy(shareText(e, zone))}>
+              <Copy size={16} aria-hidden="true" /> Copy invitation
+            </button>
             <a
               href={
                 'mailto:?subject=' +
@@ -143,58 +172,91 @@ export function MeetingDetails({
                 encodeURIComponent(shareText(e, zone))
               }
             >
-              Email
+              <Mail size={16} aria-hidden="true" /> Email
             </a>
             <a
               target="_blank"
               rel="noreferrer"
               href={'https://wa.me/?text=' + encodeURIComponent(shareText(e, zone))}
             >
-              WhatsApp
+              <img src="/brand/calendar-whatsapp.svg" alt="" width={16} height={16} /> WhatsApp
             </a>
             <a target="_blank" rel="noreferrer" href={external.google}>
-              Google Calendar
+              <img src="/brand/calendar-google-calendar.svg" alt="" width={16} height={16} /> Google
+              Calendar
             </a>
             <a target="_blank" rel="noreferrer" href={external.outlook}>
-              Outlook
+              <img src="/brand/calendar-outlook.svg" alt="" width={16} height={16} /> Outlook
             </a>
-            <button onClick={download}>Apple Calendar / ICS</button>
+            <button onClick={download}>
+              <img src="/brand/calendar-apple.svg" alt="" width={16} height={16} /> Apple Calendar /
+              ICS
+            </button>
           </div>
         </details>
-        <details>
-          <summary>Private notes</summary>
-          <label className="cal-form">
-            Only visible to you
-            <textarea maxLength={5000} value={note} onChange={(v) => setNote(v.target.value)} />
-          </label>
-          <button
-            disabled={busy}
-            onClick={() => perform(() => act('note', { id: e.id, note }), 'Notes saved.')}
-          >
-            Save notes
-          </button>
+        <details className="cal-disclosure" name={`meeting-actions-${e.id}`}>
+          <summary>
+            <LockKeyhole size={17} aria-hidden="true" /> Private notes
+            <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <div className="cal-disclosure-body cal-private-note">
+            <label>
+              <small>Only visible to you</small>
+              <textarea
+                aria-label="Private notes"
+                maxLength={5000}
+                value={note}
+                onChange={(v) => setNote(v.target.value)}
+              />
+            </label>
+            <button
+              className="cal-primary"
+              disabled={busy || note === e.note}
+              onClick={() => perform(() => act('note', { id: e.id, note }), 'Notes saved.')}
+            >
+              Save notes
+            </button>
+          </div>
         </details>
-        <div className="cal-tools">
+        <div className="cal-tools cal-meeting-actions">
           {owner && future && (
             <button disabled={busy} onClick={() => edit(false)}>
-              Edit or invite
+              <PencilLine size={15} aria-hidden="true" /> Edit or invite
             </button>
           )}
-          <button onClick={() => edit(true)}>Duplicate meeting</button>
-          {owner && future && (
-            <button
-              className="cal-danger"
-              disabled={busy}
-              onClick={() => {
-                if (confirm('Cancel this meeting for all participants?'))
-                  void perform(() => act('cancel', { id: e.id }), 'Meeting cancelled.');
-              }}
-            >
-              Cancel meeting
+          <button disabled={busy} onClick={() => edit(true)}>
+            <Files size={15} aria-hidden="true" /> Duplicate meeting
+          </button>
+          {owner && future && !confirmCancel && (
+            <button className="cal-danger" disabled={busy} onClick={() => setConfirmCancel(true)}>
+              <CalendarX size={15} aria-hidden="true" /> Cancel meeting
             </button>
           )}
         </div>
-        {msg && <p role="status">{msg}</p>}
+        {owner && future && confirmCancel && (
+          <div className="cal-cancel-confirm">
+            <p>Cancel this meeting for all participants?</p>
+            <div className="cal-tools">
+              <button autoFocus disabled={busy} onClick={() => setConfirmCancel(false)}>
+                Keep meeting
+              </button>
+              <button
+                className="cal-danger"
+                disabled={busy}
+                onClick={() =>
+                  void perform(() => act('cancel', { id: e.id }), 'Meeting cancelled.')
+                }
+              >
+                {busy ? 'Cancelling…' : 'Confirm cancellation'}
+              </button>
+            </div>
+          </div>
+        )}
+        {msg && (
+          <p className="cal-dialog-feedback" role="status">
+            {msg}
+          </p>
+        )}
       </div>
     </Dialog>
   );

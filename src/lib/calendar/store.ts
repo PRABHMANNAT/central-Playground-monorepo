@@ -5,6 +5,7 @@ import { digest, meetingId, opaqueId } from '../ids';
 import { emptyState } from '../types';
 import {
   defaultPrefs,
+  preferences,
   defaultProfile,
   eventInput,
   minute,
@@ -293,7 +294,7 @@ export async function readWorkspace(person: string, zone = 'UTC'): Promise<Works
     handle: u.handle,
     events,
     profile: u.settings ?? defaultProfile(u.name, zone),
-    preferences: prefs[0]?.settings ?? defaultPrefs,
+    preferences: preferences.parse(prefs[0]?.settings ?? defaultPrefs),
     notices,
     requests,
   };

@@ -116,9 +116,29 @@ try {
   await a.goto(base + '/schedule?event=' + event.id);
   await review.getByText('Accepted', { exact: true }).waitFor();
   await review.getByText('Share or export').click();
+  await waitFor(() =>
+    review
+      .locator('.cal-share-actions img')
+      .evaluateAll(
+        (icons) =>
+          icons.length === 4 && icons.every((icon) => icon.complete && icon.naturalWidth > 0),
+      ),
+  );
   const download = a.waitForEvent('download');
   await review.getByRole('button', { name: 'Apple Calendar / ICS' }).click();
   assert.equal((await download).suggestedFilename(), event.id + '.ics');
+  await review.getByText('Private notes', { exact: true }).click();
+  await review.getByRole('textbox', { name: 'Private notes' }).fill('Private rehearsal notes');
+  await review.getByRole('button', { name: 'Save notes' }).click();
+  await review.getByText('Notes saved.', { exact: true }).waitFor();
+  assert.equal(
+    (await workspace(alpha)).events.find((item) => item.id === event.id).note,
+    'Private rehearsal notes',
+  );
+  assert.equal((await workspace(beta)).events.find((item) => item.id === event.id).note, '');
+  await review.getByRole('button', { name: 'Cancel meeting', exact: true }).click();
+  await review.getByRole('button', { name: 'Keep meeting' }).click();
+  assert.equal(await review.getByRole('button', { name: 'Confirm cancellation' }).count(), 0);
   const join = review.getByRole('link', { name: 'Join meeting' });
   assert.equal(await join.getAttribute('href'), '/playground-meet/' + event.id);
   const room = await alpha.newPage();
@@ -155,8 +175,13 @@ try {
   await a.getByText('Reminder preferences', { exact: true }).click();
   await a.evaluate(() => {
     const orig = AudioNode.prototype.connect,
+      start = OscillatorNode.prototype.start,
       stop = OscillatorNode.prototype.stop;
-    window.calendarAudioTest = { last: 0 };
+    window.calendarAudioTest = { last: 0, frequencies: [] };
+    OscillatorNode.prototype.start = function (...args) {
+      window.calendarAudioTest.frequencies.push(this.frequency.value);
+      return start.apply(this, args);
+    };
     AudioNode.prototype.connect = function (dest, ...rest) {
       if (dest instanceof AudioDestinationNode) {
         const analyser = this.context.createAnalyser();
@@ -189,6 +214,30 @@ try {
     });
   await waitFor(async () => (await peak()) > 0.001);
   await a.getByRole('button', { name: 'Stop', exact: true }).click();
+  await waitFor(async () => (await peak()) < 0.0001);
+  const sound = a.getByLabel('Alert sound');
+  for (const [option, hz] of [
+    ['bell', 659.25],
+    ['digital', 784],
+    ['rise', 392],
+  ]) {
+    await sound.selectOption(option);
+    await a.evaluate(() => {
+      window.calendarAudioTest.frequencies = [];
+    });
+    await a.getByRole('button', { name: 'Preview', exact: true }).click();
+    await waitFor(async () => (await peak()) > 0.001);
+    assert.equal(await a.evaluate(() => window.calendarAudioTest.frequencies[0]), hz);
+    await a.getByRole('button', { name: 'Stop', exact: true }).click();
+  }
+  await a.getByRole('button', { name: 'Save preferences' }).click();
+  await a.getByText('Preferences saved.', { exact: true }).waitFor();
+  assert.equal((await workspace(alpha)).preferences.sound, 'rise');
+  const feed = await alpha.request.get(base + '/api/schedule?feed=1');
+  assert.equal((await feed.json()).prefs.sound, 'rise');
+  await a.getByRole('button', { name: 'Preview', exact: true }).click();
+  await waitFor(async () => (await peak()) > 0.001);
+  await a.getByText('Reminder preferences', { exact: true }).click();
   await waitFor(async () => (await peak()) < 0.0001);
   await a.getByRole('button', { name: 'Close dialog' }).click();
   const second = await alpha.newPage();

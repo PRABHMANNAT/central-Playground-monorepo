@@ -294,7 +294,7 @@
   padding: 4px;
   min-width: 0;
   min-height: 38px;
-  text-align: center;
+  text-align: start;
 }
 .cal-day[data-out='true'] {
   background: #f8f9f5;
@@ -844,6 +844,16 @@
 .cal-item small {
   font-size: 10px;
   color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.cal-month .cal-item span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-weight: 680;
+  line-height: 1.25;
 }
 .cal-slots-heading {
   display: flex;

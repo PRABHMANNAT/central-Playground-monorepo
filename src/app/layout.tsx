@@ -3,6 +3,7 @@ import { Providers } from '@/components/providers';
 import { appOrigin } from '@/lib/app-url';
 import './globals.css';
 import './calendar.css';
+import './calendar-dialogs.css';
 import { CalendarAlerts } from '@/components/calendar/alerts';
 export const metadata: Metadata = {
   title: { default: 'Playground Meet', template: '%s · Playground Meet' },

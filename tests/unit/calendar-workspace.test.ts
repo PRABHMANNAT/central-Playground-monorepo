@@ -145,6 +145,7 @@ test('one reminder claim across tabs and durable jobs, respecting attendance and
   await db.query("INSERT INTO calendar_preferences VALUES ('member',$1)", [
     JSON.stringify({ volume: 1, dnd: true, minutes: [1] }),
   ]);
+  expect((await reminderFeed('member')).prefs.sound).toBe('glass');
   expect((await db.query('SELECT * FROM calendar_jobs WHERE room=$1', [id])).rows).toHaveLength(0);
   await db.query(
     "INSERT INTO meeting_attendance(room,connection,media_room,person,name,account,joined_at) VALUES ($1,'conn','media','member','Member',true,$2)",

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Bell } from 'lucide-react';
+import { Bell, BellRing, ChevronDown, Inbox, SlidersHorizontal } from 'lucide-react';
 import { Dialog } from '../dialog';
 import { ReminderSettings } from './alerts';
 import { act, format } from './shared';
@@ -24,6 +24,7 @@ export function ScheduleNotifications({
   setOpen: (open: boolean) => void;
 }) {
   const [actionError, setActionError] = useState('');
+  const [showPreferences, setShowPreferences] = useState(false);
   const unread = data?.notices.filter((notice) => !notice.seen).length ?? 0;
 
   return (
@@ -36,6 +37,7 @@ export function ScheduleNotifications({
         aria-expanded={open}
         onClick={() => {
           setActionError('');
+          setShowPreferences(false);
           setOpen(true);
         }}
       >
@@ -46,55 +48,83 @@ export function ScheduleNotifications({
         open={open}
         onClose={() => setOpen(false)}
         title="Notifications"
-        className="cal-dialog"
+        className="cal-dialog cal-notification-dialog"
+        headingIcon={
+          <span className="cal-dialog-icon">
+            <BellRing size={19} aria-hidden="true" />
+          </span>
+        }
       >
-        <div className="cal-detail">
-          {(actionError || error) && <p role="alert">{actionError || error}</p>}
-          {data ? (
-            <>
-              <details>
-                <summary>Reminder preferences</summary>
-                <ReminderSettings prefs={data.preferences} onSave={refresh} />
-              </details>
-              {unread > 0 && (
-                <button
-                  onClick={() => {
-                    setActionError('');
-                    void act('seen')
-                      .then(refresh)
-                      .catch((failure) => setActionError(failure.message));
-                  }}
+        {open && (
+          <div className="cal-detail">
+            {(actionError || error) && <p role="alert">{actionError || error}</p>}
+            {data ? (
+              <>
+                <details
+                  className="cal-disclosure cal-reminder-preferences"
+                  onToggle={(e) => setShowPreferences(e.currentTarget.open)}
                 >
-                  Mark all as read
-                </button>
-              )}
-              {data.notices.length ? (
-                data.notices.map((notice) => (
-                  <div key={notice.id} className="cal-row">
-                    <span>
-                      {notice.message}
-                      <small>{format(notice.created, zone)}</small>
-                    </span>
-                    {notice.room && (
-                      <Link
-                        href={'/?event=' + encodeURIComponent(notice.room) + '#calendar'}
-                        onClick={() => setOpen(false)}
+                  <summary>
+                    <SlidersHorizontal size={17} aria-hidden="true" />
+                    Reminder preferences
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </summary>
+                  {showPreferences && (
+                    <div className="cal-disclosure-body">
+                      <ReminderSettings prefs={data.preferences} onSave={refresh} />
+                    </div>
+                  )}
+                </details>
+                {unread > 0 && (
+                  <button
+                    onClick={() => {
+                      setActionError('');
+                      void act('seen')
+                        .then(refresh)
+                        .catch((failure) => setActionError(failure.message));
+                    }}
+                  >
+                    Mark all as read
+                  </button>
+                )}
+                {data.notices.length
+                  ? data.notices.map((notice) => (
+                      <div
+                        key={notice.id}
+                        className="cal-row cal-notice"
+                        data-unread={!notice.seen}
                       >
-                        Details
-                      </Link>
+                        <span>
+                          {notice.message}
+                          <small>{format(notice.created, zone)}</small>
+                        </span>
+                        {notice.room && (
+                          <Link
+                            href={'/?event=' + encodeURIComponent(notice.room) + '#calendar'}
+                            onClick={() => setOpen(false)}
+                          >
+                            Details
+                          </Link>
+                        )}
+                      </div>
+                    ))
+                  : !showPreferences && (
+                      <div className="cal-notification-empty">
+                        <span className="cal-dialog-icon">
+                          <Inbox size={19} aria-hidden="true" />
+                        </span>
+                        <strong>You’re all caught up</strong>
+                        <p>New invitations and meeting updates appear here.</p>
+                      </div>
                     )}
-                  </div>
-                ))
-              ) : (
-                <p>New invitations and meeting updates appear here.</p>
-              )}
-            </>
-          ) : error ? (
-            <button onClick={() => void refresh().catch(() => {})}>Retry</button>
-          ) : (
-            <p role="status">Loading notifications…</p>
-          )}
-        </div>
+              </>
+            ) : error ? (
+              <button onClick={() => void refresh().catch(() => {})}>Retry</button>
+            ) : (
+              <p role="status">Loading notifications…</p>
+            )}
+          </div>
+        )}
       </Dialog>
     </>
   );

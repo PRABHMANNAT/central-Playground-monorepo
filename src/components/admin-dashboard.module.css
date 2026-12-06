@@ -39,6 +39,7 @@
 .homePanel {
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 12px;
 }
@@ -50,8 +51,12 @@
   flex-wrap: wrap;
 }
 .switcher {
-  width: fit-content;
+  width: max-content;
   max-width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
   border: 1px solid #343434;
   background: #171717;
   padding: 4px;
@@ -71,9 +76,19 @@
   color: #161716;
 }
 .switcher button {
-  gap: 6px;
-  padding-inline: clamp(8px, 1vw, 14px);
+  flex: none;
+  gap: 5px;
+  padding-inline: 9px;
+  font-size: 12px;
   white-space: nowrap;
+}
+.switcher button svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.switcher button:focus-visible {
+  outline-offset: -2px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .switcher button {

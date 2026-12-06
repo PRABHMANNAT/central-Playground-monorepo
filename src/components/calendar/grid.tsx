@@ -88,8 +88,8 @@ export function CalendarGrid({
         aria-label={label}
         onClick={() => onEvent(e)}
       >
-        <span>{e.title}</span>
         <small>{time}</small>
+        <span>{e.title}</span>
       </button>
     );
   };

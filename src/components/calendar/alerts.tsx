@@ -1,10 +1,10 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { usePathname } from 'next/navigation';
-import { Bell, Volume2, X } from 'lucide-react';
+import { Bell, Check, Moon, Volume2, Square, Monitor, X } from 'lucide-react';
 import { act, countdown } from './shared';
 import type { ReminderRoom } from '@/lib/calendar/reminders';
-import { defaultPrefs, roomPath } from '@/lib/calendar/model';
+import { defaultPrefs, roomPath, type ReminderSound } from '@/lib/calendar/model';
 let audio: AudioContext | undefined;
 export async function unlockSound() {
   audio ??= new AudioContext();
@@ -17,34 +17,95 @@ export function stopChime() {
     playing = undefined;
   }
 }
-export function ring(volume: number, long: boolean) {
+const sounds = {
+  glass: {
+    label: 'Glass chime',
+    notes: [
+      [0, 554.37],
+      [0.22, 830.61],
+      [0.56, 932.33],
+      [1.02, 739.99],
+    ],
+    harmonics: [
+      [1, 0.66, 0.92],
+      [2, 0.19, 0.42],
+      [3, 0.09, 0.22],
+    ],
+    attack: 0.014,
+  },
+  bell: {
+    label: 'Twin bell',
+    notes: [
+      [0, 659.25],
+      [0.32, 659.25],
+      [1.02, 523.25],
+    ],
+    harmonics: [
+      [1, 0.6, 0.92],
+      [2.76, 0.22, 0.48],
+      [4.07, 0.1, 0.22],
+    ],
+    attack: 0.009,
+  },
+  digital: {
+    label: 'Digital alarm',
+    notes: [
+      [0, 784],
+      [0.16, 1046.5],
+      [0.36, 784],
+      [0.52, 1046.5],
+      [1.7, 784],
+    ],
+    harmonics: [
+      [1, 0.64, 0.19],
+      [3, 0.16, 0.12],
+    ],
+    attack: 0.008,
+  },
+  rise: {
+    label: 'Morning rise',
+    notes: [
+      [0, 392],
+      [0.31, 493.88],
+      [0.62, 587.33],
+      [1.02, 783.99],
+    ],
+    harmonics: [
+      [1, 0.62, 0.92],
+      [2, 0.13, 0.58],
+      [3, 0.05, 0.32],
+    ],
+    attack: 0.075,
+  },
+} satisfies Record<
+  ReminderSound,
+  {
+    label: string;
+    notes: [offset: number, hz: number][];
+    harmonics: [partial: number, amplitude: number, duration: number][];
+    attack: number;
+  }
+>;
+
+export function ring(volume: number, long: boolean, sound: ReminderSound) {
   stopChime();
   if (!audio || audio.state !== 'running') return;
-  const ctx = audio,
-    bus = ctx.createGain();
+  const ctx = audio;
+  const bus = ctx.createGain();
+  const { notes, harmonics, attack } = sounds[sound] ?? sounds.glass;
+  const start = ctx.currentTime;
   playing = bus;
   bus.gain.value = volume * 0.32;
   bus.connect(ctx.destination);
-  // A rising major sixth, answered by a descending pair of glass harmonics.
-  const notes = [
-    [0, 554.37],
-    [0.22, 830.61],
-    [0.56, 932.33],
-    [1.02, 739.99],
-  ];
   for (const phrase of long ? [0, 2.65, 5.3, 7.95] : [0])
-    for (const [offset, hz] of notes) {
-      for (const [partial, amp, tail] of [
-        [1, 0.66, 0.92],
-        [2, 0.19, 0.42],
-        [3, 0.09, 0.22],
-      ]) {
+    for (const [offset, hz] of notes)
+      for (const [partial, amp, tail] of harmonics) {
         const note = ctx.createOscillator(),
           envelope = ctx.createGain(),
-          t = ctx.currentTime + phrase + offset;
+          t = start + phrase + offset;
         note.frequency.value = hz * partial;
         envelope.gain.setValueAtTime(0.0001, t);
-        envelope.gain.exponentialRampToValueAtTime(amp, t + 0.014);
+        envelope.gain.exponentialRampToValueAtTime(amp, t + attack);
         envelope.gain.exponentialRampToValueAtTime(0.0001, t + tail);
         note.connect(envelope).connect(bus);
         note.start(t);
@@ -54,7 +115,9 @@ export function ring(volume: number, long: boolean) {
           envelope.disconnect();
         };
       }
-    }
+  return () => {
+    if (playing === bus) stopChime();
+  };
 }
 export async function enableDesktop() {
   if (!('Notification' in window) || !('serviceWorker' in navigator))
@@ -80,18 +143,45 @@ export function ReminderSettings({
   prefs: typeof defaultPrefs;
   onSave: () => Promise<void>;
 }) {
-  useEffect(() => stopChime, []);
-  const [volume, setVolume] = useState(prefs.volume),
-    [msg, setMsg] = useState('');
+  const [volume, setVolume] = useState(prefs.volume);
+  const [sound, setSound] = useState(prefs.sound);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const volumePercent = Math.round(volume * 100) + '%';
+  const preview = useRef<{ generation: number; stop?: () => void }>({ generation: 0 });
+  const stopPreview = () => {
+    preview.current.generation++;
+    preview.current.stop?.();
+  };
+  useEffect(() => stopPreview, []);
+
+  async function previewSound() {
+    stopPreview();
+    const { generation } = preview.current;
+    try {
+      await unlockSound();
+      if (generation === preview.current.generation) {
+        preview.current.stop = ring(volume, true, sound);
+      }
+    } catch {
+      if (generation === preview.current.generation)
+        setMsg('Audio is unavailable in this browser.');
+    }
+  }
+
   return (
     <form
-      className="cal-form"
+      className="cal-form cal-reminder-form"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (busy) return;
         const f = new FormData(e.currentTarget);
+        setMsg('');
+        setBusy(true);
         try {
           await act('preferences', {
             preferences: {
+              sound,
               volume,
               dnd: f.has('dnd'),
               minutes: String(f.get('times'))
@@ -105,54 +195,77 @@ export function ReminderSettings({
           setMsg('Preferences saved.');
         } catch (err) {
           setMsg((err as Error).message);
+        } finally {
+          setBusy(false);
         }
       }}
     >
-      <label className="cal-check">
+      <label className="cal-dnd">
+        <span>
+          <Moon size={16} aria-hidden="true" /> Do Not Disturb
+        </span>
         <input
           name="dnd"
           type="checkbox"
+          role="switch"
           defaultChecked={prefs.dnd}
           onChange={(e) => {
-            if (e.target.checked) stopChime();
-          }}
-        />
-        Do Not Disturb
-      </label>
-      <label>
-        Remind me before meetings (minutes)
-        <input name="times" defaultValue={prefs.minutes.join(', ')} placeholder="15, 5, 1, 0" />
-      </label>
-      <label>
-        Alert volume
-        <input
-          aria-label="Alert volume"
-          type="range"
-          step=".05"
-          min="0"
-          max="1"
-          value={volume}
-          onChange={(e) => setVolume(Number(e.target.value))}
-        />
-      </label>
-      <div className="cal-tools">
-        <button
-          type="button"
-          onClick={async () => {
-            try {
-              await unlockSound();
-              ring(volume, true);
-            } catch {
-              setMsg('Audio is unavailable in this browser.');
+            if (e.target.checked) {
+              stopPreview();
+              stopChime();
             }
           }}
-        >
-          <Volume2 size={16} />
-          Preview
-        </button>
-        <button type="button" onClick={stopChime}>
-          Stop
-        </button>
+        />
+      </label>
+      <div className="cal-reminder-fields">
+        <label>
+          Reminder times (minutes before)
+          <input name="times" defaultValue={prefs.minutes.join(', ')} placeholder="15, 5, 1, 0" />
+        </label>
+        <label>
+          <span className="cal-volume-label">
+            Alert volume <span>{volumePercent}</span>
+          </span>
+          <input
+            aria-label="Alert volume"
+            type="range"
+            step=".05"
+            min="0"
+            max="1"
+            value={volume}
+            style={{ '--cal-volume-fill': volumePercent } as CSSProperties}
+            onChange={(e) => setVolume(Number(e.target.value))}
+          />
+        </label>
+      </div>
+      <div className="cal-reminder-sound">
+        <label>
+          Alert sound
+          <select
+            value={sound}
+            onChange={(e) => {
+              stopPreview();
+              setSound(e.target.value as ReminderSound);
+            }}
+          >
+            {Object.entries(sounds).map(([id, option]) => (
+              <option key={id} value={id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="cal-tools cal-sound-actions">
+          <button type="button" onClick={previewSound}>
+            <Volume2 size={15} aria-hidden="true" /> Preview
+          </button>
+          <button type="button" onClick={stopPreview}>
+            <Square size={13} aria-hidden="true" /> Stop
+          </button>
+        </div>
+      </div>
+      <small>Keep Meet open for timed sounds. Desktop delivery depends on browser settings.</small>
+      <div className="cal-reminder-actions">
         <button
           type="button"
           onClick={() =>
@@ -161,14 +274,18 @@ export function ReminderSettings({
               .catch((e) => setMsg(e.message))
           }
         >
-          Enable desktop alerts
+          <Monitor size={15} aria-hidden="true" /> Enable desktop alerts
+        </button>
+        <button className="cal-primary cal-reminder-save" disabled={busy}>
+          {!busy && <Check size={15} aria-hidden="true" />}
+          {busy ? 'Saving…' : 'Save preferences'}
         </button>
       </div>
-      <small>
-        Keep Meet open for timed alerts. Browser and system settings control background delivery.
-      </small>
-      <button className="cal-primary">Save preferences</button>
-      <span role="status">{msg}</span>
+      {msg && (
+        <span className="cal-dialog-feedback" role="status">
+          {msg}
+        </span>
+      )}
     </form>
   );
 }
@@ -185,6 +302,7 @@ export function CalendarAlerts() {
       claimed = new Set<string>(),
       snooze: { r: ReminderRoom; until: number } | null = null,
       refreshing = false,
+      reloadRequested = false,
       last = 0,
       knownGuest = false;
     const clear = () => {
@@ -214,7 +332,11 @@ export function CalendarAlerts() {
         }
       };
     async function load() {
-      if (refreshing || disposed) return;
+      if (disposed) return;
+      if (refreshing) {
+        reloadRequested = true;
+        return;
+      }
       refreshing = true;
       try {
         const res = await fetch('/api/schedule?feed=1', { cache: 'no-store' });
@@ -251,6 +373,10 @@ export function CalendarAlerts() {
       } finally {
         last = Date.now();
         refreshing = false;
+        if (reloadRequested) {
+          reloadRequested = false;
+          void load();
+        }
       }
     }
     async function tick() {
@@ -293,7 +419,7 @@ export function CalendarAlerts() {
           if (disposed || !result.deliver) continue;
           clock(Date.now());
           show(r);
-          if (offset === 1 || offset === 5) ring(feed.prefs.volume, offset === 1);
+          if (offset === 1 || offset === 5) ring(feed.prefs.volume, offset === 1, feed.prefs.sound);
           if (
             document.hidden &&
             typeof Notification !== 'undefined' &&

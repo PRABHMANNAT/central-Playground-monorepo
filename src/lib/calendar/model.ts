@@ -15,12 +15,15 @@ export const tz = z
 export const dateKey = z.iso.date();
 export const duration = z.number().int().min(5).max(480);
 export const offsets = z.array(z.number().int().min(0).max(10080)).max(8);
+const reminderSounds = z.enum(['glass', 'bell', 'digital', 'rise']);
+export type ReminderSound = z.infer<typeof reminderSounds>;
 export const preferences = z.object({
   volume: z.number().min(0).max(1),
   dnd: z.boolean(),
   minutes: offsets,
+  sound: reminderSounds.default('glass'),
 });
-export const defaultPrefs = { volume: 0.65, dnd: false, minutes: [15, 5, 1, 0] };
+export const defaultPrefs = preferences.parse({ volume: 0.65, dnd: false, minutes: [15, 5, 1, 0] });
 export const eventInput = z.object({
   title: z.string().trim().min(1).max(100),
   description: z.string().max(2000).default(''),
