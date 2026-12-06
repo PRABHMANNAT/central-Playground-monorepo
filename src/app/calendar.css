@@ -685,7 +685,55 @@
   background: #262626;
   color: #ededed;
 }
-.cal-workspace.cal-glass :is(.cal-title, .cal-invitation-list, .cal-upcoming-list) :focus-visible {
+.cal-glass .cal-month-toolbar :is(button, select) {
+  background: #f2f2f2;
+  border-color: #f2f2f2;
+  color: #202020;
+  font-weight: 650;
+  box-shadow: inset 0 1px #fff;
+}
+.cal-glass .cal-month-toolbar select {
+  color-scheme: light;
+}
+.cal-glass .cal-month {
+  border-color: var(--line);
+  background: #ffffff06;
+}
+.cal-glass :is(.cal-month > strong, .cal-hours h3) {
+  background: #272727;
+  color: #ddd;
+}
+.cal-glass :is(.cal-day, .cal-hours > div, .cal-hour) {
+  border-color: var(--line);
+}
+.cal-glass .cal-day[data-out='true'] {
+  background: #0002;
+  color: #a2a2a2;
+}
+.cal-glass .cal-day-num:hover {
+  background: #ffffff23;
+}
+.cal-glass .cal-day-num[data-today='true'] {
+  background: #f4f4f4;
+  color: #191919;
+}
+.cal-workspace.cal-glass :is(.cal-legend, .cal-day-more, .cal-hour small) {
+  color: #bfbfbf;
+}
+.cal-workspace.cal-glass .cal-hour > button:first-child {
+  background: transparent;
+  color: #ddd;
+}
+.cal-workspace.cal-glass
+  :is(
+    .cal-title,
+    .cal-invitation-list,
+    .cal-upcoming-list,
+    .cal-month-toolbar,
+    .cal-month,
+    .cal-scroll
+  )
+  :focus-visible {
   outline-color: #e9e9e9;
 }
 @media (max-width: 440px) {
@@ -694,6 +742,9 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .cal-glass[data-view='calendar'] {
+    animation: cal-month-enter 220ms ease-out;
+  }
   .cal-agenda-empty,
   .cal-invite-empty {
     animation: cal-month-enter 190ms ease-out;
