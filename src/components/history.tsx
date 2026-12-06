@@ -5,7 +5,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarClock,
+  CalendarPlus,
   Clock,
+  FileText,
   History as HistoryIcon,
   NotebookText,
   Link2,
@@ -29,6 +31,7 @@ export function MeetingRows({
   personId?: string;
 }) {
   const toast = useToast();
+  const RecapIcon = detailed ? FileText : NotebookText;
   return (
     <div className="history-list">
       {items.map((item) => {
@@ -46,7 +49,7 @@ export function MeetingRows({
           >
             <span className="history-icon" aria-hidden="true">
               {item.ended ? (
-                <NotebookText size={20} />
+                <RecapIcon size={20} />
               ) : upcoming ? (
                 <CalendarClock size={20} />
               ) : (
@@ -99,9 +102,10 @@ export function MeetingRows({
                 <Link
                   className="icon-button"
                   aria-label={'Schedule a follow-up to ' + item.title}
+                  title="Schedule a follow-up"
                   href={'/?new=1&title=' + encodeURIComponent(item.title) + '#calendar'}
                 >
-                  <CalendarClock size={16} />
+                  <CalendarPlus size={17} aria-hidden="true" />
                 </Link>
               )}
               {upcoming ? (
@@ -116,7 +120,7 @@ export function MeetingRows({
                       .catch(() => toast('Open the meeting to copy its invite link.'))
                   }
                 >
-                  <Link2 size={16} />
+                  <Link2 size={17} aria-hidden="true" />
                 </button>
               ) : null}
               <Link

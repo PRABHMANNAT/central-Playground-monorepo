@@ -206,6 +206,9 @@
   outline: none;
 }
 .meetings-history .history-row {
+  --tile-light: #adc7ff36;
+  --tile-edge: #a5c3ef40;
+  --tile-ink: #d0e0ff;
   min-height: 108px;
   padding-block: 18px;
   gap: 18px;
@@ -236,20 +239,89 @@
 .history-details svg {
   color: #82827c;
 }
-.meetings-history .history-icon {
+.meetings-history .history-row[data-kind='ready'] {
+  --tile-light: #a6d9ae32;
+  --tile-edge: #a6d9ae40;
+  --tile-ink: #cde9d2;
+}
+.meetings-history .history-row[data-kind='ended'] {
+  --tile-light: #d1c3b929;
+  --tile-edge: #d1c3b930;
+  --tile-ink: #ded5cf;
+}
+.meetings-history .history-row[data-kind] .history-icon {
   width: 48px;
   height: 48px;
+  border: 1px solid var(--tile-edge);
   border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 14% 0%, var(--tile-light), transparent 78%),
+    linear-gradient(155deg, #ffffff0e, #ffffff04 80%);
+  box-shadow:
+    inset 0 1px #ffffff24,
+    inset 0 -1px #0002,
+    0 3px 8px #0003;
+  color: var(--tile-ink);
 }
-.meetings-history .history-row[data-kind='scheduled'] .history-icon {
-  color: #b1c1d9;
-  background: #262d38;
-  border-color: #526c9140;
+.meetings-history .history-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.65;
 }
-.meetings-history .history-row[data-kind='ready'] .history-icon {
-  color: #b8d0bb;
-  background: #26302a;
-  border-color: #5f826744;
+.meetings-history .history-actions .icon-button {
+  border-color: #ffffff23;
+  background: linear-gradient(165deg, #ffffff15, #ffffff06 72%);
+  box-shadow:
+    inset 0 1px #ffffff14,
+    0 2px 5px #0003;
+  color: #d4d4d4;
+}
+.meetings-history .history-actions .icon-button:is(:hover, :focus-visible) {
+  border-color: #ffffff4d;
+  background: linear-gradient(165deg, #ffffff26, #ffffff0a 72%);
+  color: #fff;
+}
+.meetings-history .history-action {
+  border-color: #fff;
+  background: linear-gradient(165deg, #fff 16%, #f6f6f6 53%, #dcdfe4);
+  box-shadow:
+    inset 0 1px #fff,
+    0 3px 8px #0004;
+  color: #1b1b1b;
+}
+.meetings-history .history-action:hover {
+  background: linear-gradient(165deg, #fff 50%, #e8eaee);
+}
+.meetings-history .history-row[data-kind='ended'] .history-action {
+  border-color: #ffffff2b;
+  background: linear-gradient(165deg, #ffffff20, #ffffff09 76%);
+  box-shadow:
+    inset 0 1px #ffffff1c,
+    0 3px 8px #0003;
+  color: #eee;
+}
+.meetings-history .history-row[data-kind='ended'] .history-action:hover {
+  background: linear-gradient(165deg, #ffffff30, #ffffff11 76%);
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .meetings-history .history-actions :is(.icon-button, .history-action) {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .meetings-history .history-actions :is(.icon-button, .history-action)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(108deg, transparent 27%, #ffffff30 49%, transparent 71%);
+    transform: translateX(-100%);
+    pointer-events: none;
+  }
+  .meetings-history .history-actions :is(.icon-button, .history-action):hover::after {
+    transform: translateX(100%);
+    transition: transform 420ms ease-out;
+  }
 }
 .meetings-pagination {
   display: flex;
@@ -468,7 +540,7 @@
     gap: 10px 12px;
     padding-block: 18px;
   }
-  .meetings-history .history-icon {
+  .meetings-history .history-row[data-kind] .history-icon {
     width: 42px;
     height: 42px;
     border-radius: 12px;
