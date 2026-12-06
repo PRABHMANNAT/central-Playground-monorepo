@@ -1,0 +1,50 @@
+name: Synchronise Playground applications
+on:
+  push:
+    branches: [main]
+    paths: ['apps/**', 'scripts/**', '.github/workflows/sync*.yml']
+  workflow_dispatch:
+    inputs:
+      app:
+        type: choice
+        options: [all, landing, product, meet, crm]
+        default: all
+      dry_run:
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: playground-production-sync
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main' && github.repository == 'PRABHMANNAT/central-Playground-monorepo' && github.event.repository.private && (github.event_name == 'workflow_dispatch' || vars.SYNC_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.inspect.outputs.matrix }}
+      pending: ${{ steps.inspect.outputs.pending }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: inspect
+        env:
+          APP: ${{ inputs.app || 'all' }}
+        run: python3 scripts/playground.py plan "$APP"
+  applications:
+    needs: plan
+    if: needs.plan.outputs.pending == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: ./.github/workflows/sync-app.yml
+    with:
+      app: ${{ matrix.app }}
+      node: ${{ matrix.node }}
+      state: ${{ matrix.state }}
+      write: ${{ vars.SYNC_ENABLED == 'true' && (github.event_name == 'push' || inputs.dry_run == false) }}
+    secrets:
+      sync_token: ${{ secrets.PLAYGROUND_SYNC_TOKEN }}

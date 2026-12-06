@@ -1,0 +1,70 @@
+name: Validate and publish one subtree
+on:
+  workflow_call:
+    inputs:
+      app: {type: string, required: true}
+      node: {type: string, required: true}
+      state: {type: string, required: true}
+      write: {type: boolean, required: true}
+    secrets:
+      sync_token: {required: false}
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Verify fast-forward eligibility
+        env:
+          STATE: ${{ inputs.state }}
+        run: test "$STATE" = pending
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ inputs.node }}
+      - name: Scan outgoing application history
+        env:
+          APP: ${{ inputs.app }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/scanner.tgz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/scanner.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/scanner.tgz" -C "$RUNNER_TEMP" gitleaks
+          python3 scripts/playground.py scan "$APP" --scanner "$RUNNER_TEMP/gitleaks"
+      - name: Enable the product's pinned pnpm
+        if: inputs.app == 'product'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/package-tools" --no-audit --no-fund corepack@0.35.0
+          echo "$RUNNER_TEMP/package-tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Run application checks
+        env:
+          APP: ${{ inputs.app }}
+          CI: 'true'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: python3 scripts/playground.py check "$APP"
+      - name: Record validation
+        if: always()
+        env:
+          APP: ${{ inputs.app }}
+          RESULT: ${{ job.status }}
+        run: echo "$APP validation $RESULT" >> "$GITHUB_STEP_SUMMARY"
+  publish:
+    needs: validate
+    if: inputs.write && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && github.event.repository.private && vars.SYNC_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fast-forward the existing repository
+        env:
+          APP: ${{ inputs.app }}
+          SYNC_ENABLED: ${{ vars.SYNC_ENABLED }}
+          SYNC_TOKEN: ${{ secrets.sync_token }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/playground.py publish "$APP"
