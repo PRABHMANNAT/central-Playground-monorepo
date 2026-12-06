@@ -16,6 +16,17 @@
   padding: clamp(28px, 6vw, 65px) 0 56px;
 }
 
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .heading {
   display: flex;
   align-items: flex-start;

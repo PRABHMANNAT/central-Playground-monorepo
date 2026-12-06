@@ -17,9 +17,7 @@ export default async function Page({
   const { users, more } = await registeredUsers(q, page);
   return (
     <>
-      <div className={base.heading}>
-        <h1>User management</h1>
-      </div>
+      <h1 className={base.visuallyHidden}>User management</h1>
       <form className={base.search} action="/admin/users">
         <label>
           Find an account
