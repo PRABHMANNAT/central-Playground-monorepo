@@ -60,7 +60,11 @@ export function AdminHome({
               <CalendarClock size={16} />
               Upcoming
             </button>
-            <button aria-pressed={active === 'invitations'} onClick={() => setPanel('invitations')}>
+            <button
+              className={styles.invitationTab}
+              aria-pressed={active === 'invitations'}
+              onClick={() => setPanel('invitations')}
+            >
               <Inbox size={16} />
               Invitations
             </button>

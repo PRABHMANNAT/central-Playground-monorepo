@@ -96,9 +96,12 @@ export function ScheduleWorkspace({
     ]),
   );
   return (
-    <section id="calendar" className="cal-workspace" aria-label="Schedule">
+    <section id="calendar" className="cal-workspace" data-view={view} aria-label="Schedule">
       <header className="cal-title">
-        <h2>{titles[view]}</h2>
+        <h2>
+          {view === 'invitations' && <Inbox size={19} aria-hidden="true" />}
+          {titles[view]}
+        </h2>
         {data && view !== 'booking' && (
           <details className="cal-filter-settings">
             <summary>
@@ -214,7 +217,7 @@ export function ScheduleWorkspace({
             </section>
           )}
           {view === 'invitations' && (
-            <section>
+            <section className="cal-invitation-list">
               <div className="cal-invite-switch" role="group" aria-label="Invitation direction">
                 {['Received', 'Sent'].map((l, i) => (
                   <button
