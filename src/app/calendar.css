@@ -699,6 +699,24 @@
   border-color: var(--line);
   background: #ffffff06;
 }
+@media (min-width: 861px) {
+  .home-page .cal-glass[data-view='calendar'] {
+    padding: clamp(24px, 2.6vw, 34px);
+  }
+  .cal-glass[data-view='calendar'] > section {
+    margin-top: 20px;
+  }
+  .cal-glass .cal-month {
+    margin-top: 16px;
+  }
+  .cal-glass .cal-month > strong {
+    padding-block: 9px;
+  }
+  .cal-glass .cal-day {
+    min-height: clamp(49px, 4.8vw, 65px);
+    padding: 6px;
+  }
+}
 .cal-glass :is(.cal-month > strong, .cal-hours h3) {
   background: #272727;
   color: #ddd;
