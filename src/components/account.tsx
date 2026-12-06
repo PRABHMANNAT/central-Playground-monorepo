@@ -65,7 +65,7 @@ export function Account({
         onClose={() => setOpen(false)}
         className="account-dialog"
         dismissible={!busy}
-        descriptionId={descriptionId}
+        descriptionId={person?.account ? descriptionId : undefined}
         title={person?.account ? 'Your account' : register ? 'Create an account' : 'Welcome back'}
         headingIcon={
           <div key={mode} className="account-symbol" data-mode={mode} aria-hidden="true">
@@ -79,19 +79,10 @@ export function Account({
           </div>
         }
       >
-        <p id={descriptionId} className="account-description">
-          {person?.account ? (
-            <>
-              Signed in as <strong>{person.name}</strong>.
-            </>
-          ) : register ? (
-            'Create an account to keep your meeting history across devices.'
-          ) : (
-            'Sign in to find your meetings across devices.'
-          )}
-        </p>
-        {open && !person?.account && (
-          <GoogleSignIn mode={register ? 'register' : 'login'} disabled={busy} />
+        {person?.account && (
+          <p id={descriptionId} className="account-description">
+            Signed in as <strong>{person.name}</strong>.
+          </p>
         )}
         {person?.account ? (
           <div className="stack account-content">
@@ -269,6 +260,7 @@ export function Account({
                 <ArrowRight size={17} aria-hidden="true" />
               )}
             </button>
+            {open && <GoogleSignIn mode={register ? 'register' : 'login'} disabled={busy} />}
             <p className="account-switch">
               {register ? 'Already have an account?' : 'New to Playground?'}{' '}
               <button

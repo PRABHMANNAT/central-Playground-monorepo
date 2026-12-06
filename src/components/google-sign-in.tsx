@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useState } from 'react';
 import { request } from '@/lib/client';
 import styles from './google-sign-in.module.css';
 
@@ -30,30 +30,8 @@ export function GoogleSignIn({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [availability, setAvailability] = useState<'checking' | 'ready' | 'unavailable' | 'failed'>(
-    'checking',
-  );
-  const statusId = useId();
-  useEffect(() => {
-    let active = true;
-    request<{ available: boolean }>('/api/auth/google')
-      .then(({ available }) => {
-        if (active) setAvailability(available ? 'ready' : 'unavailable');
-      })
-      .catch(() => {
-        if (active) setAvailability('failed');
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-  const status =
-    availability === 'unavailable'
-      ? googleFeedback('unavailable')
-      : availability === 'failed'
-        ? 'Could not check Google sign-in. Close this dialog and try again.'
-        : '';
   async function start() {
+    if (busy || disabled) return;
     setBusy(true);
     setError('');
     try {
@@ -74,23 +52,14 @@ export function GoogleSignIn({
       <button
         className={styles.button}
         type="button"
-        disabled={disabled || busy || availability !== 'ready'}
-        aria-busy={busy || availability === 'checking'}
-        aria-describedby={status ? statusId : undefined}
+        disabled={disabled || busy}
+        aria-busy={busy}
         onClick={start}
       >
         <img src="/brand/google-sign-in.png" alt="" width={18} height={18} />
         {busy ? 'Opening Google…' : 'Continue with Google'}
       </button>
-      {status && (
-        <p id={statusId} role="status">
-          {status}
-        </p>
-      )}
       {error && <p role="alert">{error}</p>}
-      <div className={styles.divider}>
-        <span>or use your username</span>
-      </div>
     </div>
   );
 }
