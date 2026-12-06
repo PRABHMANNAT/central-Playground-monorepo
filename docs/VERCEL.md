@@ -24,7 +24,14 @@ Vercel must have `DATABASE_URL`; local PGlite disk storage is deliberately disab
 
 ## Google sign-in for public accounts
 
-Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as server environment variables, then redeploy. In your Google Cloud OAuth web client, register the exact callback for each site you use, for example `https://playground-meet.vercel.app/api/auth/google/callback`. A custom domain needs its own registered callback. Confirm `/api/auth/google` returns `{"available":true}`, then use **Continue with Google** from the public sign-in dialog to verify the callback. [Google OAuth client setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid)
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as server environment variables and redeploy if either changes. In Google Cloud, open **Google Auth Platform → Clients** and select the web application client whose ID matches `GOOGLE_CLIENT_ID`. Add these exact entries under **Authorized redirect URIs** and save. [Google OAuth client setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid)
+
+- `https://meet.tryplayground.net/api/auth/google/callback`
+- `https://playground-meet.vercel.app/api/auth/google/callback`
+
+Meet sends Google the callback on the same hostname where sign-in began. The homepage URL alone does not authorize the callback. When connecting a new hostname, register its full callback before offering Google sign-in there. An update to Google's redirect list takes effect without a Vercel redeploy.
+
+Verify **Continue with Google** on each hostname and confirm that Google returns you signed in on the same hostname. The `/api/auth/google` check only shows whether the credentials are loaded. If Google reports `redirect_uri_mismatch`, check the exact scheme, hostname and path in **Authorized redirect URIs**. [Google's redirect error reference](https://developers.google.com/identity/protocols/oauth2/web-server#authorization-errors-redirect-uri-mismatch)
 
 ## Invitations and routes
 
