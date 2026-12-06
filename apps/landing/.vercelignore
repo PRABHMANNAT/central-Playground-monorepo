@@ -1,0 +1,6 @@
+.workspace-data/
+test-results/
+playwright-report/
+.env*
+!.env.example
+*.tsbuildinfo

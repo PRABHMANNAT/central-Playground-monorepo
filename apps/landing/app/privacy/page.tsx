@@ -1,0 +1,19 @@
+import Link from "next/link";
+import { FieldGuide, pageMetadata } from "@/components/editorial/FieldGuide";
+import styles from "@/components/editorial/field-guide.module.css";
+
+export const metadata = pageMetadata("Privacy notice", "How Playground handles workspace accounts, research requests, tester applications, contact messages and meeting choices.", "/privacy");
+
+export default function Privacy() {
+  return <FieldGuide section="Privacy" title="Privacy notice" intro="This notice covers the public website, workspace accounts and the information you choose to send the Playground team. A paid study has its own agreement about how research material will be used.">
+    <article className={styles.body}>
+      <section><h2>Workspace accounts</h2><p>We store account information, saved questions, watchlist selections and decision notes in the workspace database. We use your account details to authenticate you and to return you to your own research when you sign back in. The workspace uses an essential session cookie. <Link href="/cookies">Read about cookies</Link>.</p></section>
+      <section><h2>Waitlist, test briefs and tester applications</h2><p>The waitlist lets you choose a social profile, phone number or email for follow-up. Your name and product link are optional. A tester application asks for a name and role. You may include a company, social profile, interests and a PDF or DOCX résumé up to 2 MB. A test brief asks for your name, email, product link, intended customer and test question, with optional phone and social details.</p><p>The waitlist and test-brief forms ask for consent to early-access and launch updates. The tester form asks for permission to contact you about paid testing opportunities. Applying as a tester uses a separate consent choice.</p></section>
+      <section><h2>How the team receives your messages</h2><p>Google’s Gmail service delivers submitted forms, including optional résumé attachments, to the team inbox. Our record of a signup, application, brief or contact inquiry is the delivered email. We use these records to handle the request or opportunity you described. Email records remain in the inbox until removed. The contact form asks for your reply email and message and does not subscribe you to updates.</p><p>Saving a copy of a test request downloads a text file on your device. Only submitting the form sends a request. The site does not send an automatic email confirmation to applicants.</p></section>
+      <section><h2>Interviews and recordings</h2><p>Before a study, the organizer and participants should agree on who can attend, whether audio or video will be recorded or transcribed, who will receive the findings and how long research material will be kept. Participating in a study is a separate choice from applying to hear about opportunities.</p></section>
+      <section><h2>When you browse</h2><p>The hosting provider may process connection details, including IP addresses, to deliver pages and limit misuse. The website can generate interaction events inside your browser. These events exclude your form entries. The default website configuration does not send analytics to an outside provider.</p></section>
+      <section><h2>Access, correction and removal</h2><p>To ask about information you have shared, request removal of your workspace or intake records, or stop future updates, <Link href="/contact?topic=privacy">send a data request</Link> or reply through the channel we used to contact you. Include enough information to identify the entry. We may need to verify the request before disclosing or deleting records.</p></section>
+      <section><h2>What to leave out</h2><p>Please keep passwords, payment details and private information about other people out of questions, forms and demos. The public walkthrough uses illustrative scenarios. Agree the necessary product access separately before a real study begins.</p></section>
+    </article>
+  </FieldGuide>;
+}

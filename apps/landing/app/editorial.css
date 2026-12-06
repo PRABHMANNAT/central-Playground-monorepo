@@ -1,0 +1,72 @@
+/* The palette and type shared by the marketing pages and intake forms. */
+:root {
+  --ivory: #f8f6ef;
+  --ink: #21312e;
+  --muted: #52605b;
+  --accent: #9a4029;
+  --blue-dark: var(--accent);
+  --blue: var(--accent);
+  --line: #ccd0c6;
+  --paper: #fffdf7;
+  --display: Georgia, "Times New Roman", serif;
+}
+body { background: var(--ivory); }
+::selection { background: #f1c1a9; color: var(--ink); }
+.site-header { background: var(--ivory); backdrop-filter: none; border-bottom: 1px solid var(--line); }
+.container, .nav-wrap { width: min(1280px, calc(100% - clamp(40px, 8vw, 128px))); max-width: none; margin-inline: auto; }
+.nav-wrap { padding-inline: 0; }
+.wordmark-period, .wordmark .brand-mark { color: var(--accent); }
+.button, .nav-cta, .waitlist-form .waitlist-submit { color: white; background: var(--accent); border: 1px solid var(--accent); border-radius: 4px; box-shadow: none; }
+.button:hover, .waitlist-form .waitlist-submit:hover { background: #79331f; color: white; box-shadow: none; }
+.button:active { transform: translateY(1px); }
+.text-link:hover, .desktop-nav a:hover { color: var(--accent); }
+.field-hero::before, .closing-section::after { content: none; }
+.process-preface h2, .why-intro h1, .signup-page .waitlist-copy h1, .lead-copy h1, .closing-section h2 {
+  font: normal 500 clamp(3rem, 5.6vw, 5rem)/1.02 var(--display); letter-spacing: -.052em;
+}
+.process-preface em, .why-intro em { color: var(--accent); font-weight: inherit; }
+.process-preface h2, .closing-section h2 { font-size: clamp(2.5rem, 4.2vw, 4rem); }
+.home-assumptions, .home-questions, .crossroads-section, .why-page, .signup-page, .lead-page { background: var(--ivory); }
+.marketing-home .home-assumptions { background: #eeeee4; }
+.home-assumptions .assumption-wall { padding: 0; margin-inline: 0; gap: 0 32px; grid-template-columns: repeat(3,minmax(0,1fr)); max-width: none; }
+.home-assumptions .assumption-note, .home-assumptions .assumption-note:hover {
+  display: flex; align-items: baseline; gap: 16px; border: 0; border-top: 1px solid #a9b0a5; border-radius: 0; background: transparent; padding: 24px 0; min-height: 0; transform: none; box-shadow: none;
+}
+.home-assumptions .assumption-note p { margin: 0; font: 1.5rem/1.35 var(--display); }
+.home-assumptions .assumption-note::after, .underlined::after { display: none; }
+.marketing-home :is(.assumptions-heading,.crossroads-heading,.home-faq-copy) h2, #journey-title, .tester-questions h2 {
+  font: 500 clamp(2.25rem, 3.7vw, 3.5rem)/1.08 var(--display); letter-spacing: -.04em;
+}
+.marketing-home .home-questions { background: #ebece4; }
+.marketing-home .closing-section { background: var(--ink); color: var(--ivory); }
+.closing-section .button-light { color: var(--ink); background: var(--ivory); border-color: var(--ivory); }
+.closing-section .button-light:hover { background: white; }
+.waitlist-form, .waitlist-success, .lead-form, .crossroads-card, .why-outcome-chart, .why-research-grid { border: 1px solid var(--line); border-radius: 4px; box-shadow: none; background: var(--paper); }
+.waitlist-form-top { background: #ebece4; }
+.why-research-grid article:nth-child(n) { background: transparent; }
+.signup-paths a, .contact-choice { border-radius: 4px; }
+.signup-page .waitlist-copy h1, .lead-copy h1 { font-size: clamp(2.75rem, 4.8vw, 4.5rem); }
+.why-intro h1 { font-size: clamp(3rem, 5vw, 4.5rem); }
+.home-faq-list summary:hover { color: var(--accent); }
+@media (max-width: 720px) {
+
+  .home-assumptions .assumption-wall { grid-template-columns: 1fr 1fr; column-gap: 16px; }
+  .home-assumptions .assumption-note { gap: 8px; padding-block: 16px; }
+  .home-assumptions .assumption-note p { font-size: 1.125rem; }
+}
+
+
+
+@media (min-width: 768px) and (max-width: 1000px) {
+  .nav-wrap { gap: 12px; }
+  .desktop-nav { gap: 16px; margin-right: 0; }
+  .nav-cta { padding-inline: 12px; gap: 8px; }
+}
+
+.why-intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
+.why-intro h1 { margin-top: 0; }
+.workshop-photo { display: block; width: 100%; height: auto; aspect-ratio: 1.42; object-fit: cover; border-radius: 2px; }
+@media (max-width: 720px) {
+  .why-intro { grid-template-columns: 1fr; }
+  .workshop-photo { aspect-ratio: 2; }
+}

@@ -1,0 +1,37 @@
+import { expect, test } from "@playwright/test";
+
+test("archived case links are public, attributed and discoverable in the sitemap", async ({ page, request }) => {
+  await page.goto("/startup-graveyard");
+  const main = page.getByRole("main");
+  const caseLinks = main.locator('a[href^="/startup-graveyard/"]');
+  await expect(caseLinks.first()).toBeVisible();
+  const hrefs = await caseLinks.evaluateAll(links => [...new Set(links.map(link => link.getAttribute("href")!))]);
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  const xml = await sitemap.text();
+  for (const href of hrefs) {
+    expect(xml).toContain(href);
+    expect((await page.goto(href))?.status()).toBe(200);
+    await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(main.locator('a[href^="https://"]').first()).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(href + "$"));
+  }
+});
+
+test("the archive combines the search and outcome filters and can reset an empty result", async ({ page }) => {
+  await page.goto("/startup-graveyard");
+  const main = page.getByRole("main");
+  const search = main.getByLabel("Search cases", { exact: true });
+  const outcome = main.getByRole("combobox", { name: "Outcome", exact: true });
+  await search.fill("RethinkDB");
+  const rethink = main.locator('a[href="/startup-graveyard/rethinkdb"]').first();
+  await expect(rethink).toBeVisible();
+  await outcome.selectOption({ label: "Product shutdown" });
+  await expect(main.getByText("No cases match your search.", { exact: true })).toBeVisible();
+  await main.getByRole("button", { name: "Clear filters" }).click();
+  await expect(search).toHaveValue("");
+  await expect(outcome.locator("option:checked")).toHaveText("All outcomes");
+  await rethink.click();
+  await expect(main.getByRole("heading", { level: 1, name: "RethinkDB", exact: true })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Primary sources" })).toBeVisible();
+});

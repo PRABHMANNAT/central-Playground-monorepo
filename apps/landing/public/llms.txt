@@ -1,0 +1,19 @@
+# Playground
+
+> Playground is a product and market research workspace for founders and product teams.
+
+## Product and methods
+
+- [Workspace](https://tryplayground.net/product): Socrates, Sherlock, research questions and decisions.
+- [Interactive demo](https://tryplayground.net/demo): an illustrative JobPitch case with a scripted simulation and a readable report.
+- [Market research](https://tryplayground.net/market-research): competitors, prices and historical evidence.
+- [Simulation Theatre](https://tryplayground.net/simulation-theatre): simulated customer scenarios and product findings.
+- [Human research](https://tryplayground.net/human-research): screening, pilot studies and Playground Meet.
+- [Startup Graveyard](https://tryplayground.net/startup-graveyard): sourced accounts of closures and product shutdowns.
+- [Pricing](https://tryplayground.net/pricing): workspace access and separately scoped research.
+
+## Policies
+
+- [Trust](https://tryplayground.net/trust)
+- [Privacy](https://tryplayground.net/privacy)
+- [Contact](https://tryplayground.net/contact)
