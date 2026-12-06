@@ -1,3 +1,4 @@
+import { meetUrl } from "@/lib/application-links";
 import { EntryList, FieldGuide, MarginNote, pageMetadata } from "@/components/editorial/FieldGuide";
 
 export const metadata = pageMetadata("Human research and pilot customers", "Recruit the right pilot customers, testers and subject-matter experts for interviews and product studies.", "/human-research");
@@ -11,7 +12,7 @@ const entries = [
   {
     title: "Meet with the participant",
     text: "Use Playground Meet to schedule or join a call. Agree who will join, what will be recorded and how the material may be used before the session.",
-    action: { label: "Open Playground Meet", href: "https://playground-meet.vercel.app/" },
+    action: { label: "Open Playground Meet", href: meetUrl },
   },
   {
     title: "How Sherlock fits",

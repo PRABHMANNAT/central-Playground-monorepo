@@ -1,4 +1,5 @@
 "use client";
+import { meetUrl } from "@/lib/application-links";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -71,7 +72,7 @@ export function QuestionCard({ question }: { question: Question }) {
         >
           Request a human study
         </Link>
-        <a href="https://playground-meet.vercel.app/">Open Playground Meet</a>
+        <a href={meetUrl}>Open Playground Meet</a>
       </div>
       <details>
         <summary>Edit question</summary>

@@ -1,4 +1,5 @@
 "use client";
+import { productOrigin } from "@/lib/application-links";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -14,8 +15,8 @@ const nextView: Record<DemoView, DemoView> = { market: "theatre", theatre: "peop
 const nextLabel: Record<DemoView, string> = { market: "Review signup", theatre: "Ask a customer", people: "Open decision board", decisions: "Compare the market" };
 
 const serviceLinks: Record<DemoView, { name: string; href: string }> = {
-  market: { name: "Open market index", href: "https://market-research-five-pi.vercel.app/founder/market" },
-  theatre: { name: "Open simulation studio", href: "https://market-research-five-pi.vercel.app/founder/sandbox" },
+  market: { name: "Open market index", href: `${productOrigin}/founder/market` },
+  theatre: { name: "Open simulation studio", href: `${productOrigin}/founder/sandbox` },
   people: { name: "Find research participants", href: "/human-research" },
   decisions: { name: "Start your own study", href: "/join?question=signup" },
 };

@@ -1,3 +1,4 @@
+import { meetUrl } from "@/lib/application-links";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check, Circle, CircleDot, Clock3, CornerDownRight, Crosshair, ExternalLink, Flag, Link2, LockKeyhole, MousePointer2, Pause, Play, Radio, UsersRound, Video } from "lucide-react";
@@ -69,7 +70,7 @@ export function PeopleEvidence() {
     <div className={styles.rowTitle}><span className={styles.bigIcon}><UsersRound size={22}/></span><div><small>Sherlock / Sample brief</small><h3>Candidates preparing for an interview</h3></div></div>
     {step === "criteria" && <><p>Recruit people preparing for an interview who tried a career tool in the past month.</p><div className={styles.promptBox}><b>Opening question</b>“Show me how you’d start a practice session. Talk me through any moment you hesitate.”</div><button className={styles.panelButton} type="button" onClick={() => setStep("invite")}>Review sample invitation <ArrowUpRight size={15}/></button></>}
     {step === "invite" && <><p>“Would you show us how you would sign up for an interview-prep tool? We’d like to hear what you expect at each step.”</p><p className={styles.quiet}>The founder reviews the wording and participant fit before sending an invitation.</p><button className={styles.panelButton} type="button" onClick={() => setStep("meet")}>Preview meeting handoff <Video size={15}/></button></>}
-    {step === "meet" && <><p>After a participant accepts, agree on a time and share a Playground Meet room with the interview question attached.</p><div className={styles.promptBox}><b>Sample agenda</b>Try signup · Explain each field · Describe the selected offer</div><a className={styles.panelButton} href="https://playground-meet.vercel.app/">Open Playground Meet <ArrowUpRight size={15}/></a><button type="button" className={styles.textButton} onClick={() => setStep("criteria")}>Back to screening brief</button></>}
+    {step === "meet" && <><p>After a participant accepts, agree on a time and share a Playground Meet room with the interview question attached.</p><div className={styles.promptBox}><b>Sample agenda</b>Try signup · Explain each field · Describe the selected offer</div><a className={styles.panelButton} href={meetUrl}>Open Playground Meet <ArrowUpRight size={15}/></a><button type="button" className={styles.textButton} onClick={() => setStep("criteria")}>Back to screening brief</button></>}
   </div>;
 }
 

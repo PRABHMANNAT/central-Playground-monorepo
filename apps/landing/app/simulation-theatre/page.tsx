@@ -1,3 +1,4 @@
+import { productOrigin } from "@/lib/application-links";
 import { EntryList, FieldGuide, MarginNote, pageMetadata } from "@/components/editorial/FieldGuide";
 
 export const metadata = pageMetadata("AI Simulation Theatre", "Explore a scripted product-testing scenario, inspect an annotated finding and carry a question into a human study.", "/simulation-theatre");
@@ -6,7 +7,7 @@ const entries = [
   {
     title: "Choose the task",
     text: "The Simulation Studio has sample customers and scenarios. Choose who is trying the product and what they need to accomplish.",
-    action: { label: "Open the Simulation Studio", href: "https://market-research-five-pi.vercel.app/founder/sandbox" },
+    action: { label: "Open the Simulation Studio", href: `${productOrigin}/founder/sandbox` },
   },
   {
     title: "Inspect the finding",

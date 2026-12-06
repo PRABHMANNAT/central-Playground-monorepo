@@ -1,3 +1,4 @@
+import { productOrigin } from "@/lib/application-links";
 export const views = ["market", "theatre", "people", "decisions"] as const;
 export type DemoView = typeof views[number];
 export const findings = ["signup-label", "signup-handoff"] as const;
@@ -58,5 +59,5 @@ export const evidence = {
 } as const;
 
 export const captureDate = "2 December 2026";
-export const reviewSource = "https://market-research-five-pi.vercel.app/founder/research";
+export const reviewSource = `${productOrigin}/founder/research`;
 export const signupSource = "https://jobpitch.studio/login?mode=signup&next=/onboard/upload";
