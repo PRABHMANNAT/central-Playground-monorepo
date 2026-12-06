@@ -84,7 +84,12 @@ try {
   assert.equal(new URL(a.url()).pathname, '/');
   assert.equal(await a.getByRole('link', { name: 'Booking Links', exact: true }).count(), 0);
   await a.getByRole('banner').getByRole('button', { name: 'planner', exact: true }).click();
-  await a.getByRole('link', { name: 'Booking settings' }).click();
+  const account = a.getByRole('dialog', { name: 'Your account' });
+  await account.waitFor();
+  assert.deepEqual(await account.getByRole('button').allTextContents(), ['', 'Sign out']);
+  assert.equal(await account.getByRole('link').count(), 0);
+  await account.getByRole('button', { name: 'Close dialog' }).click();
+  await a.goto(base + '/schedule/booking');
   await schedule.getByText('Publish booking page').waitFor();
   assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await a.goto(base + '/schedule?new=1');
@@ -277,8 +282,8 @@ try {
   await a.goto(base + '/');
   await views.getByRole('button', { name: 'Invitations' }).waitFor();
   assert.deepEqual(await views.getByRole('button').allTextContents(), [
-    'Calendar',
     'Meetings',
+    'Calendar',
     'Invitations',
   ]);
   assert.equal(
@@ -303,6 +308,9 @@ try {
   assert.equal(await scheduled.getAttribute('aria-pressed'), 'true');
   const preview = schedule.locator('.cal-selection');
   await preview.getByRole('status').filter({ hasText: 'Studio review' }).waitFor();
+  assert.equal(await preview.getAttribute('data-status'), 'scheduled');
+  await preview.getByText('Scheduled', { exact: true }).waitFor();
+  assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await preview.getByRole('button', { name: 'Meeting details' }).click();
   await schedule.getByRole('dialog').getByRole('heading', { name: 'Studio review' }).waitFor();
   await a.keyboard.press('Escape');
@@ -323,6 +331,11 @@ try {
   const cancelled = schedule.getByRole('button', { name: /^Updated studio review.*Cancelled$/ });
   await cancelled.waitFor();
   assert.equal(await cancelled.getAttribute('data-status'), 'cancelled');
+  await a.getByRole('banner').getByRole('button', { name: 'planner', exact: true }).click();
+  await account.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await account.waitFor({ state: 'hidden' });
+  await a.getByRole('banner').getByRole('button', { name: 'Sign in', exact: true }).waitFor();
+  assert.equal((await alpha.request.get(base + '/api/schedule')).status(), 401);
   console.log(
     'PASS browser scheduling, RSVP, private calendar, calendar views, room prejoin, ICS, external booking, ten-second audio and stop, multi-tab reminder, mobile layout, reschedule and cancellation',
   );

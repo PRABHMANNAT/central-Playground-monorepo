@@ -562,6 +562,9 @@
     sans-serif;
   color-scheme: light;
 }
+.dialog.account-dialog-signed-in {
+  width: min(368px, calc(100vw - 32px));
+}
 .dialog.account-dialog::backdrop {
   background: #0009;
   backdrop-filter: blur(9px);
@@ -671,12 +674,6 @@
   border-radius: 50%;
   width: 34px;
   height: 34px;
-}
-.account-dialog .account-description {
-  margin: 0;
-  color: #6a6a65;
-  font-size: 13px;
-  line-height: 1.7;
 }
 .account-dialog .stack {
   gap: 18px;

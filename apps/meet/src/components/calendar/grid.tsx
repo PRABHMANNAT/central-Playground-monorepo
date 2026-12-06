@@ -1,7 +1,7 @@
 'use client';
 import { useState, useRef, useEffect, useId } from 'react';
 import { Temporal } from '@js-temporal/polyfill';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { localDate, type CalendarEvent } from '@/lib/calendar/model';
 import { format, dayPlus } from './shared';
 
@@ -108,7 +108,7 @@ export function CalendarGrid({
     );
   };
   return (
-    <section>
+    <section className="cal-grid">
       <div className="cal-tools cal-month-toolbar">
         <h2>{day.toLocaleString('en', { month: 'long', year: 'numeric' })}</h2>
         <button onClick={() => navigate(today)}>Today</button>
@@ -218,15 +218,33 @@ export function CalendarGrid({
         </ul>
       )}
       {preview && previewStatus && (
-        <div className="cal-selection" id={selectionId} ref={selectionRef}>
+        <div
+          className="cal-selection"
+          data-status={previewStatus}
+          id={selectionId}
+          ref={selectionRef}
+        >
+          <span className="cal-selection-icon" aria-hidden="true">
+            <CalendarDays size={17} />
+          </span>
           <div className="cal-selection-info" role="status">
-            <strong>{preview.title}</strong>
+            <div className="cal-selection-title">
+              <strong>{preview.title}</strong>
+              <span className="cal-selection-status">{statusLabel[previewStatus]}</span>
+            </div>
             <small>
-              {format(preview.start, zone)} · {preview.minutes} min · {statusLabel[previewStatus]}
+              <time dateTime={new Date(preview.start).toISOString()}>
+                {format(preview.start, zone)}
+              </time>{' '}
+              · {preview.minutes} min
             </small>
           </div>
-          <button onClick={() => onEvent(preview)}>Meeting details</button>
+          <button type="button" className="cal-selection-details" onClick={() => onEvent(preview)}>
+            Meeting details <ArrowRight size={14} aria-hidden="true" />
+          </button>
           <button
+            type="button"
+            className="cal-selection-close"
             aria-label="Close meeting preview"
             onClick={() => {
               selectEvent('');
