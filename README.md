@@ -16,7 +16,9 @@ A browser meeting room for up to 25 people. Start a call with a link, sketch on 
 | [Local setup](#run-locally)                                      | [Whiteboard](#draw-and-diagram-together) · [Shared browser](#browse-and-present-together)                                             | [Troubleshooting](#troubleshooting)                 |
 | [Deployment and tests](#deploy-and-verify)                       | [Captions and translation](#read-live-captions) · [Local recording](#record-a-meeting-locally)                                        | [Project guides](#project-guides)                   |
 
-The screenshots follow a fictional **Wayfinding workshop**. Mira hosts and Alex joins as a guest. Open any screenshot on GitHub to see the controls at full size.
+For account access, see [Google sign-in](#google-sign-in). For platform operations, jump to the [administrator workspace](#administrator-workspace), [meeting activity and attendance](#review-attendance-and-end-a-meeting), or [user management](#manage-account-access).
+
+The meeting screenshots follow a fictional **Wayfinding workshop**. Mira hosts and Alex joins as a guest. The admin examples also use fictional data. Open any screenshot on GitHub to inspect the controls at full size.
 
 ## Host your first meeting
 
@@ -50,14 +52,12 @@ Choose **View all** beside meeting history to open **Your meetings**. Search by 
 
 ![Your meetings with status filters, search, a scheduled meeting, an available workshop and an ended room](docs/assets/guide/history.webp)
 
-**Guest or account?** A guest’s history belongs to their browser session, which lasts seven days. To keep access across devices, choose **Sign in → Create an account** from that same session before it expires. Registration carries its meetings into the account. Return with your username and password. Operators can also connect a parent Playground app through signed single sign-on. [Playground SSO setup](docs/INTEGRATION.md)
+**Guest or account?** A guest’s history belongs to their seven-day browser session. To keep those meetings across devices, choose **Sign in → Create an account** in the same browser before the session expires. Username-and-password registration carries the guest’s meetings into the account. Public accounts can also use **Continue with Google** when the operator has configured it. Administrators use their provisioned username and password. [Google sign-in and administrator setup](docs/LOCAL-DEVELOPMENT.md#google-sign-in) · [Playground SSO setup](docs/INTEGRATION.md)
 
 <details>
-<summary>See sign-in, registration and phone history</summary>
+<summary>See account creation, profile and phone history</summary>
 
-| Sign in                                                                                             | Create an account                                                                                   |
-| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| ![Sign-in dialog with username, password and account creation link](docs/assets/guide/account.webp) | ![Registration form with username and password visibility control](docs/assets/guide/register.webp) |
+<img src="docs/assets/guide/register.webp" alt="Create an account dialog with Google sign-in and username and password registration" width="340">
 
 After you sign in, select your name in the header to open **Your account** or sign out.
 
@@ -81,13 +81,13 @@ In a call, open **Device settings → Background**. Turn on your camera and choo
 
 ## Find your way around the room
 
-| Where to look                  | What you can do                                                                                                                                                                                                                                                                                                  |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Header**                     | Open the participant count to see People, copy the invite, or open the recording indicator to see who is recording.                                                                                                                                                                                              |
-| **Bottom toolbar**             | Toggle mic or camera, share your screen, react, request to speak, record, change devices or leave. The red phone opens the leave confirmation.                                                                                                                                                                   |
-| **Right-hand tools**           | Expand the arrow to reveal labels for **Chat**, **Whiteboard**, **Notes**, **Polls**, **Transcript** and **Shared browser**. Select a tool to open it.                                                                                                                                                           |
-| **Participant or screen tile** | Reveal the tile controls to pin it in your view, open fullscreen or use picture-in-picture for a live video track in a supported browser. The fullscreen picker switches between people and screen shares.                                                                                                       |
-| **Phone toolbar**              | The first row has **Mic**, **Camera**, **Leave**, **React** and **Share screen**. The second has **Board**, **Notes**, **Speak**, **Record** and **Settings**. Open **Settings** for devices, **Background**, **Chat**, **Polls**, **Transcript** and **Browser**. Capture options depend on the mobile browser. |
+| Where to look                  | What you can do                                                                                                                                                                                                                                                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Header**                     | Open the participant count to see People, copy the invite, or open the recording indicator to see who is recording.                                                                                                                                                                                                |
+| **Bottom toolbar**             | Toggle mic or camera, share your screen, react, request to speak, record, change devices or leave. The red phone opens the leave confirmation.                                                                                                                                                                     |
+| **Right-hand tools**           | Expand the arrow to reveal labels for **Chat**, **Whiteboard**, **Notes**, **Polls**, **Transcript** and **Shared browser**. Select a tool to open it.                                                                                                                                                             |
+| **Participant or screen tile** | Open fullscreen from a tile to focus on a person or screen share. The call controls stay within reach. Use the picker to switch tiles or **Exit fullscreen** to return to the gallery. Supported browsers also offer picture-in-picture for live video.                                                            |
+| **Phone toolbar**              | The top row has **Mic**, **Camera**, **Leave**, **React** and **Chat**. The second row has **Board**, **Notes**, **Speak**, **Record** and **More options**. Open **More options** for screen sharing, devices, backgrounds, polls, transcript and shared browsing. Capture support depends on the mobile browser. |
 
 ![Fullscreen participant tile with a menu for choosing another participant](docs/assets/guide/fullscreen.webp)
 
@@ -312,6 +312,8 @@ The overview shows the room’s status, admitted participants, duration, saved m
 
 Guest access follows the session cookie. Operators can schedule `npm run db:cleanup` to remove ended meetings older than 30 days. Downloads that people already saved remain on their devices. [Privacy information](https://playground-meet.vercel.app/privacy) · [Security and data handling](docs/SECURITY.md)
 
+The service also stores invitation visits, recorded connection intervals and account access changes for administrator reports. Opening an invite and connecting to the call are recorded separately. [Meeting activity and attendance](#review-attendance-and-end-a-meeting)
+
 <details>
 <summary>Read the in-app privacy explanation</summary>
 
@@ -333,6 +335,63 @@ Guest access follows the session cookie. Operators can schedule `npm run db:clea
 ![Keyboard shortcut dialog with microphone, camera, sharing, speaking, chat and close-panel keys](docs/assets/guide/shortcuts.webp)
 
 </details>
+
+## Google sign-in
+
+On the home page, select **Sign in → Continue with Google**, choose your Google account and return to Meet. The same button appears under **Create an account**. Use the same Google account on another device to open your meeting history. Guests can still join a meeting by opening its invitation and entering a display name.
+
+<img src="docs/assets/guide/google-sign-in.webp" alt="Welcome back dialog with Continue with Google above the username and password form" width="340">
+
+If Google sign-in is unavailable on a self-hosted instance, check that both Google OAuth settings are loaded and that the registered callback matches the app’s origin, including its port. [Configuration and callback example](docs/LOCAL-DEVELOPMENT.md#google-sign-in)
+
+## Administrator workspace
+
+Sign in with a provisioned administrator username and password. On the home page, **Admin workspace** opens platform analytics. Beside your own **Meeting history**, switch to **Live monitor** for a quick view across the platform. Its **Full monitor**, **All meetings** and **Manage users** buttons lead directly to the corresponding tools. Operators can also open `/admin` directly. [Provision an administrator](docs/LOCAL-DEVELOPMENT.md#meeting-administrator)
+
+Admins start with **Playground** as their display name and can edit **Your name** before joining. Designated Playground admin accounts also start with the black-on-white logo in their camera-off preview. In the avatar picker, **Playground logo** offers reverse and lime colorways, a sculpted logo and three team portraits.
+
+<img src="public/meeting-avatars/playground_1.png" alt="Default admin meeting avatar, the black Playground mark on white" width="72">
+
+### Read platform analytics
+
+Use **Analytics** to see how many people have accounts, how many hosted or joined in the last seven days, and how many meetings were created, including scheduled rooms. **Meeting hours** measures recorded time that rooms were occupied. Three people attending the same 20 minutes contribute 20 meeting minutes.
+
+The **Daily sign-ups** chart covers 14 UTC days. Expand **Daily totals** for exact counts. **Weekly engagement** compares two consecutive seven-day periods. **Retention** is the share of the previous period’s active users who returned. **Active user growth** is the percentage change in active users. A dash means the earlier period had no active users to use as a baseline.
+
+![Analytics dashboard with four headline metrics, daily sign-ups and weekly retention and growth](docs/assets/guide/admin-analytics.webp)
+
+### Monitor live meetings
+
+Open **Live monitor** to see rooms with connected participants. Each row shows the host, connected headcount, elapsed time and the weakest connection signal reported in the last 75 seconds. **Signal pending** means there is no recent report. The monitor refreshes about every 15 seconds while visible, and the refresh button requests an update immediately.
+
+Select a room title to inspect its attendance. To close the room from the monitor, select **End meeting** and confirm **End meeting for everyone**. For a room still awaiting its first participant, use **Meeting activity**.
+
+![Live monitor showing three participants in Mira’s workshop, elapsed time, a good signal and the End meeting control](docs/assets/guide/admin-live.webp)
+
+### Review attendance and end a meeting
+
+Open **Meeting activity** and search by meeting title, host or attendee. **Attendees** counts distinct people who connected. **Link opens** counts visits to the invitation, including people who left before joining. Use **Next** and **Previous** to page through the results of the current search.
+
+**The red End meeting button in this list acts immediately.** Check the room title and host before selecting it. It also works for rooms marked **Awaiting attendance**. A closed room shows a muted **Ended** button. If the room closes but the media service cannot confirm disconnection, use **Retry disconnection**. Attendance records and the recap remain available.
+
+![Meeting activity list showing a started workshop, office hours awaiting attendance and a closed review, with their corresponding controls](docs/assets/guide/admin-activity.webp)
+
+Open a meeting title for its report. **Attendance** lists each connection’s join time, leave time and duration. A reconnect can produce a second row for the same person. **Link opens** lists visits separately and can show an anonymous visitor. Attendance reporting requires the signed LiveKit webhook. [Webhook setup](docs/LOCAL-DEVELOPMENT.md#meeting-administrator)
+
+<details>
+<summary>See a meeting report with attendance and invitation visits</summary>
+
+![Meeting report with creation and first connection times, individual attendance intervals and invitation visits](docs/assets/guide/admin-attendance.webp)
+
+</details>
+
+### Manage account access
+
+Open **Users**, search by display name or username, then select the account. The profile shows registration, last sign-in, latest meeting activity and the meetings the person hosted or attended. Select a meeting title to open its attendance report.
+
+For a regular account, **Suspend account** opens a confirmation. Suspension revokes its sessions and attempts to disconnect it from active rooms. **Restore access** lets the person sign in again. **Recent access changes** records who took each action and when. Administrator accounts are protected from these actions.
+
+![Mira’s account profile with access status, sign-in dates, hosted and attended meetings, and the Suspend account control](docs/assets/guide/admin-user.webp)
 
 ## Run locally
 
