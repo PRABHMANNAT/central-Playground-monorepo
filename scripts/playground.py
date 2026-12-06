@@ -6,8 +6,11 @@ import os
 from pathlib import Path
 import re
 import shutil
+import socket
 import subprocess
 import sys
+import tempfile
+import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,13 +93,50 @@ def app_command(app, args):
     subprocess.run([program, *args[1:]], cwd=cwd, check=True)
 
 
+def landing_browser_tests():
+    cwd = ROOT / "apps/landing"
+    with tempfile.TemporaryDirectory() as fixture, socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+        sock.close()
+        url = f"http://127.0.0.1:{port}"
+        # Empty explicit overrides also prevent Next from loading these from .env.local.
+        template = (cwd / ".env.example").read_text(encoding="utf-8")
+        overrides = dict.fromkeys(re.findall(r"^([A-Z][A-Z0-9_]+)=", template, re.M), "")
+        env = dict(os.environ, **overrides)
+        env.update(CI="true", WORKSPACE_DATA_DIR=fixture, PLAYWRIGHT_BASE_URL=url,
+                   VERCEL="", AWS_LAMBDA_FUNCTION_NAME="", NEXT_TELEMETRY_DISABLED="1")
+        server = subprocess.Popen(["node", "node_modules/next/dist/bin/next", "start",
+                                   "--hostname", "127.0.0.1", "--port", str(port)], cwd=cwd, env=env)
+        try:
+            for _ in range(60):
+                if server.poll() is not None:
+                    raise RuntimeError("Local landing server exited during startup")
+                try:
+                    with urllib.request.urlopen(url + "/product", timeout=2):
+                        break
+                except OSError:
+                    time.sleep(1)
+            else:
+                raise RuntimeError("Local landing server did not become ready")
+            subprocess.run(["node", "node_modules/@playwright/test/cli.js", "test", "--workers=2"],
+                           cwd=cwd, env=env, check=True)
+        finally:
+            server.terminate()
+            try:
+                server.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                server.kill()
+                server.wait()
+
+
 def validate(app):
     manager = ["corepack", "pnpm"] if app == "product" else ["npm"]
     commands = {
         "landing": [["ci"], ["run", "lint"], ["run", "build"], ["run", "typecheck"],
                     ["exec", "--", "playwright", "install",
                      *(["--with-deps"] if os.environ.get("GITHUB_ACTIONS") == "true" else []),
-                     "chromium", "webkit"], ["test"]],
+                     "chromium", "webkit"]],
         "product": [["install", "--frozen-lockfile"], ["run", "lint"], ["exec", "tsc", "--noEmit"],
                     ["exec", "vitest", "run"], ["run", "build"]],
         "meet": [["ci"], ["run", "typecheck"], ["test"], ["run", "build"]],
@@ -105,6 +145,8 @@ def validate(app):
     }
     for args in commands[app]:
         app_command(app, manager + args)
+    if app == "landing":
+        landing_browser_tests()
 
 
 def summary(message):
@@ -171,7 +213,7 @@ def main():
                 raise RuntimeError("Target moved. Re-run planning.")
             revisions = inspect_outgoing(m)
             subprocess.run([args.scanner, "git", ".", "--redact=100", "--no-banner",
-                            "--log-opts", revisions], check=True)
+                            "--log-opts", f"--diff-merges=first-parent {revisions}"], check=True)
         elif cmd == "run":
             app_command(selected, (["corepack", "pnpm"] if selected == "product" else ["npm"]) + ["run", "dev"])
         elif cmd == "import":
