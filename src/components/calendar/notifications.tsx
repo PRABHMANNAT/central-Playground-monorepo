@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Bell, BellRing, ChevronDown, Inbox, SlidersHorizontal } from 'lucide-react';
+import { BellRing, ChevronDown, Inbox, SlidersHorizontal } from 'lucide-react';
 import { Dialog } from '../dialog';
 import { ReminderSettings } from './alerts';
 import { act, format } from './shared';
@@ -41,7 +41,7 @@ export function ScheduleNotifications({
           setOpen(true);
         }}
       >
-        <Bell size={17} aria-hidden="true" />
+        <BellRing size={18} strokeWidth={1.75} aria-hidden="true" />
         {unread > 0 && <span className="cal-notification-count">{unread}</span>}
       </button>
       <Dialog
