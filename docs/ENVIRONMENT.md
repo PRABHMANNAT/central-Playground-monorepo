@@ -2,6 +2,8 @@
 
 Values stay in the owning provider. Scopes below reflect the project metadata visible on 7 December 2026. An unlisted setting can be optional, inherited, supplied by a different service, or used only locally. Apply a setting only to the environment that runs its feature. Use separate preview and development databases, queues, storage, accounts and callbacks. Public client variables are embedded during builds.
 
+The new landing project reported zero project-level environment variables. The product project query returned no visible project-level keys. Application templates and runtime code establish possible dependencies; check inherited team settings and enabled features before configuring production. Meet and CRM returned project-specific scope metadata.
+
 ## Changes for an approved domain cutover
 
 | App | Production change to review |
