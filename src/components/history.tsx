@@ -99,7 +99,7 @@ export function MeetingRows({
                 <Link
                   className="icon-button"
                   aria-label={'Schedule a follow-up to ' + item.title}
-                  href={'/schedule?new=1&title=' + encodeURIComponent(item.title)}
+                  href={'/?new=1&title=' + encodeURIComponent(item.title) + '#calendar'}
                 >
                   <CalendarClock size={16} />
                 </Link>

@@ -51,6 +51,7 @@
 }
 .switcher {
   width: fit-content;
+  max-width: 100%;
   border: 1px solid #343434;
   background: #171717;
   padding: 4px;
@@ -68,6 +69,18 @@
 .switcher button[aria-pressed='true'] {
   background: #f6f6f2;
   color: #161716;
+}
+.switcher button {
+  gap: 6px;
+  padding-inline: clamp(8px, 1vw, 14px);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .switcher button {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
 }
 .switcher button:hover {
   box-shadow: inset 0 0 0 1px #8888;

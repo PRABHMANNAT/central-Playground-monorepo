@@ -11,7 +11,6 @@ export function Availability({ data, refresh }: { data: Workspace; refresh: () =
   const link = '/book/' + encodeURIComponent(data.handle);
   return (
     <section>
-      <h2>Booking links</h2>
       <p className="cal-muted">Choose when guests can book time with you.</p>
       <form
         className="cal-form"

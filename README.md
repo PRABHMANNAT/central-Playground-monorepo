@@ -31,7 +31,7 @@ The meeting screenshots follow a fictional **Wayfinding workshop**. Mira hosts a
 
 ### Schedule a meeting
 
-Signed-in accounts open the [scheduling workspace](#calendar-invitations-and-booking-links) from **Schedule**. Guests can use the quick scheduler shown below. Enter the meeting name and pick a future date and time. The form shows the host’s time zone. Guests see the scheduled time in their own time zone. Select **Schedule meeting**, then **Copy invite link** to send it to your guests. They can open the link early to check their devices.
+In the home meeting card, select **Schedule** to open the quick scheduler. Enter the meeting name and pick a future date and time. The form shows the host’s time zone. Guests see the scheduled time in their own time zone. Select **Schedule meeting**, then **Copy invite link** to send it to your guests. They can open the link early to check their devices.
 
 | Set the date and time                                                                                    | Copy the invitation                                                                                          |
 | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -395,7 +395,7 @@ For a regular account, **Suspend account** opens a confirmation. Suspension revo
 
 ## Calendar, invitations and booking links
 
-The home screen opens on **Calendar** with your next three meetings. Select **Meeting history** beside it for past meetings, or **Open calendar** for the full scheduling workspace. Members and administrators have the same personal calendar controls.
+The home screen opens on **Calendar**, with **Meeting history**, **Upcoming** and **Invitations** alongside it. The bell in the header opens notifications and reminder preferences. Open **Booking settings** from your account menu to manage your public booking page. Use **Schedule** in the meeting card for a quick 30-minute meeting, or select a date or time in **Calendar** to set a duration and add invitees.
 
 ![The Schedule workspace showing a month of meetings, a search field and a time-zone selector](docs/assets/guide/calendar-workspace.webp)
 

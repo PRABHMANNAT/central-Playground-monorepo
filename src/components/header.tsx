@@ -19,7 +19,7 @@ export function Header({
       {showMeetings && (
         <nav className="header-links" aria-label="Main navigation">
           <Link href="/meetings">Meetings</Link>
-          <Link href="/schedule">Schedule</Link>
+          <Link href="/?view=calendar#calendar">Schedule</Link>
         </nav>
       )}
       <div className="header-actions">

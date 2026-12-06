@@ -34,7 +34,55 @@ try {
   assert.equal((await external.request.get(base + '/api/schedule')).status(), 401);
   const a = await alpha.newPage(),
     b = await beta.newPage();
+  await a.setViewportSize({ width: 990, height: 724 });
+  await a.goto(base + '/');
+  const launch = a.locator('#start');
+  const schedule = a.getByRole('region', { name: 'Schedule' });
+  const views = a.getByRole('group', { name: 'Meeting views' });
+  await schedule.getByLabel('Calendar view').waitFor();
+  assert.equal(
+    await schedule.getByRole('button', { name: 'Schedule meeting', exact: true }).count(),
+    0,
+  );
+  await schedule.getByText('Search and time zone', { exact: true }).click();
+  await schedule.getByLabel('Display time zone').waitFor();
+  await schedule.getByText('Search and time zone', { exact: true }).click();
+  await schedule
+    .getByRole('button', { name: /^Schedule on / })
+    .first()
+    .click();
+  await a.getByRole('dialog', { name: 'Schedule meeting' }).waitFor();
+  await a.getByRole('button', { name: 'Close dialog' }).click();
+  await views.getByRole('button', { name: 'Invitations' }).click();
+  await schedule.getByRole('heading', { name: 'No invitations yet' }).waitFor();
+  await schedule.getByRole('button', { name: 'Sent' }).click();
+  await schedule.getByRole('heading', { name: 'No sent invitations' }).waitFor();
+  await views.getByRole('button', { name: 'Upcoming' }).click();
+  await schedule.getByRole('heading', { name: 'Your schedule is clear' }).waitFor();
+  await schedule.getByRole('button', { name: 'Schedule a meeting' }).click();
+  await a.getByRole('dialog', { name: 'Schedule meeting' }).waitFor();
+  await a.getByRole('button', { name: 'Close dialog' }).click();
+  await launch.getByRole('button', { name: 'Schedule', exact: true }).click();
+  await launch.getByLabel('Meeting name').fill('Quick home meeting');
+  await launch.getByRole('button', { name: 'Date', exact: true }).click();
+  await a.getByRole('button', { name: 'Tomorrow', exact: true }).click();
+  await launch.getByRole('button', { name: 'Time', exact: true }).click();
+  await a.getByRole('listbox', { name: 'Hour' }).getByRole('option', { name: '06' }).click();
+  await a.getByRole('listbox', { name: 'Minute' }).getByRole('option', { name: '00' }).click();
+  await a.getByRole('listbox', { name: 'Period' }).getByRole('option', { name: 'AM' }).click();
+  await a.getByRole('button', { name: 'Use 06:00 AM' }).click();
+  await launch.getByRole('button', { name: 'Schedule meeting', exact: true }).click();
+  await launch.getByRole('heading', { name: 'Meeting scheduled' }).waitFor();
+  await views.getByRole('button', { name: 'Upcoming' }).click();
+  await schedule.getByRole('button', { name: /^Quick home meeting/ }).waitFor();
+  assert.equal(new URL(a.url()).pathname, '/');
+  assert.equal(await a.getByRole('link', { name: 'Booking Links', exact: true }).count(), 0);
+  await a.getByRole('banner').getByRole('button', { name: 'planner', exact: true }).click();
+  await a.getByRole('link', { name: 'Booking settings' }).click();
+  await schedule.getByText('Publish booking page').waitFor();
+  assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await a.goto(base + '/schedule?new=1');
+  assert.equal(new URL(a.url()).pathname, '/');
   await a.getByLabel('Meeting title', { exact: true }).fill('Studio review');
   const tomorrow = new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10);
   await a.getByLabel('Date', { exact: true }).fill(tomorrow);
@@ -52,10 +100,15 @@ try {
   await b.getByRole('button', { name: /^Studio review/ }).click();
   await b.getByRole('button', { name: 'Accept', exact: true }).click();
   await waitFor(async () =>
-    (await workspace(alpha)).events[0].invites.some((i) => i.response === 'accepted'),
+    (await workspace(alpha)).events
+      .find((item) => item.id === event.id)
+      ?.invites.some((i) => i.response === 'accepted'),
   );
   await b.getByRole('button', { name: 'Close dialog' }).click();
-  await b.getByRole('link', { name: 'Calendar', exact: true }).click();
+  await b
+    .getByRole('group', { name: 'Meeting views' })
+    .getByRole('button', { name: 'Calendar' })
+    .click();
   await b.getByLabel('Calendar view').selectOption('Day');
   await b.getByLabel('Calendar view').selectOption('Week');
   await b.getByLabel('Calendar view').selectOption('Month');
@@ -95,7 +148,10 @@ try {
   await publicPage.waitForURL('**/reservation#*');
   await publicPage.getByRole('link', { name: 'Open meeting' }).waitFor();
   await a.goto(base + '/schedule/upcoming');
-  await a.getByRole('button', { name: 'Notifications' }).click();
+  await views.getByRole('button', { name: 'Meeting history' }).click();
+  await a.locator('#recent').waitFor();
+  assert.equal(await schedule.getByRole('button', { name: 'Notifications' }).count(), 0);
+  await a.getByRole('banner').getByRole('button', { name: 'Notifications' }).click();
   await a.getByText('Reminder preferences', { exact: true }).click();
   await a.evaluate(() => {
     const orig = AudioNode.prototype.connect,
@@ -163,14 +219,28 @@ try {
   await a.getByLabel('Calendar view').waitFor();
   assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await a.goto(base + '/');
-  const views = a.getByRole('group', { name: 'Meeting views' }).getByRole('button');
-  assert.deepEqual(await views.allTextContents(), ['Calendar', 'Meeting history']);
-  assert.equal(await views.first().getAttribute('aria-pressed'), 'true');
-  await a.locator('.cal-home-row').filter({ hasText: event.title }).waitFor();
-  await views.nth(1).click();
+  await views.getByRole('button', { name: 'Invitations' }).waitFor();
+  assert.deepEqual(await views.getByRole('button').allTextContents(), [
+    'Calendar',
+    'Meeting history',
+    'Upcoming',
+    'Invitations',
+  ]);
+  assert.equal(
+    await views.getByRole('button', { name: 'Calendar' }).getAttribute('aria-pressed'),
+    'true',
+  );
+  await views.getByRole('button', { name: 'Upcoming' }).click();
+  await schedule.getByRole('button', { name: /^Studio review/ }).waitFor();
+  await views.getByRole('button', { name: 'Meeting history' }).click();
   await a.locator('#recent').waitFor();
-  await views.first().click();
-  await a.getByRole('link', { name: 'Open calendar' }).waitFor();
+  await views.getByRole('button', { name: 'Calendar' }).click();
+  await schedule.getByLabel('Calendar view').waitFor();
+  const scheduled = schedule.getByRole('button', { name: /^Studio review.*Scheduled$/ });
+  if (!(await scheduled.count()))
+    await schedule.getByRole('button', { name: 'Next period' }).click();
+  await scheduled.waitFor();
+  assert.equal(await scheduled.getAttribute('data-status'), 'scheduled');
   await call('edit', {
     ...event,
     id: event.id,
@@ -182,6 +252,10 @@ try {
   });
   await call('cancel', { id: event.id });
   assert.ok((await workspace(beta)).events.find((e) => e.id === event.id).info.cancelled);
+  await a.evaluate(() => window.dispatchEvent(new Event('calendar-updated')));
+  const cancelled = schedule.getByRole('button', { name: /^Updated studio review.*Cancelled$/ });
+  await cancelled.waitFor();
+  assert.equal(await cancelled.getAttribute('data-status'), 'cancelled');
   console.log(
     'PASS browser scheduling, RSVP, private calendar, calendar views, room prejoin, ICS, external booking, ten-second audio and stop, multi-tab reminder, mobile layout, reschedule and cancellation',
   );

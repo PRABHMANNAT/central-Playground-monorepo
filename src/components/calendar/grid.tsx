@@ -4,6 +4,25 @@ import { Temporal } from '@js-temporal/polyfill';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { localDate, type CalendarEvent } from '@/lib/calendar/model';
 import { format, dayPlus } from './shared';
+
+function meetingStatus(event: CalendarEvent, now: number) {
+  if (event.info.cancelled) return 'cancelled';
+  if (event.ended) return 'ended';
+  if (event.start + event.minutes * 60000 <= now) return 'past';
+  if (event.answer === 'pending') return 'pending';
+  if (event.answer === 'tentative') return 'tentative';
+  return event.start > now ? 'scheduled' : 'in-progress';
+}
+
+const statusLabel = {
+  cancelled: 'Cancelled',
+  ended: 'Ended',
+  past: 'Past',
+  pending: 'Awaiting response',
+  tentative: 'Tentative',
+  scheduled: 'Scheduled',
+  'in-progress': 'In progress',
+};
 export function CalendarGrid({
   events,
   zone,
@@ -56,24 +75,27 @@ export function CalendarGrid({
         .add(mode === 'Month' ? { months: n } : { days: n * (mode === 'Week' ? 7 : 1) })
         .toString(),
     );
-  const meeting = (e: CalendarEvent) => (
-    <button
-      key={e.id}
-      className="cal-item"
-      data-answer={e.ended ? 'ended' : e.answer}
-      title={e.title}
-      onClick={() => onEvent(e)}
-    >
-      <small>{format(e.start, zone, { hour: 'numeric', minute: '2-digit' })}</small>
-      <span>
-        {e.title}
-        {e.info.cancelled ? ' (cancelled)' : ''}
-      </span>
-    </button>
-  );
+  const meeting = (e: CalendarEvent) => {
+    const status = meetingStatus(e, now);
+    const time = format(e.start, zone, { hour: 'numeric', minute: '2-digit' });
+    const label = `${e.title} · ${time} · ${statusLabel[status]}`;
+    return (
+      <button
+        key={e.id}
+        className="cal-item"
+        data-status={status}
+        title={label}
+        aria-label={label}
+        onClick={() => onEvent(e)}
+      >
+        <span>{e.title}</span>
+        <small>{time}</small>
+      </button>
+    );
+  };
   return (
     <section>
-      <div className="cal-tools">
+      <div className="cal-tools cal-month-toolbar">
         <h2>{day.toLocaleString('en', { month: 'long', year: 'numeric' })}</h2>
         <button onClick={() => select(today)}>Today</button>
         <button aria-label="Previous period" onClick={() => shift(-1)}>
@@ -93,23 +115,39 @@ export function CalendarGrid({
         </select>
       </div>
       {mode === 'Month' ? (
-        <div className="cal-month">
+        <div key={base.toString()} className="cal-month">
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
             <strong key={d}>{d}</strong>
           ))}
-          {days.map((d) => (
-            <div className="cal-day" key={d} data-out={d.slice(0, 7) !== selected.slice(0, 7)}>
-              <button
-                className="cal-day-num"
-                data-today={d === today}
-                aria-label={'Schedule on ' + d}
-                onClick={() => onSlot(d, '09:00')}
-              >
-                {Number(d.slice(-2))}
-              </button>
-              {(buckets.get(d) ?? []).map(meeting)}
-            </div>
-          ))}
+          {days.map((d) => {
+            const dayEvents = buckets.get(d) ?? [];
+            return (
+              <div className="cal-day" key={d} data-out={d.slice(0, 7) !== selected.slice(0, 7)}>
+                <button
+                  className="cal-day-num"
+                  data-today={d === today}
+                  aria-current={d === today ? 'date' : undefined}
+                  aria-label={'Schedule on ' + d}
+                  onClick={() => onSlot(d, '09:00')}
+                >
+                  {Number(d.slice(-2))}
+                </button>
+                {dayEvents.slice(0, 2).map(meeting)}
+                {dayEvents.length > 2 && (
+                  <button
+                    className="cal-day-more"
+                    aria-label={`See all meetings on ${d}`}
+                    onClick={() => {
+                      select(d);
+                      view('Day');
+                    }}
+                  >
+                    +{dayEvents.length - 2} more
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
       ) : (
         <div ref={scroll} className="cal-scroll">
@@ -157,6 +195,13 @@ export function CalendarGrid({
             ))}
           </div>
         </div>
+      )}
+      {events.length > 0 && (
+        <ul className="cal-legend" aria-label="Meeting status colours">
+          <li data-status="scheduled">Scheduled</li>
+          <li data-status="pending">Pending or tentative</li>
+          <li data-status="ended">Past or ended</li>
+        </ul>
       )}
     </section>
   );

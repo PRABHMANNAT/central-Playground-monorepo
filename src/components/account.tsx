@@ -45,6 +45,7 @@ export function Account({
     <>
       <button
         className="button small secondary account-trigger"
+        aria-label={person?.account ? person.name : 'Sign in'}
         onClick={() => {
           setError('');
           setVisible(false);
@@ -103,7 +104,7 @@ export function Account({
                     published: boolean;
                   }>('/api/schedule?profile=1');
                   if (!published) {
-                    location.assign('/schedule/booking');
+                    setError('Publish your booking page in Booking settings to copy your link.');
                     return;
                   }
                   await navigator.clipboard.writeText(
@@ -120,6 +121,13 @@ export function Account({
             >
               Copy personal booking link
             </button>
+            <Link
+              href="/?view=booking#calendar"
+              className="button secondary full"
+              onClick={() => setOpen(false)}
+            >
+              Booking settings <ArrowRight size={16} aria-hidden="true" />
+            </Link>
             {person.admin && (
               <Link href="/admin" className="button primary full" onClick={() => setOpen(false)}>
                 Meeting admin <ArrowRight size={16} aria-hidden="true" />

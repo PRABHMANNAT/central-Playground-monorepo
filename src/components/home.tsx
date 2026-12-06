@@ -9,9 +9,29 @@ import { Account } from './account';
 import { MeetingForm } from './meeting-form';
 import { History } from './history';
 import { useSession } from '@/hooks/use-session';
-export function Home() {
+import { useHomeSchedule } from '@/hooks/use-home-schedule';
+import { ScheduleNotifications } from './calendar/notifications';
+export function Home({
+  panel,
+  view,
+  compose,
+  eventId,
+  initialTitle,
+}: {
+  panel: 'calendar' | 'history' | 'monitor';
+  view: string;
+  compose: boolean;
+  eventId: string;
+  initialTitle: string;
+}) {
   const { person, setPerson, loading } = useSession();
   const [meetingsVersion, setMeetingsVersion] = useState(0);
+  const [inbox, setInbox] = useState(false);
+  const [inspecting, setInspecting] = useState(false);
+  const schedule = useHomeSchedule(
+    person?.account ? person.id : undefined,
+    inbox || inspecting || view === 'invitations',
+  );
   const history = (
     <History personId={person?.id} sessionLoading={loading} version={meetingsVersion} />
   );
@@ -28,6 +48,14 @@ export function Home() {
                 <ArrowUpRight className={styles.entryArrow} size={14} aria-hidden="true" />
               </Link>
             )}
+            {person?.account && (
+              <ScheduleNotifications
+                key={person.id}
+                {...schedule}
+                open={inbox}
+                setOpen={setInbox}
+              />
+            )}
             <Account person={person} onChange={setPerson} />
           </>
         }
@@ -40,12 +68,23 @@ export function Home() {
           <MeetingForm
             person={person}
             onChange={setPerson}
-            onScheduled={() => setMeetingsVersion((value) => value + 1)}
+            onScheduled={() => {
+              setMeetingsVersion((value) => value + 1);
+              window.dispatchEvent(new Event('calendar-updated'));
+            }}
           />
           <AdminHome
             key={person?.id ?? 'guest'}
             admin={!!person?.admin}
-            account={!!person?.account}
+            panel={panel}
+            view={view}
+            person={person}
+            loading={loading}
+            compose={compose}
+            eventId={eventId}
+            initialTitle={initialTitle}
+            schedule={schedule}
+            setInspecting={setInspecting}
           >
             {history}
           </AdminHome>

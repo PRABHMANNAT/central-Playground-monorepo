@@ -42,6 +42,7 @@ export function MeetingForm({
   const [zone, setZone] = useState('');
   const router = useRouter(),
     toast = useToast();
+  const quickSchedule = mode === 'schedule' && !!person?.account;
   return (
     <section className="launch-card" id="start">
       <div
@@ -71,10 +72,6 @@ export function MeetingForm({
           disabled={busy}
           aria-pressed={mode === 'schedule'}
           onClick={() => {
-            if (person?.account) {
-              router.push('/schedule?new=1');
-              return;
-            }
             setMode('schedule');
             setScheduleError('');
             setZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -130,6 +127,11 @@ export function MeetingForm({
           <Link className="button secondary full" href={meetingPath(scheduled.id)}>
             Open meeting <ArrowRight size={16} />
           </Link>
+          {person?.account && (
+            <Link className="button secondary full" href={'/?event=' + scheduled.id + '#calendar'}>
+              Meeting details
+            </Link>
+          )}
           <button className="button secondary full" onClick={() => setScheduled(null)}>
             Schedule another meeting
           </button>
@@ -169,10 +171,12 @@ export function MeetingForm({
             }
             setBusy(true);
             try {
-              const { person: p } = await request<{ person: Person }>('/api/session', {
-                name: f.get('name'),
-              });
-              onChange(p);
+              if (!quickSchedule) {
+                const { person: p } = await request<{ person: Person }>('/api/session', {
+                  name: f.get('name'),
+                });
+                onChange(p);
+              }
               if (mode !== 'join') {
                 const { id } = await request<{ id: string }>('/api/meetings', {
                   title: f.get('title'),
@@ -200,21 +204,23 @@ export function MeetingForm({
             }
           }}
         >
-          <label>
-            Your name
-            <span className="launch-field-control">
-              <UserRound size={18} aria-hidden="true" />
-              <input
-                name="name"
-                placeholder="Enter your name"
-                defaultValue={person?.name}
-                key={person?.id}
-                required
-                maxLength={60}
-                autoComplete="name"
-              />
-            </span>
-          </label>
+          {!quickSchedule && (
+            <label>
+              Your name
+              <span className="launch-field-control">
+                <UserRound size={18} aria-hidden="true" />
+                <input
+                  name="name"
+                  placeholder="Enter your name"
+                  defaultValue={person?.name}
+                  key={person?.id}
+                  required
+                  maxLength={60}
+                  autoComplete="name"
+                />
+              </span>
+            </label>
+          )}
           {mode !== 'join' ? (
             <label key="title">
               Meeting name
