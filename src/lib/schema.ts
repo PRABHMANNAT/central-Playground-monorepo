@@ -2,7 +2,21 @@ export const schema = `
 CREATE TABLE IF NOT EXISTS people(id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT UNIQUE,password TEXT,account BOOLEAN NOT NULL DEFAULT FALSE);
 ALTER TABLE people ADD COLUMN IF NOT EXISTS username TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS people_username ON people(lower(username)) WHERE username IS NOT NULL;
-CREATE TABLE IF NOT EXISTS meet_admin(singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK(singleton), person TEXT UNIQUE NOT NULL REFERENCES people(id));
+CREATE TABLE IF NOT EXISTS meet_admin(person TEXT PRIMARY KEY REFERENCES people(id),playground_sso_owner BOOLEAN NOT NULL DEFAULT FALSE);
+ALTER TABLE meet_admin ADD COLUMN IF NOT EXISTS playground_sso_owner BOOLEAN NOT NULL DEFAULT FALSE;
+DO $migration$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM pg_attribute
+    WHERE attrelid='meet_admin'::regclass AND attname='singleton' AND NOT attisdropped
+  ) THEN
+    UPDATE meet_admin SET playground_sso_owner=TRUE WHERE singleton;
+    ALTER TABLE meet_admin DROP COLUMN singleton, DROP CONSTRAINT IF EXISTS meet_admin_person_key;
+    ALTER TABLE meet_admin ADD PRIMARY KEY(person);
+  END IF;
+END $migration$;
+CREATE UNIQUE INDEX IF NOT EXISTS meet_admin_playground_sso_owner ON meet_admin(playground_sso_owner) WHERE playground_sso_owner;
+CREATE TABLE IF NOT EXISTS meet_google_identities(subject TEXT PRIMARY KEY,person TEXT UNIQUE NOT NULL REFERENCES people(id));
 CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,person TEXT NOT NULL REFERENCES people(id),expires BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,title TEXT NOT NULL,host TEXT NOT NULL REFERENCES people(id),created BIGINT NOT NULL,ended BOOLEAN NOT NULL DEFAULT FALSE,locked BOOLEAN NOT NULL DEFAULT FALSE,lobby BOOLEAN NOT NULL DEFAULT TRUE,revision INTEGER NOT NULL DEFAULT 0,state JSONB NOT NULL);
 ALTER TABLE rooms ADD COLUMN IF NOT EXISTS scheduled_at BIGINT;

@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -13,14 +13,17 @@ import {
 } from 'lucide-react';
 import { Dialog } from './dialog';
 import { Avatar } from './avatar';
+import { GoogleSignIn, googleFeedback } from './google-sign-in';
 import { request } from '@/lib/client';
 import type { Person } from '@/lib/types';
 export function Account({
   person,
   onChange,
+  googleEnabled,
 }: {
   person: Person | null;
   onChange: (p: Person | null) => void;
+  googleEnabled: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [register, setRegister] = useState(false);
@@ -29,6 +32,17 @@ export function Account({
   const [error, setError] = useState('');
   const descriptionId = useId();
   const mode = person?.account ? 'account' : register ? 'register' : 'login';
+  useEffect(() => {
+    const url = new URL(location.href);
+    const message = googleFeedback(url.searchParams.get('google'));
+    if (!message) return;
+    setRegister(url.searchParams.get('account') === 'register');
+    setError(message);
+    setOpen(true);
+    url.searchParams.delete('google');
+    url.searchParams.delete('account');
+    history.replaceState(history.state, '', url);
+  }, []);
   return (
     <>
       <button
@@ -72,11 +86,18 @@ export function Account({
               Signed in as <strong>{person.name}</strong>.
             </>
           ) : register ? (
-            'Keep your meetings together with a username and password.'
+            'Create an account to keep your meeting history across devices.'
           ) : (
             'Sign in to find your meetings across devices.'
           )}
         </p>
+        {!person?.account && (
+          <GoogleSignIn
+            enabled={googleEnabled}
+            mode={register ? 'register' : 'login'}
+            disabled={busy}
+          />
+        )}
         {person?.account ? (
           <div className="stack account-content">
             {person.admin && (
@@ -172,7 +193,7 @@ export function Account({
                   aria-label="Password"
                   type={visible ? 'text' : 'password'}
                   required
-                  minLength={12}
+                  minLength={register ? 12 : undefined}
                   maxLength={128}
                   readOnly={busy}
                   autoComplete={register ? 'new-password' : 'current-password'}

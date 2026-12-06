@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { adminMeetings, adminPageNumber, adminViewer } from '@/lib/admin';
+import { googleConfig } from '@/lib/google-auth';
+import { query } from '@/lib/db';
 import { AdminSignIn, AdminSignOut } from './admin-session';
 import { AdminPagination, AdminTime, adminTimeZone } from './report-ui';
 import styles from './admin.module.css';
@@ -10,12 +12,24 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const person = await adminViewer();
-  if (!person?.admin) return <AdminSignIn signedIn={!!person?.account} />;
-  const params = await searchParams;
+  const [person, params] = await Promise.all([adminViewer(), searchParams]);
+  const googleStatus = typeof params.google === 'string' ? params.google : undefined;
+  const googleEnabled = !!googleConfig();
+  if (!person?.admin) {
+    return (
+      <AdminSignIn
+        signedIn={!!person?.account}
+        googleEnabled={googleEnabled}
+        googleStatus={googleStatus}
+      />
+    );
+  }
   const filter = typeof params.q === 'string' ? params.q.trim().slice(0, 100) : '';
   const page = adminPageNumber(params.page);
-  const { meetings, more } = await adminMeetings(filter, page);
+  const [{ meetings, more }, googleLinks] = await Promise.all([
+    adminMeetings(filter, page),
+    googleEnabled ? query('SELECT 1 FROM meet_google_identities WHERE person=$1', [person.id]) : [],
+  ]);
 
   return (
     <>
@@ -27,7 +41,11 @@ export default async function Page({
             {adminTimeZone}.
           </p>
         </div>
-        <AdminSignOut />
+        <AdminSignOut
+          googleEnabled={googleEnabled}
+          googleLinked={!!googleLinks.length}
+          googleStatus={googleStatus}
+        />
       </div>
       <form action="/admin" className={styles.search}>
         <label>

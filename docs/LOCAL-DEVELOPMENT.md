@@ -12,9 +12,15 @@ Guest sessions expire after seven days. Register from the homepage before expiry
 
 ## Meeting administrator
 
-With the app stopped for an embedded PGlite database, pass a generated password of at least 24 characters through the `MEET_ADMIN_PASSWORD` environment variable and run `npm run admin:provision -- <username> "<display name>"`. This creates the single administrator for the database and refuses to promote a pre-existing username. Remove the password from the environment after provisioning. The password is stored as a hash in the database.
+With the app stopped for an embedded PGlite database, set `MEET_ADMIN_PASSWORD` to a generated password of at least 24 characters and run `npm run admin:provision -- <username> "<display name>"` once for each new administrator. The command creates a separate account and stores a password hash. Use `--update-password` to rotate the password of an existing administrator. Clear the password from your environment after running the command. For a loopback-only setup with embedded PGlite, `--local` permits passwords of at least 11 characters.
 
 Open `/admin` to sign in and review attendance and link opens. Link tracking starts when the updated app runs. Attendance also requires the signed LiveKit webhook. For local LiveKit, set `webhook.api_key` to `devkey` and `webhook.urls` to a list containing `http://127.0.0.1:3000/api/livekit/webhook` in the media server configuration. Production uses its own signing key and HTTPS endpoint.
+
+## Google sign-in
+
+Create a **Web application** OAuth client in Google Cloud and register the exact callback URL for the app. For a local instance on port 5179, use `http://localhost:5179/api/auth/google/callback`. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and restart the app. If the consent screen is in testing mode, add the Google accounts you intend to use to its test users. [Google OAuth client setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid)
+
+**Continue with Google** works from Welcome back and Create an account. To use Google in `/admin`, first sign in with your admin username and password, then select **Link Google account** in the dashboard. Meet uses the provider's verified account ID. Public Google sign-in creates regular accounts.
 
 ## Common issues
 

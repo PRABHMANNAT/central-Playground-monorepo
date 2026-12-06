@@ -20,21 +20,26 @@ export const username = z
   .max(30, 'Use at most 30 characters.')
   .regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/, 'Use letters, numbers, dots, underscores or hyphens.')
   .transform((value) => value.toLowerCase());
+const credentialFields = {
+  username: username.optional(),
+  email: z
+    .email()
+    .max(254)
+    .transform((value) => value.toLowerCase())
+    .optional(),
+  name: displayName.optional(),
+};
+const oneIdentifier = (value: { username?: string; email?: string }) =>
+  Boolean(value.username) !== Boolean(value.email);
+export const loginCredentials = z
+  .object({ ...credentialFields, password: z.string().min(1).max(128) })
+  .refine(oneIdentifier, 'Enter a username or email.');
 export const credentials = z
   .object({
-    username: username.optional(),
-    email: z
-      .email()
-      .max(254)
-      .transform((value) => value.toLowerCase())
-      .optional(),
+    ...credentialFields,
     password: z.string().min(12, 'Use at least 12 characters for your password.').max(128),
-    name: displayName.optional(),
   })
-  .refine(
-    (value) => Boolean(value.username) !== Boolean(value.email),
-    'Enter a username or email.',
-  );
+  .refine(oneIdentifier, 'Enter a username or email.');
 export const roomInput = z.object({
   title: z.string().trim().min(1).max(100),
   lobby: z.boolean().default(true),

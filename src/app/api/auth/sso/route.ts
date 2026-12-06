@@ -21,7 +21,11 @@ export const POST = (req: Request) =>
       if (!used.rows.length) throw new HttpError(409, 'This sign-in link has already been used.');
       const adminSubject = process.env.MEET_ADMIN_PLAYGROUND_SUBJECT;
       if (adminSubject && p.sub === adminSubject) {
-        const [admin] = (await db.query<{ person: string }>('SELECT person FROM meet_admin')).rows;
+        const [admin] = (
+          await db.query<{ person: string }>(
+            'SELECT person FROM meet_admin WHERE playground_sso_owner',
+          )
+        ).rows;
         if (admin) return { id: admin.person, admin: true };
       }
       const id = 'pg_' + digest(p.sub!);

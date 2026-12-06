@@ -1,5 +1,5 @@
 import { api, body, sameOrigin } from '@/lib/http';
-import { credentials } from '@/lib/schemas';
+import { credentials, loginCredentials } from '@/lib/schemas';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { createSession, revokeSession, currentPerson } from '@/lib/session';
 import { query, transaction } from '@/lib/db';
@@ -10,7 +10,7 @@ export const POST = (req: Request) =>
   api(async () => {
     sameOrigin(req);
     const raw = await body(req);
-    const input = credentials.parse(raw);
+    const input = (raw.mode === 'register' ? credentials : loginCredentials).parse(raw);
     const identifier = input.username ?? input.email!;
     await limit('auth:' + digest(identifier), 10);
     await limit('auth-global', 200);
@@ -53,6 +53,11 @@ export const POST = (req: Request) =>
       user && (await verifyPassword(input.password, user.password || '')),
       401,
       'Username or password is incorrect.',
+    );
+    invariant(
+      raw.adminOnly !== true || user.admin,
+      403,
+      'This account does not have administrator access.',
     );
     await revokeSession();
     await createSession(user.id);

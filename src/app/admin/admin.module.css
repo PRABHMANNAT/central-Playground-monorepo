@@ -48,18 +48,59 @@
 }
 
 .signIn {
-  width: min(100%, 410px);
-  margin: clamp(12px, 8vh, 78px) auto;
-  padding: clamp(20px, 5vw, 32px);
+  width: min(100%, 440px);
+  margin: clamp(4px, 5vh, 56px) auto;
+  padding: clamp(22px, 5vw, 38px);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 24px;
   background: var(--surface);
+  box-shadow: 0 16px 48px rgb(28 28 20 / 8%);
+}
+
+.signInIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 46px;
+  block-size: 46px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: #222;
+  color: #fff;
 }
 
 .signIn form {
   display: grid;
   gap: 14px;
-  margin-top: 22px;
+  margin-top: 16px;
+}
+
+.signIn form > button {
+  min-height: 46px;
+}
+
+.passwordField {
+  position: relative;
+}
+
+.passwordField input {
+  width: 100%;
+  padding-inline-end: 48px;
+}
+
+.passwordField button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 2px;
+  margin-block: auto;
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--muted);
+}
+
+.sessionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .signIn label,
