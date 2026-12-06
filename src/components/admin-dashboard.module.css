@@ -581,18 +581,51 @@
 .directory {
   overflow: hidden;
 }
-.directory > a {
-  display: flex;
+.directory > a,
+.directoryLabels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(126px, 0.36fr) 88px 15px;
   align-items: center;
-  gap: 16px;
-  min-height: 65px;
-  padding: 12px 18px;
+  gap: 12px;
+  padding: 10px 16px;
 }
-.directory > a + a {
+.directoryLabels {
+  background: #f5f5f2;
+  color: #565b55;
+  font-size: 12px;
+  font-weight: 650;
+}
+.directory > a {
+  min-height: 58px;
   border-top: 1px solid #e3e5df;
 }
-.directory > a:hover {
+.directory > a:hover,
+.directory > a:focus-visible {
   background: #f6f7f4;
+}
+.directory > a:focus-visible {
+  outline-offset: -2px;
+}
+.directoryIdentity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.directoryAvatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
+  border: 1px solid #e0e3da;
+  border-radius: 10px;
+  background: #f2f3ee;
+  color: #464e42;
+  font-size: 11px;
+  font-weight: 720;
+}
+.directory .status {
+  justify-self: start;
 }
 .directory > p {
   padding: 16px;
@@ -663,8 +696,7 @@
     padding: 0;
   }
   .entry span,
-  .entryArrow,
-  .dateCell {
+  .entryArrow {
     display: none;
   }
   .nav {
@@ -677,8 +709,17 @@
     justify-content: start;
   }
   .directory > a {
-    gap: 9px;
+    grid-template-columns: minmax(0, 1fr) auto 15px;
+    gap: 2px 8px;
     padding-inline: 12px;
+  }
+  .directoryLabels {
+    display: none;
+  }
+  .directory .dateCell {
+    grid-row: 2;
+    grid-column: 1;
+    padding-inline-start: 44px;
   }
   .chartHead {
     align-items: start;
