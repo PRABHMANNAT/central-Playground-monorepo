@@ -335,6 +335,15 @@
   color: #242424;
 }
 
+.cal-notification-dialog .dialog-card .cal-sound-actions button.cal-sound-stop {
+  border-color: #a22740;
+  background: linear-gradient(160deg, #c34559, #a12740);
+  box-shadow:
+    inset 0 1px #ffffff26,
+    0 2px 5px #79193022;
+  color: #fff;
+}
+
 .cal-dialog .dialog-card :is(.cal-reminder-actions, .cal-private-note) button.cal-primary {
   background: var(--cal-dialog-dark);
   border-color: var(--cal-dialog-dark);

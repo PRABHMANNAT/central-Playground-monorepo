@@ -259,7 +259,7 @@ export function ReminderSettings({
           <button type="button" onClick={previewSound}>
             <Volume2 size={15} aria-hidden="true" /> Preview
           </button>
-          <button type="button" onClick={stopPreview}>
+          <button type="button" className="cal-sound-stop" onClick={stopPreview}>
             <Square size={13} aria-hidden="true" /> Stop
           </button>
         </div>
