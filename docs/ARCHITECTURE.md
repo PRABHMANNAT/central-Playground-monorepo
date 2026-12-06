@@ -1,4 +1,4 @@
-# Ecosystem baseline Â· 7 December 2026
+# Ecosystem baseline · 7 December 2026
 
 The owner selected the supplied central-Playground-monorepo repository and approved making that empty repository private. The differently named playground-platform already contained an unrelated public history. The sources below were public, default branch main. The central workspace was empty before import. Git subtree added original histories without squashing. A tree hash identifies file bytes, paths and executable modes.
 
