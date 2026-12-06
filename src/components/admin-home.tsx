@@ -47,10 +47,6 @@ export function AdminHome({
   return (
     <div className={styles.homePanel}>
       <div className={styles.switcher} role="group" aria-label="Meeting views">
-        <button aria-pressed={active === 'calendar'} onClick={() => setPanel('calendar')}>
-          <CalendarDays size={16} />
-          Calendar
-        </button>
         <button
           aria-pressed={inMeetings}
           onClick={() => {
@@ -59,6 +55,10 @@ export function AdminHome({
         >
           <CalendarClock size={16} aria-hidden="true" />
           Meetings
+        </button>
+        <button aria-pressed={active === 'calendar'} onClick={() => setPanel('calendar')}>
+          <CalendarDays size={16} />
+          Calendar
         </button>
         {person?.account && (
           <button

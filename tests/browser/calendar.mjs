@@ -277,8 +277,8 @@ try {
   await a.goto(base + '/');
   await views.getByRole('button', { name: 'Invitations' }).waitFor();
   assert.deepEqual(await views.getByRole('button').allTextContents(), [
-    'Calendar',
     'Meetings',
+    'Calendar',
     'Invitations',
   ]);
   assert.equal(
