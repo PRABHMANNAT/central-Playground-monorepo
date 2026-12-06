@@ -14,11 +14,36 @@ const timeFormat = (() => {
   }
 })();
 export const adminTimeZone = timeFormat.resolvedOptions().timeZone;
+const adminDate = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeZone: adminTimeZone,
+});
+const adminClock = new Intl.DateTimeFormat('en-GB', {
+  timeStyle: 'medium',
+  timeZone: adminTimeZone,
+});
 
-export function AdminTime({ value }: { value: string | number | null }) {
+export function AdminTime({
+  value,
+  stacked = false,
+}: {
+  value: string | number | null;
+  stacked?: boolean;
+}) {
   if (value === null) return <span aria-label="Unavailable">—</span>;
   const date = new Date(Number(value));
-  return <time dateTime={date.toISOString()}>{timeFormat.format(date)}</time>;
+  return (
+    <time dateTime={date.toISOString()} className={stacked ? styles.stackedTime : undefined}>
+      {stacked ? (
+        <>
+          <span>{adminDate.format(date)}</span>
+          <small>{adminClock.format(date)}</small>
+        </>
+      ) : (
+        timeFormat.format(date)
+      )}
+    </time>
+  );
 }
 
 export function AdminSearch({

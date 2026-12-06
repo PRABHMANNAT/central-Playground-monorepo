@@ -291,16 +291,14 @@
 
 .meetingActivity th,
 .meetingActivity td {
+  padding-block: 9px;
   vertical-align: middle;
 }
 
 .meetingActivity thead th {
+  padding-block: 11px;
   white-space: nowrap;
   font-weight: 650;
-}
-
-.meetingActivity tbody tr:nth-child(even) {
-  background: #fafaf8;
 }
 
 .meetingActivity tbody tr:focus-within,
@@ -318,6 +316,8 @@
 
 .meetingIdentity .meetingLink {
   gap: 5px;
+  min-height: 38px;
+  line-height: 1.3;
 }
 
 .meetingIdentity .meetingLink svg {
@@ -326,7 +326,7 @@
 
 .meetingIcon {
   box-sizing: border-box;
-  padding: 8px;
+  padding: 7px;
   background: #f0f1eb;
   color: #494c43;
   border: 1px solid #e3e5db;
@@ -348,6 +348,29 @@
 .meetingActivity .countCell {
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+.meetingActivity td.countCell {
+  font-weight: 650;
+}
+.activityHost {
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+.stackedTime {
+  display: grid;
+  gap: 1px;
+  line-height: 1.35;
+}
+.stackedTime small {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.meetingActivity button.ended {
+  min-width: 92px;
+  min-height: 34px;
+  padding-inline: 10px;
+  border-radius: 999px;
+  font-size: 12px;
 }
 
 .meetingLink,

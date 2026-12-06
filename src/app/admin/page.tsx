@@ -52,7 +52,7 @@ export default async function Page({
                   Link opens
                 </th>
                 <th scope="col" className={styles.controlCell}>
-                  Meeting control
+                  Status / action
                 </th>
               </tr>
             </thead>
@@ -61,7 +61,7 @@ export default async function Page({
                 <tr key={meeting.id}>
                   <th scope="row">
                     <div className={styles.meetingIdentity}>
-                      <Video size={35} className={styles.meetingIcon} aria-hidden="true" />
+                      <Video size={32} className={styles.meetingIcon} aria-hidden="true" />
                       <div>
                         <Link className={styles.meetingLink} href={'/admin/meetings/' + meeting.id}>
                           {meeting.title} <ArrowUpRight size={14} aria-hidden="true" />
@@ -74,9 +74,9 @@ export default async function Page({
                       </div>
                     </div>
                   </th>
-                  <td>{meeting.hostName}</td>
+                  <td className={styles.activityHost}>{meeting.hostName}</td>
                   <td>
-                    <AdminTime value={meeting.created} />
+                    <AdminTime value={meeting.created} stacked />
                   </td>
                   <td className={styles.countCell}>{meeting.attendees}</td>
                   <td className={styles.countCell}>{meeting.openings}</td>
