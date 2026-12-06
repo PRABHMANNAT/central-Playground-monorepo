@@ -156,7 +156,7 @@
   justify-content: space-between;
   gap: 10px;
 }
-.monitor h2,
+.monitor :is(h1, h2),
 .chart h2,
 .trends h2 {
   display: flex;

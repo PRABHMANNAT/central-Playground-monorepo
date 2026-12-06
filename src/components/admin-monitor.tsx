@@ -49,14 +49,15 @@ export function AdminMonitor({ compact = false }: { compact?: boolean }) {
   }, [version]);
   const meetings = report?.meetings ?? [];
   const visible = compact ? meetings.slice(0, 3) : meetings;
+  const Heading = compact ? 'h2' : 'h1';
   return (
     <section className={styles.monitor} aria-label="Live meeting monitor">
       <div className={styles.monitorHead}>
         <div>
-          <h2>
+          <Heading>
             <Radio size={19} />
             Live meeting monitor
-          </h2>
+          </Heading>
           <p>
             {report
               ? 'Updated ' +
