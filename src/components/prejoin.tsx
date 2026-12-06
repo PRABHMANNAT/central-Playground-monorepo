@@ -91,7 +91,8 @@ export function Prejoin({
           };
         }
         setInfo(i);
-        setName((draft) => draft ?? s.person?.name ?? '');
+        const defaultName = s.person?.admin ? 'Playground' : (s.person?.name ?? '');
+        setName((draft) => draft ?? defaultName);
         setPlaygroundAvatars(s.person?.playgroundAvatars === true);
       })
       .catch((e) => {
