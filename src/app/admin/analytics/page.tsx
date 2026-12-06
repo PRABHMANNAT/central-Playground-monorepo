@@ -121,10 +121,6 @@ export default async function Page() {
           </dl>
         </section>
       </div>
-      <p className={styles.footnote}>
-        Meeting hours count completed attendance intervals once per room, including time shared by
-        multiple participants.
-      </p>
     </>
   );
 }
