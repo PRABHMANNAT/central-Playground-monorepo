@@ -1,0 +1,43 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "services": {
+    "api": { "root": ".", "runtime": "container", "entrypoint": "Dockerfile" },
+    "web": {
+      "root": ".",
+      "framework": "vite",
+      "installCommand": "npm ci --include=dev && npm --prefix apps/beta-web ci --include=dev",
+      "buildCommand": "node scripts/build-cloud.mjs",
+      "outputDirectory": "apps/beta-web/dist",
+      "rewrites": [{ "source": "/((?!assets/|pdfjs/|desktop-alerts-sw\\.js$|memory-assets/|founders/|playground-mark-white\\.png$|favicon\\.svg$).*)", "destination": "/index.html" }]
+    }
+  },
+  "rewrites": [
+    { "source": "/v1/(.*)", "destination": { "service": "api" } },
+    { "source": "/health", "destination": { "service": "api" } },
+    { "source": "/metrics", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ],
+  "daemons": {
+    "worker": {
+      "root": ".", "entrypoint": "Dockerfile",
+      "command": ["node", "dist/src/worker.js"],
+      "instances": { "sin1": 1 },
+      "resources": { "requests": { "memory": "1Gi" } },
+      "terminationGracePeriodSeconds": 60
+    }
+  },
+  "headers": [
+    {
+      "source": "/local-accounts.json",
+      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

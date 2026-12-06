@@ -1,0 +1,14 @@
+.git
+.env*
+.playground
+.vault
+/storage/
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+artifacts
+evals/outputs
+*.log
+
+**/.taste-skill
+apps/beta-web/public/local-accounts.json
