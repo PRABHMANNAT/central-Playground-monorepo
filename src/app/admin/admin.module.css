@@ -308,6 +308,7 @@
   color: var(--ink);
 }
 
+.backToMeet,
 .signOut,
 .pagination a,
 .quickEnd,
@@ -328,6 +329,7 @@
   white-space: nowrap;
 }
 
+.backToMeet,
 .signOut,
 .pagination a[rel='next'] {
   border-color: #272725;
@@ -341,6 +343,12 @@
 
 .pagination a {
   border-radius: 999px;
+}
+
+.backToMeet {
+  min-height: 50px;
+  padding-inline: 22px;
+  font-size: 15px;
 }
 
 .tableArea .controlCell {
@@ -371,12 +379,14 @@
   cursor: default;
 }
 
+.backToMeet:hover,
 .signOut:hover:enabled,
 .quickEnd:hover:enabled,
 .pagination a:hover {
   filter: brightness(0.92);
 }
 
+.backToMeet:focus-visible,
 .signOut:focus-visible,
 .quickEnd:focus-visible,
 .pagination a:focus-visible {
@@ -392,6 +402,22 @@
 }
 
 @media (max-width: 480px) {
+  .workspace :global(.site-header) {
+    padding-inline: 12px;
+  }
+  .workspace :global(.brand) {
+    gap: 4px;
+  }
+  .workspace :global(.brand-divider) {
+    margin-inline: 2px;
+  }
+  .backToMeet {
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+  .backDestination {
+    display: none;
+  }
   .content {
     width: calc(100% - 28px);
   }
