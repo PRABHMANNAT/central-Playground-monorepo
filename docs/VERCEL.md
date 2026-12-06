@@ -22,6 +22,16 @@ Keep credentials in Vercel, never in Git or client-side `NEXT_PUBLIC_` variables
 
 Vercel must have `DATABASE_URL`; local PGlite disk storage is deliberately disabled there because instances cannot share a persistent local database. Schema initialization is lazy and serialized across instances. A small connection pool is reused within each instance. Failed initialization can retry on the next request. Choose a Vercel function region close to your database and use a pooled connection URL to limit database connections across instances.
 
+## Provision production administrators
+
+The production database has its own accounts. An administrator created against local PGlite can only sign in to that local instance.
+
+1. From the repository root, verify that the current shell's `DATABASE_URL` points to the production PostgreSQL database used by the Vercel project. Stop if the connection setting is missing or points to a different environment.
+2. Set `MEET_ADMIN_PASSWORD` in that shell to a unique, generated password of at least 24 characters. Run `npm run admin:provision -- <username> "<display name>"` once per administrator. The script stores a password hash and rejects an existing username.
+3. Clear `MEET_ADMIN_PASSWORD` and supply the password privately to the account owner. Verify username and password sign-in at [the production admin page](https://meet.tryplayground.net/admin). Production account provisioning takes effect immediately.
+
+To rotate an existing administrator's password, run the same command with `--update-password`. Rotation invalidates the administrator's current sessions. [Local administrator setup](LOCAL-DEVELOPMENT.md#meeting-administrator)
+
 ## Google sign-in for public accounts
 
 Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as server environment variables and redeploy if either changes. In Google Cloud, open **Google Auth Platform → Clients** and select the web application client whose ID matches `GOOGLE_CLIENT_ID`. Add these exact entries under **Authorized redirect URIs** and save. [Google OAuth client setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid)
