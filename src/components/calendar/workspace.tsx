@@ -1,15 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import {
-  CalendarDays,
-  CalendarClock,
-  ChevronDown,
-  Inbox,
-  Send,
-  Link2,
-  Search,
-  ArrowUpRight,
-} from 'lucide-react';
+import { CalendarDays, CalendarClock, ChevronDown, Inbox, Send, Link2, Search } from 'lucide-react';
 import type { Person } from '@/lib/types';
 import type { useHomeSchedule } from '@/hooks/use-home-schedule';
 import { localDate, roomPath, type CalendarEvent } from '@/lib/calendar/model';
@@ -186,8 +177,8 @@ export function ScheduleWorkspace({
                       {format(upcoming[0].start, zone)} · {upcoming[0].minutes} min
                     </p>
                   </div>
-                  <a href={roomPath(upcoming[0].id)}>
-                    Join meeting <ArrowUpRight size={16} />
+                  <a className="cal-row-join" href={roomPath(upcoming[0].id)}>
+                    Join meeting
                   </a>
                 </div>
               )}
@@ -337,7 +328,7 @@ function MeetingRow({
       </div>
       {join && (
         <a className="cal-row-join" href={roomPath(e.id)}>
-          Join <ArrowUpRight size={13} />
+          Join
         </a>
       )}
       <button

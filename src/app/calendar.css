@@ -691,9 +691,25 @@
 .cal-glass .cal-upcoming-list .cal-row {
   border-color: var(--line);
 }
+.cal-upcoming-list > section:has(.cal-row) {
+  margin-top: 20px;
+}
+.cal-upcoming-list > section > h3 {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 680;
+}
+.cal-upcoming-list .cal-row {
+  min-height: 65px;
+  padding-block: 10px;
+}
 .cal-glass .cal-upcoming-list .cal-text-button {
   background: transparent;
   color: inherit;
+}
+.cal-upcoming-list .cal-text-button:hover strong {
+  color: var(--muted);
 }
 .cal-glass .cal-upcoming-list :is(.cal-row small, .cal-next small) {
   color: var(--muted);
@@ -1025,8 +1041,10 @@
   font-weight: 600;
   font-size: 13px;
   padding: 8px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
+}
+.cal-upcoming-list .cal-row-join:hover {
+  text-decoration: none;
 }
 .cal-workspace .cal-filter label {
   flex-direction: row;
