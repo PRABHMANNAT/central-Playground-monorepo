@@ -76,10 +76,7 @@ export function Meetings() {
               New meeting
             </Link>
           </nav>
-          <div className="meetings-page-intro">
-            <h1>Your meetings.</h1>
-            <p>Browse the meetings you’ve started or joined.</p>
-          </div>
+          <h1>Your meetings.</h1>
         </header>
         <section className="history-section meetings-history" aria-label="Meeting history">
           <div className="meetings-controls">

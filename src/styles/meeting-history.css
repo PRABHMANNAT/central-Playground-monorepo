@@ -49,17 +49,11 @@
   gap: 28px;
   margin-bottom: 32px;
 }
-.meetings-page-nav,
-.meetings-page-intro {
+.meetings-page-nav {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
-}
-.meetings-page-nav {
-  align-items: center;
-}
-.meetings-page-intro {
-  align-items: flex-end;
 }
 .meetings-back {
   display: inline-flex;
@@ -94,13 +88,6 @@
   letter-spacing: -0.05em;
   line-height: 1.2;
   font-weight: 600;
-}
-.meetings-page-heading p {
-  max-width: 32ch;
-  margin: 0;
-  color: #a8a8a4;
-  font-size: 14px;
-  line-height: 1.7;
 }
 .meetings-page-heading .meetings-create {
   min-height: 46px;
@@ -411,14 +398,6 @@
   }
 }
 @media (max-width: 720px) {
-  .meetings-page-intro {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .meetings-page-heading p {
-    max-width: 38ch;
-  }
   .meetings-controls {
     gap: 10px;
     padding-bottom: 14px;
