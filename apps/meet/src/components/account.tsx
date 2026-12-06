@@ -1,6 +1,5 @@
 'use client';
-import { useEffect, useId, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Eye,
@@ -28,7 +27,6 @@ export function Account({
   const [busy, setBusy] = useState(false);
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
-  const descriptionId = useId();
   const mode = person?.account ? 'account' : register ? 'register' : 'login';
   useEffect(() => {
     const url = new URL(location.href);
@@ -63,9 +61,8 @@ export function Account({
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
-        className="account-dialog"
+        className={person?.account ? 'account-dialog account-dialog-signed-in' : 'account-dialog'}
         dismissible={!busy}
-        descriptionId={person?.account ? descriptionId : undefined}
         title={person?.account ? 'Your account' : register ? 'Create an account' : 'Welcome back'}
         headingIcon={
           <div key={mode} className="account-symbol" data-mode={mode} aria-hidden="true">
@@ -79,62 +76,21 @@ export function Account({
           </div>
         }
       >
-        {person?.account && (
-          <p id={descriptionId} className="account-description">
-            Signed in as <strong>{person.name}</strong>.
-          </p>
-        )}
         {person?.account ? (
-          <div className="stack account-content">
-            <button
-              className="button secondary full"
-              onClick={async () => {
-                try {
-                  const { handle, published } = await request<{
-                    handle: string;
-                    published: boolean;
-                  }>('/api/schedule?profile=1');
-                  if (!published) {
-                    setError('Publish your booking page in Booking settings to copy your link.');
-                    return;
-                  }
-                  await navigator.clipboard.writeText(
-                    new URL(
-                      '/book/' + encodeURIComponent(handle),
-                      document.body.dataset.meetOrigin || location.origin,
-                    ).href,
-                  );
-                  setError('Booking link copied.');
-                } catch (e) {
-                  setError((e as Error).message);
-                }
-              }}
-            >
-              Copy personal booking link
-            </button>
-            <Link
-              href="/?view=booking#calendar"
-              className="button secondary full"
-              onClick={() => setOpen(false)}
-            >
-              Booking settings <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            {person.admin && (
-              <Link href="/admin" className="button primary full" onClick={() => setOpen(false)}>
-                Meeting admin <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            )}
+          <div className="stack">
             {error && (
               <p role="alert" className="account-error">
                 {error}
               </p>
             )}
             <button
-              className="button secondary full"
+              type="button"
+              className="button primary full"
               disabled={busy}
               onClick={async () => {
                 if (busy) return;
                 setBusy(true);
+                setError('');
                 try {
                   await request('/api/session', undefined, 'DELETE');
                   onChange(null);
@@ -148,7 +104,12 @@ export function Account({
                 }
               }}
             >
-              <LogOut size={16} aria-hidden="true" /> {busy ? 'Signing out…' : 'Sign out'}
+              {busy ? (
+                <LoaderCircle className="spin" size={16} aria-hidden="true" />
+              ) : (
+                <LogOut size={16} aria-hidden="true" />
+              )}
+              {busy ? 'Signing out…' : 'Sign out'}
             </button>
           </div>
         ) : (

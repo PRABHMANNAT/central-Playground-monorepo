@@ -395,7 +395,7 @@ For a regular account, **Suspend account** opens a confirmation. Suspension revo
 
 ## Calendar, invitations and booking links
 
-The home screen opens on **Calendar**, with **Meeting history**, **Upcoming** and **Invitations** alongside it. The bell in the header opens notifications and reminder preferences. Open **Booking settings** from your account menu to manage your public booking page. Use **Schedule** in the meeting card for a quick 30-minute meeting, or select a date or time in **Calendar** to set a duration and add invitees.
+The home screen opens on **Calendar**, with **Meetings** and **Invitations** alongside it. **Meetings** contains **Upcoming** and **History**. The bell in the header opens notifications and reminder preferences. Use **Schedule** in the meeting card for a quick 30-minute meeting, or select a date or time in **Calendar** to set a duration and add invitees.
 
 ![The Schedule workspace showing a month of meetings, a search field and a time-zone selector](docs/assets/guide/calendar-workspace.webp)
 
@@ -403,7 +403,7 @@ The home screen opens on **Calendar**, with **Meeting history**, **Upcoming** an
 - **Schedule meeting** asks for a title, time, duration and optional invitees. Use an `@username` for another member or an email address for a guest. Meeting options include a description, a reusable meeting type, weekly repeats and reminder times. Each occurrence has its own room and can be edited or cancelled separately.
 - **Invitations** separates received and sent invitations. Open a received meeting to accept, decline or mark it tentative. The organiser sees each response. For an external address, use **Copy new RSVP link** and send it directly to that person. Generating another link replaces their previous one. Signing in with a verified matching Google email moves eligible guest invitations into that account.
 - **Upcoming** groups meetings by day and shows a live countdown to the next call. Open a meeting to copy a formatted invitation, share it through email or WhatsApp, add it to Google or Outlook Calendar, or download an ICS file for Apple Calendar. Exports are snapshots. Download a new copy after a reschedule.
-- **Booking Links** lets you publish a profile, choose working days and hours, and define reusable meeting types. Booking rules include breaks, days off, a buffer, minimum notice, daily limits, approval and cancellation deadlines. Guests see available times in their local zone, book without an account and receive a private receipt link. They can reopen it to check approval, join or cancel. Share the link from this view or your account menu.
+- **Booking settings** at `/schedule/booking` lets you publish a profile, choose working days and hours, and define reusable meeting types. Booking rules include breaks, days off, a buffer, minimum notice, daily limits, approval and cancellation deadlines. Guests see available times in their local zone, book without an account and receive a private receipt link. They can reopen it to check approval, join or cancel. Copy the public link from Booking settings.
 
 ![Public booking page with the host’s meeting types, working date and available times](docs/assets/guide/calendar-booking.webp)
 
