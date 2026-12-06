@@ -40,6 +40,7 @@ export function Prejoin({
 }) {
   const [info, setInfo] = useState<Info | null>(null),
     [name, setName] = useState<string | null>(null),
+    [playgroundAvatars, setPlaygroundAvatars] = useState(false),
     [error, setError] = useState(''),
     [copied, setCopied] = useState(false),
     [waiting, setWaiting] = useState(false),
@@ -91,6 +92,7 @@ export function Prejoin({
         }
         setInfo(i);
         setName((draft) => draft ?? s.person?.name ?? '');
+        setPlaygroundAvatars(s.person?.playgroundAvatars === true);
       })
       .catch((e) => {
         if (active) setError(e.message);
@@ -243,6 +245,7 @@ export function Prejoin({
                 <PrejoinAvatarPicker
                   name={name ?? ''}
                   avatar={avatar}
+                  playgroundAvatars={playgroundAvatars}
                   onChange={onAvatarChange}
                   disabled={busy}
                 />

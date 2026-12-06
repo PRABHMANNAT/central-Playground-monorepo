@@ -4,17 +4,32 @@ import { opaqueId, digest } from './ids';
 import { HttpError } from './errors';
 import type { Person } from './types';
 const cookie = 'pg_meet_session';
+const playgroundAvatarAccounts = ['playgroundprabh', 'playgroundveer', 'playgroundadi'];
 export async function currentPerson(): Promise<Person | null> {
   const value = (await cookies()).get(cookie)?.value;
   if (!value) return null;
-  const [person] = await query<Omit<Person, 'admin'> & { admin: boolean }>(
-    `SELECT p.id,p.name,p.account,s.admin_password AND EXISTS(SELECT 1 FROM meet_admin a WHERE a.person=p.id) AS admin
+  const [person] = await query<{
+    id: string;
+    name: string;
+    account: boolean;
+    admin: boolean;
+    playgroundAvatarAccount: boolean;
+  }>(
+    `SELECT p.id,p.name,p.account,
+      s.admin_password AND EXISTS(SELECT 1 FROM meet_admin a WHERE a.person=p.id) AS admin,
+      lower(p.username)=ANY($3::text[]) AS "playgroundAvatarAccount"
      FROM people p JOIN sessions s ON s.person=p.id WHERE s.hash=$1 AND s.expires>$2`,
-    [digest(value), Date.now()],
+    [digest(value), Date.now(), playgroundAvatarAccounts],
   );
   if (!person) return null;
-  const { admin, ...identity } = person;
-  return admin ? { ...identity, admin: true } : identity;
+  const { id, name, account, admin, playgroundAvatarAccount } = person;
+  return {
+    id,
+    name,
+    account,
+    ...(admin && { admin: true }),
+    ...(admin && playgroundAvatarAccount && { playgroundAvatars: true }),
+  };
 }
 export async function requirePerson() {
   const person = await currentPerson();

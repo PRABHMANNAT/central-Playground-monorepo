@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isMeetingAvatar, type MeetingAvatar } from '@/lib/meeting-avatars';
+import { isMeetingAvatar, isPlaygroundAvatar, type MeetingAvatar } from '@/lib/meeting-avatars';
 import { api, body, sameOrigin } from '@/lib/http';
 import { requirePerson } from '@/lib/session';
 import { transaction } from '@/lib/db';
@@ -18,6 +18,11 @@ export const POST = (req: Request, { params }: { params: Promise<{ id: string }>
     const p = await requirePerson();
     const { id } = await params;
     const { avatar, visitId } = req.body ? joinInput.parse(await body(req)) : {};
+    invariant(
+      !isPlaygroundAvatar(avatar) || p.playgroundAvatars,
+      403,
+      'Playground logo avatars are reserved for designated administrators.',
+    );
     await getRoom(id);
     await limit('join:' + p.id, 30);
     return transaction(async (db) => {

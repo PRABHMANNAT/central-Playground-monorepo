@@ -2,13 +2,22 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { Avatar } from './avatar';
-import { avatarCollections, meetingAvatarSrc, type MeetingAvatar } from '@/lib/meeting-avatars';
+import {
+  avatarCollections,
+  meetingAvatarSrc,
+  playgroundAvatarCollection,
+  type MeetingAvatar,
+} from '@/lib/meeting-avatars';
+
+const allCollections = [...avatarCollections, playgroundAvatarCollection];
 
 function CollectionPicker({
+  collections,
   index,
   onChange,
   disabled,
 }: {
+  collections: typeof allCollections;
   index: number;
   onChange: (index: number) => void;
   disabled: boolean;
@@ -18,7 +27,7 @@ function CollectionPicker({
     trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false),
     [active, setActive] = useState(index);
-  const collection = avatarCollections[index];
+  const collection = collections[index];
   useEffect(() => {
     if (!open) return;
     root.current
@@ -82,11 +91,11 @@ function CollectionPicker({
           aria-label="Avatar collections"
           onKeyDown={(event) => {
             let next = active;
-            if (event.key === 'ArrowDown') next = (active + 1) % avatarCollections.length;
+            if (event.key === 'ArrowDown') next = (active + 1) % collections.length;
             else if (event.key === 'ArrowUp')
-              next = (active + avatarCollections.length - 1) % avatarCollections.length;
+              next = (active + collections.length - 1) % collections.length;
             else if (event.key === 'Home') next = 0;
-            else if (event.key === 'End') next = avatarCollections.length - 1;
+            else if (event.key === 'End') next = collections.length - 1;
             else if (event.key === 'Escape') {
               event.preventDefault();
               event.stopPropagation();
@@ -98,7 +107,7 @@ function CollectionPicker({
             setActive(next);
           }}
         >
-          {avatarCollections.map((item, option) => (
+          {collections.map((item, option) => (
             <button
               type="button"
               role="option"
@@ -128,11 +137,13 @@ function CollectionPicker({
 export function PrejoinAvatarPicker({
   avatar,
   name,
+  playgroundAvatars,
   onChange,
   disabled,
 }: {
   avatar?: MeetingAvatar;
   name: string;
+  playgroundAvatars: boolean;
   onChange: (avatar?: MeetingAvatar) => void;
   disabled: boolean;
 }) {
@@ -140,11 +151,13 @@ export function PrejoinAvatarPicker({
   const [collectionIndex, setCollectionIndex] = useState(() =>
     Math.max(
       0,
-      avatarCollections.findIndex(({ options }) => options.some((option) => option.id === avatar)),
+      allCollections.findIndex(({ options }) => options.some((option) => option.id === avatar)),
     ),
   );
-  const choices = avatarCollections[collectionIndex].options;
-  const selectedCollection = avatarCollections.find(({ options }) =>
+  const collections = playgroundAvatars ? allCollections : avatarCollections;
+  const visibleIndex = collectionIndex < collections.length ? collectionIndex : 0;
+  const choices = collections[visibleIndex].options;
+  const selectedCollection = collections.find(({ options }) =>
     options.some((option) => option.id === avatar),
   );
 
@@ -160,7 +173,8 @@ export function PrejoinAvatarPicker({
       </summary>
       <fieldset disabled={disabled} aria-label="Meeting avatar">
         <CollectionPicker
-          index={collectionIndex}
+          collections={collections}
+          index={visibleIndex}
           onChange={setCollectionIndex}
           disabled={disabled}
         />

@@ -4,7 +4,9 @@ import { resolve } from 'node:path';
 import {
   avatarCollections,
   isMeetingAvatar,
+  isPlaygroundAvatar,
   meetingAvatarSrc,
+  playgroundAvatarCollection,
 } from '../../src/lib/meeting-avatars';
 
 test('avatar collections use the requested order and keep all existing identifiers valid', () => {
@@ -33,6 +35,22 @@ test('avatar collections use the requested order and keep all existing identifie
   expect(isMeetingAvatar('3d_10')).toBe(false);
   expect(isMeetingAvatar('../private')).toBe(false);
   for (const id of ids) expect(existsSync(resolve('public' + meetingAvatarSrc(id)))).toBe(true);
+});
+
+test('all eight Playground logo choices have usable assets and stay out of the public catalog', () => {
+  expect(playgroundAvatarCollection.options).toHaveLength(8);
+  expect(
+    avatarCollections.flatMap(({ options }) => options).some(({ id }) => isPlaygroundAvatar(id)),
+  ).toBe(false);
+  for (const { id } of playgroundAvatarCollection.options) {
+    expect(isMeetingAvatar(id)).toBe(true);
+    expect(isPlaygroundAvatar(id)).toBe(true);
+    const image = readFileSync(resolve('public' + meetingAvatarSrc(id)));
+    expect(image.subarray(1, 4).toString()).toBe('PNG');
+    expect(image.readUInt32BE(16)).toBe(256);
+    expect(image.readUInt32BE(20)).toBe(256);
+  }
+  expect(isMeetingAvatar('playground_9')).toBe(false);
 });
 
 test('new Sikh portraits appear at the end and generated assets are optimized square PNGs', () => {

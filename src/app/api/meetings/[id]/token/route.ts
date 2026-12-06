@@ -8,7 +8,7 @@ import type { Meeting } from '@/lib/types';
 import { mediaToken } from '@/lib/livekit';
 import { limit } from '@/lib/rate-limit';
 import { pendingConnectionWindow, recoverMeetingStart } from '@/lib/meeting-lifecycle';
-import { isMeetingAvatar, type MeetingAvatar } from '@/lib/meeting-avatars';
+import { isMeetingAvatar, isPlaygroundAvatar, type MeetingAvatar } from '@/lib/meeting-avatars';
 
 const tokenInput = z.object({
   avatar: z.custom<MeetingAvatar>(isMeetingAvatar, 'Choose an avatar from the list.').optional(),
@@ -19,9 +19,14 @@ export const POST = (req: Request, { params }: { params: Promise<{ id: string }>
     sameOrigin(req);
     const p = await requirePerson();
     const { id } = await params;
+    const avatar = req.body ? tokenInput.parse(await body(req)).avatar : undefined;
+    invariant(
+      !isPlaygroundAvatar(avatar) || p.playgroundAvatars,
+      403,
+      'Playground logo avatars are reserved for designated administrators.',
+    );
     await limit('token:' + p.id, 30);
     await recoverMeetingStart(await authorize(id, p));
-    const avatar = req.body ? tokenInput.parse(await body(req)).avatar : undefined;
     return transaction(async (db) => {
       const {
         rows: [room],
