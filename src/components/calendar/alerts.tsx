@@ -256,7 +256,7 @@ export function ReminderSettings({
           </select>
         </label>
         <div className="cal-tools cal-sound-actions">
-          <button type="button" onClick={previewSound}>
+          <button type="button" className="cal-sound-preview" onClick={previewSound}>
             <Volume2 size={15} aria-hidden="true" /> Preview
           </button>
           <button type="button" className="cal-sound-stop" onClick={stopPreview}>
