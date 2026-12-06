@@ -18,6 +18,8 @@ A browser meeting room for up to 25 people. Start a call with a link, sketch on 
 
 For account access, see [Google sign-in](#google-sign-in). For platform operations, jump to the [administrator workspace](#administrator-workspace), [meeting activity and attendance](#review-attendance-and-end-a-meeting), or [user management](#manage-account-access).
 
+See [Recent interface updates](#recent-interface-updates) for current screenshots of scheduling, sign-in and the administrator workspace.
+
 The meeting screenshots follow a fictional **Wayfinding workshop**. Mira hosts and Alex joins as a guest. The admin examples also use fictional data. Open any screenshot on GitHub to inspect the controls at full size.
 
 ## Host your first meeting
@@ -48,9 +50,9 @@ In the home meeting card, select **Schedule** to open the quick scheduler. Enter
 
 ### Find a meeting again
 
-Choose **View all** beside meeting history to open **Your meetings**. Search by title and filter by **Upcoming**, **Available** or **Ended**. Upcoming rows let you copy an invite. Available rooms let you join again. Ended rooms link to their recap. On a phone, tap the history heading on the home page to expand recent rooms.
+On the home page, open **Meetings → History** and choose **View all** to open **Your meetings**. While signed out, **Meetings** opens **History** directly. Search by title and filter by **Upcoming**, **Available** or **Ended**. Upcoming rows let you copy an invite. Available rooms let you join again. Ended rooms link to their recap. On a phone, tap the history heading on the home page to expand recent rooms.
 
-![Your meetings with status filters, search, a scheduled meeting, an available workshop and an ended room](docs/assets/guide/history.webp)
+![Your meetings with status filters, search, meeting icons and row actions](docs/assets/guide/history.webp)
 
 **Guest or account?** A guest’s history belongs to their seven-day browser session. To keep those meetings across devices, choose **Sign in → Create an account** in the same browser before the session expires. Username-and-password registration carries the guest’s meetings into the account. Public accounts can also use **Continue with Google** when the operator has configured it. Administrators use their provisioned username and password. [Google sign-in and administrator setup](docs/LOCAL-DEVELOPMENT.md#google-sign-in) · [Playground SSO setup](docs/INTEGRATION.md)
 
@@ -59,7 +61,7 @@ Choose **View all** beside meeting history to open **Your meetings**. Search by 
 
 <img src="docs/assets/guide/register.webp" alt="Create an account dialog with Google sign-in and username and password registration" width="340">
 
-After you sign in, select your name in the header to open **Your account** or sign out.
+After you sign in, select your name in the header to open **Your account**, then choose **Sign out**.
 
 ![Signed-in account dialog with the option to sign out](docs/assets/guide/profile.webp)
 
@@ -338,15 +340,15 @@ The service also stores invitation visits, recorded connection intervals and acc
 
 ## Google sign-in
 
-On the home page, select **Sign in → Continue with Google**, choose your Google account and return to Meet. The same button appears under **Create an account**. Use the same Google account on another device to open your meeting history. Guests can still join a meeting by opening its invitation and entering a display name.
+On the home page, select **Sign in**, then choose **Continue with Google** below the black **Sign in** button. The same Google button appears below **Create account** in the registration form. Use the same Google account on another device to open your meeting history. Guests can still join a meeting by opening its invitation and entering a display name.
 
-<img src="docs/assets/guide/google-sign-in.webp" alt="Welcome back dialog with Continue with Google above the username and password form" width="340">
+<img src="docs/assets/guide/google-sign-in.webp" alt="Welcome back dialog with Continue with Google below the black Sign in button" width="340">
 
 If Google sign-in is unavailable on a self-hosted instance, check that both Google OAuth settings are loaded and that the registered callback matches the app’s origin, including its port. [Configuration and callback example](docs/LOCAL-DEVELOPMENT.md#google-sign-in)
 
 ## Administrator workspace
 
-Sign in with a provisioned administrator username and password. On the home page, **Admin workspace** opens platform analytics. Beside your own **Meeting history**, switch to **Live monitor** for a quick view across the platform. Its **Full monitor**, **All meetings** and **Manage users** buttons lead directly to the corresponding tools. Operators can also open `/admin` directly. [Provision an administrator](docs/LOCAL-DEVELOPMENT.md#meeting-administrator)
+Sign in with a provisioned administrator username and password. On the home page, **Admin workspace** opens platform analytics. Select **Live monitor** in the home workspace for a quick view across the platform. Its **Full monitor**, **All meetings** and **Manage users** buttons lead directly to the corresponding tools. Operators can also open `/admin` directly. [Provision an administrator](docs/LOCAL-DEVELOPMENT.md#meeting-administrator)
 
 Admins start with **Playground** as their display name and can edit **Your name** before joining. Designated Playground admin accounts also start with the black-on-white logo in their camera-off preview. In the avatar picker, **Playground logo** offers reverse and lime colorways, a sculpted logo and three team portraits.
 
@@ -374,7 +376,7 @@ Open **Meeting activity** and search by meeting title, host or attendee. **Atten
 
 **The red End meeting button in this list acts immediately.** Check the room title and host before selecting it. It also works for rooms marked **Awaiting attendance**. A closed room shows a muted **Ended** button. If the room closes but the media service cannot confirm disconnection, use **Retry disconnection**. Attendance records and the recap remain available.
 
-![Meeting activity list showing a started workshop, office hours awaiting attendance and a closed review, with their corresponding controls](docs/assets/guide/admin-activity.webp)
+![Meeting activity with a black column header, search and room controls](docs/assets/guide/admin-activity.webp)
 
 Open a meeting title for its report. **Attendance** lists each connection’s join time, leave time and duration. A reconnect can produce a second row for the same person. **Link opens** lists visits separately and can show an anonymous visitor. Attendance reporting requires the signed LiveKit webhook. [Webhook setup](docs/LOCAL-DEVELOPMENT.md#meeting-administrator)
 
@@ -395,11 +397,11 @@ For a regular account, **Suspend account** opens a confirmation. Suspension revo
 
 ## Calendar, invitations and booking links
 
-The home screen opens on **Calendar**, with **Meetings** and **Invitations** alongside it. **Meetings** contains **Upcoming** and **History**. The bell in the header opens notifications and reminder preferences. Use **Schedule** in the meeting card for a quick 30-minute meeting, or select a date or time in **Calendar** to set a duration and add invitees.
+The home screen opens on **Calendar**. The workspace tabs start with **Meetings**, followed by **Calendar** and, for signed-in users, **Invitations**. **Meetings** contains **Upcoming** and **History**. The bell in the header opens notifications and reminder preferences. Use **Schedule** in the meeting card for a quick 30-minute meeting, or select a date or time in **Calendar** to set a duration and add invitees.
 
-![The Schedule workspace showing a month of meetings, a search field and a time-zone selector](docs/assets/guide/calendar-workspace.webp)
+![Calendar showing a month of meetings and an inline event preview](docs/assets/guide/calendar-event-preview.webp)
 
-- **Calendar** shows month, week and day views. Pick a date or an hourly slot to schedule. Search by title or organiser, change the display time zone, or return to Today. Dashed events are pending or tentative. Open an event to join, see responses, or save a private note.
+- **Calendar** shows month, week and day views. Pick a date or an hourly slot to schedule. Open **Search and time zone** to find an event or change the display zone. Select an event to see its status in a preview below the calendar, then open **Meeting details** to join, see responses, or save a private note.
 - **Schedule meeting** asks for a title, time, duration and optional invitees. Use an `@username` for another member or an email address for a guest. Meeting options include a description, a reusable meeting type, weekly repeats and reminder times. Each occurrence has its own room and can be edited or cancelled separately.
 - **Invitations** separates received and sent invitations. Open a received meeting to accept, decline or mark it tentative. The organiser sees each response. For an external address, use **Copy new RSVP link** and send it directly to that person. Generating another link replaces their previous one. Signing in with a verified matching Google email moves eligible guest invitations into that account.
 - **Upcoming** groups meetings by day and shows a live countdown to the next call. Open a meeting to copy a formatted invitation, share it through email or WhatsApp, add it to Google or Outlook Calendar, or download an ICS file for Apple Calendar. Exports are snapshots. Download a new copy after a reschedule.
@@ -407,7 +409,7 @@ The home screen opens on **Calendar**, with **Meetings** and **Invitations** alo
 
 ![Public booking page with the host’s meeting types, working date and available times](docs/assets/guide/calendar-booking.webp)
 
-**Reminders.** The bell opens your notification history and preferences. Defaults are a silent alert 15 minutes before, a short chime at five minutes, an original ten-second ring at one minute and a final reminder at the start. Adjust the volume, preview the sound, set custom offsets or enable Do Not Disturb. Dismiss, snooze or join to silence an incoming alert. Browsers require interaction to unlock audio. Custom sounds need an open, awake browser. Desktop notifications also depend on permission and operating-system settings.
+**Reminders.** The bell opens your notification history and preferences. Defaults are a silent alert 15 minutes before, a short chime at five minutes, an original ten-second ring at one minute and a final reminder at the start. Choose an alert sound, adjust its volume, set custom offsets or enable Do Not Disturb. Dismiss, snooze or join to silence an incoming alert. Browsers require interaction to unlock audio. Custom sounds need an open, awake browser. Desktop notifications also depend on permission and operating-system settings.
 
 **Delivery and deployment.** The existing database stores schedule data, hashed guest tokens, per-user reminder jobs and push subscriptions. The application applies its additive schema when the database opens. The browser and push dispatcher claim reminders by account, occurrence and offset. Web Push generates its VAPID identity in the database when first enabled. Back up that database along with the application data. Operators can optionally provide `MEET_PUSH_PUBLIC_KEY`, `MEET_PUSH_PRIVATE_KEY` and `MEET_PUSH_CONTACT` to supply their own identity. Shared URLs use the existing `APP_URL` or deployment origin.
 
@@ -516,3 +518,43 @@ For a bug report, include the steps, browser, device and whether you were hostin
 **Prabhmannat Singh (CTO at Playground Sydney) and Playground Limited** jointly hold the copyright in Playground Meet’s original code and documentation. Together they have final authority over official project releases and licensing decisions. They publish the original code and documentation under the [MIT License](LICENSE).
 
 Playground branding retains its trademark protections. Bundled fonts, artwork, models and dependencies are governed by their respective owners’ terms. [Third-party notices](THIRD-PARTY-NOTICES.md)
+
+## Recent interface updates
+
+### Meetings and calendar
+
+**Meetings** puts **Upcoming** and **History** in one place beside the quick scheduler. The next meeting shows a countdown, local start time, duration and a **Join meeting** button. In **Calendar**, use the keyboard-accessible **Month**, **Week** and **Day** picker to switch views. Select an event for a slim white preview with its status, start time and duration, then choose **Meeting details** for the full event.
+
+| Next meeting                                                                                                     | Calendar view picker                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ![Upcoming meetings with a next-meeting countdown and Join meeting button](docs/assets/guide/home-upcoming.webp) | ![Calendar view picker open with Month, Week and Day options](docs/assets/guide/calendar-view-picker.webp) |
+
+![Selected calendar event with its status and timing in a white preview bar](docs/assets/guide/calendar-event-preview.webp)
+
+While signed out, **Calendar** offers a direct **Sign in** button. **Meeting history** shows an empty state when the current browser session has no meetings. On **Your meetings**, row icons distinguish scheduled, available and ended rooms, with separate controls for joining, copying a link or opening a recap when available.
+
+| Signed-out calendar                                                                            | Empty meeting history                                                                                  |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| ![Signed-out calendar panel with a Sign in button](docs/assets/guide/calendar-signed-out.webp) | ![Meeting history with a bordered empty state and guidance](docs/assets/guide/home-history-empty.webp) |
+
+### Account and reminders
+
+**Continue with Google** sits below the primary action in the public sign-in and registration forms. Once signed in, open your name in the header to find **Sign out**. Open the bell and expand **Reminder preferences** to choose **Glass chime**, **Twin bell**, **Digital alarm** or **Morning rise**. Use **Preview** and **Stop** to test a sound, and **Enable desktop alerts** to request browser permission.
+
+| Google sign-in                                                                                                    | Account menu                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/assets/guide/google-sign-in.webp" alt="Continue with Google below the Sign in button" width="340"> | <img src="docs/assets/guide/profile.webp" alt="Compact account dialog with a black Sign out button" width="340"> |
+
+<img src="docs/assets/guide/reminder-preferences.webp" alt="Reminder preferences with sound selection, volume, Do Not Disturb and desktop alert controls" width="500">
+
+### Administrator workspace
+
+The **Users** directory and **Meeting activity** use black column headers. **Users** shows access badges with a checkmark for active accounts, a shield for administrators and a lock for suspended accounts. Use **Back to Meet** to reach the home account menu when you want to sign out. **Live monitor** keeps ongoing meetings and connected participants in separate counters, with an **All meetings** shortcut to the activity list. **Analytics** groups the platform totals and the UTC reporting date in a black overview panel.
+
+| User directory                                                                                              | Meeting activity                                                                                          |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| ![User directory with a black header and icons for each access status](docs/assets/guide/admin-directory.webp) | ![Meeting activity table with a black header and meeting controls](docs/assets/guide/admin-activity.webp) |
+
+| Live monitor                                                                                                  | Platform analytics                                                                                            |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| ![Live monitor with separate counters and the All meetings shortcut](docs/assets/guide/admin-live-stats.webp) | ![Platform analytics with a black overview and four headline metrics](docs/assets/guide/admin-analytics.webp) |
