@@ -11,11 +11,13 @@ export function AdminMeetingEnd({
   id,
   title,
   disconnectPending,
+  immediate = false,
   onEnded,
 }: {
   id: string;
   title: string;
   disconnectPending: boolean;
+  immediate?: boolean;
   onEnded?: () => void;
 }) {
   const router = useRouter();
@@ -48,6 +50,29 @@ export function AdminMeetingEnd({
         );
       }
     });
+  }
+
+  if (immediate) {
+    const label = retry ? 'Retry disconnection' : 'End meeting';
+    return (
+      <>
+        <button
+          type="button"
+          className={styles.quickEnd}
+          disabled={busy}
+          onClick={end}
+          aria-label={label + ' · ' + title}
+        >
+          <PhoneOff size={16} aria-hidden="true" />
+          {busy ? (retry ? 'Retrying…' : 'Ending…') : label}
+        </button>
+        {(error || warning) && (
+          <p className={styles.rowError} role="alert">
+            {error || warning}
+          </p>
+        )}
+      </>
+    );
   }
 
   return (

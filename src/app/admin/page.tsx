@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowUpRight, Search } from 'lucide-react';
+import { ArrowUpRight, Check, Search } from 'lucide-react';
+import { AdminMeetingEnd } from './meetings/[id]/end-meeting';
 import { adminMeetings, adminPageNumber, adminViewer } from '@/lib/admin';
 import { AdminSignIn, AdminSignOut } from './admin-session';
 import { AdminPagination, AdminTime, adminTimeZone } from './report-ui';
@@ -58,6 +59,7 @@ export default async function Page({
                 <th>Created</th>
                 <th>Attendees</th>
                 <th>Link opens</th>
+                <th className={styles.controlCell}>Meeting control</th>
               </tr>
             </thead>
             <tbody>
@@ -67,13 +69,11 @@ export default async function Page({
                     <Link className={styles.meetingLink} href={'/admin/meetings/' + meeting.id}>
                       {meeting.title} <ArrowUpRight size={15} aria-hidden="true" />
                     </Link>
-                    <span className={styles.secondary}>
-                      {meeting.ended
-                        ? 'Ended'
-                        : meeting.connectedAt
-                          ? 'Started'
-                          : 'Awaiting attendance'}
-                    </span>
+                    {!meeting.ended && (
+                      <span className={styles.secondary}>
+                        {meeting.connectedAt ? 'Started' : 'Awaiting attendance'}
+                      </span>
+                    )}
                   </th>
                   <td>{meeting.hostName}</td>
                   <td>
@@ -81,6 +81,20 @@ export default async function Page({
                   </td>
                   <td>{meeting.attendees}</td>
                   <td>{meeting.openings}</td>
+                  <td className={styles.controlCell}>
+                    {meeting.ended && !meeting.disconnectPending ? (
+                      <button type="button" className={styles.ended} disabled>
+                        <Check size={16} aria-hidden="true" /> Ended
+                      </button>
+                    ) : (
+                      <AdminMeetingEnd
+                        id={meeting.id}
+                        title={meeting.title}
+                        disconnectPending={meeting.disconnectPending}
+                        immediate
+                      />
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

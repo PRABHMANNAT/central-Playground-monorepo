@@ -120,7 +120,7 @@ export function AdminSignOut() {
     <div>
       <button
         type="button"
-        className="button secondary"
+        className={styles.signOut}
         disabled={busy}
         onClick={() => void signOut()}
       >

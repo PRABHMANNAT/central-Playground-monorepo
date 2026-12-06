@@ -35,14 +35,16 @@ export function AdminPagination({
   if (page <= 1 && !more) return null;
   return (
     <nav className={styles.pagination} aria-label={label}>
+      <span aria-current="page">
+        Page <strong>{page}</strong>
+      </span>
       {page > 1 && (
-        <Link href={href(page - 1)}>
+        <Link href={href(page - 1)} rel="prev">
           <ArrowLeft size={15} aria-hidden="true" /> Previous
         </Link>
       )}
-      <span>Page {page}</span>
       {more && (
-        <Link href={href(page + 1)}>
+        <Link href={href(page + 1)} rel="next">
           Next <ArrowRight size={15} aria-hidden="true" />
         </Link>
       )}
