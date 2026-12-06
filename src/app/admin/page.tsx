@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { ArrowUpRight, Check, Search, Video } from 'lucide-react';
+import { ArrowUpRight, Check, Video } from 'lucide-react';
 import { AdminMeetingEnd } from './meetings/[id]/end-meeting';
 import { adminMeetings, adminPageNumber, adminViewer } from '@/lib/admin';
 import { AdminSignIn, AdminSignOut } from './admin-session';
-import { AdminPagination, AdminTime, adminTimeZone } from './report-ui';
+import { AdminPagination, AdminSearch, AdminTime, adminTimeZone } from './report-ui';
 import styles from './admin.module.css';
 
 export default async function Page({
@@ -21,28 +21,15 @@ export default async function Page({
   return (
     <>
       <h1 className={styles.visuallyHidden}>Meeting activity</h1>
-      <div className={styles.heading}>
+      <div className={styles.reportToolbar}>
+        <AdminSearch
+          action="/admin"
+          label="Search meetings"
+          placeholder="Title, host, or attendee"
+          query={filter}
+        />
         <AdminSignOut />
       </div>
-      <form action="/admin" className={styles.search}>
-        <label>
-          Search meetings
-          <input
-            name="q"
-            defaultValue={filter}
-            placeholder="Title, host, or attendee"
-            maxLength={100}
-          />
-        </label>
-        <button className="button primary">
-          <Search size={16} aria-hidden="true" /> Search
-        </button>
-        {filter && (
-          <Link href="/admin" className="button secondary">
-            Clear
-          </Link>
-        )}
-      </form>
       {meetings.length ? (
         <div
           className={styles.tableArea + ' ' + styles.meetingActivity}
