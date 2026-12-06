@@ -32,6 +32,20 @@ try {
   await register(alpha, 'planner');
   await register(beta, 'guest');
   assert.equal((await external.request.get(base + '/api/schedule')).status(), 401);
+  const guest = await external.newPage();
+  await guest.goto(base + '/?view=upcoming');
+  const guestCalendar = guest.getByRole('region', { name: 'Schedule' });
+  await guestCalendar.getByRole('heading', { name: 'Your calendar' }).waitFor();
+  await guestCalendar.getByRole('button', { name: 'Sign in', exact: true }).click();
+  const signIn = guest.getByRole('dialog', { name: 'Welcome back' });
+  await signIn.getByRole('textbox', { name: 'Username' }).waitFor();
+  await signIn.getByRole('button', { name: 'Close dialog' }).click();
+  await guest
+    .getByRole('group', { name: 'Meeting views' })
+    .getByRole('button', { name: 'Meetings', exact: true })
+    .click();
+  await guest.getByRole('heading', { name: 'No meetings yet' }).waitFor();
+  await guest.close();
   const a = await alpha.newPage(),
     b = await beta.newPage();
   await a.setViewportSize({ width: 990, height: 724 });

@@ -27,6 +27,7 @@ export function Home({
   const { person, setPerson, loading } = useSession();
   const [meetingsVersion, setMeetingsVersion] = useState(0);
   const [inbox, setInbox] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [inspecting, setInspecting] = useState(false);
   const schedule = useHomeSchedule(
     person?.account ? person.id : undefined,
@@ -61,7 +62,11 @@ export function Home({
                 setOpen={setInbox}
               />
             )}
-            <Account person={person} onChange={setPerson} />
+            <Account
+              person={person}
+              onChange={setPerson}
+              dialogState={[accountOpen, setAccountOpen]}
+            />
           </>
         }
       />
@@ -90,6 +95,7 @@ export function Home({
             initialTitle={initialTitle}
             schedule={schedule}
             setInspecting={setInspecting}
+            onSignIn={() => setAccountOpen(true)}
           >
             {history}
           </AdminHome>

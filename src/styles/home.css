@@ -399,29 +399,6 @@
   color: var(--muted);
   font-size: 13px;
 }
-.history-empty-icon {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: var(--ink);
-  color: var(--paper);
-}
-.history-empty-badge {
-  position: absolute;
-  right: -6px;
-  bottom: -4px;
-  display: grid;
-  place-items: center;
-  width: 23px;
-  height: 23px;
-  border-radius: 50%;
-  border: 2px solid var(--paper-2);
-  background: var(--surface);
-  color: var(--ink);
-}
 .history-empty h3 {
   color: var(--ink);
   font-size: 16px;

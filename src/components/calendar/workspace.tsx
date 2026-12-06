@@ -26,10 +26,12 @@ export function ScheduleWorkspace({
   eventId = '',
   schedule,
   setInspecting,
+  onSignIn,
 }: {
   view: keyof typeof titles;
   schedule: ReturnType<typeof useHomeSchedule>;
   setInspecting: (inspecting: boolean) => void;
+  onSignIn: () => void;
   person: Person | null;
   loading: boolean;
   compose?: boolean;
@@ -139,10 +141,17 @@ export function ScheduleWorkspace({
       {loading || !zone ? (
         <p role="status">Loading schedule…</p>
       ) : !person?.account ? (
-        <div className="cal-empty">
-          <CalendarDays aria-hidden="true" />
-          <h3>Your calendar</h3>
-          <p>Sign in to see your calendar and invitations.</p>
+        <div className="home-empty-panel cal-sign-in-empty">
+          <span className="home-empty-icon" aria-hidden="true">
+            <CalendarDays size={21} />
+          </span>
+          <div>
+            <h3>Your calendar</h3>
+            <p>Sign in to see your schedule and invitations.</p>
+          </div>
+          <button type="button" className="cal-primary" onClick={onSignIn}>
+            Sign in
+          </button>
         </div>
       ) : !data || data.person !== person.id ? (
         !error && <p role="status">Loading your calendar…</p>

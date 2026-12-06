@@ -230,12 +230,9 @@ export function History({
             {recent.length > 0 && <MeetingRows items={recent} />}
           </>
         ) : (
-          <div className="history-empty">
-            <span className="history-empty-icon" aria-hidden="true">
-              <Video size={25} strokeWidth={1.7} />
-              <span className="history-empty-badge">
-                <Clock size={12} strokeWidth={2} />
-              </span>
+          <div className="history-empty home-empty-panel">
+            <span className="home-empty-icon" aria-hidden="true">
+              <HistoryIcon size={22} />
             </span>
             <div>
               <h3>No meetings yet</h3>

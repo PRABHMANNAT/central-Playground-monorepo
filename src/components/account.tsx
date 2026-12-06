@@ -18,16 +18,25 @@ import type { Person } from '@/lib/types';
 export function Account({
   person,
   onChange,
+  dialogState,
 }: {
   person: Person | null;
   onChange: (p: Person | null) => void;
+  dialogState?: [boolean, (open: boolean) => void];
 }) {
-  const [open, setOpen] = useState(false);
+  const localDialog = useState(false);
+  const [open, setOpen] = dialogState ?? localDialog;
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const mode = person?.account ? 'account' : register ? 'register' : 'login';
+  const close = () => {
+    setOpen(false);
+    setRegister(false);
+    setVisible(false);
+    setError('');
+  };
   useEffect(() => {
     const url = new URL(location.href);
     const message = googleFeedback(url.searchParams.get('google'));
@@ -38,7 +47,7 @@ export function Account({
     url.searchParams.delete('google');
     url.searchParams.delete('account');
     history.replaceState(history.state, '', url);
-  }, []);
+  }, [setOpen]);
   return (
     <>
       <button
@@ -60,7 +69,7 @@ export function Account({
       </button>
       <Dialog
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={close}
         className={person?.account ? 'account-dialog account-dialog-signed-in' : 'account-dialog'}
         dismissible={!busy}
         title={person?.account ? 'Your account' : register ? 'Create an account' : 'Welcome back'}
@@ -96,7 +105,7 @@ export function Account({
                   onChange(null);
                   localStorage.setItem('meet-session-change', crypto.randomUUID());
                   window.dispatchEvent(new Event('calendar-updated'));
-                  setOpen(false);
+                  close();
                 } catch (e) {
                   setError((e as Error).message);
                 } finally {
@@ -133,7 +142,7 @@ export function Account({
                 onChange(result.person);
                 localStorage.setItem('meet-session-change', crypto.randomUUID());
                 window.dispatchEvent(new Event('calendar-updated'));
-                setOpen(false);
+                close();
               } catch (e) {
                 setError((e as Error).message);
               } finally {

@@ -18,6 +18,7 @@ export function AdminHome({
   eventId,
   schedule,
   setInspecting,
+  onSignIn,
 }: {
   children: React.ReactNode;
   admin: boolean;
@@ -30,6 +31,7 @@ export function AdminHome({
   eventId: string;
   schedule: ReturnType<typeof useHomeSchedule>;
   setInspecting: (inspecting: boolean) => void;
+  onSignIn: () => void;
 }) {
   const router = useRouter();
   const active =
@@ -103,6 +105,7 @@ export function AdminHome({
             initialTitle={initialTitle}
             schedule={schedule}
             setInspecting={setInspecting}
+            onSignIn={onSignIn}
           />
         )}
       </div>
