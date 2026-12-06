@@ -1034,16 +1034,27 @@
   }
 }
 
-.cal-row-join {
+.cal-workspace .cal-upcoming-list .cal-row-join {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-weight: 600;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid #fff;
+  border-radius: 10px;
+  background: linear-gradient(165deg, #fff 18%, #f8f8f8 62%, #eee);
+  color: #202020;
+  box-shadow:
+    inset 0 1px #fff,
+    0 2px 5px #0003;
+  font-weight: 680;
   font-size: 13px;
-  padding: 8px;
   text-decoration: none;
+  white-space: nowrap;
 }
-.cal-upcoming-list .cal-row-join:hover {
+.cal-workspace .cal-upcoming-list .cal-row-join:hover {
+  background: #fff;
+  color: #202020;
   text-decoration: none;
 }
 .cal-workspace .cal-filter label {
