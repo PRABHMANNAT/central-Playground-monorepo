@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { PanelsTopLeft } from 'lucide-react';
+import { PanelsTopLeft, ArrowUpRight } from 'lucide-react';
 import { AdminHome } from './admin-home';
 import styles from './admin-dashboard.module.css';
 import { Header } from './header';
@@ -25,6 +25,7 @@ export function Home() {
               <Link className={styles.entry} href="/admin/analytics" aria-label="Admin workspace">
                 <PanelsTopLeft size={16} />
                 <span>Admin workspace</span>
+                <ArrowUpRight className={styles.entryArrow} size={14} aria-hidden="true" />
               </Link>
             )}
             <Account person={person} onChange={setPerson} />

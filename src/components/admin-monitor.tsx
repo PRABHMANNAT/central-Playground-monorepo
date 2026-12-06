@@ -141,7 +141,7 @@ export function AdminMonitor({ compact = false }: { compact?: boolean }) {
           )}
         </>
       )}
-      <div className={styles.links}>
+      <nav className={styles.links} aria-label="Live monitor shortcuts">
         {compact && (
           <Link href="/admin/live">
             Full monitor <ArrowUpRight size={14} />
@@ -155,7 +155,7 @@ export function AdminMonitor({ compact = false }: { compact?: boolean }) {
             Manage users <ArrowUpRight size={14} />
           </Link>
         )}
-      </div>
+      </nav>
     </section>
   );
 }

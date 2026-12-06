@@ -1,8 +1,7 @@
-import { UsersRound, Video, Clock3, Activity } from 'lucide-react';
+import { UsersRound, Video, Clock3, Activity, CalendarDays, ChevronDown } from 'lucide-react';
 import { requireAdmin } from '@/lib/admin';
 import { platformAnalytics } from '@/lib/admin-insights';
 import styles from '@/components/admin-dashboard.module.css';
-import base from '../admin.module.css';
 
 const date = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const num = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
@@ -14,39 +13,45 @@ export default async function Page() {
   const total = a.days.reduce((n, d) => n + d.count, 0);
   return (
     <>
-      <div className={base.heading}>
-        <h1>Platform analytics</h1>
-      </div>
-      <div className={styles.metrics}>
-        {[
-          { label: 'Registered users', value: a.users, icon: UsersRound, hint: 'All accounts' },
-          {
-            label: 'Active users',
-            value: a.current,
-            icon: Activity,
-            hint: 'Hosted or joined in 7 days',
-          },
-          {
-            label: 'Total meetings',
-            value: a.meetings,
-            icon: Video,
-            hint: 'Includes scheduled rooms',
-          },
-          {
-            label: 'Meeting hours',
-            value: num.format(a.hours),
-            icon: Clock3,
-            hint: 'Recorded occupied time',
-          },
-        ].map(({ label, value, icon: Icon, hint }) => (
-          <div key={label}>
-            <Icon size={20} aria-hidden="true" />
-            <h2>{label}</h2>
-            <strong>{value}</strong>
-            <small>{hint}</small>
-          </div>
-        ))}
-      </div>
+      <section className={styles.overview} aria-labelledby="analytics-title">
+        <div className={styles.overviewHead}>
+          <h1 id="analytics-title">Platform analytics</h1>
+          <time dateTime={new Date(Number(a.days.at(-1)!.date)).toISOString().slice(0, 10)}>
+            <CalendarDays size={15} aria-hidden="true" />
+            {date.format(Number(a.days.at(-1)!.date))} · UTC
+          </time>
+        </div>
+        <div className={styles.metrics}>
+          {[
+            { label: 'Registered users', value: a.users, icon: UsersRound, hint: 'All accounts' },
+            {
+              label: 'Active users',
+              value: a.current,
+              icon: Activity,
+              hint: 'Hosted or joined in 7 days',
+            },
+            {
+              label: 'Total meetings',
+              value: a.meetings,
+              icon: Video,
+              hint: 'Includes scheduled rooms',
+            },
+            {
+              label: 'Meeting hours',
+              value: num.format(a.hours),
+              icon: Clock3,
+              hint: 'Recorded occupied time',
+            },
+          ].map(({ label, value, icon: Icon, hint }) => (
+            <div key={label}>
+              <Icon size={20} aria-hidden="true" />
+              <h2>{label}</h2>
+              <strong>{value}</strong>
+              <small>{hint}</small>
+            </div>
+          ))}
+        </div>
+      </section>
       <div className={styles.insights}>
         <section className={styles.chart}>
           <div className={styles.chartHead}>
@@ -72,7 +77,9 @@ export default async function Page() {
             <span>{date.format(Number(a.days.at(-1)!.date))}</span>
           </div>
           <details className={styles.breakdown}>
-            <summary>Daily totals</summary>
+            <summary>
+              Daily totals <ChevronDown size={15} aria-hidden="true" />
+            </summary>
             <dl>
               {a.days.map((d) => (
                 <div key={d.date}>
