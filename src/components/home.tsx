@@ -42,7 +42,13 @@ export function Home() {
             onChange={setPerson}
             onScheduled={() => setMeetingsVersion((value) => value + 1)}
           />
-          {person?.admin ? <AdminHome key={person.id}>{history}</AdminHome> : history}
+          <AdminHome
+            key={person?.id ?? 'guest'}
+            admin={!!person?.admin}
+            account={!!person?.account}
+          >
+            {history}
+          </AdminHome>
         </div>
       </main>
     </div>

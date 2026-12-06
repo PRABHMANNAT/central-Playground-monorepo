@@ -1,0 +1,67 @@
+export const calendarSchema = `
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS duration_minutes integer NOT NULL DEFAULT 30;
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS schedule_info jsonb NOT NULL DEFAULT '{}';
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS calendar_version integer NOT NULL DEFAULT 0;
+CREATE INDEX IF NOT EXISTS calendar_host_time ON rooms(host,scheduled_at) WHERE scheduled_at IS NOT NULL;
+CREATE TABLE IF NOT EXISTS calendar_invites (
+ id text PRIMARY KEY, room text NOT NULL REFERENCES rooms(id) ON DELETE CASCADE, address text NOT NULL,
+ person text REFERENCES people(id), response text NOT NULL DEFAULT 'pending', token_hash text UNIQUE,
+ UNIQUE(room,address));
+CREATE INDEX IF NOT EXISTS calendar_recipient ON calendar_invites(person,room);
+CREATE TABLE IF NOT EXISTS calendar_verified (person text PRIMARY KEY REFERENCES people(id),email text UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS booking_profiles (person text PRIMARY KEY REFERENCES people(id), settings jsonb NOT NULL);
+CREATE TABLE IF NOT EXISTS booking_requests (id text PRIMARY KEY,host text NOT NULL REFERENCES people(id), starts bigint NOT NULL,
+ minutes integer NOT NULL,label text NOT NULL,email text NOT NULL,name text NOT NULL,status text NOT NULL,
+ room text REFERENCES rooms(id) ON DELETE SET NULL,policy integer NOT NULL, secret text UNIQUE NOT NULL);
+CREATE INDEX IF NOT EXISTS booking_host_time ON booking_requests(host,starts);
+CREATE TABLE IF NOT EXISTS calendar_notices (id bigserial PRIMARY KEY, person text NOT NULL REFERENCES people(id),
+ message text NOT NULL, room text REFERENCES rooms(id) ON DELETE CASCADE, created bigint NOT NULL, seen boolean NOT NULL DEFAULT false);
+CREATE INDEX IF NOT EXISTS calendar_inbox ON calendar_notices(person,id DESC);
+ALTER TABLE calendar_notices ADD COLUMN IF NOT EXISTS pushed boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS calendar_preferences(person text PRIMARY KEY REFERENCES people(id),settings jsonb NOT NULL);
+CREATE TABLE IF NOT EXISTS calendar_alerts(person text NOT NULL REFERENCES people(id),room text NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+ starts bigint NOT NULL,offset_min integer NOT NULL, PRIMARY KEY(person,room,starts,offset_min));
+CREATE TABLE IF NOT EXISTS calendar_notes(person text NOT NULL REFERENCES people(id),room text NOT NULL REFERENCES rooms(id) ON DELETE CASCADE, note text NOT NULL,PRIMARY KEY(person,room));
+CREATE TABLE IF NOT EXISTS calendar_push(person text NOT NULL REFERENCES people(id),endpoint text PRIMARY KEY,subscription jsonb NOT NULL);
+CREATE TABLE IF NOT EXISTS calendar_push_identity(singleton boolean PRIMARY KEY CHECK(singleton),public_key text NOT NULL,private_key text NOT NULL);
+ALTER TABLE calendar_push ADD COLUMN IF NOT EXISTS session_hash text REFERENCES sessions(hash) ON DELETE CASCADE;
+CREATE TABLE IF NOT EXISTS calendar_deliveries(notice bigint REFERENCES calendar_notices(id) ON DELETE CASCADE,
+ endpoint text REFERENCES calendar_push(endpoint) ON DELETE CASCADE,next_attempt bigint NOT NULL,attempts integer NOT NULL DEFAULT 0,
+ PRIMARY KEY(notice,endpoint));
+CREATE INDEX IF NOT EXISTS calendar_delivery_queue ON calendar_deliveries(next_attempt);
+CREATE TABLE IF NOT EXISTS calendar_jobs(person text REFERENCES people(id),room text REFERENCES rooms(id) ON DELETE CASCADE,
+ starts bigint NOT NULL,offset_min integer NOT NULL,due bigint NOT NULL, PRIMARY KEY(person,room,starts,offset_min));
+CREATE INDEX IF NOT EXISTS calendar_jobs_due ON calendar_jobs(due);
+CREATE OR REPLACE FUNCTION calendar_refresh_jobs(target text) RETURNS void LANGUAGE plpgsql AS $jobs$
+BEGIN
+ DELETE FROM calendar_jobs WHERE room=target;
+ INSERT INTO calendar_jobs(person,room,starts,offset_min,due)
+ SELECT DISTINCT recipients.person,r.id,r.scheduled_at,m.value::integer,r.scheduled_at-m.value::bigint*60000
+ FROM rooms r CROSS JOIN LATERAL (SELECT r.host AS person UNION SELECT i.person FROM calendar_invites i
+ WHERE i.room=r.id AND i.person IS NOT NULL AND i.response='accepted') recipients
+ JOIN people p ON p.id=recipients.person AND p.account
+ LEFT JOIN calendar_preferences prefs ON prefs.person=p.id
+ CROSS JOIN LATERAL jsonb_array_elements_text(coalesce(nullif(r.schedule_info->'reminders','null'::jsonb),prefs.settings->'minutes','[15,5,1,0]'::jsonb)) m
+ WHERE r.id=target AND NOT r.ended AND r.scheduled_at>=extract(epoch FROM now())*1000-60000
+ AND NOT coalesce((prefs.settings->>'dnd')::boolean,false) ON CONFLICT DO NOTHING;
+END $jobs$;
+CREATE OR REPLACE FUNCTION calendar_room_changed() RETURNS trigger LANGUAGE plpgsql AS $jobs$
+BEGIN PERFORM calendar_refresh_jobs(NEW.id); RETURN NEW; END $jobs$;
+CREATE OR REPLACE TRIGGER calendar_room_jobs AFTER INSERT OR UPDATE OF scheduled_at,schedule_info,ended ON rooms
+ FOR EACH ROW WHEN (NEW.scheduled_at IS NOT NULL) EXECUTE FUNCTION calendar_room_changed();
+CREATE OR REPLACE FUNCTION calendar_recipient_changed() RETURNS trigger LANGUAGE plpgsql AS $jobs$
+BEGIN PERFORM calendar_refresh_jobs(NEW.room); RETURN NEW; END $jobs$;
+CREATE OR REPLACE TRIGGER calendar_recipient_jobs AFTER INSERT OR UPDATE OF person,response ON calendar_invites
+ FOR EACH ROW WHEN (NEW.person IS NOT NULL) EXECUTE FUNCTION calendar_recipient_changed();
+CREATE OR REPLACE FUNCTION calendar_settings_changed() RETURNS trigger LANGUAGE plpgsql AS $jobs$
+BEGIN PERFORM calendar_refresh_jobs(r.id) FROM rooms r WHERE NOT ended AND scheduled_at>=extract(epoch FROM now())*1000-60000 AND
+ (host=NEW.person OR EXISTS(SELECT 1 FROM calendar_invites i WHERE i.room=r.id AND i.person=NEW.person AND i.response='accepted'));
+ RETURN NEW; END $jobs$;
+CREATE OR REPLACE TRIGGER calendar_settings_jobs AFTER INSERT OR UPDATE ON calendar_preferences FOR EACH ROW EXECUTE FUNCTION calendar_settings_changed();
+CREATE TABLE IF NOT EXISTS calendar_migrations(version integer PRIMARY KEY);
+DO $jobs$ BEGIN
+ IF NOT EXISTS(SELECT FROM calendar_migrations WHERE version=1) THEN
+ PERFORM calendar_refresh_jobs(id) FROM rooms WHERE NOT ended AND scheduled_at>=extract(epoch FROM now())*1000;
+ INSERT INTO calendar_migrations VALUES(1);
+ END IF; END $jobs$;
+`;

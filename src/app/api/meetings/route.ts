@@ -5,6 +5,7 @@ import { transaction } from '@/lib/db';
 import { meetingId } from '@/lib/ids';
 import { limit } from '@/lib/rate-limit';
 import { emptyState } from '@/lib/types';
+import { checkFree, createRoom, lockHost } from '@/lib/calendar/store';
 import { reconcileListedMeetings } from '@/lib/meeting-lifecycle';
 import { listMeetingHistory } from '@/lib/meeting-history';
 export const GET = (req: Request) =>
@@ -19,6 +20,14 @@ export const POST = (req: Request) =>
     const p = await requirePerson();
     await limit('create:' + p.id, 10);
     const input = roomInput.parse(await body(req));
+    if (input.scheduledAt) {
+      const start = input.scheduledAt;
+      return transaction(async (db) => {
+        await lockHost(db, p.id);
+        await checkFree(db, p.id, { start, minutes: 30 });
+        return { id: await createRoom(db, p.id, input.title, start, 30, {}, input.lobby) };
+      });
+    }
     const id = meetingId(),
       now = Date.now();
     await transaction(async (db) => {

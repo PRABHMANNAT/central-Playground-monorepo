@@ -1,23 +1,44 @@
 'use client';
 import { useState } from 'react';
-import { History, Radio } from 'lucide-react';
+import { History, Radio, CalendarDays } from 'lucide-react';
 import { AdminMonitor } from './admin-monitor';
 import styles from './admin-dashboard.module.css';
-export function AdminHome({ children }: { children: React.ReactNode }) {
-  const [live, setLive] = useState(false);
+import { HomeCalendar } from './calendar/home-calendar';
+export function AdminHome({
+  children,
+  admin,
+  account,
+}: {
+  children: React.ReactNode;
+  admin: boolean;
+  account: boolean;
+}) {
+  const [live, setLive] = useState<'history' | 'calendar' | 'monitor'>('history');
   return (
     <div className={styles.homePanel}>
       <div className={styles.switcher} role="group" aria-label="Meeting views">
-        <button aria-pressed={!live} onClick={() => setLive(false)}>
+        <button aria-pressed={live === 'history'} onClick={() => setLive('history')}>
           <History size={16} />
           Meeting history
         </button>
-        <button aria-pressed={live} onClick={() => setLive(true)}>
-          <Radio size={16} />
-          Live monitor
+        <button aria-pressed={live === 'calendar'} onClick={() => setLive('calendar')}>
+          <CalendarDays size={16} />
+          Calendar
         </button>
+        {admin && (
+          <button aria-pressed={live === 'monitor'} onClick={() => setLive('monitor')}>
+            <Radio size={16} />
+            Live monitor
+          </button>
+        )}
       </div>
-      {live ? <AdminMonitor compact /> : children}
+      {live === 'calendar' ? (
+        <HomeCalendar account={account} />
+      ) : live === 'monitor' && admin ? (
+        <AdminMonitor compact />
+      ) : (
+        children
+      )}
     </div>
   );
 }

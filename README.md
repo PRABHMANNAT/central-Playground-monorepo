@@ -31,7 +31,7 @@ The meeting screenshots follow a fictional **Wayfinding workshop**. Mira hosts a
 
 ### Schedule a meeting
 
-Choose **Schedule**, enter the meeting name, and pick a future date and time. The form shows the host’s time zone. Guests see the scheduled time in their own time zone. Select **Schedule meeting**, then **Copy invite link** to send it to your guests. They can open the link early to check their devices.
+Signed-in accounts open the [scheduling workspace](#calendar-invitations-and-booking-links) from **Schedule**. Guests can use the quick scheduler shown below. Enter the meeting name and pick a future date and time. The form shows the host’s time zone. Guests see the scheduled time in their own time zone. Select **Schedule meeting**, then **Copy invite link** to send it to your guests. They can open the link early to check their devices.
 
 | Set the date and time                                                                                    | Copy the invitation                                                                                          |
 | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -393,6 +393,26 @@ For a regular account, **Suspend account** opens a confirmation. Suspension revo
 
 ![Mira’s account profile with access status, sign-in dates, hosted and attended meetings, and the Suspend account control](docs/assets/guide/admin-user.webp)
 
+## Calendar, invitations and booking links
+
+Open **Calendar** beside **Meeting history** on the home screen for your next three meetings. **Open calendar** opens the full workspace. Members and administrators have the same personal calendar controls.
+
+![The Schedule workspace showing a month of meetings, a search field and a time-zone selector](docs/assets/guide/calendar-workspace.webp)
+
+- **Calendar** shows month, week and day views. Pick a date or an hourly slot to schedule. Search by title or organiser, change the display time zone, or return to Today. Dashed events are pending or tentative. Open an event to join, see responses, or save a private note.
+- **Schedule meeting** asks for a title, time, duration and optional invitees. Use an `@username` for another member or an email address for a guest. Meeting options include a description, a reusable meeting type, weekly repeats and reminder times. Each occurrence has its own room and can be edited or cancelled separately.
+- **Invitations** separates received and sent invitations. Open a received meeting to accept, decline or mark it tentative. The organiser sees each response. For an external address, use **Copy new RSVP link** and send it directly to that person. Generating another link replaces their previous one. Signing in with a verified matching Google email moves eligible guest invitations into that account.
+- **Upcoming** groups meetings by day and shows a live countdown to the next call. Open a meeting to copy a formatted invitation, share it through email or WhatsApp, add it to Google or Outlook Calendar, or download an ICS file for Apple Calendar. Exports are snapshots. Download a new copy after a reschedule.
+- **Booking Links** lets you publish a profile, choose working days and hours, and define reusable meeting types. Booking rules include breaks, days off, a buffer, minimum notice, daily limits, approval and cancellation deadlines. Guests see available times in their local zone, book without an account and receive a private receipt link. They can reopen it to check approval, join or cancel. Share the link from this view or your account menu.
+
+![Public booking page with the host’s meeting types, working date and available times](docs/assets/guide/calendar-booking.webp)
+
+**Reminders.** The bell opens your notification history and preferences. Defaults are a silent alert 15 minutes before, a short chime at five minutes, an original ten-second ring at one minute and a final reminder at the start. Adjust the volume, preview the sound, set custom offsets or enable Do Not Disturb. Dismiss, snooze or join to silence an incoming alert. Browsers require interaction to unlock audio. Custom sounds need an open, awake browser. Desktop notifications also depend on permission and operating-system settings.
+
+**Delivery and deployment.** The existing database stores schedule data, hashed guest tokens, per-user reminder jobs and push subscriptions. The application applies its additive schema when the database opens. The browser and push dispatcher claim reminders by account, occurrence and offset. Web Push generates its VAPID identity in the database when first enabled. Back up that database along with the application data. Operators can optionally provide `MEET_PUSH_PUBLIC_KEY`, `MEET_PUSH_PRIVATE_KEY` and `MEET_PUSH_CONTACT` to supply their own identity. Shared URLs use the existing `APP_URL` or deployment origin.
+
+Meeting activity triggers notification delivery. With no active clients, exact-time background delivery needs an existing scheduler that can call `GET /api/schedule/dispatch` with a `Bearer` token matching `CRON_SECRET`. No cron schedule, email provider or paid service is provisioned. Guests receive the receipt in their browser. Use the provided share actions to send external invitations. The repository's Vercel configuration has no minute-level clock. [Vercel cron limits](https://vercel.com/docs/cron-jobs/usage-and-pricing)
+
 ## Run locally
 
 You need Git, Node.js **22 or newer** and the LiveKit server. Development uses embedded PostgreSQL through PGlite under `.data/meet`. Use one application process with that data directory. [Official LiveKit releases](https://github.com/livekit/livekit/releases)
@@ -443,6 +463,8 @@ npm run test:integration
 npm run test:scheduling
 npm run test:edges
 npm run test:media
+npx playwright install chromium
+npm run test:calendar:browser
 ```
 
 The health endpoint reports whether calling is configured. The media test verifies that a second participant actually receives audio and video. [Health endpoint](https://playground-meet.vercel.app/api/health) · [Testing guide](docs/TESTING.md)

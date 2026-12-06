@@ -57,7 +57,11 @@ export function GoogleSignIn({
     setBusy(true);
     setError('');
     try {
-      const returnPage = location.pathname === '/meetings' ? '/meetings' : '/';
+      const returnPage = location.pathname.startsWith('/schedule')
+        ? '/schedule'
+        : location.pathname === '/meetings'
+          ? '/meetings'
+          : '/';
       const { url } = await request<{ url: string }>('/api/auth/google', { mode, returnPage });
       location.assign(url);
     } catch (failure) {

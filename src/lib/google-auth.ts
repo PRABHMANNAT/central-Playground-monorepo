@@ -1,4 +1,5 @@
 import 'server-only';
+import { verifyMailbox } from './calendar/store';
 
 import { createHash } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify, SignJWT } from 'jose';
@@ -18,7 +19,7 @@ const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/ce
 const lifetime = 600;
 
 export const googleMode = z.enum(['login', 'register']);
-export const googleReturnPage = z.enum(['/', '/meetings']);
+export const googleReturnPage = z.enum(['/', '/meetings', '/schedule']);
 const flowSchema = z.object({
   mode: googleMode,
   returnPage: googleReturnPage,
@@ -77,7 +78,7 @@ export async function startGoogle(
     client_id: config.clientId,
     response_type: 'code',
     redirect_uri: callbackUrl(flow.origin),
-    scope: 'openid profile',
+    scope: 'openid profile email',
     prompt: 'select_account',
     state: flow.state,
     nonce: flow.nonce,
@@ -148,7 +149,15 @@ export async function googleIdentity(config: Config, flow: Flow, code: string) {
   );
   const subject = z.string().min(1).max(255).parse(payload.sub);
   const name = typeof payload.name === 'string' ? payload.name.trim().slice(0, 60) : '';
-  return { subject, name: name || 'Google user' };
+  return {
+    subject,
+    name: name || 'Google user',
+    ...(payload.email_verified === true &&
+    typeof payload.email === 'string' &&
+    z.email().safeParse(payload.email).success
+      ? { email: payload.email.toLowerCase() }
+      : {}),
+  };
 }
 
 export class GoogleAccountError extends HttpError {}
@@ -168,7 +177,10 @@ export async function resolveGoogleAccount(
     ).rows;
     if (account?.admin) throw new GoogleAccountError(403, 'admin');
     if (account?.suspended) throw new GoogleAccountError(403, 'suspended');
-    if (account) return account.person;
+    if (account) {
+      await verifyMailbox(db, account.person, identity.email);
+      return account.person;
+    }
 
     const [guest] =
       !person || person.account
@@ -191,6 +203,7 @@ export async function resolveGoogleAccount(
       [identity.subject, id],
     );
     if (!linked.rows.length) throw new GoogleAccountError(409, 'retry');
+    await verifyMailbox(db, id, identity.email);
     return id;
   });
 }

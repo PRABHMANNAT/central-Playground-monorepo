@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { Providers } from '@/components/providers';
 import { appOrigin } from '@/lib/app-url';
 import './globals.css';
+import './calendar.css';
+import { CalendarAlerts } from '@/components/calendar/alerts';
 export const metadata: Metadata = {
   title: { default: 'Playground Meet', template: '%s · Playground Meet' },
   description:
@@ -13,11 +15,14 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="light" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <body>
+      <body data-meet-origin={appOrigin()}>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <CalendarAlerts />
+        </Providers>
       </body>
     </html>
   );

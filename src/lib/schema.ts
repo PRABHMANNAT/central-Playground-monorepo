@@ -1,3 +1,4 @@
+import { calendarSchema } from './calendar/schema';
 export const schema = `
 CREATE TABLE IF NOT EXISTS people(id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT UNIQUE,password TEXT,account BOOLEAN NOT NULL DEFAULT FALSE);
 ALTER TABLE people ADD COLUMN IF NOT EXISTS username TEXT;
@@ -68,4 +69,5 @@ ALTER TABLE attachments ADD COLUMN IF NOT EXISTS recipient TEXT REFERENCES peopl
 CREATE TABLE IF NOT EXISTS attachment_chunks(file_id TEXT NOT NULL REFERENCES attachments(id) ON DELETE CASCADE,start_byte INTEGER NOT NULL,content BYTEA NOT NULL,PRIMARY KEY(file_id,start_byte));
 CREATE TABLE IF NOT EXISTS rate_limits(key TEXT PRIMARY KEY,hits INTEGER NOT NULL,reset BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS sso_nonces(id TEXT PRIMARY KEY,expires BIGINT NOT NULL);
+${calendarSchema}
 `;

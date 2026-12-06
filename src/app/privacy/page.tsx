@@ -27,6 +27,14 @@ export default function Privacy() {
           meeting audio on that device. The meeting server receives recording status only. The
           recorder can download or delete their browser copy from the meeting recap.
         </p>
+        <h2>Calendar and bookings</h2>
+        <p>
+          Your calendar and personal notes require your account. Organisers see invitation
+          responses. A published booking page shows your chosen profile, meeting types and available
+          times. Guests share their name and email with the host. A private guest link lets its
+          holder respond or manage that booking. Desktop notifications use your browser’s push
+          service when you enable them.
+        </p>
         <h2>Meeting attendance</h2>
         <p>
           Meeting administrators can see when the preview was opened and when participants connected

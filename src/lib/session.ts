@@ -4,6 +4,10 @@ import { opaqueId, digest } from './ids';
 import { HttpError } from './errors';
 import type { Person } from './types';
 const cookie = 'pg_meet_session';
+export async function sessionHash() {
+  const value = (await cookies()).get(cookie)?.value;
+  return value ? digest(value) : null;
+}
 const playgroundAvatarAccounts = ['playgroundprabh', 'playgroundveer', 'playgroundadi'];
 export async function currentPerson(): Promise<Person | null> {
   const value = (await cookies()).get(cookie)?.value;

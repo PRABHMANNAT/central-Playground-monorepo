@@ -8,15 +8,22 @@ export function useSession() {
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     let active = true;
-    request<{ person: Person | null }>('/api/session')
-      .then((result) => {
-        if (active) setPerson(result.person);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    const load = () =>
+      request<{ person: Person | null }>('/api/session')
+        .then((result) => {
+          if (active) setPerson(result.person);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    const changed = (event: StorageEvent) => {
+      if (event.key === 'meet-session-change') void load();
+    };
+    void load();
+    window.addEventListener('storage', changed);
     return () => {
+      window.removeEventListener('storage', changed);
       active = false;
     };
   }, []);

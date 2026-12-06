@@ -71,6 +71,10 @@ export function MeetingForm({
           disabled={busy}
           aria-pressed={mode === 'schedule'}
           onClick={() => {
+            if (person?.account) {
+              router.push('/schedule?new=1');
+              return;
+            }
             setMode('schedule');
             setScheduleError('');
             setZone(Intl.DateTimeFormat().resolvedOptions().timeZone);

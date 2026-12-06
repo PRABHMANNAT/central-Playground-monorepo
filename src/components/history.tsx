@@ -95,6 +95,15 @@ export function MeetingRows({
               )}
             </div>
             <div className="history-actions">
+              {detailed && (
+                <Link
+                  className="icon-button"
+                  aria-label={'Schedule a follow-up to ' + item.title}
+                  href={'/schedule?new=1&title=' + encodeURIComponent(item.title)}
+                >
+                  <CalendarClock size={16} />
+                </Link>
+              )}
               {upcoming ? (
                 <button
                   className="icon-button"

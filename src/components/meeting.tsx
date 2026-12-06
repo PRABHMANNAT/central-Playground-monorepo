@@ -319,6 +319,17 @@ function MeetingInterior({
 
   const local = useLocalParticipant(),
     connection = useConnectionState();
+  useEffect(() => {
+    if (connection === ConnectionState.Connected) {
+      sessionStorage.setItem('meet-calendar-joined', id);
+      if (typeof BroadcastChannel !== 'undefined') {
+        const channel = new BroadcastChannel('meet-calendar');
+        channel.postMessage({ joined: id });
+        channel.close();
+      }
+      window.dispatchEvent(new Event('calendar-updated'));
+    }
+  }, [connection, id]);
   const speech = useTranscript(
     id,
     local.isMicrophoneEnabled ? local.microphoneTrack?.track?.mediaStreamTrack : undefined,

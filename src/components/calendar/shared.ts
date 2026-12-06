@@ -1,0 +1,55 @@
+import { Temporal } from '@js-temporal/polyfill';
+import { request } from '@/lib/client';
+import { localDate, roomPath, type CalendarEvent } from '@/lib/calendar/model';
+export const myZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+export function format(
+  ms: number,
+  zone: string,
+  options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' },
+) {
+  return new Intl.DateTimeFormat(undefined, { ...options, timeZone: zone }).format(ms);
+}
+export const act = <T = Record<string, unknown>>(action: string, fields: object = {}) =>
+  request<T>('/api/schedule', { ...fields, action });
+export const guest = <T = Record<string, unknown>>(action: string, fields: object = {}) =>
+  request<T>('/api/booking', { ...fields, action });
+export function dayPlus(day: string, days: number) {
+  return Temporal.PlainDate.from(day).add({ days }).toString();
+}
+export const absolute = (path: string) =>
+  new URL(path, document.body.dataset.meetOrigin || window.location.origin).href;
+export const shareText = (e: CalendarEvent, zone: string) =>
+  [
+    e.title,
+    format(e.start, zone) + ' · ' + zone + ' · ' + e.minutes + ' min',
+    e.info.description,
+    absolute(roomPath(e.id)),
+  ]
+    .filter(Boolean)
+    .join('\n');
+export function groupDay(ms: number, now: number, zone: string) {
+  const today = localDate(now, zone),
+    date = localDate(ms, zone);
+  return date === today
+    ? 'Today'
+    : date === dayPlus(today, 1)
+      ? 'Tomorrow'
+      : date <= dayPlus(today, 7 - Temporal.PlainDate.from(today).dayOfWeek)
+        ? 'This week'
+        : 'Later';
+}
+export function countdown(ms: number) {
+  const sec = Math.max(0, Math.ceil(ms / 1000));
+  return sec >= 86400
+    ? Math.floor(sec / 86400) + 'd ' + Math.floor((sec % 86400) / 3600) + 'h'
+    : sec >= 3600
+      ? Math.floor(sec / 3600) + 'h ' + Math.floor((sec % 3600) / 60) + 'm'
+      : Math.floor(sec / 60) + 'm ' + (sec % 60) + 's';
+}
+export const statusText = {
+  organizer: 'Organiser',
+  pending: 'Awaiting response',
+  tentative: 'Tentative',
+  accepted: 'Accepted',
+  declined: 'Declined',
+};

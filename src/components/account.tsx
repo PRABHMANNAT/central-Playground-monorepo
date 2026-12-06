@@ -94,6 +94,32 @@ export function Account({
         )}
         {person?.account ? (
           <div className="stack account-content">
+            <button
+              className="button secondary full"
+              onClick={async () => {
+                try {
+                  const { handle, published } = await request<{
+                    handle: string;
+                    published: boolean;
+                  }>('/api/schedule?profile=1');
+                  if (!published) {
+                    location.assign('/schedule/booking');
+                    return;
+                  }
+                  await navigator.clipboard.writeText(
+                    new URL(
+                      '/book/' + encodeURIComponent(handle),
+                      document.body.dataset.meetOrigin || location.origin,
+                    ).href,
+                  );
+                  setError('Booking link copied.');
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+            >
+              Copy personal booking link
+            </button>
             {person.admin && (
               <Link href="/admin" className="button primary full" onClick={() => setOpen(false)}>
                 Meeting admin <ArrowRight size={16} aria-hidden="true" />
@@ -113,6 +139,8 @@ export function Account({
                 try {
                   await request('/api/session', undefined, 'DELETE');
                   onChange(null);
+                  localStorage.setItem('meet-session-change', crypto.randomUUID());
+                  window.dispatchEvent(new Event('calendar-updated'));
                   setOpen(false);
                 } catch (e) {
                   setError((e as Error).message);
@@ -143,6 +171,8 @@ export function Account({
                   password: f.get('password'),
                 });
                 onChange(result.person);
+                localStorage.setItem('meet-session-change', crypto.randomUUID());
+                window.dispatchEvent(new Event('calendar-updated'));
                 setOpen(false);
               } catch (e) {
                 setError((e as Error).message);
