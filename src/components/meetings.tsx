@@ -16,7 +16,7 @@ const filters: { id: MeetingHistoryStatus; label: string }[] = [
   { id: 'ended', label: 'Ended' },
 ];
 
-export function Meetings({ googleEnabled }: { googleEnabled: boolean }) {
+export function Meetings() {
   const { person, setPerson, loading: sessionLoading } = useSession();
   const [status, setStatus] = useState<MeetingHistoryStatus>('all');
   const [page, setPage] = useState(1);
@@ -57,7 +57,6 @@ export function Meetings({ googleEnabled }: { googleEnabled: boolean }) {
         action={
           <Account
             person={person}
-            googleEnabled={googleEnabled}
             onChange={(next) => {
               setPage(1);
               setPerson(next);

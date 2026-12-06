@@ -22,6 +22,10 @@ Keep credentials in Vercel, never in Git or client-side `NEXT_PUBLIC_` variables
 
 Vercel must have `DATABASE_URL`; local PGlite disk storage is deliberately disabled there because instances cannot share a persistent local database. Schema initialization is lazy and serialized across instances. A small connection pool is reused within each instance. Failed initialization can retry on the next request. Choose a Vercel function region close to your database and use a pooled connection URL to limit database connections across instances.
 
+## Google sign-in for public accounts
+
+Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as server environment variables, then redeploy. In your Google Cloud OAuth web client, register the exact callback for each site you use, for example `https://playground-meet.vercel.app/api/auth/google/callback`. A custom domain needs its own registered callback. Confirm `/api/auth/google` returns `{"available":true}`, then use **Continue with Google** from the public sign-in dialog to verify the callback. [Google OAuth client setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid)
+
 ## Invitations and routes
 
 All newly generated meeting URLs use:

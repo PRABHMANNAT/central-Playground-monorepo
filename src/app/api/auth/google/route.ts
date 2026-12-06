@@ -3,6 +3,8 @@ import { invariant } from '@/lib/errors';
 import { googleConfig, googleMode, googleReturnPage, startGoogle } from '@/lib/google-auth';
 import { limit } from '@/lib/rate-limit';
 
+export const GET = () => api(async () => ({ available: !!googleConfig() }));
+
 export const POST = (req: Request) =>
   api(async () => {
     sameOrigin(req);

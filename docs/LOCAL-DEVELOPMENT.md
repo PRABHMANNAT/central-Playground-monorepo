@@ -22,6 +22,8 @@ Create a **Web application** OAuth client in Google Cloud and register the exact
 
 **Continue with Google** is available from Welcome back and Create an account. Meet uses the provider's verified account ID to sign in to a regular account. Administrators sign in at `/admin` with their username and password.
 
+Open `/api/auth/google` on the running app to check whether both settings are loaded. It returns `{"available":true}` once they are. If Google shows `redirect_uri_mismatch`, check that the registered callback matches the hostname, port, and path you used to open Meet.
+
 ## Common issues
 
 - **503 calling not configured:** check all LIVEKIT_* settings and restart Next.js.

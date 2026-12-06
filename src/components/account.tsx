@@ -19,11 +19,9 @@ import type { Person } from '@/lib/types';
 export function Account({
   person,
   onChange,
-  googleEnabled,
 }: {
   person: Person | null;
   onChange: (p: Person | null) => void;
-  googleEnabled: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [register, setRegister] = useState(false);
@@ -91,12 +89,8 @@ export function Account({
             'Sign in to find your meetings across devices.'
           )}
         </p>
-        {!person?.account && (
-          <GoogleSignIn
-            enabled={googleEnabled}
-            mode={register ? 'register' : 'login'}
-            disabled={busy}
-          />
+        {open && !person?.account && (
+          <GoogleSignIn mode={register ? 'register' : 'login'} disabled={busy} />
         )}
         {person?.account ? (
           <div className="stack account-content">

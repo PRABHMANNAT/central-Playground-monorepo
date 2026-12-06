@@ -2,6 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { createHash } from 'node:crypto';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { expect, test, vi } from 'vitest';
+import { GET as googleAvailability } from '../../src/app/api/auth/google/route';
 import { schema } from '../../src/lib/schema';
 import {
   googleIdentity,
@@ -14,6 +15,20 @@ vi.mock('server-only', () => ({}));
 vi.mock('../../src/lib/db', () => ({ transaction: vi.fn() }));
 const cookie = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }));
 vi.mock('next/headers', () => ({ cookies: async () => cookie }));
+
+test('reports fresh Google availability without exposing credentials', async () => {
+  vi.stubEnv('GOOGLE_CLIENT_ID', 'mock-client');
+  vi.stubEnv('GOOGLE_CLIENT_SECRET', undefined);
+  try {
+    const unconfigured = await googleAvailability();
+    expect(unconfigured.headers.get('cache-control')).toBe('no-store');
+    expect(await unconfigured.json()).toEqual({ available: false });
+    vi.stubEnv('GOOGLE_CLIENT_SECRET', 'mock-secret');
+    expect(await (await googleAvailability()).json()).toEqual({ available: true });
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
 
 test('exchanges a Google code using PKCE and checks the signed identity and nonce', async () => {
   const origin = 'http://localhost:5179';

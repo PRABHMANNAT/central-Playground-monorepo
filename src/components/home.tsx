@@ -5,15 +5,12 @@ import { Account } from './account';
 import { MeetingForm } from './meeting-form';
 import { History } from './history';
 import { useSession } from '@/hooks/use-session';
-export function Home({ googleEnabled }: { googleEnabled: boolean }) {
+export function Home() {
   const { person, setPerson, loading } = useSession();
   const [meetingsVersion, setMeetingsVersion] = useState(0);
   return (
     <div className="home-page">
-      <Header
-        showTheme={false}
-        action={<Account person={person} onChange={setPerson} googleEnabled={googleEnabled} />}
-      />
+      <Header showTheme={false} action={<Account person={person} onChange={setPerson} />} />
       <main id="main" className="home-main">
         <div className="home-heading">
           <h1>Meet with your team.</h1>
