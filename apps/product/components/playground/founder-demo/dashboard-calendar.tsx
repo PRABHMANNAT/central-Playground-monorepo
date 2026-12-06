@@ -1,4 +1,5 @@
 "use client"
+import { meetUrl } from "@/lib/playground/meet-url";
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -16,7 +17,6 @@ const dayFormat = new Intl.DateTimeFormat("en", { weekday: "long", month: "long"
 const shortDayFormat = new Intl.DateTimeFormat("en-AU", { weekday: "short", month: "short", day: "numeric" })
 const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" })
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const
-const meetUrl = "https://playground-meet.vercel.app/"
 
 const sampleMeetings = [
   { time: "09:00", title: "Prototype setup review", ...demoScanTesters[0], role: demoScanTesters[0].background },
