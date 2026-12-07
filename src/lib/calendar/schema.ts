@@ -22,6 +22,10 @@ CREATE TABLE IF NOT EXISTS calendar_preferences(person text PRIMARY KEY REFERENC
 CREATE TABLE IF NOT EXISTS calendar_alerts(person text NOT NULL REFERENCES people(id),room text NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
  starts bigint NOT NULL,offset_min integer NOT NULL, PRIMARY KEY(person,room,starts,offset_min));
 CREATE TABLE IF NOT EXISTS calendar_notes(person text NOT NULL REFERENCES people(id),room text NOT NULL REFERENCES rooms(id) ON DELETE CASCADE, note text NOT NULL,PRIMARY KEY(person,room));
+CREATE TABLE IF NOT EXISTS calendar_hidden (
+ person text NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+ room text NOT NULL REFERENCES rooms(id) ON DELETE CASCADE, PRIMARY KEY(person,room));
+CREATE INDEX IF NOT EXISTS calendar_hidden_room ON calendar_hidden(room);
 CREATE TABLE IF NOT EXISTS calendar_push(person text NOT NULL REFERENCES people(id),endpoint text PRIMARY KEY,subscription jsonb NOT NULL);
 CREATE TABLE IF NOT EXISTS calendar_push_identity(singleton boolean PRIMARY KEY CHECK(singleton),public_key text NOT NULL,private_key text NOT NULL);
 ALTER TABLE calendar_push ADD COLUMN IF NOT EXISTS session_hash text REFERENCES sessions(hash) ON DELETE CASCADE;

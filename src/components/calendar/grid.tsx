@@ -4,6 +4,7 @@ import { Temporal } from '@js-temporal/polyfill';
 import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { localDate, type CalendarEvent } from '@/lib/calendar/model';
 import { MeetingOptionPicker } from '../meeting-option-picker';
+import { useToast } from '../providers';
 import { format, dayPlus } from './shared';
 
 function meetingStatus(event: CalendarEvent, now: number) {
@@ -36,12 +37,14 @@ export function CalendarGrid({
   now,
   onEvent,
   onSlot,
+  onRemove,
 }: {
   events: CalendarEvent[];
   zone: string;
   now: number;
-  onEvent: (e: CalendarEvent) => void;
+  onEvent: (e: CalendarEvent, confirmCancellation?: boolean) => void;
   onSlot: (day: string, time: string) => void;
+  onRemove: (id: string) => Promise<void>;
 }) {
   const today = localDate(now, zone),
     [selected, select] = useState(today),
@@ -51,8 +54,11 @@ export function CalendarGrid({
     first = mode === 'Day' ? selected : base.subtract({ days: base.dayOfWeek - 1 }).toString();
   const scroll = useRef<HTMLDivElement>(null);
   const selectionRef = useRef<HTMLDivElement>(null);
+  const todayButton = useRef<HTMLButtonElement>(null);
   const selectionId = useId();
   const [eventId, selectEvent] = useState('');
+  const [removing, setRemoving] = useState(false);
+  const toast = useToast();
   useEffect(() => {
     if (eventId) selectionRef.current?.scrollIntoView({ block: 'nearest' });
   }, [eventId]);
@@ -118,7 +124,9 @@ export function CalendarGrid({
     <section className="cal-grid">
       <div className="cal-tools cal-month-toolbar">
         <h2>{day.toLocaleString('en', { month: 'long', year: 'numeric' })}</h2>
-        <button onClick={() => navigate(today)}>Today</button>
+        <button ref={todayButton} onClick={() => navigate(today)}>
+          Today
+        </button>
         <button aria-label="Previous period" onClick={() => shift(-1)}>
           <ChevronLeft size={16} />
         </button>
@@ -237,9 +245,54 @@ export function CalendarGrid({
               · {preview.minutes} min
             </small>
           </div>
-          <button type="button" className="cal-selection-details" onClick={() => onEvent(preview)}>
-            Meeting details <ArrowRight size={14} aria-hidden="true" />
-          </button>
+          <div className="cal-selection-actions">
+            <button
+              type="button"
+              className="cal-selection-details"
+              onClick={() => onEvent(preview)}
+            >
+              Meeting details <ArrowRight size={14} aria-hidden="true" />
+            </button>
+            {preview.ended && (
+              <button
+                type="button"
+                className="cal-selection-manage"
+                disabled={removing}
+                onClick={async ({ currentTarget }) => {
+                  setRemoving(true);
+                  try {
+                    await onRemove(preview.id);
+                    selectEvent((current) => (current === preview.id ? '' : current));
+                    if (
+                      document.activeElement === currentTarget ||
+                      document.activeElement === document.body
+                    ) {
+                      todayButton.current?.focus({ preventScroll: true });
+                    }
+                    toast('Removed from your calendar.');
+                  } catch (error) {
+                    toast((error as Error).message);
+                  } finally {
+                    setRemoving(false);
+                  }
+                }}
+              >
+                Remove from calendar
+              </button>
+            )}
+            {!preview.ended &&
+              !preview.started &&
+              preview.answer === 'organizer' &&
+              preview.start > now && (
+                <button
+                  type="button"
+                  className="cal-selection-manage cal-selection-cancel"
+                  onClick={() => onEvent(preview, true)}
+                >
+                  Cancel meeting
+                </button>
+              )}
+          </div>
           <button
             type="button"
             className="cal-selection-close"

@@ -8,6 +8,7 @@ import {
   inviteLink,
   verifyMailbox,
   cancel,
+  removeFromCalendar,
 } from '../../src/lib/calendar/store';
 import { reserve, publicTimes, decideBooking, guestBooking } from '../../src/lib/calendar/booking';
 import {
@@ -89,6 +90,38 @@ test('invitation visibility, RSVP, guest token rotation, rescheduling, verified 
   expect((await readWorkspace('member')).notices.some((n) => n.message.includes('Cancelled'))).toBe(
     true,
   );
+});
+test('only calendar members can hide closed meetings and hiding is personal and repeatable', async () => {
+  const {
+    ids: [id],
+  } = await schedule(
+    'host',
+    eventInput.parse({
+      title: 'Closeout',
+      start: future + 3 * 3600000,
+      minutes: 30,
+      zone: 'UTC',
+      invites: ['@member'],
+    }),
+  );
+  await expect(db.transaction((tx) => removeFromCalendar(tx, id, 'host'))).rejects.toThrow(
+    /Only ended/,
+  );
+  await db.transaction(async (tx) => {
+    await cancel(tx, id, 'host');
+    await removeFromCalendar(tx, id, 'host');
+  });
+  const read = async (person: string) =>
+    (await readWorkspace(person)).events.find((event) => event.id === id);
+  expect(await read('host')).toMatchObject({ ended: true, calendarHidden: true });
+  expect(await read('member')).toMatchObject({ ended: true, calendarHidden: false });
+  await expect(db.transaction((tx) => removeFromCalendar(tx, id, 'stranger'))).rejects.toThrow(
+    /Meeting unavailable/,
+  );
+  await db.transaction((tx) => removeFromCalendar(tx, id, 'member'));
+  await db.transaction((tx) => removeFromCalendar(tx, id, 'member'));
+  expect(await read('member')).toMatchObject({ ended: true, calendarHidden: true });
+  expect((await db.query('SELECT id FROM rooms WHERE id=$1', [id])).rows).toHaveLength(1);
 });
 test('public reservations hold a slot atomically, support approval, cutoffs and private guest receipts', async () => {
   const p = {

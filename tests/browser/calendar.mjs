@@ -348,19 +348,48 @@ try {
     zone: 'UTC',
     invites: [],
   });
-  await call('cancel', { id: event.id });
-  assert.ok((await workspace(beta)).events.find((e) => e.id === event.id).info.cancelled);
   await a.evaluate(() => window.dispatchEvent(new Event('calendar-updated')));
-  const cancelled = schedule.getByRole('button', { name: /^Updated studio review.*Cancelled$/ });
+  const updated = schedule.getByRole('button', { name: /^Updated studio review.*Scheduled$/ });
+  await updated.click();
+  await preview.getByRole('button', { name: 'Cancel meeting', exact: true }).click();
+  const updatedReview = a.getByRole('dialog', { name: 'Updated studio review' });
+  await updatedReview.getByRole('button', { name: 'Confirm cancellation' }).click();
+  await updatedReview.getByText('Meeting cancelled and removed from your calendar.').waitFor();
+  await updatedReview.getByRole('button', { name: 'Close dialog' }).click();
+  await schedule
+    .getByRole('button', { name: /^Updated studio review/ })
+    .waitFor({ state: 'detached' });
+  assert.equal((await workspace(alpha)).events.find((e) => e.id === event.id).calendarHidden, true);
+  const recipientEvent = (await workspace(beta)).events.find((e) => e.id === event.id);
+  assert.equal(recipientEvent.info.cancelled, true);
+  assert.equal(recipientEvent.calendarHidden, false);
+  await b.goto(base + '/');
+  const recipientCalendar = b.getByRole('region', { name: 'Schedule' });
+  await recipientCalendar.getByRole('combobox', { name: 'Calendar view' }).waitFor();
+  const cancelled = recipientCalendar.getByRole('button', {
+    name: /^Updated studio review.*Cancelled$/,
+  });
+  const advanceRecipientCalendar = !(await cancelled.count());
+  if (advanceRecipientCalendar)
+    await recipientCalendar.getByRole('button', { name: 'Next period' }).click();
   await cancelled.waitFor();
   assert.equal(await cancelled.getAttribute('data-status'), 'cancelled');
+  await cancelled.click();
+  await recipientCalendar.getByRole('button', { name: 'Remove from calendar' }).click();
+  await cancelled.waitFor({ state: 'detached' });
+  assert.equal((await workspace(beta)).events.find((e) => e.id === event.id).calendarHidden, true);
+  await b.reload();
+  await recipientCalendar.getByRole('combobox', { name: 'Calendar view' }).waitFor();
+  if (advanceRecipientCalendar)
+    await recipientCalendar.getByRole('button', { name: 'Next period' }).click();
+  assert.equal(await cancelled.count(), 0);
   await a.getByRole('banner').getByRole('button', { name: 'planner', exact: true }).click();
   await account.getByRole('button', { name: 'Sign out', exact: true }).click();
   await account.waitFor({ state: 'hidden' });
   await a.getByRole('banner').getByRole('button', { name: 'Sign in', exact: true }).waitFor();
   assert.equal((await alpha.request.get(base + '/api/schedule')).status(), 401);
   console.log(
-    'PASS browser scheduling, RSVP, private calendar, calendar views, room prejoin, ICS, external booking, ten-second audio and stop, multi-tab reminder, mobile layout, reschedule and cancellation',
+    'PASS browser scheduling, RSVP, private calendar, calendar views, room prejoin, ICS, external booking, reminders, mobile layout, rescheduling, cancellation and personal calendar removal',
   );
 } finally {
   await browser.close();

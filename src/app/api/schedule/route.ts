@@ -5,7 +5,15 @@ import { query, transaction } from '@/lib/db';
 import { requirePerson, sessionHash } from '@/lib/session';
 import { invariant } from '@/lib/errors';
 import { limit } from '@/lib/rate-limit';
-import { readWorkspace, schedule, reply, inviteLink, cancel, lockHost } from '@/lib/calendar/store';
+import {
+  readWorkspace,
+  schedule,
+  reply,
+  inviteLink,
+  cancel,
+  removeFromCalendar,
+  lockHost,
+} from '@/lib/calendar/store';
 import { decideBooking } from '@/lib/calendar/booking';
 import { eventInput, profileInput, preferences, tz } from '@/lib/calendar/model';
 import { claim, reminderFeed } from '@/lib/calendar/reminders';
@@ -65,10 +73,15 @@ export const POST = (req: Request) =>
         });
       case 'cancel':
         return transaction(async (db) => {
+          const id = key();
           await lockHost(db, person);
-          await cancel(db, key(), person);
+          await cancel(db, id, person);
+          if (a.removeFromCalendar === true) await removeFromCalendar(db, id, person);
           return { ok: true };
         });
+      case 'remove':
+        await transaction((db) => removeFromCalendar(db, key(), person));
+        break;
       case 'answer':
         return transaction(async (db) => {
           await reply(

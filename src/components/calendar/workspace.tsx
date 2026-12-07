@@ -4,7 +4,7 @@ import { CalendarDays, CalendarClock, ChevronDown, Inbox, Send, Link2, Search } 
 import type { Person } from '@/lib/types';
 import type { useHomeSchedule } from '@/hooks/use-home-schedule';
 import { localDate, roomPath, type CalendarEvent } from '@/lib/calendar/model';
-import { absolute, countdown, format, groupDay, myZone, statusText } from './shared';
+import { absolute, act, countdown, format, groupDay, myZone, statusText } from './shared';
 import { Availability } from './availability';
 import { CalendarGrid } from './grid';
 import { EventEditor } from './editor';
@@ -41,7 +41,7 @@ export function ScheduleWorkspace({
   const { data, error, refresh, zone, setZone } = schedule;
   const [now, clock] = useState(Date.now),
     [filter, search] = useState(''),
-    [selected, select] = useState(eventId),
+    [selected, select] = useState({ id: eventId, confirmCancellation: false }),
     [draft, edit] = useState<Draft | null>(null),
     [sent, setSent] = useState(false);
   const composed = useRef(false);
@@ -55,9 +55,9 @@ export function ScheduleWorkspace({
     });
   }, [compose, zone]);
   useEffect(() => {
-    setInspecting(Boolean(selected));
+    setInspecting(Boolean(selected.id));
     return () => setInspecting(false);
-  }, [selected, setInspecting]);
+  }, [selected.id, setInspecting]);
   useEffect(() => {
     const timer = setInterval(() => clock(Date.now()), view === 'upcoming' ? 1000 : 30000);
     return () => clearInterval(timer);
@@ -76,8 +76,9 @@ export function ScheduleWorkspace({
     visible = events.filter((e) => !e.ended && e.answer !== 'declined'),
     upcoming = visible.filter((e) => e.start + e.minutes * 60000 > now),
     invitations = events.filter((e) => e.invites.length > 0 && (e.answer === 'organizer') === sent),
-    current = data?.events.find((e) => e.id === selected);
-  const details = (e: CalendarEvent) => select(e.id);
+    current = data?.events.find((e) => e.id === selected.id);
+  const details = (e: CalendarEvent, confirmCancellation = false) =>
+    select({ id: e.id, confirmCancellation });
   const zones = Array.from(
     new Set([
       myZone(),
@@ -164,11 +165,15 @@ export function ScheduleWorkspace({
           </datalist>
           {view === 'calendar' && (
             <CalendarGrid
-              events={events.filter((e) => e.answer !== 'declined')}
+              events={events.filter((e) => !e.calendarHidden && e.answer !== 'declined')}
               zone={zone}
               now={now}
               onSlot={openDraft}
               onEvent={details}
+              onRemove={async (id) => {
+                await act('remove', { id });
+                await refresh();
+              }}
             />
           )}
           {view === 'upcoming' && (
@@ -277,8 +282,9 @@ export function ScheduleWorkspace({
               key={current.id}
               event={current}
               zone={zone}
-              close={() => select('')}
+              close={() => select({ id: '', confirmCancellation: false })}
               refresh={refresh}
+              confirmCancellation={selected.confirmCancellation}
               edit={(duplicate) =>
                 edit({
                   day: localDate(now + 86400000, zone),
@@ -301,7 +307,7 @@ export function ScheduleWorkspace({
               onClose={() => edit(null)}
               onSave={(id) => {
                 edit(null);
-                select(id);
+                select({ id, confirmCancellation: false });
                 window.dispatchEvent(new Event('calendar-updated'));
               }}
             />

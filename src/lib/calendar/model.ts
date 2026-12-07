@@ -146,6 +146,8 @@ export type CalendarEvent = {
   start: number;
   minutes: number;
   ended: boolean;
+  started: boolean;
+  calendarHidden: boolean;
   version: number;
   info: {
     description?: string;
