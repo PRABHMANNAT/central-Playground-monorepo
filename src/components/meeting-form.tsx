@@ -194,7 +194,7 @@ export function MeetingForm({
                     id,
                     title: String(f.get('title')),
                     at: scheduledAt,
-                    url: meetingInviteUrl(id, location.origin),
+                    url: meetingInviteUrl(id),
                   });
                   onScheduled();
                 } else router.push(meetingPath(id));

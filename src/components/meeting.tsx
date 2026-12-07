@@ -569,12 +569,15 @@ function MeetingInterior({
           <button
             className="button secondary room-invite"
             aria-label="Invite people"
-            onClick={() =>
-              navigator.clipboard
-                .writeText(meetingInviteUrl(id, location.origin))
-                .then(() => toast('Invite link copied.'))
-                .catch(() => toast('Copy the URL from your address bar.'))
-            }
+            onClick={async () => {
+              const invite = meetingInviteUrl(id);
+              try {
+                await navigator.clipboard.writeText(invite);
+                toast('Invite link copied.');
+              } catch {
+                toast(invite);
+              }
+            }}
           >
             <Copy size={14} />
             <span>Invite people</span>

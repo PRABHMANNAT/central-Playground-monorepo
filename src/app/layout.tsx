@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Providers } from '@/components/providers';
-import { appOrigin } from '@/lib/app-url';
+import { publicOrigin } from '@/lib/app-url';
 import './globals.css';
 import './calendar.css';
 import './calendar-dialogs.css';
@@ -10,13 +10,13 @@ export const metadata: Metadata = {
   description:
     'Video meetings for your team, with chat, shared notes, whiteboards, polls and product feedback.',
   icons: { icon: '/brand/icon.png' },
-  metadataBase: new URL(appOrigin()),
+  metadataBase: new URL(publicOrigin()),
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#ffffff' };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="light" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <body data-meet-origin={appOrigin()}>
+      <body data-meet-origin={publicOrigin()}>
         <a className="skip-link" href="#main">
           Skip to content
         </a>

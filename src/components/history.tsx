@@ -115,7 +115,7 @@ export function MeetingRows({
                   title="Copy invite link"
                   onClick={() =>
                     navigator.clipboard
-                      .writeText(meetingInviteUrl(item.id, location.origin))
+                      .writeText(meetingInviteUrl(item.id))
                       .then(() => toast('Meeting link copied.'))
                       .catch(() => toast('Open the meeting to copy its invite link.'))
                   }

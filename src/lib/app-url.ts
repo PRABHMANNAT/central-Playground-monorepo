@@ -7,6 +7,10 @@ export function appOrigin() {
   return host ? new URL(`https://${host}`).origin : 'http://localhost:3000';
 }
 
+export function publicOrigin() {
+  return process.env.MEET_PUBLIC_URL ? new URL(process.env.MEET_PUBLIC_URL).origin : appOrigin();
+}
+
 export function allowedOrigins() {
   const origins = new Set([appOrigin()]);
   if (process.env.VERCEL === '1') {

@@ -18,7 +18,7 @@ Set the following in Vercel Project Settings → Environment Variables for each 
 | `LIVEKIT_INTERNAL_URL`  | Optional HTTPS server API URL if different from the public LiveKit endpoint. Omit on Vercel for LiveKit Cloud; do not copy `http://localhost:7880` from local development.                     |
 | `PLAYGROUND_SSO_SECRET` | Optional, only for the signed Playground SSO integration.                                                                                                                                      |
 
-Keep credentials in Vercel, never in Git or client-side `NEXT_PUBLIC_` variables. Use separate preview/production databases and LiveKit projects where practical. Redeploy after changing variables. Enable Vercel's automatically exposed system environment variables (the default) so assigned preview and production domains are recognized. `APP_URL` takes precedence for metadata and custom domains; exact deployment, branch and project production origins are also accepted for API writes on Vercel. Arbitrary `*.vercel.app` origins and forwarded host headers are not trusted.
+Keep credentials in Vercel, never in Git or client-side `NEXT_PUBLIC_` variables. Use separate preview/production databases and LiveKit projects where practical. Redeploy after changing variables. Enable Vercel's automatically exposed system environment variables (the default) so assigned preview and production domains are recognized. `APP_URL` sets the application's base origin. Exact deployment, branch and project production origins are also accepted for API writes on Vercel. Arbitrary `*.vercel.app` origins and forwarded host headers are not trusted.
 
 Vercel must have `DATABASE_URL`; local PGlite disk storage is deliberately disabled there because instances cannot share a persistent local database. Schema initialization is lazy and serialized across instances. A small connection pool is reused within each instance. Failed initialization can retry on the next request. Choose a Vercel function region close to your database and use a pooled connection URL to limit database connections across instances.
 
@@ -45,14 +45,16 @@ Verify **Continue with Google** on each hostname and confirm that Google returns
 
 ## Invitations and routes
 
-All newly generated meeting URLs use:
+Set `MEET_PUBLIC_URL` to `https://meet.tryplayground.net` in Vercel Production and redeploy to use the custom domain for shared links. This variable sets the public origin for invitations and page metadata. If it is unset, links use the application's base origin. Both domains can continue accepting existing invitations if they remain attached to the deployment.
+
+New meeting invites use this format.
 
 ```text
 https://<your-domain>/playground-meet/abcdef-123456-fedcba
 https://<your-domain>/playground-meet/abcdef-123456-fedcba/recap
 ```
 
-The path always contains `playground-meet`, regardless of the domain. The copy buttons use the current origin and strip query strings, fragments and recap suffixes. Join accepts the code, new URL, relative path, or previously shared `/room/<code>` URL. Old `/room/...` routes permanently redirect to their new equivalents, retaining query parameters. Keep your old domain connected if invitations on that domain must remain reachable.
+The path always contains `playground-meet`. Copied meeting invites omit query strings, fragments and recap suffixes. Join accepts a code, an invite URL, a relative path, or a previously shared `/room/<code>` URL. Old `/room/...` routes permanently redirect to their new equivalents, retaining query parameters.
 
 ## Verify after deploying
 

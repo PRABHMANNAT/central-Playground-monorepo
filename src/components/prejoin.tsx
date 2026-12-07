@@ -290,15 +290,16 @@ export function Prejoin({
                   type="button"
                   aria-label="Copy invite link"
                   onClick={async () => {
+                    const invite = meetingInviteUrl(id);
                     try {
-                      await navigator.clipboard.writeText(meetingInviteUrl(id, location.origin));
+                      await navigator.clipboard.writeText(invite);
                       if (copyReset.current) clearTimeout(copyReset.current);
                       setCopied(true);
                       copyReset.current = setTimeout(() => setCopied(false), 3000);
                     } catch {
                       if (copyReset.current) clearTimeout(copyReset.current);
                       setCopied(false);
-                      toast('Copy the meeting URL from your address bar.');
+                      toast(invite);
                     }
                   }}
                 >

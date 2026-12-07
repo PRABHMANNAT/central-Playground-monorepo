@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { meetingPath, meetingInviteUrl, parseMeetingLink } from '../../src/lib/meeting-links';
 
 const id = 'abcdef-123456-fedcba';
@@ -15,6 +15,20 @@ test('all generated meeting and recap URLs include playground-meet on any host',
     expect(parseMeetingLink(invite)).toBe(id);
   }
   expect(() => meetingPath('../privacy')).toThrow();
+});
+
+test('a browser copies the configured invite host when browsing another alias', () => {
+  const location = { origin: 'https://legacy.vercel.app' };
+  const dataset = { meetOrigin: 'https://meet.example.com' };
+  vi.stubGlobal('document', { body: { dataset } });
+  vi.stubGlobal('window', { location });
+  try {
+    expect(meetingInviteUrl(id)).toBe(`https://meet.example.com/playground-meet/${id}`);
+    dataset.meetOrigin = '';
+    expect(meetingInviteUrl(id)).toBe(`https://legacy.vercel.app/playground-meet/${id}`);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 test('joining accepts shared invites, recap links, legacy links and bare codes', () => {
