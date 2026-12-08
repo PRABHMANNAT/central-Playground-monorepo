@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   CalendarDays,
   CalendarClock,
   ChevronDown,
@@ -251,16 +252,11 @@ export function ScheduleWorkspace({
           )}
           {view === 'invitations' && (
             <section className="cal-invitation-list">
-              <div className="cal-booking-entry">
-                <div>
-                  <strong>Let guests pick a time</strong>
-                  <p>Share available times with a booking invitation.</p>
-                </div>
-                <a href="#start" onClick={onBookingLink} className="cal-booking-nav">
-                  <Link2 size={15} aria-hidden="true" />
-                  Create booking link
-                </a>
-              </div>
+              <a href="#start" onClick={onBookingLink} className="cal-booking-entry">
+                <Link2 size={16} aria-hidden="true" />
+                <span>Create booking link</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </a>
               <div className="cal-invite-switch" role="group" aria-label="Invitation direction">
                 {['Received', 'Sent'].map((l, i) => (
                   <button
