@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { CalendarDays } from 'lucide-react';
+import { CalendarClock } from 'lucide-react';
 import { type Workspace } from '@/lib/calendar/model';
 import { act } from './shared';
 import styles from './availability.module.css';
@@ -34,10 +34,12 @@ export function Availability({ data, refresh }: { data: Workspace; refresh: () =
       >
         <div className={styles.weekly}>
           <div className={styles.intro}>
-            <CalendarDays size={19} aria-hidden="true" />
+            <span className={styles.introIcon} aria-hidden="true">
+              <CalendarClock size={20} strokeWidth={1.65} />
+            </span>
             <div>
               <h3>Weekly availability</h3>
-              <p>Choose the days and hours guests can book.</p>
+              <p>Set when guests can book.</p>
             </div>
           </div>
           <fieldset>
