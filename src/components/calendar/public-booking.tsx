@@ -6,7 +6,6 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   Globe2,
   MessageSquare,
   Plus,
@@ -269,9 +268,6 @@ export function PublicBooking({
             </label>
           )}
           <ul className={styles.meta}>
-            <li>
-              <Clock3 size={17} aria-hidden="true" /> {kind.minutes} minutes
-            </li>
             <li>
               <Video size={17} aria-hidden="true" /> Playground Meet video call
             </li>

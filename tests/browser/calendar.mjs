@@ -135,7 +135,7 @@ try {
     await attendee.goto(inviteUrl);
     await attendee.getByRole('heading', { name: 'Project kickoff' }).waitFor();
     await attendee.getByText('Hosted by Studio host').waitFor();
-    await attendee.getByText('30 minutes', { exact: true }).waitFor();
+    assert.equal(await attendee.getByText('30 minutes', { exact: true }).count(), 0);
     await attendee.evaluate(() => {
       window.bookingNotes = [];
       const start = OscillatorNode.prototype.start;
