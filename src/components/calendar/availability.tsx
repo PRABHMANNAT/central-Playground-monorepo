@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { CalendarClock } from 'lucide-react';
-import { type Workspace } from '@/lib/calendar/model';
+import { bookingDay, type Workspace } from '@/lib/calendar/model';
 import { act } from './shared';
 import styles from './availability.module.css';
 export function Availability({ data, refresh }: { data: Workspace; refresh: () => Promise<void> }) {
@@ -9,7 +9,8 @@ export function Availability({ data, refresh }: { data: Workspace; refresh: () =
     const { days, open, close, zone } = data.profile;
     return { days, open, close, zone };
   });
-  const { days, zone } = availability;
+  const { days, open, close, zone } = availability;
+  const endsAtMidnight = close === bookingDay.end;
   const [msg, message] = useState(''),
     [busy, setBusy] = useState(false);
   const field = <K extends keyof typeof availability>(key: K, value: (typeof availability)[K]) =>
@@ -39,7 +40,11 @@ export function Availability({ data, refresh }: { data: Workspace; refresh: () =
             </span>
             <div>
               <h3>Weekly availability</h3>
-              <p>Set when guests can book.</p>
+              <p>
+                {open === bookingDay.start && endsAtMidnight
+                  ? 'Guests can book any time on the selected days.'
+                  : 'Set when guests can book.'}
+              </p>
             </div>
           </div>
           <fieldset>
@@ -63,17 +68,30 @@ export function Availability({ data, refresh }: { data: Workspace; refresh: () =
             </div>
           </fieldset>
           <div className="cal-fields">
-            {(['open', 'close'] as const).map((k, i) => (
-              <label key={k}>
-                {i ? 'Until' : 'From'}
-                <input
-                  required
-                  type="time"
-                  value={availability[k]}
-                  onChange={(e) => field(k, e.target.value)}
-                />
-              </label>
-            ))}
+            <label>
+              From
+              <input
+                required
+                type="time"
+                value={open}
+                onChange={(e) => field('open', e.target.value)}
+              />
+            </label>
+            <label>
+              Until
+              <input
+                required
+                type="time"
+                aria-describedby={endsAtMidnight ? 'cal-availability-midnight' : undefined}
+                value={endsAtMidnight ? bookingDay.start : close}
+                onChange={(e) =>
+                  field(
+                    'close',
+                    e.target.value === bookingDay.start ? bookingDay.end : e.target.value,
+                  )
+                }
+              />
+            </label>
             <label>
               Time zone
               <input
@@ -84,6 +102,11 @@ export function Availability({ data, refresh }: { data: Workspace; refresh: () =
               />
             </label>
           </div>
+          {endsAtMidnight && (
+            <small id="cal-availability-midnight" className={styles.midnight}>
+              The Until field uses midnight at the end of the day.
+            </small>
+          )}
         </div>
         <div className={styles.footer}>
           <p role="status">{msg}</p>

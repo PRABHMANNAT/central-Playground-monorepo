@@ -256,6 +256,15 @@ try {
   }
   await a.goto(base + '/schedule/booking');
   await schedule.getByRole('heading', { name: 'Weekly availability' }).waitFor();
+  assert.equal(
+    await schedule
+      .getByRole('group', { name: 'Working days' })
+      .getByRole('button', { pressed: true })
+      .count(),
+    7,
+  );
+  assert.equal(await schedule.getByLabel('From', { exact: true }).inputValue(), '00:00');
+  assert.equal(await schedule.getByLabel('Until', { exact: true }).inputValue(), '00:00');
   assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await a.goto(base + '/schedule?new=1');
   assert.equal(new URL(a.url()).pathname, '/');
@@ -347,10 +356,12 @@ try {
     assert.equal(await a.getByText(label, { exact: true }).count(), 0);
   }
   await a.getByLabel('From', { exact: true }).fill('10:00');
+  await a.getByLabel('Until', { exact: true }).fill('17:00');
   await a.getByRole('button', { name: 'Save availability' }).click();
   await a.getByText('Availability saved.', { exact: true }).waitFor();
   const savedProfile = await workspace(alpha);
   assert.equal(savedProfile.profile.open, '10:00');
+  assert.equal(savedProfile.profile.close, '17:00');
   assert.equal(savedProfile.profile.published, true);
   assert.equal(savedProfile.profile.buffer, 10);
   assert.deepEqual(savedProfile.profile.types, prof.types);

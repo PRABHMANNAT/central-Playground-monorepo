@@ -36,6 +36,8 @@ export const eventInput = z.object({
   reminders: offsets.nullable().default(null),
 });
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+export const bookingDay = { start: '00:00', end: '24:00' } as const;
+const closeTime = z.union([clock, z.literal(bookingDay.end)]);
 export const meetingType = z.object({ title: z.string().trim().min(1).max(80), minutes: duration });
 export const profileInput = z
   .object({
@@ -49,13 +51,13 @@ export const profileInput = z
     zone: tz,
     days: z.array(z.number().int().min(1).max(7)).min(1).max(7),
     open: clock,
-    close: clock,
+    close: closeTime,
     pause: z.union([clock, z.literal('')]),
     resume: z.union([clock, z.literal('')]),
     blocked: z.array(dateKey).max(120),
     buffer: z.number().int().min(0).max(120),
     notice: z.number().int().min(0).max(10080),
-    daily: z.number().int().min(1).max(48),
+    daily: z.number().int().min(1).max(48).nullable(),
     approval: z.boolean(),
     cancelHours: z.number().int().min(0).max(168),
     types: z.array(meetingType).min(1).max(12),
@@ -71,7 +73,7 @@ export const weeklyAvailabilityInput = z
   .object({
     days: profileInput.shape.days,
     open: clock,
-    close: clock,
+    close: closeTime,
     zone: tz,
   })
   .refine((p) => p.open < p.close, 'Check working hours.');
@@ -94,15 +96,15 @@ export function defaultProfile(name: string, zone = 'UTC'): Profile {
     bio: '',
     photo: '',
     zone,
-    days: [1, 2, 3, 4, 5],
-    open: '09:00',
-    close: '17:00',
+    days: [1, 2, 3, 4, 5, 6, 7],
+    open: bookingDay.start,
+    close: bookingDay.end,
     pause: '',
     resume: '',
     blocked: [],
     buffer: 0,
-    notice: 60,
-    daily: 8,
+    notice: 0,
+    daily: null,
     approval: false,
     cancelHours: 0,
     types: ['Quick connect', 'Discovery call', 'Discussion', 'Consultation'].map((title, i) => ({
@@ -141,16 +143,35 @@ export function slots(p: Profile, day: string, minutes: number, busy: Span[], no
     date.since(today).days > 90 ||
     !p.days.includes(date.dayOfWeek) ||
     p.blocked.includes(day) ||
-    busy.filter((b) => localDate(b.start, p.zone) === day).length >= p.daily
+    (p.daily !== null && busy.filter((b) => localDate(b.start, p.zone) === day).length >= p.daily)
   )
     return [];
-  const epoch = (t: string) => date.toPlainDateTime(t).toZonedDateTime(p.zone).epochMilliseconds;
-  const close = epoch(p.close),
-    out: number[] = [];
-  for (let start = epoch(p.open); start + minutes * minute <= close; start += 15 * minute) {
+  const epoch = (d: Temporal.PlainDate, t: string) =>
+    d.toPlainDateTime(t).toZonedDateTime(p.zone).epochMilliseconds;
+  const next = date.add({ days: 1 });
+  const close =
+    p.close === bookingDay.end
+      ? next.toZonedDateTime(p.zone).epochMilliseconds
+      : epoch(date, p.close);
+  const continuesAtMidnight =
+    p.close === bookingDay.end &&
+    p.open === bookingDay.start &&
+    p.days.includes(next.dayOfWeek) &&
+    !p.blocked.includes(next.toString());
+  const latestEnd = continuesAtMidnight
+    ? p.pause
+      ? epoch(next, p.pause)
+      : next.add({ days: 1 }).toZonedDateTime(p.zone).epochMilliseconds
+    : close;
+  const pause = p.pause ? epoch(date, p.pause) : null;
+  const resume = p.resume ? epoch(date, p.resume) : null;
+  const out: number[] = [];
+  for (let start = epoch(date, p.open); start < close; start += 15 * minute) {
+    const end = start + minutes * minute;
+    if (end > latestEnd) break;
     if (
       start <= now + p.notice * minute ||
-      (p.pause && start < epoch(p.resume) && start + minutes * minute > epoch(p.pause))
+      (pause !== null && resume !== null && start < resume && end > pause)
     )
       continue;
     if (!busy.some((b) => overlaps({ start, minutes }, b, p.buffer))) out.push(start);

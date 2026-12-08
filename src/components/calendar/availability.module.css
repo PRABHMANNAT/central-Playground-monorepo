@@ -54,6 +54,12 @@
   line-height: 1.35;
 }
 
+.midnight {
+  margin-block-start: -7px;
+  color: #5e5e5e;
+  font-size: 12px;
+}
+
 .form .weekly fieldset {
   padding: 0;
   border: 0;

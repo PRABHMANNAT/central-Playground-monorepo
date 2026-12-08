@@ -53,10 +53,7 @@ async function bookingLink(db: DB, handle: string): Promise<LinkBooking> {
     secret,
     used: link.used,
     settings: {
-      ...(link.settings ?? {
-        ...defaultProfile(link.name, link.zone),
-        days: [1, 2, 3, 4, 5, 6, 7],
-      }),
+      ...(link.settings ?? defaultProfile(link.name, link.zone)),
       name: link.name,
       bio: '',
       photo: link.settings?.published ? link.settings.photo : '',
@@ -81,7 +78,7 @@ async function available(db: DB, id: string, p: Profile, day: string, minutes: n
     db,
     id,
     midnight.epochMilliseconds - p.buffer * minute,
-    midnight.add({ days: 1 }).epochMilliseconds + p.buffer * minute,
+    midnight.add({ days: 1 }).epochMilliseconds + (minutes + p.buffer) * minute,
   );
   return slots(p, day, minutes, busy);
 }
@@ -122,7 +119,8 @@ export function bookingMonth(
       db,
       id,
       hostFirst.toZonedDateTime(p.zone).epochMilliseconds - p.buffer * minute,
-      hostLast.add({ days: 1 }).toZonedDateTime(p.zone).epochMilliseconds + p.buffer * minute,
+      hostLast.add({ days: 1 }).toZonedDateTime(p.zone).epochMilliseconds +
+        (kind.minutes + p.buffer) * minute,
     );
     const guestBusy =
       link && guestId && guestId !== id
@@ -232,7 +230,7 @@ export async function publicTimes(handle: string, day: string, type: number) {
         db,
         id,
         first.toZonedDateTime(p.zone).epochMilliseconds - p.buffer * minute,
-        bound.toZonedDateTime(p.zone).epochMilliseconds + p.buffer * minute,
+        bound.toZonedDateTime(p.zone).epochMilliseconds + (kind.minutes + p.buffer) * minute,
       );
       for (
         let date = first;
