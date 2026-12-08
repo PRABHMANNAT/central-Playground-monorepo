@@ -268,8 +268,8 @@ export function PublicBooking({
             </label>
           )}
           <ul className={styles.meta}>
-            <li>
-              <Video size={17} aria-hidden="true" /> Playground Meet video call
+            <li aria-label="Playground Meet video call">
+              <Video size={16} aria-hidden="true" /> <span>Video call</span>
             </li>
           </ul>
           <label className={styles.zone}>
