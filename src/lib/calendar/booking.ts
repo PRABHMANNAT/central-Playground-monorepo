@@ -53,7 +53,10 @@ async function bookingLink(db: DB, handle: string): Promise<LinkBooking> {
     secret,
     used: link.used,
     settings: {
-      ...(link.settings ?? defaultProfile(link.name, link.zone)),
+      ...(link.settings ?? {
+        ...defaultProfile(link.name, link.zone),
+        days: [1, 2, 3, 4, 5, 6, 7],
+      }),
       name: link.name,
       bio: '',
       photo: link.settings?.published ? link.settings.photo : '',

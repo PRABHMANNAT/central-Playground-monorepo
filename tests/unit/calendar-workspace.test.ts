@@ -195,6 +195,30 @@ test('one reminder claim across tabs and durable jobs, respecting attendance and
   );
   expect((await reminderFeed('member')).rooms.some((r) => r.id === id)).toBe(false);
 });
+test('one-time links default to weekends and honor saved host availability', async () => {
+  await db.exec(
+    "INSERT INTO people(id,name,account,username) VALUES ('weekendhost','Weekend Host',true,'weekendhost')",
+  );
+  const { path } = await createBookingLink('weekendhost', 'Weekend review', 30, 'UTC');
+  const handle = path.slice('/book/'.length);
+  const saturday = new Date(future + (6 - new Date(future).getUTCDay()) * 86400000);
+  const weekend = [saturday, new Date(saturday.getTime() + 86400000)];
+  for (const date of weekend) {
+    const day = localDate(date.getTime(), 'UTC');
+    const month = day.slice(0, 7) + '-01';
+    expect((await bookingMonth(handle, month, 'UTC', 0)).days[day]?.length).toBeGreaterThan(0);
+  }
+  await db.query('INSERT INTO booking_profiles VALUES ($1,$2)', [
+    'weekendhost',
+    JSON.stringify(defaultProfile('Weekend Host')),
+  ]);
+  for (const date of weekend) {
+    const day = localDate(date.getTime(), 'UTC');
+    expect(
+      (await bookingMonth(handle, day.slice(0, 7) + '-01', 'UTC', 0)).days[day],
+    ).toBeUndefined();
+  }
+});
 test('a meeting link skips busy times for the signed-in guest and creates one accepted event', async () => {
   await db.exec(
     "INSERT INTO people(id,name,account,username) VALUES ('linkhost','Link Host',true,'linkhost'),('linkguest','Link Guest',true,'linkguest')",

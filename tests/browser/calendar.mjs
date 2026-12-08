@@ -125,7 +125,10 @@ try {
   await launch.getByRole('button', { name: 'Copy again' }).click();
   await launch.getByText('Copied to clipboard.', { exact: true }).waitFor();
   assert.equal(await a.evaluate(() => navigator.clipboard.readText()), inviteUrl);
-  const inviteContext = await browser.newContext({ timezoneId: 'Australia/Sydney' });
+  const inviteContext = await browser.newContext({
+    timezoneId: 'Australia/Sydney',
+    locale: 'en-US',
+  });
   try {
     const attendee = await inviteContext.newPage();
     await attendee.setViewportSize({ width: 390, height: 844 });
@@ -133,12 +136,55 @@ try {
     await attendee.getByRole('heading', { name: 'Project kickoff' }).waitFor();
     await attendee.getByText('Hosted by Studio host').waitFor();
     await attendee.getByText('30 minutes', { exact: true }).waitFor();
+    await attendee.evaluate(() => {
+      window.bookingNotes = [];
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...args) {
+        window.bookingNotes.push(this.frequency.value);
+        return start.apply(this, args);
+      };
+    });
+    const sounds = attendee.getByRole('button', { name: 'Booking sounds' });
+    assert.equal(await sounds.getAttribute('aria-pressed'), 'false');
+    await sounds.click();
     await attendee.getByRole('button', { name: 'Next month' }).click();
-    await attendee
-      .getByRole('group', { name: 'Available times' })
-      .getByRole('button')
+    const dates = attendee.getByRole('group', { name: 'Available dates' });
+    await dates
+      .getByRole('button', { name: /^Saturday,/ })
       .first()
       .click();
+    await dates
+      .getByRole('button', { name: /^Sunday,/ })
+      .first()
+      .click();
+    const times = attendee.getByRole('listbox', { name: 'Available times' });
+    const firstTime = (await times.getByRole('option').first().innerText()).trim();
+    await times.evaluate((node) => {
+      node.scrollTop = 88;
+    });
+    await waitFor(() => attendee.evaluate(() => window.bookingNotes.includes(392)));
+    assert.ok(
+      await attendee.evaluate(
+        () => window.bookingNotes.filter((note) => Math.abs(note - 587.33) < 0.01).length >= 2,
+      ),
+    );
+    const match = /^(\d+):(\d+)\s+(AM|PM)$/.exec(firstTime);
+    assert.ok(match);
+    const typedTime =
+      String((Number(match[1]) % 12) + (match[3] === 'PM' ? 12 : 0)).padStart(2, '0') +
+      ':' +
+      match[2];
+    const search = attendee.getByRole('combobox', { name: 'Find a time' });
+    await search.fill('25:99');
+    await attendee.getByText('No matching times').waitFor();
+    await search.fill(typedTime);
+    await times.getByRole('option', { name: firstTime, exact: true }).waitFor();
+    assert.equal(await times.getByRole('option').count(), 1);
+    await search.press('ArrowDown');
+    await search.press('Enter');
+    await waitFor(() => attendee.evaluate(() => window.bookingNotes.includes(659.25)));
+    await sounds.click();
+    assert.equal(await sounds.getAttribute('aria-pressed'), 'false');
     await attendee.getByRole('button', { name: 'Sign in to book' }).click();
     const login = attendee.getByRole('dialog', { name: 'Welcome back' });
     await login.getByLabel('Username', { exact: true }).fill('guest' + id);
@@ -268,8 +314,8 @@ try {
     .click();
   assert.ok(await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await publicPage
-    .getByRole('group', { name: 'Available times' })
-    .getByRole('button')
+    .getByRole('listbox', { name: 'Available times' })
+    .getByRole('option')
     .first()
     .click();
   await publicPage.getByLabel('Your name').fill('External guest');

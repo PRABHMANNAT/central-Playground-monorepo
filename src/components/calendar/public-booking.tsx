@@ -9,12 +9,16 @@ import {
   Clock3,
   Globe2,
   Video,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { request } from '@/lib/client';
 import { useSession } from '@/hooks/use-session';
 import { localDate, type PublicBookingProfile } from '@/lib/calendar/model';
 import { BookingFrame } from './booking-frame';
+import { BookingTimePicker } from './booking-time-picker';
+import { useBookingSounds } from './booking-sounds';
 import { Account } from '../account';
 import { format, guest, myZone } from './shared';
 import styles from './public-booking.module.css';
@@ -29,6 +33,7 @@ function DateCalendar({
   first,
   last,
   day,
+  today,
   days,
   onMonth,
   onDate,
@@ -37,6 +42,7 @@ function DateCalendar({
   first: string;
   last: string;
   day: string;
+  today: string;
   days: Availability['days'];
   onMonth: (value: string) => void;
   onDate: (value: string) => void;
@@ -77,6 +83,7 @@ function DateCalendar({
               key={value}
               aria-label={dateLabel(value, { dateStyle: 'full' })}
               aria-pressed={day === value}
+              aria-current={value === today ? 'date' : undefined}
               disabled={!days[value]?.length}
               onClick={() => onDate(value)}
             >
@@ -108,6 +115,7 @@ export function PublicBooking({
   const [saving, setSaving] = useState(false);
   const [details, setDetails] = useState({ name: '', email: '', note: '' });
   const [accountOpen, setAccountOpen] = useState(false);
+  const sounds = useBookingSounds();
   const { person, setPerson, loading: loadingAccount } = useSession();
   const invitation = profile.invitation;
   const receipt = useRef({ key: '', token: '' });
@@ -202,6 +210,22 @@ export function PublicBooking({
   return (
     <BookingFrame
       title={invitation ? profile.types[0].title : 'Meet with ' + profile.name}
+      headingAction={
+        <button
+          type="button"
+          className={styles.sound}
+          aria-label="Booking sounds"
+          aria-pressed={sounds.enabled}
+          onClick={sounds.toggle}
+        >
+          {sounds.enabled ? (
+            <Volume2 size={16} aria-hidden="true" />
+          ) : (
+            <VolumeX size={16} aria-hidden="true" />
+          )}
+          <span>Sound {sounds.enabled ? 'on' : 'off'}</span>
+        </button>
+      }
       action={
         invitation && (
           <Account
@@ -211,28 +235,15 @@ export function PublicBooking({
           />
         )
       }
-      identity={
-        profile.photo ? (
-          <img className={styles.avatar} src={profile.photo} alt="" width={58} height={58} />
-        ) : (
-          <span className={styles.avatar} aria-hidden="true">
-            {profile.name
-              .trim()
-              .split(/\s+/)
-              .slice(0, 2)
-              .map((part) => Array.from(part)[0])
-              .join('')
-              .toLocaleUpperCase()}
-          </span>
-        )
-      }
     >
       <div className={styles.board} data-visual>
         <section className={styles.summary} aria-labelledby="booking-type">
-          <h2 id="booking-type">Meeting details</h2>
+          <h2 id="booking-type" className={styles.srOnly}>
+            Meeting details
+          </h2>
           {invitation && (
-            <p>
-              Hosted by <strong>{profile.name}</strong>
+            <p className={styles.host}>
+              <span>Hosted by</span> <strong>{profile.name}</strong>
             </p>
           )}
           {profile.bio && <p>{profile.bio}</p>}
@@ -263,7 +274,7 @@ export function PublicBooking({
               <Video size={17} aria-hidden="true" /> Playground Meet video call
             </li>
           </ul>
-          <label>
+          <label className={styles.zone}>
             <span className={styles.zoneLabel}>
               <Globe2 size={16} aria-hidden="true" /> Time zone
             </span>
@@ -294,9 +305,11 @@ export function PublicBooking({
                 first={monthOf(today)}
                 last={last}
                 day={day}
+                today={today}
                 days={days}
                 onMonth={changeMonth}
                 onDate={(value) => {
+                  if (value !== day) sounds.play('date');
                   setSelection(value);
                   resetTime();
                   if (window.matchMedia('(max-width: 620px)').matches) {
@@ -307,8 +320,14 @@ export function PublicBooking({
             )}
           </fieldset>
           {current?.data && (
-            <p className={styles.calendarHint}>
-              {day ? 'Highlighted dates have openings.' : 'No openings this month.'}
+            <p className={styles.calendarLegend}>
+              {day ? (
+                <>
+                  <span aria-hidden="true" /> Available dates
+                </>
+              ) : (
+                'No openings this month.'
+              )}
             </p>
           )}
         </section>
@@ -434,19 +453,17 @@ export function PublicBooking({
               Loading availability…
             </p>
           ) : day ? (
-            <div className={styles.slots} role="group" aria-label="Available times">
-              {days[day].map((time) => (
-                <button
-                  key={time}
-                  onClick={() => {
-                    setBookingError('');
-                    setStart(time);
-                  }}
-                >
-                  {format(time, zone, { timeStyle: 'short' })}
-                </button>
-              ))}
-            </div>
+            <BookingTimePicker
+              key={day}
+              times={days[day]}
+              zone={zone}
+              onSelect={(time) => {
+                sounds.play('time');
+                setBookingError('');
+                setStart(time);
+              }}
+              onScroll={() => sounds.play('scroll')}
+            />
           ) : (
             <p className={styles.calendarHint}>Browse another month to check for openings.</p>
           )}
