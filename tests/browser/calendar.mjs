@@ -75,6 +75,7 @@ try {
   await a.getByRole('button', { name: 'Close dialog' }).click();
   await views.getByRole('button', { name: 'Invitations' }).click();
   await schedule.getByRole('heading', { name: 'No invitations yet' }).waitFor();
+  await schedule.getByRole('link', { name: 'Create booking link' }).waitFor();
   await schedule.getByRole('button', { name: 'Sent' }).click();
   await schedule.getByRole('heading', { name: 'No sent invitations' }).waitFor();
   await openMeetingSection('Upcoming');
@@ -103,7 +104,12 @@ try {
   assert.deepEqual(await account.getByRole('button').allTextContents(), ['', 'Sign out']);
   assert.equal(await account.getByRole('link').count(), 0);
   await account.getByRole('button', { name: 'Close dialog' }).click();
-  await a.goto(base + '/schedule/booking');
+  assert.equal(await views.getByRole('button', { name: 'Booking link', exact: true }).count(), 0);
+  await launch.getByRole('button', { name: 'Invite', exact: true }).click();
+  await launch.getByRole('heading', { name: 'Let guests pick a time' }).waitFor();
+  assert.equal(await launch.getByText('Have a meeting link? Join a meeting').count(), 0);
+  assert.equal(await launch.getByLabel('Meeting link or code').count(), 0);
+  await launch.getByRole('link', { name: 'Open booking settings' }).click();
   await schedule.getByText('Publish booking page').waitFor();
   assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await a.goto(base + '/schedule?new=1');
@@ -184,23 +190,46 @@ try {
     profile: {
       ...prof,
       name: 'Studio host',
-      published: true,
+      published: false,
       days: [1, 2, 3, 4, 5, 6, 7],
       zone: 'Australia/Sydney',
     },
   });
+  await a.goto(base + '/schedule/booking');
+  await a.getByLabel('Publish booking page').check();
+  await a.getByRole('button', { name: 'Publish and get link' }).click();
+  const bookingPreview = a.getByRole('link', { name: 'Preview page' });
+  await bookingPreview.waitFor();
   const publicPage = await external.newPage();
-  await publicPage.goto(base + '/book/planner' + id);
+  await publicPage.setViewportSize({ width: 390, height: 844 });
+  await publicPage.goto(base + (await bookingPreview.getAttribute('href')));
   await publicPage.getByRole('heading', { name: 'Meet with Studio host' }).waitFor();
+  await publicPage.getByRole('button', { name: 'Next month' }).click();
   await publicPage
-    .getByLabel(/^Date/)
-    .fill(new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10));
-  await publicPage.locator('.cal-slots button').first().click();
+    .getByRole('group', { name: 'Available dates' })
+    .locator('button:enabled')
+    .last()
+    .click();
+  assert.ok(await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await publicPage
+    .getByRole('group', { name: 'Available times' })
+    .getByRole('button')
+    .first()
+    .click();
   await publicPage.getByLabel('Your name').fill('External guest');
   await publicPage.getByLabel('Email', { exact: true }).fill('guest@example.test');
+  await publicPage.getByLabel('Note for the host').fill('Bring the studio agenda.');
   await publicPage.getByRole('button', { name: 'Confirm booking' }).click();
   await publicPage.waitForURL('**/reservation#*');
   await publicPage.getByRole('link', { name: 'Open meeting' }).waitFor();
+  await publicPage.getByText('Bring the studio agenda.').waitFor();
+  const hostAfterBooking = await workspace(alpha);
+  assert.ok(hostAfterBooking.events.some((item) => item.guestNote === 'Bring the studio agenda.'));
+  assert.ok(
+    hostAfterBooking.notices.some((notice) =>
+      notice.message.includes('Booking confirmed · External guest'),
+    ),
+  );
   await a.goto(base + '/schedule/upcoming');
   await openMeetingSection('History');
   await a.locator('#recent').waitFor();

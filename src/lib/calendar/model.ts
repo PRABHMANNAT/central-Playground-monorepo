@@ -66,6 +66,11 @@ export const profileInput = z
     'Check working hours and break times.',
   );
 export type Profile = z.infer<typeof profileInput>;
+export type PublicBookingProfile = Pick<
+  Profile,
+  'name' | 'bio' | 'photo' | 'zone' | 'types' | 'approval' | 'cancelHours'
+>;
+export const bookingNote = z.string().trim().max(1000);
 export function defaultProfile(name: string, zone = 'UTC'): Profile {
   return {
     published: false,
@@ -159,6 +164,7 @@ export type CalendarEvent = {
   answer: Answer | 'organizer';
   invites: Invitation[];
   note: string;
+  guestNote?: string;
 };
 export type Notice = {
   id: string;
@@ -175,6 +181,7 @@ export type Reservation = {
   starts: number;
   minutes: number;
   status: string;
+  guestNote: string;
 };
 export type Workspace = {
   person: string;

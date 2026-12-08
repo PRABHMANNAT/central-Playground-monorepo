@@ -78,6 +78,7 @@ export function Home({
           <MeetingForm
             person={person}
             onChange={setPerson}
+            onSignIn={() => setAccountOpen(true)}
             onScheduled={() => {
               setMeetingsVersion((value) => value + 1);
               window.dispatchEvent(new Event('calendar-updated'));

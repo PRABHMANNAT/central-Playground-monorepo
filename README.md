@@ -26,10 +26,10 @@ The meeting screenshots follow a fictional **Wayfinding workshop**. Mira hosts a
 
 1. Choose **New meeting**, enter your name and a meeting name, then select **Start meeting**.
 2. On the preview screen, check your devices and select **Join meeting**. You can join with both the microphone and camera off.
-3. Select **Invite people** in the room header to copy the link. A guest can open it directly or use **Join with link** on the home page and paste the invite or meeting code.
+3. Select **Invite people** in the room header to copy the link. Send it to your guests so they can open the meeting directly.
 4. The waiting room is on by default. When the guest selects **Ask to join**, open the participant count in the room header and choose **Admit** beside their name.
 
-![Home page with New meeting, Schedule and Join with link beside upcoming and recent meetings](docs/assets/guide/home.webp)
+![Home page with meeting controls beside upcoming and recent meetings](docs/assets/guide/home.webp)
 
 ### Schedule a meeting
 
@@ -40,11 +40,9 @@ In the home meeting card, select **Schedule** to open the quick scheduler. Enter
 | ![Schedule form with the meeting name, date, time and host’s time zone](docs/assets/guide/schedule.webp) | ![Meeting scheduled confirmation with the start time and Copy invite link](docs/assets/guide/scheduled.webp) |
 
 <details>
-<summary>See the calendar and the guest’s join form</summary>
+<summary>See the calendar date picker</summary>
 
-| Pick a day                                                                                                        | Join an existing room                                                                                        |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| ![Date picker with month navigation, calendar days, Today and Tomorrow](docs/assets/guide/schedule-calendar.webp) | ![Join with link form accepting a meeting link or code and a display name](docs/assets/guide/join-link.webp) |
+![Date picker with month navigation, calendar days, Today and Tomorrow](docs/assets/guide/schedule-calendar.webp)
 
 </details>
 
@@ -405,7 +403,7 @@ The home screen opens on **Calendar**. The workspace tabs start with **Meetings*
 - **Schedule meeting** asks for a title, time, duration and optional invitees. Use an `@username` for another member or an email address for a guest. Meeting options include a description, a reusable meeting type, weekly repeats and reminder times. Each occurrence has its own room and can be edited or cancelled separately.
 - **Invitations** separates received and sent invitations. Open a received meeting to accept, decline or mark it tentative. The organiser sees each response. For an external address, use **Copy new RSVP link** and send it directly to that person. Generating another link replaces their previous one. Signing in with a verified matching Google email moves eligible guest invitations into that account.
 - **Upcoming** groups meetings by day and shows a live countdown to the next call. Open a meeting to copy a formatted invitation, share it through email or WhatsApp, add it to Google or Outlook Calendar, or download an ICS file for Apple Calendar. Exports are snapshots. Download a new copy after a reschedule.
-- **Booking settings** at `/schedule/booking` lets you publish a profile, choose working days and hours, and define reusable meeting types. Booking rules include breaks, days off, a buffer, minimum notice, daily limits, approval and cancellation deadlines. Guests see available times in their local zone, book without an account and receive a private receipt link. They can reopen it to check approval, join or cancel. Copy the public link from Booking settings.
+- Open **Invite → Open booking settings** or **Invitations → Create booking link** to set working days, hours and meeting types. Publish the page to preview it or copy the link. Guests choose an available date and time in their local time zone, can leave a note for you and receive a private receipt link to check approval, join or cancel.
 
 ![Public booking page with the host’s meeting types, working date and available times](docs/assets/guide/calendar-booking.webp)
 
@@ -551,8 +549,8 @@ While signed out, **Calendar** offers a direct **Sign in** button. **Meeting his
 
 The **Users** directory and **Meeting activity** use black column headers. **Users** shows access badges with a checkmark for active accounts, a shield for administrators and a lock for suspended accounts. Use **Back to Meet** to reach the home account menu when you want to sign out. **Live monitor** keeps ongoing meetings and connected participants in separate counters, with an **All meetings** shortcut to the activity list. **Analytics** groups the platform totals and the UTC reporting date in a black overview panel.
 
-| User directory                                                                                              | Meeting activity                                                                                          |
-| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| User directory                                                                                                 | Meeting activity                                                                                          |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | ![User directory with a black header and icons for each access status](docs/assets/guide/admin-directory.webp) | ![Meeting activity table with a black header and meeting controls](docs/assets/guide/admin-activity.webp) |
 
 | Live monitor                                                                                                  | Platform analytics                                                                                            |

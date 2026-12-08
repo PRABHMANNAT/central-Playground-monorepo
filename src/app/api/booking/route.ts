@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { after } from 'next/server';
 import { api, body, sameOrigin } from '@/lib/http';
-import { dateKey } from '@/lib/calendar/model';
-import { publicTimes, reserve, guestBooking } from '@/lib/calendar/booking';
+import { bookingNote, dateKey, tz } from '@/lib/calendar/model';
+import { bookingMonth, publicTimes, reserve, guestBooking } from '@/lib/calendar/booking';
 import { deliverPush } from '@/lib/calendar/push';
 import { reply } from '@/lib/calendar/store';
 import { transaction, query } from '@/lib/db';
@@ -14,6 +14,14 @@ const handle = z.string().min(1).max(80),
 export const GET = (req: Request) =>
   api(async () => {
     const q = new URL(req.url).searchParams;
+    const month = q.get('month');
+    if (month !== null)
+      return bookingMonth(
+        handle.parse(q.get('host')),
+        dateKey.refine((value) => value.endsWith('-01')).parse(month),
+        tz.parse(q.get('zone')),
+        type.parse(q.get('type') ?? 0),
+      );
     return publicTimes(
       handle.parse(q.get('host')),
       dateKey.parse(q.get('day')),
@@ -51,6 +59,7 @@ export const POST = (req: Request) =>
           .object({ title: z.string().max(80), minutes: z.number().int() })
           .optional()
           .parse(a.expected),
+        bookingNote.default('').parse(a.note),
       );
     }
     const token = z

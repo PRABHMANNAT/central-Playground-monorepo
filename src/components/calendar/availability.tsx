@@ -1,17 +1,31 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Copy, Mail, Share2 } from 'lucide-react';
 import { type Workspace } from '@/lib/calendar/model';
 import { act, absolute } from './shared';
 export function Availability({ data, refresh }: { data: Workspace; refresh: () => Promise<void> }) {
   const [p, set] = useState(data.profile),
     [msg, message] = useState(''),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [shareUrl, setShareUrl] = useState(''),
+    [canShare, setCanShare] = useState(false);
   const field = <K extends keyof typeof p>(k: K, v: (typeof p)[K]) =>
     set((old) => ({ ...old, [k]: v }));
   const link = '/book/' + encodeURIComponent(data.handle);
+  useEffect(() => {
+    setCanShare(typeof navigator.share === 'function');
+    setShareUrl(absolute(link));
+  }, [link]);
+  const localLink =
+    shareUrl && ['localhost', '127.0.0.1', '[::1]'].includes(new URL(shareUrl).hostname);
+  const inviteMessage =
+    'Choose a time to meet with ' + data.profile.name + ' on Playground Meet.\n\n' + shareUrl;
   return (
     <section>
-      <p className="cal-muted">Choose when guests can book time with you.</p>
+      <p className="cal-muted">
+        Set your availability, publish your page, and share the link so guests can choose a time.
+        Booking requests appear in your notifications. Confirmed bookings appear in your calendar.
+      </p>
       <form
         className="cal-form"
         onSubmit={async (e) => {
@@ -20,7 +34,11 @@ export function Availability({ data, refresh }: { data: Workspace; refresh: () =
           try {
             await act('profile', { profile: p });
             await refresh();
-            message('Availability saved.');
+            message(
+              p.published && !data.profile.published
+                ? 'Booking link is ready to share.'
+                : 'Availability saved.',
+            );
           } catch (e) {
             message((e as Error).message);
           } finally {
@@ -36,20 +54,59 @@ export function Availability({ data, refresh }: { data: Workspace; refresh: () =
           />
           Publish booking page
         </label>
-        {data.profile.published && (
-          <div className="cal-tools">
-            <a href={link}>Open booking page ↗</a>
-            <button
-              type="button"
-              onClick={() =>
-                navigator.clipboard
-                  .writeText(absolute(link))
-                  .then(() => message('Link copied.'))
-                  .catch(() => message(absolute(link)))
-              }
-            >
-              Copy link
-            </button>
+        {data.profile.published && shareUrl && (
+          <div className="cal-booking-share">
+            <label>
+              Your booking link
+              <input value={shareUrl} readOnly onFocus={(event) => event.target.select()} />
+            </label>
+            <div className="cal-tools">
+              <a href={link} target="_blank" rel="noreferrer">
+                Preview page <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                onClick={() =>
+                  navigator.clipboard
+                    .writeText(shareUrl)
+                    .then(() => message('Link copied.'))
+                    .catch(() => message('Select and copy the booking link above.'))
+                }
+              >
+                <Copy size={15} aria-hidden="true" /> Copy booking link
+              </button>
+              {!localLink && (
+                <a
+                  href={
+                    'mailto:?subject=' +
+                    encodeURIComponent('Book a meeting with ' + data.profile.name) +
+                    '&body=' +
+                    encodeURIComponent(inviteMessage)
+                  }
+                >
+                  <Mail size={15} aria-hidden="true" /> Email invitation
+                </a>
+              )}
+              {canShare && !localLink && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigator.share({ title: 'Book a meeting', url: shareUrl }).catch((error) => {
+                      if (error.name !== 'AbortError')
+                        message('Use Copy booking link to share it.');
+                    })
+                  }
+                >
+                  <Share2 size={15} aria-hidden="true" /> Share booking link
+                </button>
+              )}
+            </div>
+            {localLink && (
+              <p className="cal-muted">
+                This link works on this device. Use the live Playground Meet site to invite someone
+                else.
+              </p>
+            )}
           </div>
         )}
         <div className="cal-fields">
@@ -251,7 +308,7 @@ export function Availability({ data, refresh }: { data: Workspace; refresh: () =
           </label>
         </details>
         <button className="cal-primary" disabled={busy}>
-          Save availability
+          {p.published && !data.profile.published ? 'Publish and get link' : 'Save availability'}
         </button>
       </form>
       <p role="status">{msg}</p>
@@ -266,6 +323,7 @@ export function Availability({ data, refresh }: { data: Workspace; refresh: () =
                   {new Date(r.starts).toLocaleString(undefined, { timeZone: p.zone })} · {p.zone} ·{' '}
                   {r.email}
                 </small>
+                {r.guestNote && <small className="cal-guest-note">{r.guestNote}</small>}
               </span>
               {[true, false].map((ok) => (
                 <button

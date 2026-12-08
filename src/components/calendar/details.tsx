@@ -96,6 +96,12 @@ export function MeetingDetails({
           </div>
         </div>
         {e.info.description && <p>{e.info.description}</p>}
+        {e.guestNote && (
+          <div>
+            <h3>Note from the guest</h3>
+            <p className="cal-guest-note">{e.guestNote}</p>
+          </div>
+        )}
         {e.ended && <strong>{e.info.cancelled ? 'Cancelled' : 'Ended'}</strong>}
         <div className="cal-tools cal-meeting-links">
           {active && (

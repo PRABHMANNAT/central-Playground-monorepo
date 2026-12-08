@@ -290,7 +290,9 @@ export async function readWorkspace(person: string, zone = 'UTC'): Promise<Works
  EXISTS(SELECT 1 FROM calendar_hidden h WHERE h.room=r.id AND h.person=$1) AS "calendarHidden",
  CASE WHEN r.host=$1 THEN 'organizer' ELSE mine.response END AS answer,
  CASE WHEN r.host=$1 THEN coalesce((SELECT jsonb_agg(jsonb_build_object('id',i.id,'address',i.address,'person',i.person,'response',i.response)) FROM calendar_invites i WHERE i.room=r.id),'[]'::jsonb) ELSE jsonb_build_array(jsonb_build_object('id',mine.id,'response',mine.response,'address',mine.address,'person',mine.person)) END AS invites,
- coalesce(n.note,'') AS note FROM rooms r JOIN people p ON p.id=r.host LEFT JOIN calendar_invites mine ON mine.room=r.id AND mine.person=$1 LEFT JOIN calendar_notes n ON n.room=r.id AND n.person=$1 WHERE r.scheduled_at IS NOT NULL AND (r.host=$1 OR mine.id IS NOT NULL) ORDER BY r.scheduled_at`,
+ coalesce(n.note,'') AS note,
+ coalesce((SELECT b.guest_note FROM booking_requests b WHERE b.room=r.id AND b.host=$1), '') AS "guestNote"
+ FROM rooms r JOIN people p ON p.id=r.host LEFT JOIN calendar_invites mine ON mine.room=r.id AND mine.person=$1 LEFT JOIN calendar_notes n ON n.room=r.id AND n.person=$1 WHERE r.scheduled_at IS NOT NULL AND (r.host=$1 OR mine.id IS NOT NULL) ORDER BY r.scheduled_at`,
     [person],
   );
   const [prefs, notices, requests] = await Promise.all([
@@ -303,7 +305,7 @@ export async function readWorkspace(person: string, zone = 'UTC'): Promise<Works
       [person],
     ),
     query<Workspace['requests'][number]>(
-      "SELECT id,label,name,email,starts::float8,minutes,status FROM booking_requests WHERE host=$1 AND status='pending' ORDER BY starts",
+      `SELECT id,label,name,email,starts::float8,minutes,status,guest_note AS "guestNote" FROM booking_requests WHERE host=$1 AND status='pending' ORDER BY starts`,
       [person],
     ),
   ]);

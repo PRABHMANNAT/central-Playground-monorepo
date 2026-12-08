@@ -31,9 +31,9 @@ export default function Privacy() {
         <p>
           Your calendar and personal notes require your account. Organisers see invitation
           responses. A published booking page shows your chosen profile, meeting types and available
-          times. Guests share their name and email with the host. A private guest link lets its
-          holder respond or manage that booking. Desktop notifications use your browser’s push
-          service when you enable them.
+          times. Guests share their name, email and any booking note with the host. A private guest
+          link lets its holder respond or manage that booking. Desktop notifications use your
+          browser’s push service when you enable them.
         </p>
         <h2>Meeting attendance</h2>
         <p>

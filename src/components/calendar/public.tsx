@@ -1,174 +1,14 @@
 'use client';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Brand } from '../brand';
-import { request } from '@/lib/client';
-import { localDate, roomPath, type Profile } from '@/lib/calendar/model';
-import { dayPlus, format, guest, myZone } from './shared';
-type Listing = Pick<
-  Profile,
-  'name' | 'photo' | 'bio' | 'zone' | 'types' | 'approval' | 'cancelHours'
-> & { slots: number[]; nextDay: string | null };
-export function PublicBooking({ handle }: { handle: string }) {
-  const receipt = useRef({ key: '', token: '' });
-  const [zone, setZone] = useState('UTC'),
-    [day, date] = useState(''),
-    [type, kind] = useState(0),
-    [data, set] = useState<Listing | null>(null),
-    [start, pick] = useState(0),
-    [error, fail] = useState(''),
-    [busy, working] = useState(false),
-    [revision, refresh] = useState(0);
-  useEffect(() => {
-    setZone(myZone());
-    date(localDate(Date.now(), myZone()));
-  }, []);
-  useEffect(() => {
-    if (!day) return;
-    let active = true;
-    pick(0);
-    set(null);
-    fail('');
-    request<Listing>(
-      '/api/booking?' + new URLSearchParams({ host: handle, type: String(type), day }),
-    )
-      .then((v) => {
-        if (active) set(v);
-      })
-      .catch((e) => {
-        if (active) fail(e.message);
-      });
-    return () => {
-      active = false;
-    };
-  }, [handle, type, day, revision]);
-  return (
-    <main id="main" className="cal-public">
-      <Brand />
-      <section className="cal-sheet">
-        <header>
-          {data?.photo && <img alt="" src={data.photo} width="54" height="54" />}
-          <h1>{data ? 'Meet with ' + data.name : 'Book a meeting'}</h1>
-          {data?.bio && <p>{data.bio}</p>}
-        </header>
-        <div className="cal-fields">
-          <label>
-            Meeting type
-            <select value={type} onChange={(e) => kind(Number(e.target.value))}>
-              {data?.types.map((t, i) => (
-                <option key={i} value={i}>
-                  {t.title} · {t.minutes} min
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Date {data ? 'in ' + data.zone : ''}
-            <input
-              type="date"
-              required
-              value={day}
-              min={localDate(Date.now(), data?.zone ?? zone)}
-              max={dayPlus(localDate(Date.now(), data?.zone ?? zone), 90)}
-              onChange={(e) => date(e.target.value)}
-            />
-          </label>
-        </div>
-        {data && (
-          <>
-            <div className="cal-slots-heading">
-              <h3>Available times</h3>
-              <small>{zone}</small>
-            </div>
-            <div className="cal-slots">
-              {data.slots.map((s) => (
-                <button key={s} aria-pressed={start === s} onClick={() => pick(s)}>
-                  {format(s, zone, {
-                    ...(localDate(s, zone) !== day
-                      ? ({ month: 'short', day: 'numeric' } as const)
-                      : {}),
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
-                </button>
-              ))}
-            </div>
-            {!data.slots.length && (
-              <div className="cal-tools">
-                <p>No openings on this day.</p>
-                {data.nextDay && (
-                  <button onClick={() => date(data.nextDay!)}>Next opening · {data.nextDay}</button>
-                )}
-              </div>
-            )}
-            {start > 0 && (
-              <form
-                className="cal-form"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (busy) return;
-                  working(true);
-                  const f = new FormData(e.currentTarget);
-                  try {
-                    const key = [handle, type, start, f.get('email')].join('/');
-                    if (receipt.current.key !== key)
-                      receipt.current = { key, token: crypto.randomUUID().replaceAll('-', '') };
-                    const r = await guest<{ token: string }>('book', {
-                      receipt: receipt.current.token,
-                      expected: data.types[type],
-                      host: handle,
-                      type,
-                      start,
-                      name: f.get('name'),
-                      email: f.get('email'),
-                      website: f.get('website'),
-                    });
-                    location.assign('/reservation#' + r.token);
-                  } catch (ex) {
-                    fail((ex as Error).message);
-                    working(false);
-                    if ((ex as Error).message.includes('slot')) refresh((v) => v + 1);
-                  }
-                }}
-              >
-                <label>
-                  Your name
-                  <input required name="name" autoComplete="name" maxLength={60} />
-                </label>
-                <label>
-                  Email
-                  <input type="email" required name="email" autoComplete="email" maxLength={254} />
-                </label>
-                <input
-                  name="website"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  className="cal-honey"
-                  autoComplete="off"
-                />
-                <small>
-                  {data.approval
-                    ? 'Your host will review this request.'
-                    : 'Your meeting is confirmed when you book.'}{' '}
-                  Cancel{' '}
-                  {data.cancelHours
-                    ? 'at least ' + data.cancelHours + ' hours before the meeting.'
-                    : 'any time before the meeting.'}
-                </small>
-                <button className="cal-primary" disabled={busy}>
-                  {busy ? 'Saving…' : data.approval ? 'Request time' : 'Confirm booking'}
-                </button>
-              </form>
-            )}
-          </>
-        )}
-        {error && <p role="alert">{error}</p>}
-      </section>
-    </main>
-  );
-}
+import { roomPath } from '@/lib/calendar/model';
+import { format, guest, myZone } from './shared';
+import { BookingFrame } from './booking-frame';
+import styles from './public-booking.module.css';
 type Ticket = {
   title: string;
   description?: string;
+  guestNote?: string;
   start: number;
   minutes: number;
   organizer: string;
@@ -176,10 +16,12 @@ type Ticket = {
   status?: string;
   response?: string;
   ended: boolean;
+  policy?: number;
 };
 export function GuestTicket({ booking }: { booking: boolean }) {
   const [data, set] = useState<Ticket | null>(null),
     [error, fail] = useState(''),
+    [copied, setCopied] = useState(false),
     [busy, working] = useState(false);
   async function update(action: string, fields: object = {}) {
     working(true);
@@ -208,11 +50,96 @@ export function GuestTicket({ booking }: { booking: boolean }) {
       };
     }
   }, [booking, data?.status]);
+  if (booking) {
+    const title = data
+      ? data.status === 'cancelled' || data.ended
+        ? 'Booking closed'
+        : data.status === 'confirmed'
+          ? 'You’re booked'
+          : data.status === 'pending'
+            ? 'Booking request sent'
+            : 'Booking declined'
+      : 'Your booking';
+    const canCancel =
+      data &&
+      !data.ended &&
+      ['confirmed', 'pending'].includes(data.status ?? '') &&
+      Date.now() < data.start - (data.policy ?? 0) * 3600000;
+    return (
+      <BookingFrame title={title}>
+        <section className={styles.receipt} aria-label="Booking details">
+          {data ? (
+            <>
+              <div>
+                <h2>{data.title}</h2>
+                <p>Hosted by {data.organizer}</p>
+                <p>
+                  <time dateTime={new Date(data.start).toISOString()}>
+                    {format(data.start, myZone())}
+                  </time>
+                  {' · '}
+                  {myZone().replaceAll('_', ' ')}
+                  {' · '}
+                  {data.minutes} min
+                </p>
+              </div>
+              {data.guestNote && (
+                <div>
+                  <h3>Your note to the host</h3>
+                  <p className="cal-guest-note">{data.guestNote}</p>
+                </div>
+              )}
+              {data.status === 'pending' && <p>Check this link for your host’s response.</p>}
+              <div className={styles.receiptActions}>
+                {data.room && !data.ended && data.status === 'confirmed' && (
+                  <a className={styles.primary} href={roomPath(data.room)}>
+                    Open meeting
+                  </a>
+                )}
+                <button
+                  className={styles.changeTime}
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(location.href);
+                      setCopied(true);
+                      fail('');
+                    } catch {
+                      fail('Copy the private booking link from your address bar.');
+                    }
+                  }}
+                >
+                  {copied ? 'Private link copied' : 'Copy private booking link'}
+                </button>
+                {canCancel && (
+                  <button
+                    className={styles.changeTime}
+                    disabled={busy}
+                    onClick={() => {
+                      if (confirm('Cancel this booking?')) void update('withdraw');
+                    }}
+                  >
+                    Cancel booking
+                  </button>
+                )}
+              </div>
+            </>
+          ) : !error ? (
+            <p role="status">Loading your booking…</p>
+          ) : null}
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
+        </section>
+      </BookingFrame>
+    );
+  }
   return (
     <main id="main" className="cal-public">
       <Brand />
       <section className="cal-sheet">
-        <h1>{data?.title ?? (booking ? 'Your booking' : 'Meeting invitation')}</h1>
+        <h1>{data?.title ?? 'Meeting invitation'}</h1>
         {data && (
           <>
             <p>
@@ -220,7 +147,7 @@ export function GuestTicket({ booking }: { booking: boolean }) {
             </p>
             <p>{data.description}</p>
             <strong>{data.ended ? 'Meeting closed' : (data.status ?? data.response)}</strong>
-            {!booking && !data.ended && (
+            {!data.ended && (
               <div className="cal-tools">
                 {['accepted', 'tentative', 'declined'].map((v, i) => (
                   <button
@@ -238,32 +165,6 @@ export function GuestTicket({ booking }: { booking: boolean }) {
               <a className="cal-primary" href={roomPath(data.room)}>
                 Open meeting
               </a>
-            )}
-            {booking && (
-              <>
-                <p>Save this private link to check your booking or cancel it.</p>
-                <div className="cal-tools">
-                  <button
-                    onClick={() =>
-                      navigator.clipboard
-                        .writeText(location.href)
-                        .catch(() => fail('Copy the address from your browser.'))
-                    }
-                  >
-                    Copy booking link
-                  </button>
-                  {!data.ended && ['confirmed', 'pending'].includes(data.status ?? '') && (
-                    <button
-                      disabled={busy}
-                      onClick={() => {
-                        if (confirm('Cancel this booking?')) void update('withdraw');
-                      }}
-                    >
-                      Cancel booking
-                    </button>
-                  )}
-                </div>
-              </>
             )}
           </>
         )}

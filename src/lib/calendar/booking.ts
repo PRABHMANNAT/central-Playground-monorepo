@@ -3,7 +3,7 @@ import { transaction, type DB } from '../db';
 import { opaqueId, digest } from '../ids';
 import { invariant } from '../errors';
 import { busyTimes, cancel, checkFree, createRoom, lockHost, notify } from './store';
-import { localDate, minute, slots, type Profile } from './model';
+import { localDate, minute, slots, type Profile, type PublicBookingProfile } from './model';
 async function published(db: DB, handle: string) {
   const [p] = (
     await db.query<{ id: string; settings: Profile }>(
@@ -23,6 +23,45 @@ async function available(db: DB, id: string, p: Profile, day: string, minutes: n
     midnight.add({ days: 1 }).epochMilliseconds + p.buffer * minute,
   );
   return slots(p, day, minutes, busy);
+}
+function guestProfile(p: Profile): PublicBookingProfile {
+  const { name, bio, photo, zone, types, approval, cancelHours } = p;
+  return { name, bio, photo, zone, types, approval, cancelHours };
+}
+export function publicBookingProfile(handle: string) {
+  return transaction(async (db) => guestProfile((await published(db, handle)).settings));
+}
+export function bookingMonth(handle: string, month: string, zone: string, type: number) {
+  return transaction(async (db) => {
+    const { id, settings: p } = await published(db, handle);
+    const kind = p.types[type];
+    invariant(kind, 409, 'This meeting type is no longer available.');
+    const now = Date.now();
+    const firstDay = Temporal.PlainDate.from(month);
+    const nextMonth = firstDay.add({ months: 1 });
+    const from = firstDay.toZonedDateTime(zone).epochMilliseconds;
+    const to = nextMonth.toZonedDateTime(zone).epochMilliseconds;
+    const hostFirst = Temporal.PlainDate.from(localDate(from, p.zone));
+    const hostLast = Temporal.PlainDate.from(localDate(to - 1, p.zone));
+    const busy = await busyTimes(
+      db,
+      id,
+      hostFirst.toZonedDateTime(p.zone).epochMilliseconds - p.buffer * minute,
+      hostLast.add({ days: 1 }).toZonedDateTime(p.zone).epochMilliseconds + p.buffer * minute,
+    );
+    const days: Record<string, number[]> = {};
+    for (
+      let day = hostFirst;
+      Temporal.PlainDate.compare(day, hostLast) <= 0;
+      day = day.add({ days: 1 })
+    ) {
+      for (const start of slots(p, day.toString(), kind.minutes, busy, now)) {
+        if (start < from || start >= to) continue;
+        (days[localDate(start, zone)] ??= []).push(start);
+      }
+    }
+    return { days, kind };
+  });
 }
 export async function publicTimes(handle: string, day: string, type: number) {
   return transaction(async (db) => {
@@ -52,13 +91,7 @@ export async function publicTimes(handle: string, day: string, type: number) {
       }
     }
     return {
-      name: p.name,
-      bio: p.bio,
-      photo: p.photo,
-      zone: p.zone,
-      types: p.types,
-      approval: p.approval,
-      cancelHours: p.cancelHours,
+      ...guestProfile(p),
       slots: offered,
       nextDay,
     };
@@ -72,6 +105,7 @@ export async function reserve(
   email: string,
   receipt = opaqueId(),
   expected?: { title: string; minutes: number },
+  guestNote = '',
 ) {
   return transaction(async (db) => {
     const owner = await published(db, handle);
@@ -115,7 +149,7 @@ export async function reserve(
       ? null
       : await createRoom(db, owner.id, kind.title, start, kind.minutes, { zone: p.zone });
     await db.query(
-      'INSERT INTO booking_requests(id,host,starts,minutes,label,email,name,status,room,policy,secret) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',
+      'INSERT INTO booking_requests(id,host,starts,minutes,label,email,name,status,room,policy,secret,guest_note) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)',
       [
         id,
         owner.id,
@@ -128,6 +162,7 @@ export async function reserve(
         room,
         p.cancelHours,
         digest(token),
+        guestNote,
       ],
     );
     if (room) await bookingAttendee(db, room, email);
@@ -205,8 +240,9 @@ export async function guestBooking(token: string, remove = false) {
         room: string | null;
         policy: number;
         ended: boolean;
+        guestNote: string;
       }>(
-        `SELECT b.id,b.host,coalesce(r.title,b.label) AS title,p.name AS organizer,coalesce(r.scheduled_at,b.starts)::float8 AS start,coalesce(r.duration_minutes,b.minutes) AS minutes,b.status,b.room,b.policy,coalesce(r.ended,false) AS ended FROM booking_requests b JOIN people p ON p.id=b.host LEFT JOIN rooms r ON r.id=b.room WHERE b.secret=$1`,
+        `SELECT b.id,b.host,coalesce(r.title,b.label) AS title,p.name AS organizer,coalesce(r.scheduled_at,b.starts)::float8 AS start,coalesce(r.duration_minutes,b.minutes) AS minutes,b.status,b.room,b.policy,coalesce(r.ended,false) AS ended,b.guest_note AS "guestNote" FROM booking_requests b JOIN people p ON p.id=b.host LEFT JOIN rooms r ON r.id=b.room WHERE b.secret=$1`,
         [secret],
       )
     ).rows;
@@ -233,6 +269,7 @@ export async function guestBooking(token: string, remove = false) {
       room: r.room,
       policy: r.policy,
       ended: r.ended,
+      guestNote: r.guestNote,
     };
   });
 }

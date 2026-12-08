@@ -1070,3 +1070,31 @@
     transform: none !important;
   }
 }
+.launch-invite {
+  display: grid;
+  gap: 22px;
+}
+.launch-invite-copy {
+  display: grid;
+  gap: 8px;
+}
+.launch-invite-copy h2 {
+  font-size: clamp(21px, 2.3vw, 24px);
+  line-height: 1.2;
+  font-weight: 750;
+  text-wrap: balance;
+}
+.launch-invite-copy p {
+  max-inline-size: 32ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.home-page .launch-card .launch-invite .primary {
+  justify-content: space-between;
+  margin-top: 0;
+  padding-inline: 17px;
+  font-size: 13px;
+  font-weight: 650;
+}

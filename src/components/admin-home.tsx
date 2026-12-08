@@ -41,7 +41,7 @@ export function AdminHome({
         ? view
         : 'calendar';
   const inMeetings = active === 'upcoming' || active === 'history';
-  const setPanel = (next: Exclude<typeof active, 'booking'>) => {
+  const setPanel = (next: typeof active) => {
     if (next === active) return;
     const params = next === 'history' || next === 'monitor' ? 'panel' : 'view';
     router.push(next === 'calendar' ? '/' : `/?${params}=${next}`, { scroll: false });
@@ -65,7 +65,7 @@ export function AdminHome({
         {person?.account && (
           <button
             className={styles.invitationTab}
-            aria-pressed={active === 'invitations'}
+            aria-pressed={active === 'invitations' || active === 'booking'}
             onClick={() => setPanel('invitations')}
           >
             <Inbox size={16} />

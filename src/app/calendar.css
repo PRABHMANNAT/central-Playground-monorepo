@@ -1313,3 +1313,56 @@
     padding-inline: 0;
   }
 }
+.cal-booking-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 18px;
+  padding: 15px 16px;
+  border: 1px solid #3e3e3e;
+  border-radius: 12px;
+  background: #202020;
+  color: #f4f4f4;
+}
+.cal-booking-entry p {
+  margin: 2px 0 0;
+  color: #bcbcbc;
+  font-size: 13px;
+}
+.cal-booking-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 750;
+}
+.cal-booking-entry .cal-booking-nav {
+  border-color: #5c5c5c;
+}
+.cal-booking-nav:hover {
+  text-decoration: underline;
+}
+.cal-guest-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cal-booking-share {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-2);
+}
+.cal-booking-share .cal-tools :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+}

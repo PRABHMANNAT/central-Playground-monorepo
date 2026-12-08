@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, CalendarClock, ChevronDown, Inbox, Send, Link2, Search } from 'lucide-react';
 import type { Person } from '@/lib/types';
@@ -103,6 +104,11 @@ export function ScheduleWorkspace({
           {view === 'upcoming' && <CalendarClock size={19} aria-hidden="true" />}
           {titles[view]}
         </h2>
+        {view === 'booking' && (
+          <Link href="/?view=invitations#calendar" className="cal-booking-nav">
+            Back to invitations
+          </Link>
+        )}
         {data && view !== 'booking' && (
           <details className="cal-filter-settings">
             <summary>
@@ -233,6 +239,16 @@ export function ScheduleWorkspace({
           )}
           {view === 'invitations' && (
             <section className="cal-invitation-list">
+              <div className="cal-booking-entry">
+                <div>
+                  <strong>Let guests pick a time</strong>
+                  <p>Share available times with a booking invitation.</p>
+                </div>
+                <Link href="/schedule/booking" className="cal-booking-nav">
+                  <Link2 size={15} aria-hidden="true" />
+                  {data.profile.published ? 'Manage booking link' : 'Create booking link'}
+                </Link>
+              </div>
               <div className="cal-invite-switch" role="group" aria-label="Invitation direction">
                 {['Received', 'Sent'].map((l, i) => (
                   <button
