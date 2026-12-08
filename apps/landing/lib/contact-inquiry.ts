@@ -1,6 +1,7 @@
 import { isValidWaitlistEmail } from "@/lib/email";
 
 export const inquiryTopics = {
+  project: "Website or software project",
   general: "General question",
   correction: "Archive correction",
   privacy: "Privacy or data request",

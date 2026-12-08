@@ -595,3 +595,30 @@ body {
     overflow-wrap: anywhere;
   }
 }
+
+/* A single floating surface keeps the navigation and mobile menu together. */
+.pg-header {
+  position: sticky;
+  top: 12px;
+  width: min(1220px, calc(100% - clamp(24px, 5vw, 80px)));
+  margin: 12px auto 0;
+  background: #f8f9f3;
+  border: 1px solid #d5dbcd;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(23, 42, 35, .08);
+}
+.pg-navbar {
+  width: 100%;
+  min-height: 66px;
+  padding: 0 20px;
+  gap: 16px;
+}
+.pg-mobile:not([hidden]) { padding: 0 20px 12px; }
+@media (max-width: 1000px) {
+  .pg-toplinks, .pg-signin { display: none; }
+  .pg-menu { display: flex; }
+}
+@media (max-width: 650px) {
+  .pg-header { top: 8px; margin-top: 8px; }
+  .pg-navbar { flex-wrap: wrap; min-height: 62px; padding: 8px 12px; }
+}

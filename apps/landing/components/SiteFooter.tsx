@@ -24,6 +24,7 @@ const groups = [
     title: "Playground",
     links: [
       ["About", "/about"],
+      ["Tech solutions", "/tech-solutions"],
       ["Contact", "/contact"],
       ["Become a tester", "/become-a-tester"],
       ["Pilot waitlist", "/waitlist"],

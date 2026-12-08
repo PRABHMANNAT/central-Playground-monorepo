@@ -41,7 +41,7 @@ export function ContactForm({ initialTopic, initialMessage }: { initialTopic: In
       <label>Your reply email<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
       <label>Message<textarea name="message" defaultValue={initialMessage} minLength={10} maxLength={3000} required /></label>
       <label className={styles.honey} aria-hidden="true">Website<input name="website" autoComplete="off" tabIndex={-1} /></label>
-      <p>Your message goes to the team inbox. Include the page and source for archive corrections. Please leave out passwords and other private records.</p>
+      <p>{initialTopic === "project" ? "Tell us who will use it and what they need to do." : "Your message goes to the team inbox. Include the page and source for archive corrections. Please leave out passwords and other private records."}</p>
       <button type="submit">{state === "sending" ? "Sending…" : "Send message"}</button>
     </fieldset>
     {state === "error" && <p role="alert">{error}</p>}

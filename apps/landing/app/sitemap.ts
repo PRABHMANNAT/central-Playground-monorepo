@@ -12,6 +12,7 @@ const paths = [
   "/startup-graveyard/stack-overflow-developer-story",
   "/startup-graveyard/pocket",
   "/pricing",
+  "/tech-solutions",
   "/about",
   "/contact",
   "/waitlist",
