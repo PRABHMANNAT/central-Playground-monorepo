@@ -126,15 +126,51 @@ try {
   await launch.getByText('Copied to clipboard.', { exact: true }).waitFor();
   assert.equal(await a.evaluate(() => navigator.clipboard.readText()), inviteUrl);
   const inviteContext = await browser.newContext({
-    timezoneId: 'Australia/Sydney',
+    timezoneId: 'Australia/Perth',
     locale: 'en-US',
   });
   try {
+    const fallbackPage = await inviteContext.newPage();
+    await fallbackPage.addInitScript(() => {
+      const resolvedOptions = Intl.DateTimeFormat.prototype.resolvedOptions;
+      Intl.DateTimeFormat.prototype.resolvedOptions = function () {
+        const options = resolvedOptions.call(this);
+        return options.timeZone === 'Australia/Perth'
+          ? { ...options, timeZone: undefined }
+          : options;
+      };
+    });
+    await fallbackPage.goto(inviteUrl);
+    await fallbackPage
+      .getByRole('combobox', { name: 'Time zone', exact: true })
+      .getByText('Sydney', { exact: true })
+      .waitFor();
+    await fallbackPage.getByRole('listbox', { name: 'Hour', exact: true }).waitFor();
+    await fallbackPage.close();
+
     const attendee = await inviteContext.newPage();
     await attendee.setViewportSize({ width: 390, height: 844 });
     await attendee.goto(inviteUrl);
     await attendee.getByRole('heading', { name: 'Project kickoff' }).waitFor();
     await attendee.getByText('Hosted by Studio host').waitFor();
+    const timeZone = attendee.getByRole('combobox', { name: 'Time zone', exact: true });
+    await timeZone.getByText('Perth', { exact: true }).waitFor();
+    await timeZone.press('End');
+    const zoneMenu = attendee.getByRole('listbox', { name: 'Time zone', exact: true });
+    await zoneMenu.getByRole('option', { name: /Perth.*Your device/ }).waitFor();
+    assert.equal(
+      await zoneMenu.getByRole('option', { name: /Perth/ }).getAttribute('aria-selected'),
+      'true',
+    );
+    await timeZone.press('Enter');
+    await timeZone.getByText('UTC', { exact: true }).waitFor();
+    await timeZone.click();
+    await zoneMenu.getByRole('option', { name: /Perth/ }).click();
+    await timeZone.getByText('Perth', { exact: true }).waitFor();
+    await timeZone.click();
+    await zoneMenu.getByRole('option', { name: /Sydney/ }).click();
+    await timeZone.getByText('Sydney', { exact: true }).waitFor();
+    await attendee.getByRole('listbox', { name: 'Hour', exact: true }).waitFor();
     assert.equal(await attendee.getByText('30 minutes', { exact: true }).count(), 0);
     await attendee.evaluate(() => {
       window.bookingNotes = [];

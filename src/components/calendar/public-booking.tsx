@@ -11,10 +11,11 @@ import {
   Plus,
   Video,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { request } from '@/lib/client';
 import { useSession } from '@/hooks/use-session';
 import { localDate, type PublicBookingProfile } from '@/lib/calendar/model';
+import { MeetingOptionPicker, type MeetingOption } from '../meeting-option-picker';
 import { BookingFrame } from './booking-frame';
 import { BookingTimePicker } from './booking-time-wheel';
 import { useBookingSounds } from './booking-sounds';
@@ -24,7 +25,33 @@ import styles from './public-booking.module.css';
 
 type Availability = { days: Record<string, number[]>; kind: PublicBookingProfile['types'][number] };
 const noteLimit = 280;
+const sydneyZone = 'Australia/Sydney';
 const monthOf = (day: string) => day.slice(0, 7) + '-01';
+
+function canonicalZone(zone: string) {
+  try {
+    return new Intl.DateTimeFormat('en', { timeZone: zone }).resolvedOptions().timeZone || zone;
+  } catch {
+    return zone;
+  }
+}
+
+function bookingZones(device: string, host: string) {
+  const options: MeetingOption<string>[] = [];
+  for (const [zone, detail] of [
+    [device, 'Your device'],
+    [host, 'Host time zone'],
+    [sydneyZone, 'Australia/Sydney'],
+    ['UTC', 'Coordinated Universal Time'],
+  ]) {
+    if (!zone) continue;
+    const id = canonicalZone(zone);
+    if (options.some((item) => item.id === id)) continue;
+    const city = (id.split('/').at(-1) ?? id).replaceAll('_', ' ');
+    options.push({ id, name: city === 'Calcutta' ? 'Kolkata' : city, detail });
+  }
+  return options;
+}
 const dateLabel = (day: string, options: Intl.DateTimeFormatOptions) =>
   format(Date.parse(day + 'T00:00:00Z'), 'UTC', options);
 
@@ -103,8 +130,8 @@ export function PublicBooking({
   handle: string;
   profile: PublicBookingProfile;
 }) {
-  const [deviceZone, setDeviceZone] = useState('');
-  const [zone, setZone] = useState(profile.zone);
+  const [deviceZone, setDeviceZone] = useState<string | null>(null);
+  const [zone, setZone] = useState(sydneyZone);
   const [month, setMonth] = useState('');
   const [type, setType] = useState(0);
   const [selection, setSelection] = useState('');
@@ -119,14 +146,19 @@ export function PublicBooking({
   const sounds = useBookingSounds();
   const { person, setPerson, loading: loadingAccount } = useSession();
   const invitation = profile.invitation;
+  const zones = useMemo(
+    () => (deviceZone === null ? [] : bookingZones(deviceZone, profile.zone)),
+    [deviceZone, profile.zone],
+  );
   const receipt = useRef({ key: '', token: '' });
   const detailsHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    const localZone = myZone();
+    const localZone = myZone('');
+    const initialZone = canonicalZone(localZone || sydneyZone);
     setDeviceZone(localZone);
-    setZone(localZone);
-    setMonth(monthOf(localDate(Date.now(), localZone)));
+    setZone(initialZone);
+    setMonth(monthOf(localDate(Date.now(), initialZone)));
   }, []);
 
   const query = new URLSearchParams({ host: handle, month, zone, type: String(type) }).toString();
@@ -256,26 +288,25 @@ export function PublicBooking({
               <Video size={16} aria-hidden="true" /> <span>Video call</span>
             </li>
           </ul>
-          <label className={styles.zone}>
-            <span className={styles.zoneLabel}>
+          <div className={styles.zone}>
+            <span className={styles.zoneLabel} aria-hidden="true">
               <Globe2 size={16} aria-hidden="true" /> Time zone
             </span>
-            <select
+            <MeetingOptionPicker
+              label="Time zone"
+              icon={Globe2}
+              options={zones}
               value={zone}
+              compact
+              pending={deviceZone === null}
+              emptyLabel="Detecting time zone…"
               disabled={saving}
-              onChange={(event) => {
-                const value = event.target.value;
+              onChange={(value) => {
                 setZone(value);
                 changeMonth(monthOf(localDate(Date.now(), value)));
               }}
-            >
-              {[...new Set([deviceZone || profile.zone, profile.zone, 'UTC'])].map((value) => (
-                <option key={value} value={value}>
-                  {value.replaceAll('_', ' ')}
-                </option>
-              ))}
-            </select>
-          </label>
+            />
+          </div>
         </section>
         <section className={styles.calendar} aria-labelledby="booking-date" aria-busy={!current}>
           <h2 id="booking-date">Choose a date</h2>

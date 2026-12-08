@@ -125,7 +125,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-inline-start: auto;
   min-width: 0;
 }
@@ -145,11 +145,42 @@
   outline-color: #e0e0e0;
 }
 
-.summary .zone select {
-  width: auto;
+.zone :global(.meeting-input) {
+  display: block;
+  width: clamp(130px, 17vw, 172px);
   max-width: 100%;
+}
+
+.board .zone :global(.meeting-input-control) {
   min-height: 44px;
-  padding-block: 4px;
+  padding: 6px 12px;
+  border-color: #ffffff40;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #393939, #242424 90%);
+  box-shadow:
+    inset 0 1px #ffffff1a,
+    0 2px 3px #0002;
+  color: #f7f7f7;
+}
+
+.board .zone :global(.meeting-input-control):is(:hover, [aria-expanded='true']) {
+  border-color: #ffffff72;
+  background: linear-gradient(155deg, #464646, #282828 90%);
+}
+
+.board .zone :global(.meeting-input-control):focus-visible {
+  outline: 2px solid #e0e0e0;
+  outline-offset: 2px;
+}
+
+.zone :global(.meeting-device-value small) {
+  display: none;
+}
+
+.zoneLabel {
+  color: #eee;
+  font-size: 13px;
+  font-weight: 650;
 }
 
 .zoneLabel,

@@ -1,7 +1,14 @@
 import { Temporal } from '@js-temporal/polyfill';
 import { browserShareOrigin, request } from '@/lib/client';
-import { localDate, roomPath, type CalendarEvent } from '@/lib/calendar/model';
-export const myZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+import { localDate, roomPath, tz, type CalendarEvent } from '@/lib/calendar/model';
+export function myZone(fallback = 'UTC') {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return tz.safeParse(zone).success ? zone : fallback;
+  } catch {
+    return fallback;
+  }
+}
 export function format(
   ms: number,
   zone: string,
