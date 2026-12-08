@@ -1,7 +1,16 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { CalendarDays, CalendarClock, ChevronDown, Inbox, Send, Link2, Search } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarDays,
+  CalendarClock,
+  ChevronDown,
+  Inbox,
+  Send,
+  Link2,
+  Search,
+} from 'lucide-react';
 import type { Person } from '@/lib/types';
 import type { useHomeSchedule } from '@/hooks/use-home-schedule';
 import { localDate, roomPath, type CalendarEvent } from '@/lib/calendar/model';
@@ -108,6 +117,7 @@ export function ScheduleWorkspace({
         </h2>
         {view === 'booking' && (
           <Link href="/?view=invitations#calendar" className="cal-booking-nav">
+            <ArrowLeft size={15} aria-hidden="true" />
             Back to invitations
           </Link>
         )}
