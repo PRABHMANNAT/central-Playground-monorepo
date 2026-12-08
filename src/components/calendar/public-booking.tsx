@@ -439,52 +439,52 @@ export function PublicBooking({
           ) : (
             <p className={styles.calendarHint}>Browse another month to check for openings.</p>
           )}
-          {(day || start > 0) && (
-            <div className={styles.note}>
-              <button
-                type="button"
-                className={styles.noteToggle}
-                aria-expanded={noteOpen}
-                aria-controls="booking-note"
-                onClick={() => setNoteOpen(!noteOpen)}
-              >
-                <MessageSquare size={16} aria-hidden="true" />
-                <span>{details.note ? 'Edit your note' : 'Add a short note'}</span>
-                <Plus size={15} aria-hidden="true" />
-              </button>
-              <div
-                id="booking-note"
-                className={styles.notePanel}
-                data-open={noteOpen}
-                inert={!noteOpen}
-              >
-                <div className={styles.noteClip}>
-                  <label className={styles.noteEditor}>
-                    <span className={styles.noteCaption}>
-                      <span>Note for the host</span>
-                      <span className={styles.noteCount} aria-hidden="true">
-                        {details.note.length}/{noteLimit}
-                      </span>
-                    </span>
-                    <textarea
-                      rows={2}
-                      maxLength={noteLimit}
-                      value={details.note}
-                      disabled={saving}
-                      placeholder="Anything you’d like the host to know?"
-                      onChange={(event) => setDetails({ ...details, note: event.target.value })}
-                    />
-                  </label>
-                </div>
-              </div>
-            </div>
-          )}
           {bookingError && (
             <p className={styles.error} role="alert">
               {bookingError}
             </p>
           )}
         </section>
+        {(day || start > 0) && (
+          <div className={styles.note}>
+            <button
+              type="button"
+              className={styles.noteToggle}
+              aria-expanded={noteOpen}
+              aria-controls="booking-note"
+              onClick={() => setNoteOpen(!noteOpen)}
+            >
+              <MessageSquare size={16} aria-hidden="true" />
+              <span>{details.note ? 'Edit your note' : 'Add a short note'}</span>
+              <Plus size={15} aria-hidden="true" />
+            </button>
+            <div
+              id="booking-note"
+              className={styles.notePanel}
+              data-open={noteOpen}
+              inert={!noteOpen}
+            >
+              <div className={styles.noteClip}>
+                <label className={styles.noteEditor}>
+                  <span className={styles.noteCaption}>
+                    <span>Note for the host</span>
+                    <span className={styles.noteCount} aria-hidden="true">
+                      {details.note.length}/{noteLimit}
+                    </span>
+                  </span>
+                  <textarea
+                    rows={2}
+                    maxLength={noteLimit}
+                    value={details.note}
+                    disabled={saving}
+                    placeholder="Anything you’d like the host to know?"
+                    onChange={(event) => setDetails({ ...details, note: event.target.value })}
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </BookingFrame>
   );
