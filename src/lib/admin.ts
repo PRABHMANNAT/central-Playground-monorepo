@@ -6,7 +6,7 @@ import { query, transaction } from './db';
 import { validMeetingId } from './ids';
 import { endMeeting } from './actions/end';
 import { invariant } from './errors';
-import { roomService } from './livekit';
+import { localMediaServerStopped, roomService } from './livekit';
 import { limit } from './rate-limit';
 import type { Meeting } from './types';
 
@@ -151,7 +151,9 @@ export async function adminEndMeeting(id: string) {
   try {
     await roomService(5).deleteRoom(id);
   } catch (error) {
-    if (!(error && typeof error === 'object' && 'code' in error && error.code === 'not_found')) {
+    const absent =
+      error && typeof error === 'object' && 'code' in error && error.code === 'not_found';
+    if (!absent && !localMediaServerStopped(error)) {
       return {
         ok: true,
         warning:

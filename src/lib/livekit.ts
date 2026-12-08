@@ -19,11 +19,29 @@ export function mediaConfig() {
 }
 export function roomService(requestTimeout?: number) {
   const { url, key, secret } = mediaConfig();
-  return new RoomServiceClient(
-    process.env.LIVEKIT_INTERNAL_URL || url.replace(/^ws/, 'http'),
-    key,
-    secret,
-    { requestTimeout },
+  return new RoomServiceClient(roomServiceUrl(url), key, secret, { requestTimeout });
+}
+
+function roomServiceUrl(url: string) {
+  return process.env.LIVEKIT_INTERNAL_URL || url.replace(/^ws/, 'http');
+}
+
+export function localMediaServerStopped(error: unknown) {
+  if (process.env.NODE_ENV === 'production' || !(error instanceof Error)) return false;
+  const cause = error.cause;
+  if (!cause || typeof cause !== 'object' || !('code' in cause) || cause.code !== 'ECONNREFUSED')
+    return false;
+
+  // A refused direct loopback connection means the server that hosts local calls is stopped.
+  // A remote server or a separate control endpoint might still have connected participants.
+  const url = process.env.LIVEKIT_URL;
+  if (!url) return false;
+  const publicEndpoint = URL.parse(url.replace(/^ws/, 'http'));
+  const controlEndpoint = URL.parse(roomServiceUrl(url));
+  return (
+    !!publicEndpoint &&
+    ['localhost', '127.0.0.1', '[::1]'].includes(publicEndpoint.hostname) &&
+    publicEndpoint.origin === controlEndpoint?.origin
   );
 }
 export async function mediaToken(
