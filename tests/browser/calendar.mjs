@@ -212,7 +212,7 @@ try {
     await inviteContext.close();
   }
   await a.goto(base + '/schedule/booking');
-  await schedule.getByText('Publish booking page').waitFor();
+  await schedule.getByRole('heading', { name: 'Weekly availability' }).waitFor();
   assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await a.goto(base + '/schedule?new=1');
   assert.equal(new URL(a.url()).pathname, '/');
@@ -298,6 +298,7 @@ try {
     },
   });
   await a.goto(base + '/schedule/booking');
+  await a.getByText('Public booking page', { exact: true }).click();
   await a.getByLabel('Publish booking page').check();
   await a.getByRole('button', { name: 'Publish and get link' }).click();
   const bookingPreview = a.getByRole('link', { name: 'Preview page' });
