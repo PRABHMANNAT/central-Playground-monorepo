@@ -157,31 +157,28 @@ try {
       .getByRole('button', { name: /^Sunday,/ })
       .first()
       .click();
-    const times = attendee.getByRole('listbox', { name: 'Available times' });
-    const firstTime = (await times.getByRole('option').first().innerText()).trim();
-    await times.evaluate((node) => {
-      node.scrollTop = 88;
+    const hourWheel = attendee.getByRole('listbox', { name: 'Hour' });
+    const nextHour = hourWheel.getByRole('option').nth(1);
+    await nextHour.waitFor();
+    await hourWheel.evaluate((node) => {
+      node.scrollTop = node.firstElementChild.offsetHeight;
     });
     await waitFor(() => attendee.evaluate(() => window.bookingNotes.includes(392)));
+    assert.equal(await nextHour.getAttribute('aria-selected'), 'true');
     assert.ok(
       await attendee.evaluate(
         () => window.bookingNotes.filter((note) => Math.abs(note - 587.33) < 0.01).length >= 2,
       ),
     );
-    const match = /^(\d+):(\d+)\s+(AM|PM)$/.exec(firstTime);
-    assert.ok(match);
-    const typedTime =
-      String((Number(match[1]) % 12) + (match[3] === 'PM' ? 12 : 0)).padStart(2, '0') +
-      ':' +
-      match[2];
-    const search = attendee.getByRole('combobox', { name: 'Find a time' });
-    await search.fill('25:99');
-    await attendee.getByText('No matching times').waitFor();
-    await search.fill(typedTime);
-    await times.getByRole('option', { name: firstTime, exact: true }).waitFor();
-    assert.equal(await times.getByRole('option').count(), 1);
-    await search.press('ArrowDown');
-    await search.press('Enter');
+    await hourWheel.press('ArrowDown');
+    const useTime = attendee.getByRole('button', { name: /^Use \d{2}:\d{2} [AP]M/ });
+    const typedTime = (await useTime.innerText()).replace(/^Use /, '').trim();
+    const timeInput = attendee.getByRole('textbox', { name: 'Type a time' });
+    await timeInput.fill('25:99');
+    await attendee.getByText(/^Enter an available time/).waitFor();
+    assert.equal(await useTime.isEnabled(), false);
+    await timeInput.fill(typedTime);
+    await useTime.click();
     await waitFor(() => attendee.evaluate(() => window.bookingNotes.includes(659.25)));
     await sounds.click();
     assert.equal(await sounds.getAttribute('aria-pressed'), 'false');
@@ -314,11 +311,7 @@ try {
     .last()
     .click();
   assert.ok(await publicPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await publicPage
-    .getByRole('listbox', { name: 'Available times' })
-    .getByRole('option')
-    .first()
-    .click();
+  await publicPage.getByRole('button', { name: /^Use \d{2}:\d{2} [AP]M/ }).click();
   await publicPage.getByLabel('Your name').fill('External guest');
   await publicPage.getByLabel('Email', { exact: true }).fill('guest@example.test');
   await publicPage.getByLabel('Note for the host').fill('Bring the studio agenda.');

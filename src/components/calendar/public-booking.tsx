@@ -17,7 +17,7 @@ import { request } from '@/lib/client';
 import { useSession } from '@/hooks/use-session';
 import { localDate, type PublicBookingProfile } from '@/lib/calendar/model';
 import { BookingFrame } from './booking-frame';
-import { BookingTimePicker } from './booking-time-picker';
+import { BookingTimePicker } from './booking-time-wheel';
 import { useBookingSounds } from './booking-sounds';
 import { Account } from '../account';
 import { format, guest, myZone } from './shared';
