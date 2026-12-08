@@ -365,28 +365,46 @@
   border-top: 1px solid var(--booking-line);
 }
 
-.note summary {
+.board .noteToggle {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
   min-height: 44px;
-  padding-block: 6px;
+  padding: 6px 3px;
+  border: 0;
+  background: transparent;
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
-  list-style: none;
 }
 
-.note summary::-webkit-details-marker {
-  display: none;
-}
-
-.note summary svg:last-child {
+.noteToggle svg:last-child {
   margin-inline-start: auto;
+  transition: rotate 200ms ease;
 }
 
-.note[open] summary svg:last-child {
+.noteToggle[aria-expanded='true'] svg:last-child {
   rotate: 45deg;
+}
+
+.notePanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    opacity 180ms ease;
+}
+
+.notePanel[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.noteClip {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .note label {
@@ -499,7 +517,9 @@ a.primary:hover,
 @media (prefers-reduced-motion: reduce) {
   .heading,
   .form,
-  .board button {
+  .board button,
+  .notePanel,
+  .noteToggle svg:last-child {
     animation: none;
     transition: none;
   }

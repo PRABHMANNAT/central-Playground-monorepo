@@ -113,6 +113,7 @@ export function PublicBooking({
   const [bookingError, setBookingError] = useState('');
   const [saving, setSaving] = useState(false);
   const [details, setDetails] = useState({ name: '', email: '', note: '' });
+  const [noteOpen, setNoteOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const sounds = useBookingSounds();
   const { person, setPerson, loading: loadingAccount } = useSession();
@@ -438,24 +439,39 @@ export function PublicBooking({
             <p className={styles.calendarHint}>Browse another month to check for openings.</p>
           )}
           {(day || start > 0) && (
-            <details className={styles.note}>
-              <summary>
+            <div className={styles.note}>
+              <button
+                type="button"
+                className={styles.noteToggle}
+                aria-expanded={noteOpen}
+                aria-controls="booking-note"
+                onClick={() => setNoteOpen(!noteOpen)}
+              >
                 <MessageSquare size={16} aria-hidden="true" />
                 <span>{details.note ? 'Edit your note' : 'Add a short note'}</span>
                 <Plus size={15} aria-hidden="true" />
-              </summary>
-              <label>
-                Note for the host
-                <textarea
-                  rows={2}
-                  maxLength={280}
-                  value={details.note}
-                  disabled={saving}
-                  placeholder="Anything the host should know?"
-                  onChange={(event) => setDetails({ ...details, note: event.target.value })}
-                />
-              </label>
-            </details>
+              </button>
+              <div
+                id="booking-note"
+                className={styles.notePanel}
+                data-open={noteOpen}
+                inert={!noteOpen}
+              >
+                <div className={styles.noteClip}>
+                  <label>
+                    Note for the host
+                    <textarea
+                      rows={2}
+                      maxLength={280}
+                      value={details.note}
+                      disabled={saving}
+                      placeholder="Anything the host should know?"
+                      onChange={(event) => setDetails({ ...details, note: event.target.value })}
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
           )}
           {bookingError && (
             <p className={styles.error} role="alert">
