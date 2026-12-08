@@ -115,6 +115,9 @@ try {
   assert.equal(await launch.getByLabel('Your name').inputValue(), 'planner');
   await launch.getByLabel('Your name').fill('Studio host');
   await launch.getByLabel('Meeting title').fill('Project kickoff');
+  assert.equal(await launch.getByText('Share a link for a 30-minute meeting.').count(), 0);
+  await launch.getByText('Calendar duration', { exact: true }).click();
+  await launch.getByRole('spinbutton', { name: 'Minutes' }).fill('60');
   await launch.getByRole('button', { name: 'Create booking link' }).click();
   await launch.getByRole('heading', { name: 'Invite link copied' }).waitFor();
   assert.equal(await a.getByRole('dialog').count(), 0);
@@ -232,12 +235,13 @@ try {
     const hostSchedule = await workspace(alpha);
     const scheduledLink = hostSchedule.events.find((entry) => entry.title === 'Project kickoff');
     assert.ok(scheduledLink);
-    assert.equal(scheduledLink.minutes, 30);
+    assert.equal(scheduledLink.minutes, 60);
     assert.equal(scheduledLink.guestNote, 'Bring the rollout plan.');
     assert.equal(
       guestSchedule.events.find((entry) => entry.id === scheduledLink.id)?.answer,
       'accepted',
     );
+    assert.equal(guestSchedule.events.find((entry) => entry.id === scheduledLink.id)?.minutes, 60);
     assert.ok(hostSchedule.notices.some((notice) => notice.room === scheduledLink.id));
     assert.ok(guestSchedule.notices.some((notice) => notice.room === scheduledLink.id));
     await attendee.goto(inviteUrl);

@@ -1091,6 +1091,31 @@
   line-height: 1.6;
   text-wrap: pretty;
 }
+.launch-invite-duration {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.launch-invite-duration > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 12px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 650;
+}
+.launch-invite-duration > summary::-webkit-details-marker {
+  display: none;
+}
+.launch-invite-duration[open] > summary > svg {
+  rotate: 180deg;
+}
+.launch-invite-duration > label {
+  margin: 0 12px 12px;
+}
 .home-page .launch-card .launch-invite .primary {
   justify-content: space-between;
   margin-top: 0;

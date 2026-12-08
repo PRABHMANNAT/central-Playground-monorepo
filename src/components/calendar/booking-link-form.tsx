@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Copy, Plus, UserRound, Video } from 'lucide-react';
+import { ArrowRight, ChevronDown, Copy, Plus, UserRound, Video } from 'lucide-react';
+import { calendarDuration } from '@/lib/calendar/model';
 import { absolute, act, myZone } from './shared';
 
 export function BookingLinkForm({ name, initialTitle }: { name: string; initialTitle: string }) {
@@ -76,7 +77,6 @@ export function BookingLinkForm({ name, initialTitle }: { name: string; initialT
     <div className="launch-invite">
       <div className="launch-invite-copy">
         <h2>Let guests pick a time</h2>
-        <p>Share a link for a 30-minute meeting.</p>
       </div>
       <form
         className="stack"
@@ -84,12 +84,14 @@ export function BookingLinkForm({ name, initialTitle }: { name: string; initialT
           event.preventDefault();
           if (busy) return;
           const fields = new FormData(event.currentTarget);
+          const minutes = fields.get('minutes');
           setBusy(true);
           setError('');
           try {
             const { path } = await act<{ path: string }>('createBookingLink', {
               name: fields.get('name'),
               title: fields.get('title'),
+              minutes: minutes ? Number(minutes) : undefined,
               zone: myZone(),
             });
             const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
@@ -128,6 +130,26 @@ export function BookingLinkForm({ name, initialTitle }: { name: string; initialT
             />
           </span>
         </label>
+        <details className="launch-invite-duration">
+          <summary>
+            Calendar duration <ChevronDown size={14} aria-hidden="true" />
+          </summary>
+          <label>
+            Minutes
+            <input
+              name="minutes"
+              type="number"
+              inputMode="numeric"
+              min={calendarDuration.min}
+              max={calendarDuration.max}
+              defaultValue={calendarDuration.default}
+              onInvalid={(event) => {
+                const disclosure = event.currentTarget.closest('details');
+                if (disclosure) disclosure.open = true;
+              }}
+            />
+          </label>
+        </details>
         {error && (
           <p role="alert" className="error-message">
             {error}

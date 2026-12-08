@@ -13,7 +13,8 @@ export const tz = z
     }
   }, 'Unknown time zone');
 export const dateKey = z.iso.date();
-export const duration = z.number().int().min(5).max(480);
+export const calendarDuration = { min: 5, max: 480, default: 30 } as const;
+export const duration = z.number().int().min(calendarDuration.min).max(calendarDuration.max);
 export const offsets = z.array(z.number().int().min(0).max(10080)).max(8);
 const reminderSounds = z.enum(['glass', 'bell', 'digital', 'rise']);
 export type ReminderSound = z.infer<typeof reminderSounds>;
@@ -82,7 +83,7 @@ export const bookingNote = z.string().trim().max(1000);
 export const quickBookingInput = z.object({
   name: z.string().trim().min(1).max(60).optional(),
   title: z.string().trim().min(1).max(100),
-  minutes: duration.default(30),
+  minutes: duration.default(calendarDuration.default),
   zone: tz,
 });
 export const quickBookingHandle = /^~invite-[A-Za-z0-9_-]{32}$/;
