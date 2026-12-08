@@ -6,13 +6,11 @@ import styles from './public-booking.module.css';
 
 export function BookingFrame({
   title,
-  headingAction,
   action,
   children,
   backHome,
 }: {
   title: string;
-  headingAction?: ReactNode;
   action?: ReactNode;
   children?: ReactNode;
   backHome?: boolean;
@@ -24,7 +22,6 @@ export function BookingFrame({
         <div className={styles.wrap}>
           <header className={styles.heading} data-enter>
             <h1>{title}</h1>
-            {headingAction}
           </header>
           {children}
           {backHome && (

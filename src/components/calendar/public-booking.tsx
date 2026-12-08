@@ -10,8 +10,6 @@ import {
   MessageSquare,
   Plus,
   Video,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { request } from '@/lib/client';
@@ -211,22 +209,6 @@ export function PublicBooking({
   return (
     <BookingFrame
       title={invitation ? profile.types[0].title : 'Meet with ' + profile.name}
-      headingAction={
-        <button
-          type="button"
-          className={styles.sound}
-          aria-label="Booking sounds"
-          aria-pressed={sounds.enabled}
-          onClick={sounds.toggle}
-        >
-          {sounds.enabled ? (
-            <Volume2 size={16} aria-hidden="true" />
-          ) : (
-            <VolumeX size={16} aria-hidden="true" />
-          )}
-          <span>Sound {sounds.enabled ? 'on' : 'off'}</span>
-        </button>
-      }
       action={
         invitation && (
           <Account

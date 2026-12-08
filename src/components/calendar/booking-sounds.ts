@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { playChime } from '@/lib/interface-chime';
 
 const preferenceKey = 'meet-booking-sounds';
@@ -12,15 +12,15 @@ const tones = {
 type Feedback = keyof typeof tones;
 
 export function useBookingSounds() {
-  const [enabled, setEnabled] = useState(false);
+  const enabled = useRef(true);
   const audio = useRef<AudioContext | null>(null);
   const lastScroll = useRef(-Infinity);
 
   useEffect(() => {
     try {
-      setEnabled(localStorage.getItem(preferenceKey) === 'on');
+      enabled.current = localStorage.getItem(preferenceKey) !== 'off';
     } catch {
-      // Sound can still be enabled for this page.
+      // Use the default when local storage is unavailable.
     }
     return () => {
       if (audio.current) void audio.current.close().catch(() => {});
@@ -28,7 +28,8 @@ export function useBookingSounds() {
     };
   }, []);
 
-  function emit(feedback: Feedback) {
+  function play(feedback: Feedback) {
+    if (!enabled.current) return;
     const { notes, volume } = tones[feedback];
     try {
       if (feedback === 'scroll') {
@@ -50,23 +51,5 @@ export function useBookingSounds() {
     }
   }
 
-  function toggle() {
-    const next = !enabled;
-    setEnabled(next);
-    try {
-      localStorage.setItem(preferenceKey, next ? 'on' : 'off');
-    } catch {
-      // Keep the current setting even when storage is blocked.
-    }
-    if (next) emit('date');
-    else if (audio.current?.state === 'running') void audio.current.suspend().catch(() => {});
-  }
-
-  return {
-    enabled,
-    toggle,
-    play: (feedback: Feedback) => {
-      if (enabled) emit(feedback);
-    },
-  };
+  return { play };
 }

@@ -144,9 +144,7 @@ try {
         return start.apply(this, args);
       };
     });
-    const sounds = attendee.getByRole('button', { name: 'Booking sounds' });
-    assert.equal(await sounds.getAttribute('aria-pressed'), 'false');
-    await sounds.click();
+    assert.equal(await attendee.getByRole('button', { name: 'Booking sounds' }).count(), 0);
     await attendee.getByRole('button', { name: 'Next month' }).click();
     const dates = attendee.getByRole('group', { name: 'Available dates' });
     await dates
@@ -182,8 +180,6 @@ try {
     await attendee.getByLabel('Note for the host').fill('Bring the rollout plan.');
     await useTime.click();
     await waitFor(() => attendee.evaluate(() => window.bookingNotes.includes(659.25)));
-    await sounds.click();
-    assert.equal(await sounds.getAttribute('aria-pressed'), 'false');
     await attendee.getByRole('button', { name: 'Sign in to book' }).click();
     const login = attendee.getByRole('dialog', { name: 'Welcome back' });
     await login.getByLabel('Username', { exact: true }).fill('guest' + id);
