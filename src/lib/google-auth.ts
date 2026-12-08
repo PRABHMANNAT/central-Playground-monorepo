@@ -1,5 +1,6 @@
 import 'server-only';
 import { verifyMailbox } from './calendar/store';
+import { quickBookingHandle } from './calendar/model';
 
 import { createHash } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify, SignJWT } from 'jose';
@@ -19,7 +20,10 @@ const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/ce
 const lifetime = 600;
 
 export const googleMode = z.enum(['login', 'register']);
-export const googleReturnPage = z.enum(['/', '/meetings', '/schedule']);
+export const googleReturnPage = z.union([
+  z.enum(['/', '/meetings', '/schedule']),
+  z.string().refine((page) => page.startsWith('/book/') && quickBookingHandle.test(page.slice(6))),
+]);
 const flowSchema = z.object({
   mode: googleMode,
   returnPage: googleReturnPage,

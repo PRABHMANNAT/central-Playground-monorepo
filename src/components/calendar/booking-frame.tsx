@@ -7,17 +7,19 @@ import styles from './public-booking.module.css';
 export function BookingFrame({
   title,
   identity,
+  action,
   children,
   backHome,
 }: {
   title: string;
   identity?: ReactNode;
+  action?: ReactNode;
   children?: ReactNode;
   backHome?: boolean;
 }) {
   return (
     <div className={`home-page ${styles.page}`}>
-      <Header showMeetings={false} showTheme={false} />
+      <Header showMeetings={false} showTheme={false} action={action} />
       <main id="main" className={styles.main}>
         <div className={styles.wrap}>
           <header className={styles.heading} data-enter>

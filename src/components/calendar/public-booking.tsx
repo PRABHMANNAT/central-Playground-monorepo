@@ -12,8 +12,10 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { request } from '@/lib/client';
+import { useSession } from '@/hooks/use-session';
 import { localDate, type PublicBookingProfile } from '@/lib/calendar/model';
 import { BookingFrame } from './booking-frame';
+import { Account } from '../account';
 import { format, guest, myZone } from './shared';
 import styles from './public-booking.module.css';
 
@@ -105,6 +107,9 @@ export function PublicBooking({
   const [bookingError, setBookingError] = useState('');
   const [saving, setSaving] = useState(false);
   const [details, setDetails] = useState({ name: '', email: '', note: '' });
+  const [accountOpen, setAccountOpen] = useState(false);
+  const { person, setPerson, loading: loadingAccount } = useSession();
+  const invitation = profile.invitation;
   const receipt = useRef({ key: '', token: '' });
   const detailsHeading = useRef<HTMLHeadingElement>(null);
 
@@ -116,7 +121,7 @@ export function PublicBooking({
   }, []);
 
   const query = new URLSearchParams({ host: handle, month, zone, type: String(type) }).toString();
-  const key = query + ':' + revision;
+  const key = query + ':' + revision + ':' + (invitation ? (person?.id ?? '') : '');
   useEffect(() => {
     if (!month) return;
     let active = true;
@@ -139,6 +144,8 @@ export function PublicBooking({
   const current = result?.key === key ? result : undefined;
   const days = current?.data?.days ?? {};
   const day = days[selection]?.length ? selection : (Object.keys(days)[0] ?? '');
+  const shownDay = start ? localDate(start, zone) : day;
+  const slotAvailable = start > 0 && days[shownDay]?.includes(start);
   const kind = current?.data?.kind ?? profile.types[type];
   const today = localDate(Date.now(), zone);
   const hostEnd = Temporal.PlainDate.from(localDate(Date.now(), profile.zone))
@@ -157,12 +164,18 @@ export function PublicBooking({
 
   async function book(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving || !start || !current?.data) return;
+    if (saving || !slotAvailable || (invitation && !person?.account)) return;
     const form = new FormData(event.currentTarget);
     setSaving(true);
     setBookingError('');
     try {
-      const attempt = JSON.stringify([handle, type, start, details]);
+      const attempt = JSON.stringify([
+        handle,
+        invitation ? person?.id : null,
+        type,
+        start,
+        details,
+      ]);
       if (receipt.current.key !== attempt)
         receipt.current = { key: attempt, token: crypto.randomUUID().replaceAll('-', '') };
       const booking = await guest<{ token: string }>('book', {
@@ -188,7 +201,16 @@ export function PublicBooking({
 
   return (
     <BookingFrame
-      title={'Meet with ' + profile.name}
+      title={invitation ? profile.types[0].title : 'Meet with ' + profile.name}
+      action={
+        invitation && (
+          <Account
+            person={person}
+            onChange={setPerson}
+            dialogState={[accountOpen, setAccountOpen]}
+          />
+        )
+      }
       identity={
         profile.photo ? (
           <img className={styles.avatar} src={profile.photo} alt="" width={58} height={58} />
@@ -208,24 +230,31 @@ export function PublicBooking({
       <div className={styles.board} data-visual>
         <section className={styles.summary} aria-labelledby="booking-type">
           <h2 id="booking-type">Meeting details</h2>
+          {invitation && (
+            <p>
+              Hosted by <strong>{profile.name}</strong>
+            </p>
+          )}
           {profile.bio && <p>{profile.bio}</p>}
-          <label>
-            Meeting type
-            <select
-              value={type}
-              disabled={saving}
-              onChange={(event) => {
-                setType(Number(event.target.value));
-                resetTime();
-              }}
-            >
-              {profile.types.map((item, index) => (
-                <option key={index} value={index}>
-                  {item.title}
-                </option>
-              ))}
-            </select>
-          </label>
+          {!invitation && (
+            <label>
+              Meeting type
+              <select
+                value={type}
+                disabled={saving}
+                onChange={(event) => {
+                  setType(Number(event.target.value));
+                  resetTime();
+                }}
+              >
+                {profile.types.map((item, index) => (
+                  <option key={index} value={index}>
+                    {item.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <ul className={styles.meta}>
             <li>
               <Clock3 size={17} aria-hidden="true" /> {kind.minutes} minutes
@@ -287,9 +316,9 @@ export function PublicBooking({
           <h2 id="booking-time" tabIndex={-1} ref={detailsHeading}>
             {start ? 'Your details' : 'Choose a time'}
           </h2>
-          {day && (
+          {shownDay && (
             <p className={styles.selectedDate}>
-              {dateLabel(day, { weekday: 'long', month: 'long', day: 'numeric' })}
+              {dateLabel(shownDay, { weekday: 'long', month: 'long', day: 'numeric' })}
             </p>
           )}
           {start ? (
@@ -303,52 +332,91 @@ export function PublicBooking({
                 <ArrowLeft size={15} aria-hidden="true" />{' '}
                 {format(start, zone, { timeStyle: 'short' })} · Change time
               </button>
-              <label>
-                Your name
-                <input
-                  name="name"
-                  required
-                  maxLength={60}
-                  autoComplete="name"
-                  value={details.name}
-                  onChange={(event) => setDetails({ ...details, name: event.target.value })}
-                />
-              </label>
-              <label>
-                Email
-                <input
-                  name="email"
-                  type="email"
-                  required
-                  maxLength={254}
-                  autoComplete="email"
-                  value={details.email}
-                  onChange={(event) => setDetails({ ...details, email: event.target.value })}
-                />
-              </label>
-              <label>
-                Note for the host <span className={styles.optional}>Optional</span>
-                <textarea
-                  name="note"
-                  rows={2}
-                  maxLength={1000}
-                  value={details.note}
-                  onChange={(event) => setDetails({ ...details, note: event.target.value })}
-                />
-              </label>
-              <input
-                name="website"
-                tabIndex={-1}
-                aria-hidden="true"
-                className="cal-honey"
-                autoComplete="off"
-              />
-              <button className={styles.primary} disabled={saving}>
-                {saving ? 'Saving…' : profile.approval ? 'Request time' : 'Confirm booking'}
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-              {profile.approval && (
-                <p className={styles.calendarHint}>Your host will review this request.</p>
+              {invitation && !person?.account ? (
+                <>
+                  <p className={styles.calendarHint}>
+                    Sign in to add the meeting to your Playground Meet calendar.
+                  </p>
+                  <button
+                    type="button"
+                    className={styles.primary}
+                    disabled={loadingAccount}
+                    onClick={() => setAccountOpen(true)}
+                  >
+                    {loadingAccount ? 'Checking account…' : 'Sign in to book'}{' '}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  {invitation ? (
+                    <p className={styles.calendarHint}>
+                      Booking as <strong>{person?.name}</strong>
+                    </p>
+                  ) : (
+                    <>
+                      <label>
+                        Your name
+                        <input
+                          name="name"
+                          required
+                          maxLength={60}
+                          autoComplete="name"
+                          value={details.name}
+                          onChange={(event) => setDetails({ ...details, name: event.target.value })}
+                        />
+                      </label>
+                      <label>
+                        Email
+                        <input
+                          name="email"
+                          type="email"
+                          required
+                          maxLength={254}
+                          autoComplete="email"
+                          value={details.email}
+                          onChange={(event) =>
+                            setDetails({ ...details, email: event.target.value })
+                          }
+                        />
+                      </label>
+                    </>
+                  )}
+                  <label>
+                    Note for the host <span className={styles.optional}>Optional</span>
+                    <textarea
+                      name="note"
+                      rows={2}
+                      maxLength={1000}
+                      value={details.note}
+                      onChange={(event) => setDetails({ ...details, note: event.target.value })}
+                    />
+                  </label>
+                  <input
+                    name="website"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="cal-honey"
+                    autoComplete="off"
+                  />
+                  {current?.error && (
+                    <p className={styles.error} role="alert">
+                      {current.error}
+                    </p>
+                  )}
+                  {current?.data && !slotAvailable && (
+                    <p className={styles.error} role="alert">
+                      This time is unavailable. Choose another slot.
+                    </p>
+                  )}
+                  <button className={styles.primary} disabled={saving || !slotAvailable}>
+                    {saving ? 'Saving…' : profile.approval ? 'Request time' : 'Confirm booking'}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                  {profile.approval && (
+                    <p className={styles.calendarHint}>Your host will review this request.</p>
+                  )}
+                </>
               )}
             </form>
           ) : current?.error ? (

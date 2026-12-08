@@ -17,6 +17,7 @@ type Ticket = {
   response?: string;
   ended: boolean;
   policy?: number;
+  calendarAdded?: boolean;
 };
 export function GuestTicket({ booking }: { booking: boolean }) {
   const [data, set] = useState<Ticket | null>(null),
@@ -90,10 +91,21 @@ export function GuestTicket({ booking }: { booking: boolean }) {
                 </div>
               )}
               {data.status === 'pending' && <p>Check this link for your host’s response.</p>}
+              {data.calendarAdded && data.status === 'confirmed' && !data.ended && (
+                <p>Added to both Playground Meet calendars.</p>
+              )}
               <div className={styles.receiptActions}>
                 {data.room && !data.ended && data.status === 'confirmed' && (
                   <a className={styles.primary} href={roomPath(data.room)}>
                     Open meeting
+                  </a>
+                )}
+                {data.calendarAdded && data.room && !data.ended && data.status === 'confirmed' && (
+                  <a
+                    className={styles.changeTime}
+                    href={'/?event=' + encodeURIComponent(data.room) + '#calendar'}
+                  >
+                    View in calendar
                   </a>
                 )}
                 <button

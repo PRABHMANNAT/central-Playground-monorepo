@@ -16,21 +16,26 @@ import { request } from '@/lib/client';
 import { meetingPath, meetingInviteUrl } from '@/lib/meeting-links';
 import { useToast } from './providers';
 import { SchedulePicker } from './schedule-picker';
+import { BookingLinkForm } from './calendar/booking-link-form';
 import { scheduledTimestamp } from '@/lib/schedule-date-time';
 import type { Person } from '@/lib/types';
+export type MeetingAction = 'start' | 'schedule' | 'invite';
 export function MeetingForm({
+  mode,
+  setMode,
   person,
   onChange,
   onScheduled,
   onSignIn,
 }: {
+  mode: MeetingAction;
+  setMode: (mode: MeetingAction) => void;
   person: Person | null;
   onChange: (p: Person) => void;
   onScheduled: () => void;
   onSignIn: () => void;
 }) {
-  const [mode, setMode] = useState<'start' | 'schedule' | 'invite'>('start'),
-    [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [scheduled, setScheduled] = useState<{
     id: string;
     title: string;
@@ -170,7 +175,7 @@ export function MeetingForm({
     </form>
   );
   return (
-    <section className="launch-card" id="start">
+    <section className="launch-card" id="start" tabIndex={-1}>
       <div
         className="launch-tabs"
         role="group"
@@ -272,21 +277,23 @@ export function MeetingForm({
           </p>
         </div>
       ) : mode === 'invite' ? (
-        <div className="launch-invite">
-          <div className="launch-invite-copy">
-            <h2>Let guests pick a time</h2>
-            <p>Share a booking link so guests can choose an available time.</p>
-          </div>
-          {person?.account ? (
-            <Link href="/schedule/booking" className="button primary full">
-              Open booking settings <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          ) : (
+        person?.account ? (
+          <BookingLinkForm
+            key={person.id}
+            name={person.name}
+            initialTitle={title === 'Team meeting' ? '' : title}
+          />
+        ) : (
+          <div className="launch-invite">
+            <div className="launch-invite-copy">
+              <h2>Let guests pick a time</h2>
+              <p>Share a booking link so guests can choose an available time.</p>
+            </div>
             <button type="button" className="button primary full" onClick={onSignIn}>
               Sign in to create a link <ArrowRight size={16} aria-hidden="true" />
             </button>
-          )}
-        </div>
+          </div>
+        )
       ) : (
         form
       )}

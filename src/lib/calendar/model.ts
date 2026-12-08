@@ -69,8 +69,15 @@ export type Profile = z.infer<typeof profileInput>;
 export type PublicBookingProfile = Pick<
   Profile,
   'name' | 'bio' | 'photo' | 'zone' | 'types' | 'approval' | 'cancelHours'
->;
+> & { invitation?: true };
 export const bookingNote = z.string().trim().max(1000);
+export const quickBookingInput = z.object({
+  name: z.string().trim().min(1).max(60).optional(),
+  title: z.string().trim().min(1).max(100),
+  minutes: duration.default(30),
+  zone: tz,
+});
+export const quickBookingHandle = /^~invite-[A-Za-z0-9_-]{32}$/;
 export function defaultProfile(name: string, zone = 'UTC'): Profile {
   return {
     published: false,

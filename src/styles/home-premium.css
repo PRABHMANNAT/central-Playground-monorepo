@@ -1098,3 +1098,37 @@
   font-size: 13px;
   font-weight: 650;
 }
+.launch-invite-result {
+  display: grid;
+  gap: 12px;
+}
+.launch-invite-result input {
+  text-overflow: ellipsis;
+}
+.launch-invite-result p[role='status'] {
+  color: var(--muted);
+  font-size: 12px;
+}
+.launch-invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+}
+.launch-invite-actions :is(a, button),
+.launch-invite-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.launch-invite-actions :is(a, button):hover,
+.launch-invite-settings:hover {
+  text-decoration: underline;
+}
+.launch-invite-settings {
+  align-self: center;
+  margin-block: -8px;
+}

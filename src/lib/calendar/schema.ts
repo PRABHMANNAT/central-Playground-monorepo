@@ -16,6 +16,11 @@ CREATE TABLE IF NOT EXISTS booking_requests (id text PRIMARY KEY,host text NOT N
 CREATE INDEX IF NOT EXISTS booking_host_time ON booking_requests(host,starts);
 ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS guest_note text NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS booking_request_room ON booking_requests(room) WHERE room IS NOT NULL;
+CREATE TABLE IF NOT EXISTS booking_links (
+ secret text PRIMARY KEY, host text NOT NULL REFERENCES people(id), title text NOT NULL,
+ minutes integer NOT NULL, zone text NOT NULL, used boolean NOT NULL DEFAULT false);
+ALTER TABLE booking_links ADD COLUMN IF NOT EXISTS host_name text;
+ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS link_secret text REFERENCES booking_links(secret);
 CREATE TABLE IF NOT EXISTS calendar_notices (id bigserial PRIMARY KEY, person text NOT NULL REFERENCES people(id),
  message text NOT NULL, room text REFERENCES rooms(id) ON DELETE CASCADE, created bigint NOT NULL, seen boolean NOT NULL DEFAULT false);
 CREATE INDEX IF NOT EXISTS calendar_inbox ON calendar_notices(person,id DESC);

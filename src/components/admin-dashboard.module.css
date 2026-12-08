@@ -113,11 +113,14 @@
   min-width: 0;
   flex-wrap: nowrap;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   border: 1px solid #343434;
   background: #171717;
   padding: 4px;
   border-radius: 16px;
+}
+.switcher::-webkit-scrollbar {
+  display: none;
 }
 .switcher button,
 .nav a {

@@ -75,7 +75,8 @@ try {
   await a.getByRole('button', { name: 'Close dialog' }).click();
   await views.getByRole('button', { name: 'Invitations' }).click();
   await schedule.getByRole('heading', { name: 'No invitations yet' }).waitFor();
-  await schedule.getByRole('link', { name: 'Create booking link' }).waitFor();
+  await schedule.getByRole('link', { name: 'Create booking link' }).click();
+  await launch.getByLabel('Meeting title').waitFor();
   await schedule.getByRole('button', { name: 'Sent' }).click();
   await schedule.getByRole('heading', { name: 'No sent invitations' }).waitFor();
   await openMeetingSection('Upcoming');
@@ -109,7 +110,62 @@ try {
   await launch.getByRole('heading', { name: 'Let guests pick a time' }).waitFor();
   assert.equal(await launch.getByText('Have a meeting link? Join a meeting').count(), 0);
   assert.equal(await launch.getByLabel('Meeting link or code').count(), 0);
-  await launch.getByRole('link', { name: 'Open booking settings' }).click();
+  await alpha.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
+  await a.bringToFront();
+  assert.equal(await launch.getByLabel('Your name').inputValue(), 'planner');
+  await launch.getByLabel('Your name').fill('Studio host');
+  await launch.getByLabel('Meeting title').fill('Project kickoff');
+  await launch.getByRole('button', { name: 'Create booking link' }).click();
+  await launch.getByRole('heading', { name: 'Invite link copied' }).waitFor();
+  assert.equal(await a.getByRole('dialog').count(), 0);
+  const inviteUrl = await launch.getByLabel('Invite link').inputValue();
+  assert.match(inviteUrl, /\/book\/~invite-[\w-]{32}$/);
+  assert.equal(await a.evaluate(() => navigator.clipboard.readText()), inviteUrl);
+  await a.evaluate(() => navigator.clipboard.writeText('test value'));
+  await launch.getByRole('button', { name: 'Copy again' }).click();
+  await launch.getByText('Copied to clipboard.', { exact: true }).waitFor();
+  assert.equal(await a.evaluate(() => navigator.clipboard.readText()), inviteUrl);
+  const inviteContext = await browser.newContext({ timezoneId: 'Australia/Sydney' });
+  try {
+    const attendee = await inviteContext.newPage();
+    await attendee.setViewportSize({ width: 390, height: 844 });
+    await attendee.goto(inviteUrl);
+    await attendee.getByRole('heading', { name: 'Project kickoff' }).waitFor();
+    await attendee.getByText('Hosted by Studio host').waitFor();
+    await attendee.getByText('30 minutes', { exact: true }).waitFor();
+    await attendee.getByRole('button', { name: 'Next month' }).click();
+    await attendee
+      .getByRole('group', { name: 'Available times' })
+      .getByRole('button')
+      .first()
+      .click();
+    await attendee.getByRole('button', { name: 'Sign in to book' }).click();
+    const login = attendee.getByRole('dialog', { name: 'Welcome back' });
+    await login.getByLabel('Username', { exact: true }).fill('guest' + id);
+    await login.getByLabel('Password', { exact: true }).fill(password);
+    await login.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await attendee.getByLabel('Note for the host').fill('Bring the rollout plan.');
+    await attendee.getByRole('button', { name: 'Confirm booking' }).click();
+    await attendee.getByText('Added to both Playground Meet calendars.').waitFor();
+    await attendee.getByText('Hosted by Studio host').waitFor();
+    const guestSchedule = await workspace(inviteContext);
+    const hostSchedule = await workspace(alpha);
+    const scheduledLink = hostSchedule.events.find((entry) => entry.title === 'Project kickoff');
+    assert.ok(scheduledLink);
+    assert.equal(scheduledLink.minutes, 30);
+    assert.equal(scheduledLink.guestNote, 'Bring the rollout plan.');
+    assert.equal(
+      guestSchedule.events.find((entry) => entry.id === scheduledLink.id)?.answer,
+      'accepted',
+    );
+    assert.ok(hostSchedule.notices.some((notice) => notice.room === scheduledLink.id));
+    assert.ok(guestSchedule.notices.some((notice) => notice.room === scheduledLink.id));
+    await attendee.goto(inviteUrl);
+    await attendee.getByRole('heading', { name: 'Meeting already booked' }).waitFor();
+  } finally {
+    await inviteContext.close();
+  }
+  await a.goto(base + '/schedule/booking');
   await schedule.getByText('Publish booking page').waitFor();
   assert.ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await a.goto(base + '/schedule?new=1');

@@ -1,27 +1,42 @@
 import { z } from 'zod';
 import { after } from 'next/server';
 import { api, body, sameOrigin } from '@/lib/http';
-import { bookingNote, dateKey, tz } from '@/lib/calendar/model';
-import { bookingMonth, publicTimes, reserve, guestBooking } from '@/lib/calendar/booking';
+import { bookingNote, dateKey, quickBookingHandle, tz } from '@/lib/calendar/model';
+import {
+  bookingMonth,
+  publicTimes,
+  reserve,
+  reserveBookingLink,
+  guestBooking,
+} from '@/lib/calendar/booking';
 import { deliverPush } from '@/lib/calendar/push';
 import { reply } from '@/lib/calendar/store';
 import { transaction, query } from '@/lib/db';
 import { invariant } from '@/lib/errors';
-import { digest } from '@/lib/ids';
+import { digest, opaqueId } from '@/lib/ids';
 import { limit } from '@/lib/rate-limit';
+import { currentPerson } from '@/lib/session';
 const handle = z.string().min(1).max(80),
   type = z.coerce.number().int().min(0).max(11);
+const receiptInput = z
+  .string()
+  .regex(/^[a-f0-9]{32}$/)
+  .optional();
 export const GET = (req: Request) =>
   api(async () => {
     const q = new URL(req.url).searchParams;
     const month = q.get('month');
-    if (month !== null)
+    if (month !== null) {
+      const host = handle.parse(q.get('host'));
+      const person = quickBookingHandle.test(host) ? await currentPerson() : null;
       return bookingMonth(
-        handle.parse(q.get('host')),
+        host,
         dateKey.refine((value) => value.endsWith('-01')).parse(month),
         tz.parse(q.get('zone')),
         type.parse(q.get('type') ?? 0),
+        person?.account ? person.id : undefined,
       );
+    }
     return publicTimes(
       handle.parse(q.get('host')),
       dateKey.parse(q.get('day')),
@@ -39,27 +54,31 @@ export const POST = (req: Request) =>
         : 'local';
     await limit('booking-client:' + digest(ip), 60);
     if (a.action === 'book') {
-      const h = handle.parse(a.host),
-        email = z.email().max(254).parse(a.email).toLowerCase();
+      const h = handle.parse(a.host);
+      invariant(!a.website, 400, 'Unable to process booking.');
+      const start = z.number().int().parse(a.start);
+      const receipt = receiptInput.parse(a.receipt);
+      const note = bookingNote.default('').parse(a.note);
+      if (quickBookingHandle.test(h)) {
+        const person = await currentPerson();
+        invariant(person?.account, 401, 'Sign in to book this meeting.');
+        return reserveBookingLink(h, start, person.id, receipt ?? opaqueId(), note);
+      }
+      const email = z.email().max(254).parse(a.email).toLowerCase();
       await limit('booking-mail:' + digest(h + email), 5, 3600000);
       await limit('booking-host:' + digest(h), 40, 3600000);
-      invariant(!a.website, 400, 'Unable to process booking.');
       return reserve(
         h,
-        z.number().int().parse(a.start),
+        start,
         type.parse(a.type),
         z.string().trim().min(1).max(60).parse(a.name),
         email,
-        z
-          .string()
-          .regex(/^[a-f0-9]{32}$/)
-          .optional()
-          .parse(a.receipt),
+        receipt,
         z
           .object({ title: z.string().max(80), minutes: z.number().int() })
           .optional()
           .parse(a.expected),
-        bookingNote.default('').parse(a.note),
+        note,
       );
     }
     const token = z

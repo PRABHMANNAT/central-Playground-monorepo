@@ -6,6 +6,7 @@ import { GET as googleAvailability } from '../../src/app/api/auth/google/route';
 import { schema } from '../../src/lib/schema';
 import {
   googleIdentity,
+  googleReturnPage,
   readGoogleFlow,
   resolveGoogleAccount,
   startGoogle,
@@ -37,7 +38,11 @@ test('exchanges a Google code using PKCE and checks the signed identity and nonc
   const key = { ...(await exportJWK(publicKey)), kid: 'auth-fixture', alg: 'RS256', use: 'sig' };
   vi.stubEnv('APP_URL', origin);
   try {
-    const url = new URL(await startGoogle(config, { mode: 'register', returnPage: '/', origin }));
+    const returnPage = '/book/~invite-' + 'a'.repeat(32);
+    expect(googleReturnPage.parse(returnPage)).toBe(returnPage);
+    expect(googleReturnPage.safeParse('//elsewhere.example').success).toBe(false);
+    expect(googleReturnPage.safeParse(returnPage + '/..').success).toBe(false);
+    const url = new URL(await startGoogle(config, { mode: 'register', returnPage, origin }));
     expect(url.origin).toBe('https://accounts.google.com');
     expect(url.searchParams.get('redirect_uri')).toBe(origin + '/api/auth/google/callback');
     expect(url.searchParams.get('code_challenge_method')).toBe('S256');
@@ -47,6 +52,7 @@ test('exchanges a Google code using PKCE and checks the signed identity and nonc
     const flow = await readGoogleFlow(config);
     expect(flow).not.toBeNull();
     if (!flow) throw new Error('Expected saved Google sign-in state');
+    expect(flow.returnPage).toBe(returnPage);
     expect(flow.state).toBe(url.searchParams.get('state'));
     expect(createHash('sha256').update(flow.verifier).digest('base64url')).toBe(
       url.searchParams.get('code_challenge'),

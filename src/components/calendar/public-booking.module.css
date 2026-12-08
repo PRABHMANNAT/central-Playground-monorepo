@@ -365,9 +365,9 @@ a.primary:hover,
     grid-column: 1 / -1;
   }
   .summary .meta {
-    grid-row: 3;
     grid-column: 1 / -1;
     grid-template-columns: auto 1fr;
+    order: 1;
   }
   .summary label:last-child {
     align-self: end;
@@ -395,8 +395,6 @@ a.primary:hover,
     gap: 10px 12px;
   }
   .summary .meta {
-    grid-row: auto;
-    order: 1;
     gap: 8px;
   }
   .times {

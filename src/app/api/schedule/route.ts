@@ -14,8 +14,8 @@ import {
   removeFromCalendar,
   lockHost,
 } from '@/lib/calendar/store';
-import { decideBooking } from '@/lib/calendar/booking';
-import { eventInput, profileInput, preferences, tz } from '@/lib/calendar/model';
+import { createBookingLink, decideBooking } from '@/lib/calendar/booking';
+import { eventInput, profileInput, preferences, quickBookingInput, tz } from '@/lib/calendar/model';
 import { claim, reminderFeed } from '@/lib/calendar/reminders';
 import { deliverPush, subscription, pushIdentity } from '@/lib/calendar/push';
 const account = async () => {
@@ -93,6 +93,10 @@ export const POST = (req: Request) =>
         });
       case 'inviteLink':
         return transaction((db) => inviteLink(db, person, key()));
+      case 'createBookingLink': {
+        const { name, title, minutes, zone } = quickBookingInput.parse(a);
+        return createBookingLink(person, title, minutes, zone, name);
+      }
       case 'decision':
         return decideBooking(person, key(), z.boolean().parse(a.approve));
       case 'profile': {

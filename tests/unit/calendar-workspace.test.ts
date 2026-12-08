@@ -10,7 +10,16 @@ import {
   cancel,
   removeFromCalendar,
 } from '../../src/lib/calendar/store';
-import { reserve, publicTimes, decideBooking, guestBooking } from '../../src/lib/calendar/booking';
+import {
+  reserve,
+  publicTimes,
+  decideBooking,
+  guestBooking,
+  createBookingLink,
+  bookingMonth,
+  publicBookingProfile,
+  reserveBookingLink,
+} from '../../src/lib/calendar/booking';
 import {
   defaultProfile,
   eventInput,
@@ -185,6 +194,44 @@ test('one reminder claim across tabs and durable jobs, respecting attendance and
     [id, Date.now()],
   );
   expect((await reminderFeed('member')).rooms.some((r) => r.id === id)).toBe(false);
+});
+test('a meeting link skips busy times for the signed-in guest and creates one accepted event', async () => {
+  await db.exec(
+    "INSERT INTO people(id,name,account,username) VALUES ('linkhost','Link Host',true,'linkhost'),('linkguest','Link Guest',true,'linkguest')",
+  );
+  const profile = { ...defaultProfile('Link Host'), days: [1, 2, 3, 4, 5, 6, 7], approval: true };
+  await db.query('INSERT INTO booking_profiles VALUES ($1,$2)', [
+    'linkhost',
+    JSON.stringify(profile),
+  ]);
+  const { path } = await createBookingLink('linkhost', 'Link review', 25, 'UTC');
+  const handle = path.slice('/book/'.length);
+  const day = localDate(future + 7 * 86400000, 'UTC');
+  const month = day.slice(0, 7) + '-01';
+  const listing = await bookingMonth(handle, month, 'UTC', 0);
+  expect(listing.kind).toEqual({ title: 'Link review', minutes: 25 });
+  expect(await publicBookingProfile(handle)).toMatchObject({ invitation: true, approval: false });
+  const start = listing.days[day][0];
+  await schedule('linkguest', eventInput.parse({ title: 'Busy', start, minutes: 25, zone: 'UTC' }));
+  const guestTimes = (await bookingMonth(handle, month, 'UTC', 0, 'linkguest')).days[day];
+  expect(guestTimes).not.toContain(start);
+  await expect(reserveBookingLink(handle, start, 'linkguest', 'busy-try')).rejects.toThrow(
+    /unavailable/,
+  );
+  const bookedAt = guestTimes[0];
+  const [first, retry] = await Promise.all([
+    reserveBookingLink(handle, bookedAt, 'linkguest', 'same-receipt'),
+    reserveBookingLink(handle, bookedAt, 'linkguest', 'same-receipt'),
+  ]);
+  expect(first).toEqual(retry);
+  expect(await guestBooking(first.token)).toMatchObject({ calendarAdded: true, room: first.room });
+  await expect(reserveBookingLink(handle, bookedAt, 'stranger', 'other-try')).rejects.toThrow(
+    /already been used/,
+  );
+  expect((await readWorkspace('linkhost')).events).toHaveLength(1);
+  expect(
+    (await readWorkspace('linkguest')).events.find((event) => event.id === first.room),
+  ).toMatchObject({ answer: 'accepted' });
 });
 test('wall-clock recurrence across Sydney DST and UTC calendar interchange', () => {
   const first = localStart('2027-03-29', '09:00', 'Australia/Sydney'),

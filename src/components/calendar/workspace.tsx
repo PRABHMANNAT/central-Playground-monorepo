@@ -28,11 +28,13 @@ export function ScheduleWorkspace({
   schedule,
   setInspecting,
   onSignIn,
+  onBookingLink,
 }: {
   view: keyof typeof titles;
   schedule: ReturnType<typeof useHomeSchedule>;
   setInspecting: (inspecting: boolean) => void;
   onSignIn: () => void;
+  onBookingLink: () => void;
   person: Person | null;
   loading: boolean;
   compose?: boolean;
@@ -244,10 +246,10 @@ export function ScheduleWorkspace({
                   <strong>Let guests pick a time</strong>
                   <p>Share available times with a booking invitation.</p>
                 </div>
-                <Link href="/schedule/booking" className="cal-booking-nav">
+                <a href="#start" onClick={onBookingLink} className="cal-booking-nav">
                   <Link2 size={15} aria-hidden="true" />
-                  {data.profile.published ? 'Manage booking link' : 'Create booking link'}
-                </Link>
+                  Create booking link
+                </a>
               </div>
               <div className="cal-invite-switch" role="group" aria-label="Invitation direction">
                 {['Received', 'Sent'].map((l, i) => (
