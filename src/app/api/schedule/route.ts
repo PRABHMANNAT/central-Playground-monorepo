@@ -15,7 +15,15 @@ import {
   lockHost,
 } from '@/lib/calendar/store';
 import { createBookingLink, decideBooking } from '@/lib/calendar/booking';
-import { eventInput, profileInput, preferences, quickBookingInput, tz } from '@/lib/calendar/model';
+import {
+  defaultProfile,
+  eventInput,
+  profileInput,
+  preferences,
+  quickBookingInput,
+  tz,
+  weeklyAvailabilityInput,
+} from '@/lib/calendar/model';
 import { claim, reminderFeed } from '@/lib/calendar/reminders';
 import { deliverPush, subscription, pushIdentity } from '@/lib/calendar/push';
 const account = async () => {
@@ -99,6 +107,23 @@ export const POST = (req: Request) =>
       }
       case 'decision':
         return decideBooking(person, key(), z.boolean().parse(a.approve));
+      case 'availability': {
+        const availability = weeklyAvailabilityInput.parse(a.availability);
+        await transaction(async (db) => {
+          await lockHost(db, person);
+          await db.query(
+            `INSERT INTO booking_profiles(person, settings)
+             SELECT id, $2::jsonb || jsonb_build_object('name', name) FROM people WHERE id=$1
+             ON CONFLICT(person) DO UPDATE SET settings=booking_profiles.settings || $3::jsonb`,
+            [
+              person,
+              JSON.stringify({ ...defaultProfile(''), ...availability }),
+              JSON.stringify(availability),
+            ],
+          );
+        });
+        break;
+      }
       case 'profile': {
         const p = profileInput.parse(a.profile);
         await transaction(async (db) => {

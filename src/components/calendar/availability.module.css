@@ -77,53 +77,6 @@
   color: #fff;
 }
 
-.form .disclosure {
-  padding: 0 clamp(13px, 2vw, 19px);
-  border: 1px solid #e4e4e4;
-  border-radius: 12px;
-  background: #fff;
-}
-
-.form .disclosure > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  padding: 8px 0;
-  margin: 0;
-  gap: 10px;
-  font-weight: 700;
-  list-style: none;
-}
-
-.disclosure > summary::-webkit-details-marker {
-  display: none;
-}
-
-.disclosure[open] > summary svg {
-  transform: rotate(180deg);
-}
-
-.form .disclosure > .options {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-  padding: 12px 0 16px;
-  border-top: 1px solid #ededed;
-}
-
-.form .options :global(.cal-check) {
-  min-height: 44px;
-  justify-content: flex-start;
-}
-
-.form .options :global(.cal-check) input {
-  flex: none;
-  width: 18px;
-  min-height: 18px;
-  accent-color: #242424;
-}
-
 .form .footer {
   display: flex;
   align-items: center;

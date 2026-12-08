@@ -290,20 +290,28 @@ try {
     profile: {
       ...prof,
       name: 'Studio host',
-      published: false,
+      published: true,
+      buffer: 10,
       days: [1, 2, 3, 4, 5, 6, 7],
       zone: 'Australia/Sydney',
     },
   });
   await a.goto(base + '/schedule/booking');
-  await a.getByText('Public booking page', { exact: true }).click();
-  await a.getByLabel('Publish booking page').check();
-  await a.getByRole('button', { name: 'Publish and get link' }).click();
-  const bookingPreview = a.getByRole('link', { name: 'Preview page' });
-  await bookingPreview.waitFor();
+  await a.getByRole('heading', { name: 'Weekly availability' }).waitFor();
+  for (const label of ['Public booking page', 'Meeting types', 'Booking rules']) {
+    assert.equal(await a.getByText(label, { exact: true }).count(), 0);
+  }
+  await a.getByLabel('From', { exact: true }).fill('10:00');
+  await a.getByRole('button', { name: 'Save availability' }).click();
+  await a.getByText('Availability saved.', { exact: true }).waitFor();
+  const savedProfile = await workspace(alpha);
+  assert.equal(savedProfile.profile.open, '10:00');
+  assert.equal(savedProfile.profile.published, true);
+  assert.equal(savedProfile.profile.buffer, 10);
+  assert.deepEqual(savedProfile.profile.types, prof.types);
   const publicPage = await external.newPage();
   await publicPage.setViewportSize({ width: 390, height: 844 });
-  await publicPage.goto(base + (await bookingPreview.getAttribute('href')));
+  await publicPage.goto(base + '/book/' + encodeURIComponent(savedProfile.handle));
   await publicPage.getByRole('heading', { name: 'Meet with Studio host' }).waitFor();
   await publicPage.getByRole('button', { name: 'Next month' }).click();
   await publicPage

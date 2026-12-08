@@ -66,6 +66,14 @@ export const profileInput = z
     'Check working hours and break times.',
   );
 export type Profile = z.infer<typeof profileInput>;
+export const weeklyAvailabilityInput = z
+  .object({
+    days: profileInput.shape.days,
+    open: clock,
+    close: clock,
+    zone: tz,
+  })
+  .refine((p) => p.open < p.close, 'Check working hours.');
 export type PublicBookingProfile = Pick<
   Profile,
   'name' | 'bio' | 'photo' | 'zone' | 'types' | 'approval' | 'cancelHours'
