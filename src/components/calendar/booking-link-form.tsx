@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Copy, UserRound, Video } from 'lucide-react';
+import { ArrowRight, Copy, Plus, UserRound, Video } from 'lucide-react';
 import { absolute, act, myZone } from './shared';
 
 export function BookingLinkForm({ name, initialTitle }: { name: string; initialTitle: string }) {
-  const [link, setLink] = useState<{ path: string; url: string; local: boolean }>();
+  const [link, setLink] = useState<{ url: string; local: boolean }>();
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -57,21 +57,17 @@ export function BookingLinkForm({ name, initialTitle }: { name: string; initialT
             {copied ? 'Copy again' : 'Copy invite link'} <Copy size={16} aria-hidden="true" />
           </button>
           {status && <p role="status">{status}</p>}
-          <div className="launch-invite-actions">
-            <a href={link.path} target="_blank" rel="noreferrer">
-              Preview invite <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-            <button
-              type="button"
-              onClick={() => {
-                setLink(undefined);
-                setCopied(false);
-                setStatus('');
-              }}
-            >
-              Create another link
-            </button>
-          </div>
+          <button
+            type="button"
+            className="button secondary full"
+            onClick={() => {
+              setLink(undefined);
+              setCopied(false);
+              setStatus('');
+            }}
+          >
+            <Plus size={16} aria-hidden="true" /> Create another link
+          </button>
         </div>
       </div>
     );
@@ -104,7 +100,7 @@ export function BookingLinkForm({ name, initialTitle }: { name: string; initialT
             } catch {
               setStatus('Use Copy invite link to copy it.');
             }
-            setLink({ path, url, local });
+            setLink({ url, local });
           } catch (failure) {
             setError((failure as Error).message);
           } finally {

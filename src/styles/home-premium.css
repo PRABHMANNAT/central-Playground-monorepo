@@ -1109,13 +1109,16 @@
   color: var(--muted);
   font-size: 12px;
 }
-.launch-invite-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  column-gap: 12px;
+.home-page .launch-invite-result .secondary {
+  background: #fff;
+  border-color: #d8d8d8;
+  font-size: 13px;
+  font-weight: 650;
 }
-.launch-invite-actions :is(a, button),
+.home-page .launch-invite-result .secondary:hover {
+  background: #f2f2f2;
+  border-color: #bdbdbd;
+}
 .launch-invite-settings {
   display: inline-flex;
   align-items: center;
@@ -1124,7 +1127,6 @@
   font-size: 12px;
   font-weight: 700;
 }
-.launch-invite-actions :is(a, button):hover,
 .launch-invite-settings:hover {
   text-decoration: underline;
 }
