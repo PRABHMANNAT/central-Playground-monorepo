@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ChevronDown, Copy, Plus, UserRound, Video } from 'lucide-react';
+import { ArrowRight, Clock, Copy, Plus, UserRound, Video } from 'lucide-react';
 import { calendarDuration } from '@/lib/calendar/model';
 import { absolute, act, myZone } from './shared';
 
@@ -130,26 +130,23 @@ export function BookingLinkForm({ name, initialTitle }: { name: string; initialT
             />
           </span>
         </label>
-        <details className="launch-invite-duration">
-          <summary>
-            Calendar duration <ChevronDown size={14} aria-hidden="true" />
-          </summary>
-          <label>
-            Minutes
+        <label className="launch-invite-duration">
+          <span className="launch-duration-label">
+            <Clock size={16} strokeWidth={1.7} aria-hidden="true" /> Calendar duration
+          </span>
+          <span className="launch-duration-value">
             <input
               name="minutes"
               type="number"
               inputMode="numeric"
+              aria-label="Calendar duration in minutes"
               min={calendarDuration.min}
               max={calendarDuration.max}
               defaultValue={calendarDuration.default}
-              onInvalid={(event) => {
-                const disclosure = event.currentTarget.closest('details');
-                if (disclosure) disclosure.open = true;
-              }}
             />
-          </label>
-        </details>
+            <span aria-hidden="true">min</span>
+          </span>
+        </label>
         {error && (
           <p role="alert" className="error-message">
             {error}

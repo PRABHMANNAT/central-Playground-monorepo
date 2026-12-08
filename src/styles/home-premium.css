@@ -1091,30 +1091,94 @@
   line-height: 1.6;
   text-wrap: pretty;
 }
-.launch-invite-duration {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-.launch-invite-duration > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 40px;
-  padding-inline: 12px;
-  cursor: pointer;
-  list-style: none;
-  font-size: 13px;
+.home-page .launch-card .launch-invite form > label {
+  color: #252525;
   font-weight: 650;
 }
-.launch-invite-duration > summary::-webkit-details-marker {
-  display: none;
+.home-page .launch-invite .launch-field-control input {
+  border-color: #d6d6d6;
+  background: linear-gradient(#fff, #fcfcfc);
+  box-shadow: 0 1px 2px #17171708;
+  color: #202020;
 }
-.launch-invite-duration[open] > summary > svg {
-  rotate: 180deg;
+.home-page .launch-invite .launch-field-control input::placeholder {
+  color: #707070;
+  opacity: 1;
 }
-.launch-invite-duration > label {
-  margin: 0 12px 12px;
+.home-page .launch-invite .launch-field-control input:hover {
+  border-color: #a5a5a5;
+}
+.home-page .launch-invite .launch-field-control input:focus {
+  border-color: #626262;
+  box-shadow: 0 0 0 2px #24242422;
+}
+.home-page .launch-card .launch-invite-duration {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 5px 4px 10px;
+  border: 1px solid #d6d6d6;
+  border-radius: 12px;
+  background: linear-gradient(#fff, #f6f6f6);
+  box-shadow:
+    inset 0 1px #fff,
+    0 1px 2px #1717170a;
+  line-height: 1.2;
+  transition: border-color 160ms ease;
+}
+.home-page .launch-card .launch-invite-duration:hover {
+  border-color: #a5a5a5;
+}
+.launch-invite-duration:focus-within {
+  outline: 2px solid #626262;
+  outline-offset: 2px;
+}
+.launch-duration-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.launch-duration-label svg {
+  color: #666;
+}
+.launch-duration-value {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  min-height: 34px;
+  padding-inline: 6px 7px;
+  border: 1px solid #242424;
+  border-radius: 8px;
+  background: linear-gradient(#373737, #1e1e1e);
+  box-shadow: inset 0 1px #ffffff30;
+  color: #d2d2d2;
+  font-size: 11px;
+  font-weight: 550;
+}
+.home-page .launch-card .launch-duration-value input {
+  appearance: textfield;
+  width: 3.2ch;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  text-align: right;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.launch-duration-value input::-webkit-inner-spin-button,
+.launch-duration-value input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
 }
 .home-page .launch-card .launch-invite .primary {
   justify-content: space-between;

@@ -116,8 +116,7 @@ try {
   await launch.getByLabel('Your name').fill('Studio host');
   await launch.getByLabel('Meeting title').fill('Project kickoff');
   assert.equal(await launch.getByText('Share a link for a 30-minute meeting.').count(), 0);
-  await launch.getByText('Calendar duration', { exact: true }).click();
-  await launch.getByRole('spinbutton', { name: 'Minutes' }).fill('60');
+  await launch.getByRole('spinbutton', { name: 'Calendar duration in minutes' }).fill('60');
   await launch.getByRole('button', { name: 'Create booking link' }).click();
   await launch.getByRole('heading', { name: 'Invite link copied' }).waitFor();
   assert.equal(await a.getByRole('dialog').count(), 0);
