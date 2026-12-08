@@ -23,6 +23,7 @@ import { format, guest, myZone } from './shared';
 import styles from './public-booking.module.css';
 
 type Availability = { days: Record<string, number[]>; kind: PublicBookingProfile['types'][number] };
+const noteLimit = 280;
 const monthOf = (day: string) => day.slice(0, 7) + '-01';
 const dateLabel = (day: string, options: Intl.DateTimeFormatOptions) =>
   format(Date.parse(day + 'T00:00:00Z'), 'UTC', options);
@@ -458,14 +459,19 @@ export function PublicBooking({
                 inert={!noteOpen}
               >
                 <div className={styles.noteClip}>
-                  <label>
-                    Note for the host
+                  <label className={styles.noteEditor}>
+                    <span className={styles.noteCaption}>
+                      <span>Note for the host</span>
+                      <span className={styles.noteCount} aria-hidden="true">
+                        {details.note.length}/{noteLimit}
+                      </span>
+                    </span>
                     <textarea
                       rows={2}
-                      maxLength={280}
+                      maxLength={noteLimit}
                       value={details.note}
                       disabled={saving}
-                      placeholder="Anything the host should know?"
+                      placeholder="Anything you’d like the host to know?"
                       onChange={(event) => setDetails({ ...details, note: event.target.value })}
                     />
                   </label>

@@ -407,14 +407,54 @@
   overflow: hidden;
 }
 
-.note label {
+.note .noteEditor {
   display: grid;
-  gap: 5px;
+  gap: 0;
+  margin: 3px 3px 5px;
+  border: 1px solid #dedede;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px #0000000a;
+  transition: box-shadow 160ms ease;
 }
 
-.note textarea {
+.noteEditor:focus-within {
+  border-color: #737373;
+  box-shadow: 0 0 0 2px #23232325;
+}
+
+.noteCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 5px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.noteCount {
+  color: #626262;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.noteEditor textarea {
   width: 100%;
-  resize: vertical;
+  min-height: 58px;
+  padding: 3px 12px 11px;
+  border: 0;
+  border-radius: 0 0 11px 11px;
+  background: transparent;
+  color: #222;
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.45;
+  resize: none;
+}
+
+.noteEditor textarea:focus-visible {
+  outline: 0;
 }
 
 .primary,
@@ -518,6 +558,7 @@ a.primary:hover,
   .heading,
   .form,
   .board button,
+  .noteEditor,
   .notePanel,
   .noteToggle svg:last-child {
     animation: none;
