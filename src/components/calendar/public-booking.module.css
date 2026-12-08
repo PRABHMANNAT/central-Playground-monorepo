@@ -356,10 +356,39 @@
   justify-self: start;
 }
 
-.optional {
-  color: #555951;
-  font-size: 12px;
-  font-weight: 550;
+.note {
+  margin: 13px auto 0;
+  max-width: 380px;
+  border-top: 1px solid var(--booking-line);
+}
+
+.note summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-block: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  list-style: none;
+}
+
+.note summary::-webkit-details-marker {
+  display: none;
+}
+
+.note summary svg:last-child {
+  margin-inline-start: auto;
+}
+
+.note[open] summary svg:last-child {
+  rotate: 45deg;
+}
+
+.note textarea {
+  width: 100%;
+  resize: vertical;
 }
 
 .primary,

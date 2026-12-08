@@ -8,6 +8,8 @@ import {
   ChevronRight,
   Clock3,
   Globe2,
+  MessageSquare,
+  Plus,
   Video,
   Volume2,
   VolumeX,
@@ -401,16 +403,6 @@ export function PublicBooking({
                       </label>
                     </>
                   )}
-                  <label>
-                    Note for the host <span className={styles.optional}>Optional</span>
-                    <textarea
-                      name="note"
-                      rows={2}
-                      maxLength={1000}
-                      value={details.note}
-                      onChange={(event) => setDetails({ ...details, note: event.target.value })}
-                    />
-                  </label>
                   <input
                     name="website"
                     tabIndex={-1}
@@ -466,6 +458,26 @@ export function PublicBooking({
             />
           ) : (
             <p className={styles.calendarHint}>Browse another month to check for openings.</p>
+          )}
+          {(day || start > 0) && (
+            <details className={styles.note}>
+              <summary>
+                <MessageSquare size={16} aria-hidden="true" />
+                <span>{details.note ? 'Edit your note' : 'Add a short note'}</span>
+                <Plus size={15} aria-hidden="true" />
+              </summary>
+              <label>
+                Note for the host
+                <textarea
+                  rows={2}
+                  maxLength={280}
+                  value={details.note}
+                  disabled={saving}
+                  placeholder="Anything the host should know?"
+                  onChange={(event) => setDetails({ ...details, note: event.target.value })}
+                />
+              </label>
+            </details>
           )}
           {bookingError && (
             <p className={styles.error} role="alert">

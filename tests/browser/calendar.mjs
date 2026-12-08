@@ -178,6 +178,8 @@ try {
     await attendee.getByText(/^Enter an available time/).waitFor();
     assert.equal(await useTime.isEnabled(), false);
     await timeInput.fill(typedTime);
+    await attendee.getByText('Add a short note', { exact: true }).click();
+    await attendee.getByLabel('Note for the host').fill('Bring the rollout plan.');
     await useTime.click();
     await waitFor(() => attendee.evaluate(() => window.bookingNotes.includes(659.25)));
     await sounds.click();
@@ -187,7 +189,10 @@ try {
     await login.getByLabel('Username', { exact: true }).fill('guest' + id);
     await login.getByLabel('Password', { exact: true }).fill(password);
     await login.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await attendee.getByLabel('Note for the host').fill('Bring the rollout plan.');
+    assert.equal(
+      await attendee.getByLabel('Note for the host').inputValue(),
+      'Bring the rollout plan.',
+    );
     await attendee.getByRole('button', { name: 'Confirm booking' }).click();
     await attendee.getByText('Added to both Playground Meet calendars.').waitFor();
     await attendee.getByText('Hosted by Studio host').waitFor();
@@ -314,6 +319,7 @@ try {
   await publicPage.getByRole('button', { name: /^Use \d{2}:\d{2} [AP]M/ }).click();
   await publicPage.getByLabel('Your name').fill('External guest');
   await publicPage.getByLabel('Email', { exact: true }).fill('guest@example.test');
+  await publicPage.getByText('Add a short note', { exact: true }).click();
   await publicPage.getByLabel('Note for the host').fill('Bring the studio agenda.');
   await publicPage.getByRole('button', { name: 'Confirm booking' }).click();
   await publicPage.waitForURL('**/reservation#*');
