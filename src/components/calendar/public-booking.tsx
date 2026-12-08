@@ -4,9 +4,11 @@ import { Temporal } from '@js-temporal/polyfill';
 import {
   ArrowLeft,
   ArrowRight,
+  CalendarCheck,
   ChevronLeft,
   ChevronRight,
   Globe2,
+  LoaderCircle,
   MessageSquare,
   Plus,
   Video,
@@ -20,7 +22,7 @@ import { BookingFrame } from './booking-frame';
 import { BookingTimePicker } from './booking-time-wheel';
 import { useBookingSounds } from './booking-sounds';
 import { Account } from '../account';
-import { format, guest, myZone } from './shared';
+import { bookingCelebrationKey, format, guest, myZone } from './shared';
 import styles from './public-booking.module.css';
 
 type Availability = { days: Record<string, number[]>; kind: PublicBookingProfile['types'][number] };
@@ -219,7 +221,7 @@ export function PublicBooking({
       ]);
       if (receipt.current.key !== attempt)
         receipt.current = { key: attempt, token: crypto.randomUUID().replaceAll('-', '') };
-      const booking = await guest<{ token: string }>('book', {
+      const booking = await guest<{ token: string; status: string }>('book', {
         ...details,
         receipt: receipt.current.token,
         expected: kind,
@@ -228,6 +230,13 @@ export function PublicBooking({
         start,
         website: form.get('website'),
       });
+      if (booking.status === 'confirmed') {
+        try {
+          sessionStorage.setItem(bookingCelebrationKey, booking.token);
+        } catch {
+          // Storage restrictions should not prevent opening the receipt.
+        }
+      }
       location.assign('/reservation#' + booking.token);
     } catch (error) {
       const message = (error as Error).message;
@@ -431,9 +440,19 @@ export function PublicBooking({
                       This time is unavailable. Choose another slot.
                     </p>
                   )}
-                  <button className={styles.primary} disabled={saving || !slotAvailable}>
-                    {saving ? 'Saving…' : profile.approval ? 'Request time' : 'Confirm booking'}
-                    <ArrowRight size={16} aria-hidden="true" />
+                  <button
+                    type="submit"
+                    className={`${styles.primary} ${styles.confirmBooking}`}
+                    aria-busy={saving}
+                    disabled={saving || !slotAvailable}
+                  >
+                    <span className={styles.confirmIcon} aria-hidden="true">
+                      {saving ? <LoaderCircle size={17} /> : <CalendarCheck size={17} />}
+                    </span>
+                    <span>
+                      {saving ? 'Saving…' : profile.approval ? 'Request time' : 'Confirm booking'}
+                    </span>
+                    <ArrowRight className={styles.confirmArrow} size={17} aria-hidden="true" />
                   </button>
                   {profile.approval && (
                     <p className={styles.calendarHint}>Your host will review this request.</p>

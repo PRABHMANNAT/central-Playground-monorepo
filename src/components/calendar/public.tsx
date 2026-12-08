@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Brand } from '../brand';
+import { ConfettiPieces } from '../meeting-confetti';
 import { roomPath } from '@/lib/calendar/model';
-import { format, guest, myZone } from './shared';
+import { bookingCelebrationKey, format, guest, myZone } from './shared';
 import { BookingFrame } from './booking-frame';
 import styles from './public-booking.module.css';
 type Ticket = {
@@ -24,6 +25,9 @@ export function GuestTicket({ booking }: { booking: boolean }) {
     [error, fail] = useState(''),
     [copied, setCopied] = useState(false),
     [busy, working] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
+  const bookingLoaded = booking && data !== null;
+  const confirmed = booking && data?.status === 'confirmed' && !data.ended;
   async function update(action: string, fields: object = {}) {
     working(true);
     try {
@@ -51,6 +55,22 @@ export function GuestTicket({ booking }: { booking: boolean }) {
       };
     }
   }, [booking, data?.status]);
+  useEffect(() => {
+    if (!bookingLoaded) return;
+    try {
+      if (sessionStorage.getItem(bookingCelebrationKey) !== location.hash.slice(1)) return;
+      sessionStorage.removeItem(bookingCelebrationKey);
+    } catch {
+      return;
+    }
+    if (confirmed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      setCelebrating(true);
+  }, [bookingLoaded, confirmed]);
+  useEffect(() => {
+    if (!celebrating) return;
+    const timer = setTimeout(() => setCelebrating(false), 3400);
+    return () => clearTimeout(timer);
+  }, [celebrating]);
   if (booking) {
     const title = data
       ? data.status === 'cancelled' || data.ended
@@ -68,6 +88,15 @@ export function GuestTicket({ booking }: { booking: boolean }) {
       Date.now() < data.start - (data.policy ?? 0) * 3600000;
     return (
       <BookingFrame title={title}>
+        {celebrating && confirmed && (
+          <div
+            className={`meeting-confetti ${styles.celebration}`}
+            data-booking-celebration
+            aria-hidden="true"
+          >
+            <ConfettiPieces burst={1} count={56} />
+          </div>
+        )}
         <section className={styles.receipt} aria-label="Booking details">
           {data ? (
             <>

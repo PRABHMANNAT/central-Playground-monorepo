@@ -6,6 +6,44 @@ import type { Event } from '@/lib/types';
 
 const colors = ['#c6a5ec', '#f1d38d', '#a3d8cd', '#efaabf', '#a9c7ee'];
 
+export function ConfettiPieces({
+  burst,
+  count,
+  age = 0,
+}: {
+  burst: number;
+  count: number;
+  age?: number;
+}) {
+  return (
+    <div aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => {
+        const seed = (burst * 31 + index * 127) % 997;
+        const ribbon = index % 5 === 0;
+        return (
+          <i
+            key={index}
+            className={ribbon ? 'confetti-piece ribbon' : 'confetti-piece'}
+            style={
+              {
+                left: ((index * 37 + seed / 10) % 100) + '%',
+                width: (ribbon ? 5 : 5 + (seed % 5)) + 'px',
+                height: (ribbon ? 24 + (seed % 20) : 7 + (seed % 6)) + 'px',
+                '--confetti-color': colors[index % colors.length],
+                '--sway': (seed % 180) - 90 + 'px',
+                '--spin': (seed % 2 ? 1 : -1) * (360 + (seed % 720)) + 'deg',
+                '--fall-delay': (index % 2) * 380 + (seed % 360) - age + 'ms',
+              } as CSSProperties
+            }
+          >
+            <b />
+          </i>
+        );
+      })}
+    </div>
+  );
+}
+
 function ConfettiBurst({ event, age }: { event: Event; age: number }) {
   // Keep the animation phase stable across the meeting clock's rerenders.
   const [initialAge] = useState(() => Math.max(0, age));
@@ -15,31 +53,7 @@ function ConfettiBurst({ event, age }: { event: Event; age: number }) {
         <PartyPopper size={18} aria-hidden="true" />
         {event.name} is celebrating
       </div>
-      <div aria-hidden="true">
-        {Array.from({ length: 112 }, (_, index) => {
-          const seed = (event.id * 31 + index * 127) % 997;
-          const ribbon = index % 5 === 0;
-          return (
-            <i
-              key={index}
-              className={ribbon ? 'confetti-piece ribbon' : 'confetti-piece'}
-              style={
-                {
-                  left: ((index * 37 + seed / 10) % 100) + '%',
-                  width: (ribbon ? 5 : 5 + (seed % 5)) + 'px',
-                  height: (ribbon ? 24 + (seed % 20) : 7 + (seed % 6)) + 'px',
-                  '--confetti-color': colors[index % colors.length],
-                  '--sway': (seed % 180) - 90 + 'px',
-                  '--spin': (seed % 2 ? 1 : -1) * (360 + (seed % 720)) + 'deg',
-                  '--fall-delay': (index % 2) * 380 + (seed % 360) - initialAge + 'ms',
-                } as CSSProperties
-              }
-            >
-              <b />
-            </i>
-          );
-        })}
-      </div>
+      <ConfettiPieces burst={event.id} count={112} age={initialAge} />
     </div>
   );
 }

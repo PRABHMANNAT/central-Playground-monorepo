@@ -1,6 +1,7 @@
 import { Temporal } from '@js-temporal/polyfill';
 import { browserShareOrigin, request } from '@/lib/client';
 import { localDate, roomPath, tz, type CalendarEvent } from '@/lib/calendar/model';
+export const bookingCelebrationKey = 'meet-booking-celebration';
 export function myZone(fallback = 'UTC') {
   try {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;

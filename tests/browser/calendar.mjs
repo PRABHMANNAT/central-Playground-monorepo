@@ -228,8 +228,14 @@ try {
       'Bring the rollout plan.',
     );
     await attendee.getByRole('button', { name: 'Confirm booking' }).click();
+    const celebration = attendee.locator('[data-booking-celebration]');
+    await celebration.waitFor();
+    assert.equal(await celebration.getAttribute('aria-hidden'), 'true');
     await attendee.getByText('Added to both Playground Meet calendars.').waitFor();
     await attendee.getByText('Hosted by Studio host').waitFor();
+    await attendee.reload();
+    await attendee.getByText('Added to both Playground Meet calendars.').waitFor();
+    assert.equal(await celebration.count(), 0);
     const guestSchedule = await workspace(inviteContext);
     const hostSchedule = await workspace(alpha);
     const scheduledLink = hostSchedule.events.find((entry) => entry.title === 'Project kickoff');
@@ -349,6 +355,7 @@ try {
   assert.equal(savedProfile.profile.buffer, 10);
   assert.deepEqual(savedProfile.profile.types, prof.types);
   const publicPage = await external.newPage();
+  await publicPage.emulateMedia({ reducedMotion: 'reduce' });
   await publicPage.setViewportSize({ width: 390, height: 844 });
   await publicPage.goto(base + '/book/' + encodeURIComponent(savedProfile.handle));
   await publicPage.getByRole('heading', { name: 'Meet with Studio host' }).waitFor();
@@ -367,6 +374,7 @@ try {
   await publicPage.getByRole('button', { name: 'Confirm booking' }).click();
   await publicPage.waitForURL('**/reservation#*');
   await publicPage.getByRole('link', { name: 'Open meeting' }).waitFor();
+  assert.equal(await publicPage.locator('[data-booking-celebration]').count(), 0);
   await publicPage.getByText('Bring the studio agenda.').waitFor();
   const hostAfterBooking = await workspace(alpha);
   assert.ok(hostAfterBooking.events.some((item) => item.guestNote === 'Bring the studio agenda.'));

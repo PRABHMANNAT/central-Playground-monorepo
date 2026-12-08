@@ -535,6 +535,70 @@ a.primary:hover,
   background: #3c3c3c;
 }
 
+.confirmBooking {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  justify-items: center;
+  min-height: 50px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: linear-gradient(150deg, #383838, #1b1b1b 80%);
+  box-shadow:
+    inset 0 1px #ffffff32,
+    0 2px 5px #0002;
+  text-align: center;
+  font-size: 14px;
+}
+
+.confirmBooking:enabled:hover {
+  background: linear-gradient(150deg, #484848, #252525 80%);
+}
+
+.confirmBooking:focus-visible {
+  outline: 2px solid #383838;
+  outline-offset: 3px;
+}
+
+.confirmBooking:disabled {
+  opacity: 0.62;
+}
+
+.confirmIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #ffffff24;
+  border-radius: 50%;
+  background: #ffffff12;
+}
+
+.confirmArrow {
+  color: #e0e0e0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .confirmArrow {
+    transition: transform 160ms ease;
+  }
+  .confirmBooking:enabled:hover .confirmArrow {
+    transform: translateX(3px);
+  }
+  .confirmBooking[aria-busy='true'] .confirmIcon svg {
+    animation: confirmSpin 800ms linear infinite;
+  }
+}
+
+@keyframes confirmSpin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.celebration {
+  --confetti-duration: 2.6s;
+}
+
 .homeLink {
   margin-top: 18px;
 }
