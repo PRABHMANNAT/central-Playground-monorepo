@@ -1,6 +1,6 @@
 .picker {
   display: grid;
-  gap: 13px;
+  gap: 9px;
   max-width: 380px;
   margin-inline: auto;
 }
@@ -19,7 +19,7 @@
   background: transparent;
   color: #202020;
   text-align: center;
-  font-size: clamp(29px, 4vw, 43px);
+  font-size: clamp(28px, 3.5vw, 38px);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.055em;
@@ -37,8 +37,8 @@
 
 .columns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 0.8fr);
+  gap: 6px;
 }
 
 .column {
@@ -55,8 +55,8 @@
 }
 
 .wheel {
-  --wheel-height: 188px;
-  --wheel-row: 42px;
+  --wheel-row: 44px;
+  --wheel-height: calc(3 * var(--wheel-row));
   height: var(--wheel-height);
   overflow-y: auto;
   padding: calc((var(--wheel-height) - var(--wheel-row)) / 2) 5px;
