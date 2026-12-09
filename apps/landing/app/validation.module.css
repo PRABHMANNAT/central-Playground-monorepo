@@ -251,3 +251,11 @@
 }
 .heroCloudLeft::after { content: ""; position: absolute; inset: 0; background: radial-gradient(#697da585 .8px, transparent 1px) 0 0 / 4px 4px; mask-image: radial-gradient(ellipse at 50% 60%, #000, transparent 70%); }
 @media (max-width: 760px) { .heroCloudLeft { left: -190px; opacity: .55; bottom: 60px; } }
+.heroCloudRight {
+  pointer-events: none; position: absolute; right: -100px; top: 180px; width: clamp(300px, 31vw, 500px); height: 570px;
+  background: url("/research/cloud-paper.svg") center / cover; transform: rotate(-25deg);
+  opacity: .9; mask-image: radial-gradient(ellipse at 65% 55%, #000 25%, transparent 72%); z-index: 0;
+}
+.heroCloudRight::after { content: ""; position: absolute; inset: 0; background: radial-gradient(#627b9c65 .8px, transparent 1px) 0 0 / 4px 4px; }
+.heroInner { z-index: 3; position: relative; }
+@media (max-width: 760px) { .heroCloudRight { right: -230px; top: 130px; opacity: .65; } }
