@@ -1,65 +1,68 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ScanLine, Telescope, Video } from "lucide-react";
-import { founderStart, localFounderMode, productLogin } from "@/lib/workspace/founder-product";
+import { Mark } from "@/components/ui/Primitives";
+import { founderStart, localFounderMode, productLogin, productGoogleLogin } from "@/lib/workspace/founder-product";
 import { accountForSession } from "@/lib/workspace/auth";
 import { AccountForm } from "./AccountForm";
-import "./workspace.css";
+import styles from "./EntryPage.module.css";
 
-export async function EntryPage({
-  join,
-  fromDemo,
-}: {
-  join: boolean;
-  fromDemo: boolean;
-}) {
-  const login = productLogin(join, fromDemo);
-  if (login) redirect(login);
-  if (await accountForSession())
-    redirect(localFounderMode && founderStart ? founderStart : fromDemo ? "/workspace?question=signup" : "/workspace");
+function GoogleMark() {
   return (
-    <main id="main" className="ws-entry pg-wrap">
-      <div className="ws-entry-copy">
-        <div className="pg-kicker">Founder workspace</div>
-        <h1>{join ? "Join workspace" : "Welcome back."}</h1>
-        <p>
-          {join
-            ? "Give your next product decision a place to live. Start with your product name and the question you want to answer."
-            : "Sign in to return to your research questions, evidence and decisions."}
-        </p>
-        <div className="ws-methods">
-          <span>
-            <Telescope /> Market research
-          </span>
-          <span>
-            <ScanLine /> Product testing
-          </span>
-          <span>
-            <Video /> Customer interviews
-          </span>
-        </div>
+    <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z" />
+      <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5a12 12 0 0 1-6.9 1.9c-5.3 0-9.8-3.6-11.4-8.4H5.8v5.1A20 20 0 0 0 24 44Z" />
+      <path fill="#FBBC05" d="M12.6 27.9a12 12 0 0 1 0-7.8V15H5.8a20 20 0 0 0 0 18l6.8-5.1Z" />
+      <path fill="#EA4335" d="M24 11.7c3 0 5.7 1 7.8 3l5.9-5.9A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.8 15l6.8 5.1c1.6-4.8 6.1-8.4 11.4-8.4Z" />
+    </svg>
+  );
+}
+
+export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: boolean }) {
+  const login = productLogin(join, fromDemo);
+  const google = productGoogleLogin(fromDemo);
+  // A local workspace cookie must never override the hosted product's session.
+  if (!login && await accountForSession())
+    redirect(localFounderMode && founderStart ? founderStart : fromDemo ? "/workspace?question=signup" : "/workspace");
+
+  return (
+    <main id="main" className={styles.page}>
+      <div className={styles.landscape} aria-hidden="true">
+        <Image src="/auth/playground-garden.webp" alt="" fill sizes="100vw" priority />
       </div>
-      <div className="ws-entry-card">
-        <h2>{join ? "Create your workspace" : "Sign in to Playground"}</h2>
-        <AccountForm join={join} fromDemo={fromDemo} />
-        <p className="ws-switch">
+      <header className={styles.header}>
+        <Link href="/" className={styles.brand} aria-label="Playground home"><Mark />playground</Link>
+        <Link href="/contact" className={styles.help}>Need a hand?</Link>
+      </header>
+      <section className={styles.card} aria-labelledby="entry-title">
+        <div className={styles.intro}>
+          <h1 id="entry-title">{join ? "Make room for your next idea." : "Welcome back"}</h1>
+          <p>{join ? "Create your Playground workspace." : "Your next discovery starts here."}</p>
+        </div>
+        {google ? (
+          <a href={google} className={styles.google}><GoogleMark />Sign in with Google</a>
+        ) : (
+          <>
+            <button type="button" className={styles.google} disabled aria-describedby="google-note"><GoogleMark />Sign in with Google</button>
+            <p id="google-note" className={styles.note}>Google sign-in is available in the connected workspace. Use email for this local workspace.</p>
+          </>
+        )}
+        <div className={styles.divider}><span>or use email</span></div>
+        {login ? (
+          <div className={styles.hosted}>
+            <p>Continue to your workspace to {join ? "create an account" : "sign in"} with email.</p>
+            <a className={styles.primary} href={login}>Continue with email</a>
+          </div>
+        ) : <AccountForm join={join} fromDemo={fromDemo} />}
+        <p className={styles.switch}>
           {join ? "Already have a workspace?" : "New to Playground?"}{" "}
-          <Link
-            href={
-              (join ? "/sign-in" : "/join") +
-              (fromDemo ? "?question=signup" : "")
-            }
-          >
-            {join ? "Sign in" : "Create a workspace"}
+          <Link href={(join ? "/sign-in" : "/join") + (fromDemo ? "?question=signup" : "")}>
+            {join ? "Sign in" : "Create an account"}
           </Link>
         </p>
-        {join && (
-          <p className="ws-policies">
-            Read the <Link href="/terms">terms</Link> and{" "}
-            <Link href="/privacy">privacy notice</Link>.
-          </p>
-        )}
-      </div>
+        {join && <p className={styles.policies}>By creating an account, you agree to our <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>}
+      </section>
+      <footer className={styles.footer}><span>A little curiosity goes a long way.</span><div><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div></footer>
     </main>
   );
 }
