@@ -49,6 +49,7 @@ The homepage uses an original paper-and-cloud composition, a light research boar
 - `app/useAutoplay.ts` suspends both loops offscreen, in hidden tabs, when paused, or under reduced motion. Sherlock displays completed example matches when reduced motion is requested.
 - `public/research/avatars/` contains the existing product demo's Alohe illustrations and their MIT license. They are not customer photographs.
 - The Anne Thompson testimonial uses owner-supplied attribution and permission to draft the wording. The owner supplied `public/research/testimonial-portrait.png` as a temporary image for the attribution slot, to be replaced with her own approved portrait. It does not establish the pictured person's identity.
+- `app/AtlasQuote.tsx` is a visibly labelled draft testimonial with the placeholder name Oliver Bennett and initials. Replace the name and wording with a customer's approved statement before presenting it as their review.
 - The Startup Graveyard's 300,000-story figure is an archive target, not a claim about the number of records currently published.
 
 The hero sky, clouds, paper grain and dimensional icons are native SVG/CSS assets. The earlier generated garden and research-studio illustrations are preserved. No Craft logos, awards or copy are included.

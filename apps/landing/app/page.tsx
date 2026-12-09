@@ -8,6 +8,7 @@ import { FeaturePreviews, PencilIcon } from "./FeaturePreviews";
 import { ProductRail } from "./ProductRail";
 import { SherlockSection } from "./SherlockSection";
 import { FounderQuote } from "./FounderQuote";
+import { AtlasQuote } from "./AtlasQuote";
 import { ConnectedResearch } from "./ConnectedResearch";
 import { TesterMarquee } from "@/components/home/TesterMarquee";
 import styles from "./validation.module.css";
@@ -58,6 +59,8 @@ export default function Home() {
         </div>
         <FeaturePreviews />
       </section>
+
+      <AtlasQuote />
 
       <section className={styles.workspace} aria-labelledby="workspace-title">
         <div className={styles.sectionTitle}>
