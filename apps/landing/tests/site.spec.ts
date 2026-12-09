@@ -257,7 +257,7 @@ test("home and the demo report remain readable without JavaScript", async ({ bro
     const page = await context.newPage();
     await page.goto("/");
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { name: "Know what to test next." })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "A little curiosity. A better next move.", level: 1 })).toBeVisible();
     await expect(main.getByRole("link", { name: "Join workspace", exact: true }).first()).toHaveAttribute("href", "/join");
     await main.getByRole("link", { name: "Explore the demo", exact: true }).first().click();
     await expect(page).toHaveURL(/\/demo$/);
@@ -331,7 +331,7 @@ test("reduced motion keeps the full story visible and disables scroll progress",
       return style.opacity !== "1" || style.visibility === "hidden";
     }).length,
   )).toBe(0);
-  await expect(page.getByRole("heading", { name: "Know what to test next." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A little curiosity. A better next move.", level: 1 })).toBeVisible();
   await expect(page.locator("#how-it-works")).toBeVisible();
 });
 
