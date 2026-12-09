@@ -6,28 +6,22 @@ import styles from "./TesterMarquee.module.css";
 export function TesterMarquee() {
   return (
     <section className={styles.section} aria-labelledby="tester-companies-title">
-      <div className={`container ${styles.heading}`}>
+      <div className={styles.heading}>
         <h2 id="tester-companies-title">Our testers bring experience from</h2>
       </div>
-      <div className={`container ${styles.viewport}`}>
-        <input
-          className={styles.toggle}
-          type="checkbox"
-          aria-label="Pause logo animation"
-          title="Pause or resume the carousel"
-        />
+      <div className={styles.viewport}>
         <div className={styles.track}>
           {[false, true].map((duplicate) => (
             <ul
               key={String(duplicate)}
               className={styles.logos}
-              aria-label={duplicate ? undefined : "Companies our pilot customers come from"}
+              aria-label={duplicate ? undefined : "Companies our testers bring experience from"}
               aria-hidden={duplicate || undefined}
             >
               {companies.map((company) => (
                 <li className={styles.logo} key={company.name} data-company={company.name}>
                   <Image
-                    src={`/brand/testers/${"darkFile" in company ? company.darkFile : company.file}`}
+                    src={`/brand/testers/${company.file}`}
                     alt={duplicate ? "" : company.name}
                     width={company.width}
                     height={company.height}
@@ -44,9 +38,14 @@ export function TesterMarquee() {
           ))}
         </div>
       </div>
-      <p className={styles.invite}>
-        <Link href="/become-a-tester">Get paid to test <span aria-hidden="true">↗</span></Link>
-      </p>
+      <div className={styles.controls}>
+        <Link href="/become-a-tester">Get paid to test</Link>
+        <label className={styles.playback}>
+          <input className={styles.toggle} type="checkbox" aria-label="Pause logo animation" />
+          <span className={styles.pauseLabel}><span aria-hidden="true">Ⅱ</span> Pause logos</span>
+          <span className={styles.playLabel}><span aria-hidden="true">▷</span> Resume logos</span>
+        </label>
+      </div>
     </section>
   );
 }

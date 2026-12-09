@@ -9,6 +9,7 @@ import { ProductRail } from "./ProductRail";
 import { SherlockSection } from "./SherlockSection";
 import { FounderQuote } from "./FounderQuote";
 import { ConnectedResearch } from "./ConnectedResearch";
+import { TesterMarquee } from "@/components/home/TesterMarquee";
 import styles from "./validation.module.css";
 
 const description = "Test a product idea before you build it. Playground combines AI market research, simulated product tests and customer interviews to show you what to build next.";
@@ -34,6 +35,7 @@ export default function Home() {
         <p className={styles.heroNote}>Human insight and AI research, working on the same question.</p>
       </section>
 
+      <TesterMarquee />
       <ProductRail />
       <FounderQuote />
       <SherlockSection />

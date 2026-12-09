@@ -26,5 +26,7 @@ geometry and aspect ratios are preserved. Company names and logos belong to
 their respective owners; third-party logos are not covered by this project's
 original-artwork description.
 
-The homepage carousel uses dark-background variants for IBM, Mastercard, Zip,
-Amazon, Deloitte, EY, and PwC. Only the dark lettering is lightened for contrast.
+The homepage marquee uses the original light-background files with a muted
+monochrome CSS treatment. The previous dark-background variants for IBM,
+Mastercard, Zip, Amazon, Deloitte, EY, and PwC remain available; only their dark
+lettering was lightened for contrast.
