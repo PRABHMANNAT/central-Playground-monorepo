@@ -5,6 +5,5 @@
 .rail strong { font-size: 1rem; font-weight: 750; margin-top: 15px; }
 .rail p { margin: 10px 0 0; font-size: .91rem; line-height: 1.6; max-width: 25ch; color: #4c5056; }
 .rail small { font-size: .68rem; color: #61666e; margin-top: 10px; line-height: 1.5; }
-.rail a:hover strong { text-decoration: underline; text-underline-offset: 5px; }
 @media (max-width: 760px) { .section { padding: 70px 24px 55px; }.rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 15px; }.rail p { font-size: .83rem; }.rail strong { font-size: .92rem; } }
 @media (max-width: 359px) { .rail { gap: 24px 10px; }.rail p { font-size: .8rem; } }
