@@ -28,3 +28,5 @@
 @media (max-width: 760px) { .demo { max-width: 560px; min-height: 670px; margin: auto; }.backWindow { left: 4%; width: 82%; top: 25px; }.frontWindow { left: 12%; width: 85%; top: 325px; }.brief > strong { font-size: 1rem; }.profile strong { font-size: .76rem; }.profile small { font-size: .6rem; }.profile strong span { font-size: .6rem; } }
 @media (max-width: 400px) { .backWindow { width: 89%; left: 0; }.frontWindow { left: 5%; width: 95%; padding: 0 10px 10px; }.results { padding: 17px 12px 6px; }.results h3 { font-size: 1rem!important; }.windowBar { padding-inline: 14px; }.brief { padding-inline: 14px; }.scanStatus { padding-inline: 12px; }.profile small { font-size: .54rem; }.profile img { width: 32px; height: 32px; } }
 @media (prefers-reduced-motion: reduce) { .demo * { animation: none!important; transition: none!important; } }
+.demo { padding-top: 325px; padding-bottom: 20px; }
+.frontWindow { position: relative; top: auto; }

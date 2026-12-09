@@ -39,3 +39,18 @@ The live watchlist checks **published price text** at the supported source URLs.
 Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. To test a running local app, set `PLAYWRIGHT_BASE_URL` to its address. Workspace tests create synthetic accounts in that instance. Use a local or dedicated QA database. Intake tests use mocked mail transports.
 
 `lib/analytics.ts` dispatches provider-neutral browser events, including demo completion, signup and first saved question. The default build sends no interaction data to a third-party analytics provider.
+
+## Homepage presentation
+
+The homepage uses an original paper-and-cloud composition, a light research board, four dimensional product icons, and a Sherlock recruitment demonstration. Marketing headings use a system serif; product interfaces retain the local Manrope font. The Tech Solutions route remains independent.
+
+- `app/HeroShowcase.tsx` presents a labelled JobPitch example. Its six research notes stay readable while the active research stage changes.
+- `app/SherlockDemo.tsx` adapts the product app's profile-scanning sequence. `app/SherlockPress.tsx` reuses its conveyor artwork in blue and peach. Profiles are illustrative; the homepage does not run searches or send invitations.
+- `app/useAutoplay.ts` suspends both loops offscreen, in hidden tabs, when paused, or under reduced motion. Sherlock displays completed example matches when reduced motion is requested.
+- `public/research/avatars/` contains the existing product demo's Alohe illustrations and their MIT license. They are not customer photographs.
+- The Anne Thompson testimonial uses owner-supplied attribution and permission to draft the wording. Initials stand in for her photograph. Replace them only with an approved portrait.
+- The Startup Graveyard's 300,000-story figure is an archive target, not a claim about the number of records currently published.
+
+The hero sky, clouds, paper grain and dimensional icons are native SVG/CSS assets. The earlier generated garden and research-studio illustrations are preserved. No Craft customer photos, logos, awards or copy are included.
+
+Run `tests/hero.spec.ts` and `tests/sherlock-home.spec.ts` for playback, pause and reduced-motion coverage. `tests/site.spec.ts` covers responsive homepage layouts, keyboard navigation, accessibility and link destinations. The central landing check runs these against a production build with an isolated test database.
