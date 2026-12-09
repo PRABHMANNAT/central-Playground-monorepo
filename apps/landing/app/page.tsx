@@ -36,6 +36,16 @@ export default function Home() {
       </section>
 
       <TesterMarquee />
+      <section className={styles.possibilities} id="explore-playground" aria-labelledby="possibilities-title">
+        <h2 id="possibilities-title">Every idea comes with questions. <br />Find your answers in Playground.</h2>
+        <nav className={styles.sketchLinks} aria-label="Ways to use Playground">
+          <Link href="/human-research"><PencilIcon kind="audience" /><span>Customer discovery</span></Link>
+          <Link href="/market-research"><PencilIcon kind="market" /><span>Market research</span></Link>
+          <Link href="/simulation-theatre"><PencilIcon kind="test" /><span>Product testing</span></Link>
+          <Link href="/run-a-test"><PencilIcon kind="evidence" /><span>Pilot studies</span></Link>
+          <Link href="/demo?view=decisions"><PencilIcon kind="decisions" /><span>Next steps</span></Link>
+        </nav>
+      </section>
       <ProductRail />
       <FounderQuote />
       <SherlockSection />

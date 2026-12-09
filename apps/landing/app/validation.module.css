@@ -44,13 +44,14 @@
 .textLink:hover { color: #275c85; }
 .heroNote { color: #304c64; text-align: center; font-size: .79rem; padding-inline: 20px; margin: 21px auto 0; }
 .hero [data-stage] h3 { font-family: var(--font-sans), sans-serif; font-weight: 550; letter-spacing: -.035em; }
-.possibilities { max-width: 1200px; margin: auto; text-align: center; padding: 150px 28px 145px; }
+.possibilities { max-width: 1200px; margin: auto; text-align: center; padding: 110px 28px 100px; scroll-margin-top: 110px; }
 .possibilities h2 { font-size: clamp(2.3rem, 3.8vw, 3.7rem); }
 .sketchLinks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin: 68px auto 0; }
-.sketchLinks a { display: flex; flex-direction: column; align-items: center; gap: 21px; font-size: .95rem; font-weight: 650; }
+.sketchLinks a { display: flex; flex-direction: column; align-items: center; gap: 21px; padding: 8px 4px; border-radius: 8px; font-size: .95rem; font-weight: 650; line-height: 1.5; }
 .sketchLinks svg { width: 54px; height: 54px; transition: transform .2s; }
-.sketchLinks a:hover svg { transform: translateY(-5px) rotate(-4deg); }
-.sketchLinks a:hover span { text-decoration: underline; text-underline-offset: 5px; }
+.sketchLinks a:hover svg { transform: translateY(-3px); }
+.sketchLinks a:focus-visible { outline: 2px solid #344b68; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .sketchLinks svg { transition: none; }.sketchLinks a:hover svg { transform: none; } }
 .features { position: relative; isolation: isolate; padding: 50px 24px 110px; max-width: 1480px; margin: auto; scroll-margin-top: 130px; }
 .sectionTitle { text-align: center; position: relative; z-index: 1; }
 .sectionTitle > p { color: var(--muted); font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.6; margin: 25px auto 0; max-width: 780px; }
