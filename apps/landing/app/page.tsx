@@ -5,6 +5,7 @@ import { WorkspacePreview } from "@/components/demo/WorkspacePreview";
 import { siteOrigin } from "@/lib/site";
 import { HeroShowcase } from "./HeroShowcase";
 import { FeaturePreviews, PencilIcon } from "./FeaturePreviews";
+import { ProductRail } from "./ProductRail";
 import styles from "./validation.module.css";
 
 const description = "Test a product idea before you build it. Playground combines AI market research, simulated product tests and customer interviews to show you what to build next.";
@@ -28,16 +29,7 @@ export default function Home() {
         <p className={styles.heroNote}>Human insight and AI research, working on the same question.</p>
       </section>
 
-      <section className={styles.possibilities} aria-labelledby="possibilities-title">
-        <h2 id="possibilities-title">For the idea on your mind.<br />And the questions that come with it.</h2>
-        <nav className={styles.sketchLinks} aria-label="Explore Playground features">
-          <Link href="#sherlock"><PencilIcon kind="audience" /><span>Find your audience</span></Link>
-          <Link href="#agent-testing"><PencilIcon kind="test" /><span>Test your product</span></Link>
-          <Link href="/market-research"><PencilIcon kind="market" /><span>Explore your market</span></Link>
-          <Link href="#atlas"><PencilIcon kind="evidence" /><span>Keep the evidence</span></Link>
-          <Link href="/demo?view=decisions"><PencilIcon kind="decisions" /><span>Decide what’s next</span></Link>
-        </nav>
-      </section>
+      <ProductRail />
 
       <section className={styles.features} id="how-it-works" aria-labelledby="features-title">
         <div className={styles.cloudDecoration} aria-hidden="true" />
