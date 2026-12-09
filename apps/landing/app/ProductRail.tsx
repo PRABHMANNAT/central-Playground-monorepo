@@ -11,7 +11,7 @@ const products: { kind: ProductIconKind; name: string; description: string; href
 
 export function ProductRail() {
   return <section className={styles.section} aria-labelledby="product-rail-title">
-    <h2 id="product-rail-title">Four ways to get closer to an answer.</h2>
+    <h2 id="product-rail-title">Find your next move.</h2>
     <nav className={styles.rail} aria-label="Explore Playground tools">
       {products.map(product => <Link href={product.href} key={product.kind}>
         <ProductIcon kind={product.kind} /><strong>{product.name}</strong><p>{product.description}</p>
