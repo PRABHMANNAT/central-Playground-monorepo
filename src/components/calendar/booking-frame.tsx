@@ -9,14 +9,16 @@ export function BookingFrame({
   action,
   children,
   backHome,
+  className,
 }: {
   title: string;
   action?: ReactNode;
   children?: ReactNode;
   backHome?: boolean;
+  className?: string;
 }) {
   return (
-    <div className={`home-page ${styles.page}`}>
+    <div className={`home-page ${styles.page} ${className ?? ''}`}>
       <Header showMeetings={false} showTheme={false} action={action} />
       <main id="main" className={styles.main}>
         <div className={styles.wrap}>

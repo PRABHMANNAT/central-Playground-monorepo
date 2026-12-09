@@ -233,9 +233,18 @@ try {
     assert.equal(await celebration.getAttribute('aria-hidden'), 'true');
     await attendee.getByText('Added to both Playground Meet calendars.').waitFor();
     await attendee.getByText('Hosted by Studio host').waitFor();
-    await attendee.reload();
+    const home = attendee.getByRole('link', { name: 'Go to home', exact: true });
+    assert.equal(await home.getAttribute('href'), '/');
+    await attendee.getByText('Returning home in 3 seconds.', { exact: true }).waitFor();
+    const receiptUrl = attendee.url();
+    await attendee.waitForURL((url) => url.pathname === '/', { timeout: 10000 });
+    await attendee.goto(receiptUrl);
     await attendee.getByText('Added to both Playground Meet calendars.').waitFor();
     assert.equal(await celebration.count(), 0);
+    assert.equal(
+      await attendee.getByText('Returning home in 3 seconds.', { exact: true }).count(),
+      0,
+    );
     const guestSchedule = await workspace(inviteContext);
     const hostSchedule = await workspace(alpha);
     const scheduledLink = hostSchedule.events.find((entry) => entry.title === 'Project kickoff');
@@ -384,6 +393,8 @@ try {
   await publicPage.getByLabel('Note for the host').fill('Bring the studio agenda.');
   await publicPage.getByRole('button', { name: 'Confirm booking' }).click();
   await publicPage.waitForURL('**/reservation#*');
+  await publicPage.getByRole('button', { name: 'Stay here', exact: true }).click();
+  await publicPage.getByText('Automatic return paused.', { exact: true }).waitFor();
   await publicPage.getByRole('link', { name: 'Open meeting' }).waitFor();
   assert.equal(await publicPage.locator('[data-booking-celebration]').count(), 0);
   await publicPage.getByText('Bring the studio agenda.').waitFor();
