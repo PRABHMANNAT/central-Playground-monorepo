@@ -6,7 +6,7 @@ const products: { kind: ProductIconKind; name: string; description: string; href
   { kind: "sherlock", name: "Sherlock", description: "Find the people who should try your product.", href: "#sherlock-showcase" },
   { kind: "atlas", name: "Atlas", description: "Your research agent, from market questions to evidence.", href: "#atlas" },
   { kind: "graveyard", name: "Startup Graveyard", description: "Learn from the products that didn’t make it.", href: "/startup-graveyard" },
-  { kind: "testing", name: "Agent testing", description: "Test the experience before your customers do.", href: "#agent-testing" },
+  { kind: "testing", name: "Agent testing", description: "Automated pre-production checks, with findings to review.", href: "#agent-testing" },
 ];
 
 export function ProductRail() {

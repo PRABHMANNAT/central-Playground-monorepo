@@ -244,6 +244,7 @@
 .workspaceFrame :is(h2, h3) { font-family: var(--font-sans), sans-serif; font-weight: 650; line-height: 1.2; }
 .workspaceFrame h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
 .workspaceFrame h3 { font-size: 1rem; }
+.atlasPrompt { display: flex; align-items: center; gap: 7px; margin: 12px 14px 0; border: 1px solid #d3ded8; border-radius: 6px; padding: 9px; font-size: .64rem; color: #4c6559; background: #f5faf6; }
 .heroCloudLeft {
   pointer-events: none; position: absolute; left: -110px; bottom: -50px; width: clamp(300px, 31vw, 510px);
   height: 580px; z-index: 2; background: url("/research/cloud-paper.svg") center / cover;

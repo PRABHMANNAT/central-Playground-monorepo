@@ -24,7 +24,7 @@ export function FeaturePreviews() {
     <article className={`${styles.feature} ${styles.agents}`} id="agent-testing">
       <div className={styles.featureCopy}>
         <h3>Agent testing</h3>
-        <p>See your product through fresh eyes.{" "}<br />Catch friction before your customers do.</p>
+        <p>Automated checks before production.{" "}<br />Catch friction before your customers do.</p>
         <Link href="/simulation-theatre">Explore product testing</Link>
       </div>
       <div className={styles.agentPreview} aria-label="Example simulated signup test">
@@ -38,12 +38,13 @@ export function FeaturePreviews() {
     <article className={`${styles.feature} ${styles.atlas}`} id="atlas">
       <div className={styles.featureCopy}>
         <h3>Atlas</h3>
-        <p>A home for everything you learn.{" "}<br />Connect market evidence to your next move.</p>
-        <Link href="/market-research">Explore the research database</Link>
+        <p>Your all-in-one research agent.{" "}<br />From market questions to your next move.</p>
+        <Link href="/market-research">Meet your research agent</Link>
       </div>
       <div className={styles.databasePreview} aria-label="Example research database">
-        <div className={styles.previewHeading}><strong><Database size={15} /> Research library</strong><ChevronDown size={15} /></div>
-        <div className={styles.databaseTabs}><strong>All evidence</strong><span>Sources</span><span>Decisions</span></div>
+        <div className={styles.previewHeading}><strong><Database size={15} /> Atlas research</strong><ChevronDown size={15} /></div>
+        <div className={styles.atlasPrompt}><Search size={12}/><span>What do customers use today?</span></div>
+        <div className={styles.databaseTabs}><strong>Evidence</strong><span>Sources</span><span>Decisions</span></div>
         <table><thead><tr><th>Finding</th><th>Source</th></tr></thead><tbody>
           <tr><td><i className={styles.fileIcon} />Career tool alternatives</td><td>Market</td></tr>
           <tr><td><i className={styles.fileIcon} />Signup label disappears</td><td>Agent test</td></tr>
