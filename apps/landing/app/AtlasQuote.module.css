@@ -2,6 +2,7 @@
 .quote figcaption { display: flex; align-items: center; gap: 15px; padding-top: 7px; }
 .avatar { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%; background: #dce7df; color: #385347; font: 500 1rem Georgia, serif; }
 .name { display: block; white-space: nowrap; font-size: .94rem; color: #4a4e56; }
+.role { display: block; margin-top: 5px; font-size: .72rem; line-height: 1.5; color: #4a4e56; }
 .draft { display: block; margin-top: 5px; font-size: .7rem; color: #5c6560; }
 .rule { height: 1px; min-width: 30px; flex: 1; margin-left: 8px; background: #cfd3db; }
 .quote blockquote { margin: 0; font: italic 400 clamp(1.65rem, 2.7vw, 2.65rem)/1.4 Georgia, "Times New Roman", serif; letter-spacing: -.035em; text-wrap: pretty; }
