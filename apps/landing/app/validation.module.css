@@ -53,6 +53,8 @@
 .sketchLinks svg { width: 62px; height: 60px; transition: transform .2s; overflow: visible; }
 .sketchLinks a:hover svg { transform: translateY(-3px); }
 .sketchLinks a:focus-visible { outline: 2px solid #344b68; outline-offset: 4px; }
+.sketchLinks .featuredWay { color: #254c3a; }
+.sketchLinks .featuredWay span { background: #e5edcf; border-radius: 3px; box-shadow: 6px 0 0 #e5edcf, -6px 0 0 #e5edcf; }
 @media (prefers-reduced-motion: reduce) { .sketchLinks svg { transition: none; }.sketchLinks a:hover svg { transform: none; } }
 .features { position: relative; isolation: isolate; padding: 50px 24px 110px; max-width: 1480px; margin: auto; scroll-margin-top: 130px; }
 .sectionTitle { text-align: center; position: relative; z-index: 1; }
