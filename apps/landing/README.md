@@ -42,7 +42,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. To test
 
 ## Homepage presentation
 
-The homepage uses an original paper-and-cloud composition, a light research board, four dimensional product icons, and a Sherlock recruitment demonstration. Marketing headings use a system serif; product interfaces retain the local Manrope font. The Tech Solutions route remains independent.
+The homepage uses an original paper-and-cloud composition, a light research board, four dimensional product icons, and a Sherlock recruitment demonstration. Marketing headings use a system serif; product interfaces retain the local Manrope font. The Tech Solutions route shares the homepage paper colours, serif headings, navigation and footer. It presents eight service areas and an interactive problem selector, with service coverage informed by https://easy-tech-two.vercel.app/. Its existing enquiry form still uses the confirmed-delivery contact endpoint.
 
 - `app/HeroShowcase.tsx` presents a labelled JobPitch example. Its six research notes stay readable while the active research stage changes.
 - `app/SherlockDemo.tsx` adapts the product app's profile-scanning sequence. `app/SherlockPress.tsx` reuses its conveyor artwork in blue and peach. Profiles are illustrative; the homepage does not run searches or send invitations.

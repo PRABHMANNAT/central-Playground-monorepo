@@ -1,54 +1,50 @@
 import Image from "next/image";
+import { ArrowUpRight, Check, Globe2, Phone, Workflow, PanelsTopLeft, ShoppingBag, Plug, FileSearch, Code2 } from "lucide-react";
 import { ContactForm } from "@/components/editorial/ContactForm";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
+import home from "../validation.module.css";
+import { SolutionFinder } from "./SolutionFinder";
 import styles from "./studio.module.css";
 
-export const metadata = pageMetadata("Tech Solutions", "Websites and custom software for Australian startups and businesses. Tell Playground what you want to build.", "/tech-solutions");
-
+export const metadata = pageMetadata("Tech Solutions", "Websites, AI assistants, automations and custom software shaped around your business. Build your next useful thing with Playground.", "/tech-solutions");
 const services = [
-  { title: "Websites", description: "Make a strong first impression and give customers a clear way to get in touch, book or buy.", examples: "Business websites, landing pages, online catalogues" },
-  { title: "Digital products", description: "Turn an idea into a working product your customers can try, use and come back to.", examples: "MVPs, customer portals, web applications" },
-  { title: "Custom software", description: "Make everyday work easier with software shaped around the way your business operates.", examples: "Internal tools, workflows, integrations" },
+  { icon: Globe2, title: "Websites that open doors.", text: "Give people a clear picture of your business and an easy way to enquire, book or buy.", tags: "Business websites · Landing pages · Booking sites", tone: "blue" },
+  { icon: Phone, title: "A helpful first hello.", text: "An AI receptionist can answer everyday questions, collect enquiries and help with bookings, with a clear handover to your team.", tags: "Call answering · Enquiry capture · Human handover", tone: "peach" },
+  { icon: Workflow, title: "Give the busywork a break.", text: "Connect the steps you repeat every day, from a new enquiry to a follow-up email or an updated customer record.", tags: "Follow-ups · Admin workflows · CRM connections", tone: "green" },
+  { icon: Code2, title: "Software that fits your day.", text: "Build a focused first product or an internal tool around the way your team actually works.", tags: "MVPs · Quoting tools · Job management", tone: "yellow" },
 ];
-
+const extras = [
+  { icon: FileSearch, title: "Practical AI tools", text: "Find answers in your documents, organise enquiries and handle routine requests." },
+  { icon: PanelsTopLeft, title: "Dashboards & portals", text: "One place for customers and colleagues to find documents, updates and the next step." },
+  { icon: ShoppingBag, title: "Online stores", text: "Bring your catalogue, checkout and order management into one considered experience." },
+  { icon: Plug, title: "Connected systems", text: "Help your existing tools share the right information through supported integrations." },
+];
 export default function TechSolutions() {
-  return (
-    <main id="main" className={styles.page}>
-      <section className={styles.hero}>
-        <div className={styles.wrap}>
-          <div className={styles.heroTop}><p>Playground Tech Solutions</p><p>For Australian startups and businesses</p></div>
-          <h1>Good ideas deserve<br className={styles.desktopBreak} /> great execution.</h1>
-          <div className={styles.heroBottom}>
-            <p>From your first website to the software your team uses every day, we bring your ideas to life with thoughtful design and custom code.</p>
-            <a className={styles.button} href="#project">Start a conversation</a>
-          </div>
-          <div className={styles.visual}>
-            <div className={styles.visualText}><span>Designed for the people who use it.</span><p>Clear, useful digital experiences for ambitious businesses.</p></div>
-            <div className={styles.imageFrame}><Image src="/tech-solutions/interiors.webp" alt="Example of an interiors website with a visual product catalogue" width={1148} height={758} priority sizes="(max-width: 700px) 90vw, 55vw" /></div>
-          </div>
-        </div>
-      </section>
-      <section className={styles.services}>
-        <div className={styles.wrap}>
-          <div className={styles.sectionHeading}><h2>What we can build together</h2><p>Whether you are starting from scratch or improving what you already have, we can help you find the right way forward.</p></div>
-          <div className={styles.serviceList}>{services.map((service) => (
-            <article className={styles.service} key={service.title}><h3>{service.title}</h3><div><p>{service.description}</p><p className={styles.examples}>{service.examples}</p></div></article>
-          ))}</div>
-        </div>
-      </section>
-      <section className={styles.approach}>
-        <div className={[styles.wrap, styles.approachGrid].join(" ")}>
-          <div><h2>Built around your business, from the start.</h2><p>Every project starts with a conversation about your customers, your goals and the problems worth solving. Together, we shape a practical scope, design the experience and build what you need to move forward.</p><a href="#project">Discuss your idea</a></div>
-          <div className={styles.approachImage}><Image src="/tech-solutions/cafes.webp" alt="Example of a café discovery website with venue listings" width={1862} height={930} sizes="(max-width: 700px) 90vw, 48vw" /></div>
-        </div>
-        <p className={[styles.wrap, styles.credit].join(" ")}>Website imagery from the Webstell Studio reference collection.</p>
-      </section>
-      <section className={styles.contact} id="project">
-        <div className={[styles.wrap, styles.contactGrid].join(" ")}>
-          <div><h2>Let’s make something useful.</h2><p>Tell us a little about your business and what you have in mind. We’ll take it from there.</p></div>
-          <ContactForm initialTopic="project" initialMessage="" />
-        </div>
-      </section>
-    </main>
-  );
+  return <main id="main" className={`${home.page} ${styles.page}`}>
+    <section className={styles.hero} aria-labelledby="tech-title">
+      <div className={styles.heroArt} aria-hidden="true"><Image src="/research/hero-paper-sky.svg" alt="" fill priority sizes="100vw" /></div>
+      <div className={styles.heroCopy}><p className={styles.eyebrow}>PLAYGROUND / TECH SOLUTIONS</p><h1 id="tech-title">Less work around work.<br />More room to grow.</h1><p className={styles.lead}>Websites, AI and custom software for your business.<br />Bring us the thing that’s slowing you down. Let’s build a better way.</p><div className={styles.actions}><a className={home.primary} href="#project">Tell us what you need <ArrowUpRight size={18} /></a><a className={home.secondary} href="#services">Explore what we build</a></div></div>
+      <div className={styles.workbench} aria-label="Illustrative business workflow"><div className={styles.benchBar}><span><span className="brand-mark" aria-hidden="true" /> Your business, connected</span><small>An example of what’s possible</small></div><div className={styles.benchGrid}>
+        <article className={styles.enquiry}><span className={styles.miniLabel}><Phone size={16} /> NEW ENQUIRY</span><h2>Start with a hello.</h2><p>“Could I book a time to talk about a project?”</p><div className={styles.voice} aria-hidden="true">{[14,26,18,36,28,44,22,38,30,18,34,24,14].map((height,i)=><i key={i} style={{height}} />)}</div><span className={styles.check}><Check size={15} /> Details collected</span></article>
+        <article className={styles.calendar}><span className={styles.miniLabel}>A LITTLE MORE ORGANISED</span><h2>Make space for the work.</h2><div className={styles.days}>{["M","T","W","T","F"].map((day,i)=><span key={i}>{day}<b className={i===2?styles.selected:undefined}>{12+i}</b></span>)}</div><div className={styles.appointment}><span>10:00</span><div><strong>Project conversation</strong><small>Details ready. Everyone in the loop.</small></div><Check size={18} /></div></article>
+        <article className={styles.followup}><span className={styles.miniLabel}><Workflow size={16} /> THE NEXT STEP</span><h2>Keep things moving.</h2><ul><li><Check size={15} /> Save the enquiry</li><li><Check size={15} /> Confirm the booking</li><li><Check size={15} /> Send a useful follow-up</li></ul><span className={styles.note}>One less thing to remember.</span></article>
+      </div></div>
+    </section>
+    <section className={styles.services} id="services" aria-labelledby="services-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>SMALL FIXES. BIGGER POSSIBILITIES.</p><h2 id="services-title">What would make<br />your day easier?</h2><p>A better website. A smoother booking. A job that takes care of itself.<br />We’ll help you turn the right idea into something useful.</p></div><div className={styles.serviceGrid}>{services.map(({icon:Icon,...s},i)=><article key={s.title} className={`${styles.service} ${styles[s.tone]}`}><div className={styles.serviceTop}><span>0{i+1}</span><Icon size={42} strokeWidth={1.35} /></div><h3>{s.title}</h3><p>{s.text}</p><div className={styles.tags}>{s.tags}</div><a href="#project">Let’s talk about it <ArrowUpRight size={18} /></a></article>)}</div><div className={styles.extras}>{extras.map(({icon:Icon,title,text})=><article key={title}><Icon size={32} strokeWidth={1.4} /><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+    <SolutionFinder />
+    <section className={styles.process} aria-labelledby="process-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>FROM “WHAT IF” TO WORKING</p><h2 id="process-title">A conversation first.<br />A useful thing next.</h2><p>For startups, local businesses and teams with too much on their plate.<br />You know your business. We’ll help with the technology.</p></div><ol className={styles.steps}>{[
+      ["Talk it through", "Show us what takes too long, gets missed or makes your day harder."],
+      ["Find the right fit", "Together, we agree on a useful first version, the scope, cost and timeline."],
+      ["Build it together", "See the work as it takes shape. Try it, share feedback and refine the details."],
+      ["Put it to work", "Launch with a clear handover and agree on any support or improvements you need."],
+    ].map(([title,text],i)=><li key={title}><span>0{i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></section>
+    <section className={styles.faq} aria-labelledby="questions-title"><div><p className={styles.eyebrow}>A FEW GOOD QUESTIONS</p><h2 id="questions-title">Let’s clear <br />things up.</h2></div><div className={styles.answers}>{[
+      ["Do I need a technical brief?", "No. A description of the problem is enough to start. We’ll ask about your customers, your current tools and what a better outcome would look like."],
+      ["Can you work with the tools we already use?", "We start by looking at what you have. We’ll check the available APIs, permissions and integration options before recommending how to connect them."],
+      ["Can we start with one small thing?", "Yes. A single workflow, landing page or focused prototype can be a sensible first step. We’ll work out the scope together before development starts."],
+      ["How much will it cost, and how long will it take?", "That depends on the scope and the systems involved. We’ll discuss a price and timeline after understanding the work, including any ongoing service costs."],
+      ["What happens after launch?", "We’ll show you how to use what we’ve built and discuss maintenance and support. Any ongoing work is agreed with you as part of the project."],
+    ].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+    <section className={styles.contact} id="project" aria-labelledby="project-title"><div className={styles.contactCopy}><p className={styles.eyebrow}>YOUR NEXT USEFUL THING</p><h2 id="project-title">What’s on <br />your mind?</h2><p>A rough idea is a good start. Tell us about your business and the thing you’d like to make easier.</p><span className={styles.contactNote}>No technical vocabulary required.</span></div><div className={styles.formCard}><ContactForm initialTopic="project" initialMessage="" /></div></section>
+  </main>;
 }
