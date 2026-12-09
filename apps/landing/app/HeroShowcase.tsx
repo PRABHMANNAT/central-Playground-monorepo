@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useAutoplay } from "./useAutoplay";
 import { Pause, Play, Check, Search, ScanLine, ClipboardCheck, FileText, LayoutGrid, Compass, MoreHorizontal, ChevronDown } from "lucide-react";
 import { Mark } from "@/components/ui/Primitives";
 import styles from "./HeroShowcase.module.css";
 
+const delays = [5500, 6500, 6500, 6500] as const;
 const steps = ["Your question", "Market research", "Product test", "Next decision"];
 const nav = [
   { label: "Overview", icon: LayoutGrid }, { label: "Sherlock", icon: Search },
@@ -13,35 +14,13 @@ const nav = [
 const stages = ["Start with one question", "Compare the alternatives", "Find the friction", "Choose your next test"];
 
 export function HeroShowcase() {
-  const [stage, setStage] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(true);
-  const [onScreen, setOnScreen] = useState(true);
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(media.matches);
-    sync(); media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    if (paused || reducedMotion || !onScreen) return;
-    const timer = setTimeout(() => setStage(current => (current + 1) % steps.length), stage === 0 ? 5500 : 6500);
-    return () => clearTimeout(timer);
-  }, [stage, paused, reducedMotion, onScreen]);
+  const { root, stage, paused, reducedMotion, resting, toggle } = useAutoplay(delays);
 
-  return <div ref={root} className={styles.showcase} data-stage={stage} data-resting={paused || reducedMotion || !onScreen} aria-label="Autoplaying example product study">
+  return <div ref={root} className={styles.showcase} data-stage={stage} data-resting={resting} aria-label="Autoplaying example product study">
     <header className={styles.toolbar}>
       <div className={styles.brand}><Mark /><strong>Playground</strong></div>
       <div className={styles.breadcrumb}>JobPitch <span>/</span> Product study <ChevronDown size={12} /></div>
-      <div className={styles.playback}><span>Example walkthrough</span>{!reducedMotion && <button type="button" aria-label={paused ? "Play example animation" : "Pause example animation"} onClick={() => setPaused(value => !value)}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>}</div>
+      <div className={styles.playback}><span>Example walkthrough</span>{!reducedMotion && <button type="button" aria-label={paused ? "Play example animation" : "Pause example animation"} onClick={toggle}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>}</div>
     </header>
     <div className={styles.body}>
       <aside className={styles.sidebar} aria-hidden="true">
