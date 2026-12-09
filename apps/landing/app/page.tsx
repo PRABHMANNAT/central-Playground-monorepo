@@ -20,6 +20,7 @@ export default function Home() {
       }) }} />
       <section className={styles.hero} aria-labelledby="home-title">
         <div className={styles.heroBackdrop} aria-hidden="true"><Image src="/research/hero-paper-sky.svg" alt="" fill priority sizes="100vw" /></div>
+        <div className={styles.heroCloudLeft} aria-hidden="true" />
         <div className={styles.heroInner}>
           <h1 id="home-title">A little curiosity.<br />A better next move.</h1>
           <p className={styles.lead}>Product testing for the things you’re about to launch.<br className={styles.desktopBreak} /> Find your customers, test your ideas and know what to build next.</p>
