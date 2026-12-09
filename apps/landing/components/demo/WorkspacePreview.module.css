@@ -136,6 +136,11 @@
   .rail button svg {width: 15px; height: 15px;}
   .topbar, .controls {padding-inline: 11px;}
   .topbar, .topActions, .breadcrumb {gap: 5px;}
+  .topbar {flex-wrap: wrap; row-gap: 8px;}
+  .breadcrumb, .demoLabel {white-space: nowrap;}
+  .topActions {min-width: 0; max-width: 100%;}
+  .picker {min-width: 0;}
+  .picker select {min-width: 0; max-width: 100%; text-overflow: ellipsis;}
   .bell {display: none;}
   .dashboardGrid, .connectionsGrid, .split {grid-template-columns: minmax(0, 1fr);}
   .metrics {grid-template-columns: repeat(2, minmax(0, 1fr));}
