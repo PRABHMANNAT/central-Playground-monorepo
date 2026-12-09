@@ -20,7 +20,6 @@ export function HeroShowcase() {
     <header className={styles.toolbar}>
       <div className={styles.brand}><Mark /><strong>Playground</strong></div>
       <div className={styles.breadcrumb}>JobPitch <span>/</span> Product study <ChevronDown size={12} /></div>
-      <div className={styles.playback}><span>Example walkthrough</span>{!reducedMotion && <button type="button" aria-label={paused ? "Play example animation" : "Pause example animation"} onClick={toggle}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>}</div>
     </header>
     <div className={styles.body}>
       <aside className={styles.sidebar} aria-hidden="true">
@@ -41,5 +40,6 @@ export function HeroShowcase() {
       </div>
     </div>
     <div className={styles.sequence}><span>{stages[stage]}</span><div aria-hidden="true">{steps.map((label, index) => <span key={label} data-current={index === stage}>{label}</span>)}</div></div>
+    {!reducedMotion && <button className={styles.keyboardPlayback} type="button" aria-label={paused ? "Play example animation" : "Pause example animation"} onClick={toggle}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>}
   </div>;
 }

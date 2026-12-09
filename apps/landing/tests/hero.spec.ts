@@ -5,7 +5,7 @@ test("the hero example plays and loops without any user input", async ({ page })
   await page.clock.install();
   await page.goto("/");
   const example = page.locator("[data-stage]");
-  await expect(page.getByRole("button", { name: "Pause example animation" })).toBeVisible();
+  await expect(page.getByText("Example walkthrough", { exact: true })).toHaveCount(0);
   await expect(example).toHaveAttribute("data-stage", "0");
   await page.clock.runFor(5500);
   await expect(example).toHaveAttribute("data-stage", "1");
@@ -16,10 +16,11 @@ test("the hero example plays and loops without any user input", async ({ page })
   await page.clock.runFor(6500);
   await expect(example).toHaveAttribute("data-stage", "0");
 
-  await page.getByRole("button", { name: "Pause example animation" }).click();
+  await page.getByRole("button", { name: "Pause example animation" }).focus();
+  await page.keyboard.press("Enter");
   await page.clock.runFor(7000);
   await expect(example).toHaveAttribute("data-stage", "0");
-  await page.getByRole("button", { name: "Play example animation" }).click();
+  await page.keyboard.press("Enter");
   await page.clock.runFor(5500);
   await expect(example).toHaveAttribute("data-stage", "1");
 });
