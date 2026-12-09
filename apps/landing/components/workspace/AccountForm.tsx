@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState } from "react";
-import { ArrowRight } from "lucide-react";
 import { authenticate } from "@/app/workspace/actions";
 
 import { signupQuestion } from "@/lib/workspace/types";
@@ -19,6 +18,10 @@ export function AccountForm({
   );
   return (
     <form action={action} className="ws-form">
+      <noscript>
+        <style>{".ws-form button[type=submit] { display: none; }"}</style>
+        <p role="status">Enable JavaScript to sign in or create a workspace with email.</p>
+      </noscript>
       <input type="hidden" name="fromDemo" value={fromDemo ? "yes" : "no"} />
       {join && (
         <label>
@@ -40,6 +43,7 @@ export function AccountForm({
           autoComplete="email"
           maxLength={254}
           required
+          placeholder="you@example.com"
         />
       </label>
       <label>
@@ -51,6 +55,7 @@ export function AccountForm({
           minLength={join ? 12 : 1}
           maxLength={200}
           required
+          placeholder={join ? "Create a password" : "Enter your password"}
         />
         {join && <small>Use at least 12 characters.</small>}
       </label>
@@ -71,9 +76,8 @@ export function AccountForm({
           {state.error}
         </p>
       )}
-      <button className="pg-button pg-ink" disabled={pending}>
+      <button type="submit" className="pg-button pg-ink" disabled={pending}>
         {pending ? "Opening workspace…" : join ? "Create workspace" : "Sign in"}
-        <ArrowRight size={16} />
       </button>
     </form>
   );

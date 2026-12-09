@@ -1,0 +1,45 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+for (const width of [390, 768, 1050, 1440]) {
+  test("illustrated entry stays readable at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/sign-in");
+    await expect(page.getByRole("heading", { name: "Welcome back", exact: true })).toBeVisible();
+    await expect(page.locator(".pg-header")).toBeHidden();
+    await expect(page.locator(".pg-footer")).toBeHidden();
+    await expect(page.getByLabel("Email address")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const violations = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(violations.violations).toEqual([]);
+  });
+}
+
+test("entry navigation retains demo context and restores marketing chrome", async ({ page }) => {
+  await page.goto("/sign-in?question=signup");
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await expect(page).toHaveURL(/\/join\?question=signup$/);
+  await expect(page.locator('[name="question"]')).toHaveValue("Can a first-time visitor get through signup?");
+  await page.getByRole("link", { name: "Playground home" }).click();
+  await expect(page.locator(".pg-header")).toBeVisible();
+  await expect(page.locator(".pg-footer")).toBeVisible();
+});
+
+test("email entry explains its JavaScript requirement without losing navigation", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/sign-in");
+  await expect(page.getByRole("status")).toContainText("Enable JavaScript");
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Playground home" })).toBeVisible();
+  await context.close();
+});
+
+test("email entry reports invalid credentials without navigating away", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email address").fill("missing-account@example.org");
+  await page.getByLabel("Password").fill("incorrect-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.locator("form").getByRole("alert")).toContainText("Check the email and password.");
+});

@@ -13,3 +13,10 @@ export function productLogin(join: boolean, fromDemo: boolean) {
   if (join) target.searchParams.set("mode", "signup");
   return target.toString();
 }
+
+export function productGoogleLogin(fromDemo: boolean) {
+  if (!origin || localFounderMode) return null;
+  const target = new URL("/auth/google", origin);
+  target.searchParams.set("next", "/founder/start" + (fromDemo ? "?question=signup" : ""));
+  return target.toString();
+}
