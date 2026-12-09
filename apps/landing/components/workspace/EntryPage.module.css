@@ -12,8 +12,9 @@
 .landscape img { object-fit: cover; object-position: center; }
 .landscape::after { content: ""; position: absolute; inset: 0; background: #f5faf018; }
 .header { position: absolute; top: 20px; inset-inline: 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid #ffffff40; border-radius: 14px; font-size: 26px; letter-spacing: -1.3px; font-weight: 800; text-decoration: none; color: #fff; background: #173b2ef5; box-shadow: 0 4px 16px #173b2e22; }
-.brand :global(.brand-mark) { width: 34px; height: 34px; background-color: #fff; filter: drop-shadow(0 1px 3px #18382e40); }
+.brand { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 12px; border: 1px solid #ffffffa3; border-radius: 10px; font-size: 24px; letter-spacing: -1.2px; font-weight: 750; text-decoration: none; color: var(--auth-ink); background: #fcfdf8ed; backdrop-filter: blur(10px); transition: background .16s; }
+.brand:hover { background: #fcfdf8; }
+.brand :global(.brand-mark) { width: 28px; height: 28px; background-color: currentColor; }
 .help { font-size: 13px; font-weight: 650; color: #29473b; background: #ffffffe0; padding: 10px 15px; border-radius: 10px; text-decoration: none; }
 .card { width: min(100%, 490px); margin-block: auto; padding: 32px 38px 28px; border: 1px solid #e2e9e3; border-radius: 22px; background: #fff; box-shadow: 0 24px 64px -20px #19362938, 0 2px 8px #19362908; }
 .intro { text-align: center; margin-bottom: 22px; }
@@ -49,8 +50,8 @@
 @media (max-width: 600px) {
   .page { padding: 84px 18px 64px; }
   .header { top: 18px; inset-inline: 14px; gap: 10px; }
-  .brand { font-size: 22px; padding: 8px 10px; gap: 7px; }
-  .brand :global(.brand-mark) { width: 26px; height: 26px; }
+  .brand { font-size: 20px; padding: 8px 10px; gap: 7px; min-height: 44px; }
+  .brand :global(.brand-mark) { width: 24px; height: 24px; }
   .help { font-size: 11px; padding: 8px 10px; }
   .card { padding: 28px 24px 25px; border-radius: 22px; }
   .landscape img { object-position: 62% center; }
