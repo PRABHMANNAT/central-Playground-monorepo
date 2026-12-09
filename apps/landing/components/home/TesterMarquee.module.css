@@ -14,6 +14,7 @@
 }
 
 .viewport {
+  position: relative;
   overflow: hidden;
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
 }
@@ -49,33 +50,15 @@
   max-width: 144px;
   max-height: 42px;
   object-fit: contain;
-  filter: grayscale(1) brightness(0);
-  opacity: .52;
   user-select: none;
 }
 
 .logo[data-company="CommBank"] img { max-width: 28px; }
 .logo[data-company="Mastercard"] img { max-height: 48px; }
-.bankName { margin-left: 7px; color: #696763; font-size: 1.05rem; font-weight: 750; letter-spacing: -.04em; }
+.bankName { margin-left: 7px; color: #171717; font-size: 1.05rem; font-weight: 750; letter-spacing: -.04em; white-space: nowrap; }
 
-.controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  margin-top: 14px;
-  padding-inline: 24px;
-  font-size: .78rem;
-}
-.controls > a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
-.controls > a:hover { text-decoration: underline; }
-.controls > a:focus-visible, .playback:has(:focus-visible) { outline: 2px solid #334d3c; outline-offset: 3px; border-radius: 4px; }
-.playback { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 112px; cursor: pointer; }
-.toggle { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.pauseLabel, .playLabel { display: inline-flex; align-items: center; gap: 7px; }
-.playLabel { display: none; }
-.toggle:checked ~ .pauseLabel { display: none; }
-.toggle:checked ~ .playLabel { display: inline-flex; }
+.toggle { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.viewport:has(.toggle:focus-visible) { outline: 2px solid #334d3c; outline-offset: -4px; }
 .section:has(.toggle:checked) .track { animation-play-state: paused; }
 
 @media (hover: hover) {
@@ -92,14 +75,15 @@
   .logo img { max-width: 120px; max-height: 35px; }
   .bankName { font-size: .88rem; }
   .logo[data-company="CommBank"] img { max-width: 24px; }
-  .controls { margin-top: 4px; gap: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce), print {
-  .playback, .logos[aria-hidden="true"] { display: none; }
+  .toggle, .logos[aria-hidden="true"] { display: none; }
   .viewport { mask-image: none; max-width: 1240px; margin: auto; padding-inline: 24px; }
   .track { width: 100%; animation: none; }
   .logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 16px 24px; width: 100%; padding: 0; }
   .logo { width: 100%; min-width: 0; height: 68px; }
   .logo img { max-width: min(100%, 128px); }
+  .bankName { font-size: .83rem; }
+  .logo[data-company="CommBank"] img { max-width: 22px; }
 }

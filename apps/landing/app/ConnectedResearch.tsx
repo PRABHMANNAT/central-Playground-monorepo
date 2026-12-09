@@ -4,7 +4,7 @@ import { Blocks, Cable, Compass, Database, FileText, Search, FlaskConical, Check
 import styles from "./ConnectedResearch.module.css";
 
 const assistants = [
-  ["claude", "Claude"], ["openai", "ChatGPT"], ["cursor", "Cursor"], ["visual-studio-code", "VS Code"],
+  ["openai", "ChatGPT"], ["canva", "Canva"], ["hubspot", "HubSpot"], ["mailchimp", "Mailchimp"],
 ];
 const tools = [
   ["notion", "Notion"], ["slack", "Slack"], ["github", "GitHub"], ["google-sheets", "Google Sheets"],
@@ -28,9 +28,9 @@ export function ConnectedResearch() {
 
     <div className={styles.connections}>
       <article className={styles.tray}>
-        <div className={styles.trayHeading}><Cable aria-hidden="true" /><h3>MCP connections</h3></div>
+        <div className={styles.trayHeading}><Cable aria-hidden="true" /><h3>Everyday startup tools</h3></div>
         <ToolTray items={assistants} />
-        <p><strong>Planned connections.</strong> Bring research context into the AI tools you already use.</p>
+        <p><strong>Planned connections.</strong> Take customer insights into your thinking, design, sales and marketing.</p>
       </article>
       <article className={styles.tray}>
         <div className={styles.trayHeading}><Blocks aria-hidden="true" /><h3>API workflows</h3></div>

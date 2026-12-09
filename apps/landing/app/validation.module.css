@@ -270,3 +270,27 @@
 .heroCloudRight::after { content: ""; position: absolute; inset: 0; background: radial-gradient(#627b9c65 .8px, transparent 1px) 0 0 / 4px 4px; }
 .heroInner { z-index: 3; position: relative; }
 @media (max-width: 760px) { .heroCloudRight { right: -230px; top: 130px; opacity: .65; } }
+/* Product previews share a level baseline and leave room for the full result. */
+.feature { height: 525px; }
+.avatar { width: 34px; height: 34px; object-fit: cover; border-radius: 50%; }
+.agentPreview { transform: none; padding: 14px; }
+.runSteps { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid #e1e8ed; font-size: .53rem; color: #526370; }
+.runSteps span { display: flex; align-items: center; gap: 3px; }
+.runSteps svg { color: #35705b; }
+.testCanvas { position: relative; margin: 12px 0; padding: 13px 25px; background: #edf4f8; border: 1px solid #dde7ed; border-radius: 9px; }
+.testScreen { display: flex; flex-direction: column; background: #fff; border: 1px solid #dbe3e9; padding: 12px; border-radius: 7px; box-shadow: 0 3px 7px #3043570a; }
+.screenTitle { font-size: .68rem; font-weight: 750; margin-bottom: 8px; }
+.fieldCaption { font-size: .48rem; color: #53616f; margin-bottom: 3px; }
+.missingCaption { font-size: .48rem; color: #82591e; margin-bottom: 3px; text-decoration: underline dashed; text-underline-offset: 2px; }
+.testField, .flaggedField { display: flex; justify-content: space-between; font-size: .52rem; padding: 6px; border: 1px solid #d9e0e7; border-radius: 4px; margin-bottom: 7px; }
+.flaggedField { border-color: #c78632; background: #fffaf0; margin-bottom: 0; }
+.flaggedField > span { color: #906023; font-weight: 800; }
+.issuePin { position: absolute; right: 10px; bottom: 27px; background: #bd7924; color: #fff; border: 3px solid #edf4f8; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font-size: .48rem; font-weight: 750; }
+.runFinding { display: flex; align-items: start; gap: 8px; padding: 1px 2px 0; }
+.runFinding > span { font-size: .53rem; color: #82591e; background: #fff0cd; padding: 4px 5px; border-radius: 4px; }
+.runFinding strong { display: block; font-size: .61rem; }
+.runFinding small { display: block; font-size: .53rem; color: #53616f; margin-top: 4px; }
+@media (max-width: 760px) {
+ .feature { height: 535px; }
+ .testCanvas { padding-inline: 30px; }
+}

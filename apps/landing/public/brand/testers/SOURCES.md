@@ -26,7 +26,6 @@ geometry and aspect ratios are preserved. Company names and logos belong to
 their respective owners; third-party logos are not covered by this project's
 original-artwork description.
 
-The homepage marquee uses the original light-background files with a muted
-monochrome CSS treatment. The previous dark-background variants for IBM,
+The homepage marquee uses the original light-background files in their full brand colours. The previous dark-background variants for IBM,
 Mastercard, Zip, Amazon, Deloitte, EY, and PwC remain available; only their dark
 lettering was lightened for contrast.

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Check, Search, SlidersHorizontal, Play, MousePointer2, Database, ChevronDown } from "lucide-react";
+import Image from "next/image";
+import { Check, Search, SlidersHorizontal, ScanLine, Database, ChevronDown } from "lucide-react";
 import styles from "./validation.module.css";
 
 /** Small, deliberately authored product illustrations; all records are example data. */
@@ -15,8 +16,8 @@ export function FeaturePreviews() {
         <div className={styles.previewHeading}><strong><Search size={15} /> Participant search</strong><SlidersHorizontal size={14} /></div>
         <div className={styles.searchField}>Job seekers preparing for interviews</div>
         <p className={styles.uiLabel}>Example participants</p>
-        <div className={styles.person}><span className={styles.avatar}>AL</span><div><strong>Alex L.</strong><small>Preparing for a career change</small></div><Check size={15} /></div>
-        <div className={styles.person}><span className={styles.avatar}>JM</span><div><strong>Jamie M.</strong><small>Recently tried a career tool</small></div><Check size={15} /></div>
+        <div className={styles.person}><Image className={styles.avatar} src="/research/avatars/vibrent_1.webp" alt="" width={34} height={34}/><div><strong>Alex L.</strong><small>Preparing for a career change</small></div><Check size={15} /></div>
+        <div className={styles.person}><Image className={styles.avatar} src="/research/avatars/vibrent_3.webp" alt="" width={34} height={34}/><div><strong>Jamie M.</strong><small>Recently tried a career tool</small></div><Check size={15} /></div>
       </div>
       <div className={styles.inviteNote}><span className={styles.checkCircle}><Check size={16} /></span><div><strong>A conversation with purpose</strong><small>Invite people who know the problem.</small></div></div>
     </article>
@@ -28,11 +29,14 @@ export function FeaturePreviews() {
         <Link href="/simulation-theatre">Explore product testing</Link>
       </div>
       <div className={styles.agentPreview} aria-label="Example simulated signup test">
-        <div className={styles.previewHeading}><strong><Play size={13} /> First-time visitor</strong><span>Simulation</span></div>
-        <div className={styles.miniBrowser}><span>jobpitch.studio</span><span>↗</span></div>
-        <div className={styles.miniForm}><strong>Create your account</strong><div>Alex Morgan</div><div>Email address</div><span>Get started</span><MousePointer2 className={styles.testCursor} size={24} /></div>
+        <div className={styles.previewHeading}><strong><ScanLine size={15} /> Signup check</strong><span>Example run</span></div>
+        <div className={styles.runSteps}><span><Check size={12}/>Open signup</span><span><Check size={12}/>Enter details</span><span>Review friction</span></div>
+        <div className={styles.testCanvas}>
+          <div className={styles.testScreen}><span className={styles.screenTitle}>Create your account</span><span className={styles.fieldCaption}>Name</span><span className={styles.testField}>Alex Morgan</span><span className={styles.missingCaption}>Label missing</span><span className={styles.flaggedField}>alex@example.com <span>!</span></span></div>
+          <span className={styles.issuePin}>01</span>
+        </div>
+        <div className={styles.runFinding}><span>01</span><div><strong>The email label disappears</strong><small>Keep labels visible after typing.</small></div></div>
       </div>
-      <div className={styles.agentFinding}><span className={styles.findingMark}>!</span><div><strong>Where did the label go?</strong><small>The field loses its context as soon as someone starts typing.</small></div></div>
     </article>
 
     <article className={`${styles.feature} ${styles.atlas}`} id="atlas">

@@ -60,28 +60,6 @@ export default function Home() {
 
       <ConnectedResearch />
 
-      <section className={styles.study} aria-labelledby="study-title">
-        <div className={styles.studyImage}><Image src="/research/research-studio.webp" alt="Illustrated research desk with product sketches and notes" fill sizes="(max-width: 760px) 100vw, 50vw" /></div>
-        <div className={styles.studyCopy}>
-          <h2 id="study-title">Big ambitions.<br />Better questions.</h2>
-          <p>Whether you’re a founder with a first idea or a product team planning your next release, start with the assumption you can’t afford to get wrong.</p>
-          <dl>
-            <div><dt>Before you build</dt><dd>Who needs this, and what do they use today?</dd></div>
-            <div><dt>Before you launch</dt><dd>Can someone use it without your help?</dd></div>
-            <div><dt>Before you go further</dt><dd>What’s worth improving, and what should you leave behind?</dd></div>
-          </dl>
-          <Link href="/run-a-test" className={styles.textLink}>Tell us what you’re working on</Link>
-        </div>
-      </section>
-
-      <section className={styles.archive} aria-labelledby="archive-title">
-        <div className={styles.archiveHeading}><h2 id="archive-title">Some lessons are<br />already out there.</h2><p>The Startup Graveyard collects the stories behind products that shut down. Read what happened before you make your next bet.</p><Link href="/startup-graveyard" className={styles.textLink}>Explore the Startup Graveyard</Link></div>
-        <div className={styles.archiveRecords}>
-          <Link href="/startup-graveyard/pocket"><span>2025</span><h3>Pocket</h3><p>Product shutdown</p><span className={styles.recordLink}>Read the case file</span></Link>
-          <Link href="/startup-graveyard/rethinkdb"><span>2016</span><h3>RethinkDB</h3><p>Company closure</p><span className={styles.recordLink}>Read the case file</span></Link>
-        </div>
-      </section>
-
       <section className={styles.faqScene} aria-labelledby="faq-title">
         <div className={styles.faqCloud} aria-hidden="true" />
         <div className={styles.faq}>

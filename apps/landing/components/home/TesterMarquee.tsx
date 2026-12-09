@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { pilotCompanies as companies } from "@/lib/pilot-companies";
 import styles from "./TesterMarquee.module.css";
 
@@ -10,6 +9,7 @@ export function TesterMarquee() {
         <h2 id="tester-companies-title">Our testers bring experience from</h2>
       </div>
       <div className={styles.viewport}>
+        <input className={styles.toggle} type="checkbox" aria-label="Pause logo animation" />
         <div className={styles.track}>
           {[false, true].map((duplicate) => (
             <ul
@@ -37,14 +37,6 @@ export function TesterMarquee() {
             </ul>
           ))}
         </div>
-      </div>
-      <div className={styles.controls}>
-        <Link href="/become-a-tester">Get paid to test</Link>
-        <label className={styles.playback}>
-          <input className={styles.toggle} type="checkbox" aria-label="Pause logo animation" />
-          <span className={styles.pauseLabel}><span aria-hidden="true">Ⅱ</span> Pause logos</span>
-          <span className={styles.playLabel}><span aria-hidden="true">▷</span> Resume logos</span>
-        </label>
       </div>
     </section>
   );
