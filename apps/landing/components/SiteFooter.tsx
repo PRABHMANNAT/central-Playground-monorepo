@@ -21,6 +21,15 @@ const groups = [
     ],
   },
   {
+    title: "Support",
+    links: [
+      ["Contact us", "/contact"],
+      ["Trust & safety", "/trust"],
+      ["Privacy policy", "/privacy"],
+      ["Terms of service", "/terms"],
+    ],
+  },
+  {
     title: "Playground",
     links: [
       ["About", "/about"],

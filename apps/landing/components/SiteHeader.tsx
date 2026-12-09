@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Mark } from "@/components/ui/Primitives";
 
@@ -17,12 +17,22 @@ export function SiteHeader() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const research = useRef<HTMLDetailsElement>(null);
+  const researchLinks = [
+    ["/market-research", "Market research"],
+    ["/simulation-theatre", "Product simulation"],
+    ["/human-research", "Customer interviews"],
+  ];
+  const closeMenus = () => {
+    setOpen(false);
+    if (research.current) research.current.open = false;
+  };
   const links = pages.map(([href, label]) => (
     <Link
       key={href}
       href={href}
       aria-current={path === href ? "page" : undefined}
-      onClick={() => setOpen(false)}
+      onClick={closeMenus}
     >
       {label}
     </Link>
@@ -32,12 +42,14 @@ export function SiteHeader() {
       className="pg-header"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
-          setOpen(false);
-          toggle.current?.focus();
+          const desktopOpen = research.current?.open;
+          closeMenus();
+          if (desktopOpen) research.current?.querySelector("summary")?.focus();
+          else if (open) toggle.current?.focus();
         }
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (!event.currentTarget.contains(event.relatedTarget)) closeMenus();
       }}
     >
       <div className="pg-navbar">
@@ -45,12 +57,18 @@ export function SiteHeader() {
           href="/"
           className="pg-lockup"
           aria-label="Playground home"
-          onClick={() => setOpen(false)}
+          onClick={closeMenus}
         >
           <Mark />
           playground
         </Link>
         <nav className="pg-toplinks" aria-label="Main navigation">
+          {path === "/" && <details className="pg-research-menu" ref={research}>
+            <summary>Research <ChevronDown size={14} aria-hidden="true" /></summary>
+            <div>{researchLinks.map(([href, label]) =>
+              <Link key={href} href={href} onClick={closeMenus}>{label}</Link>
+            )}</div>
+          </details>}
           {links}
         </nav>
         <div className="pg-accountlinks">
@@ -60,7 +78,7 @@ export function SiteHeader() {
           <Link
             className="pg-navjoin"
             href="/join"
-            onClick={() => setOpen(false)}
+            onClick={closeMenus}
           >
             Join workspace
           </Link>
@@ -84,8 +102,14 @@ export function SiteHeader() {
         className="pg-mobile"
       >
         {links}
-        <Link href="/sign-in" onClick={() => setOpen(false)}>
+        {path === "/" && researchLinks.map(([href, label]) =>
+          <Link key={href} href={href} onClick={closeMenus}>{label}</Link>
+        )}
+        <Link href="/sign-in" onClick={closeMenus}>
           Sign in
+        </Link>
+        <Link href="/join" onClick={closeMenus}>
+          Join workspace
         </Link>
       </nav>
     </header>

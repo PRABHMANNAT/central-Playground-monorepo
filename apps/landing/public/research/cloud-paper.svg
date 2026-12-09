@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700">
+<defs>
+ <radialGradient id="sky"><stop stop-color="#b3d2ee"/><stop offset="1" stop-color="#edf3f9" stop-opacity="0"/></radialGradient>
+ <linearGradient id="cloud" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#e5edf8"/><stop offset="1" stop-color="#a1bbdb"/></linearGradient>
+ <filter id="edge" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="4" seed="14" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="32"/><feGaussianBlur stdDeviation="1"/></filter>
+</defs>
+<ellipse cx="410" cy="430" rx="350" ry="300" fill="url(#sky)"/>
+<path d="M64 600C-20 510 90 435 170 458 135 365 232 300 308 351 287 245 398 185 474 251 522 152 648 210 631 309 750 280 793 408 704 471L700 700H0Z" fill="url(#cloud)" filter="url(#edge)" opacity=".94"/>
+<path d="M227 670C170 607 232 536 289 548 266 469 359 437 411 478 404 391 505 362 553 428 611 388 674 432 659 495 731 473 791 571 713 635L700 700H230Z" fill="#f9fcff" filter="url(#edge)" opacity=".86"/>
+</svg>

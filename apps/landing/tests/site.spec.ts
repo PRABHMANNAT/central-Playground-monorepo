@@ -14,7 +14,7 @@ for (const width of widths) {
     page.on("pageerror", err => errors.push(err.message));
     expect((await page.goto("/"))?.status()).toBe(200);
     const main = page.getByRole("main");
-    const heading = main.getByRole("heading", { name: "Know what to test next.", level: 1 });
+    const heading = main.getByRole("heading", { name: "A little curiosity. A better next move.", level: 1 });
     await expect(heading).toBeVisible();
     const join = main.getByRole("link", { name: "Join workspace", exact: true }).first();
     const demo = main.getByRole("link", { name: "Explore the demo", exact: true }).first();
