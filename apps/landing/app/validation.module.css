@@ -47,8 +47,10 @@
 .possibilities { max-width: 1200px; margin: auto; text-align: center; padding: 110px 28px 100px; scroll-margin-top: 110px; }
 .possibilities h2 { font-size: clamp(2.3rem, 3.8vw, 3.7rem); }
 .sketchLinks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin: 68px auto 0; }
-.sketchLinks a { display: flex; flex-direction: column; align-items: center; gap: 21px; padding: 8px 4px; border-radius: 8px; font-size: .95rem; font-weight: 650; line-height: 1.5; }
-.sketchLinks svg { width: 54px; height: 54px; transition: transform .2s; }
+.sketchLinks a { display: flex; flex-direction: column; align-items: center; gap: 21px; padding: 8px 4px; border-radius: 8px; font-size: .95rem; font-weight: 650; line-height: 1.5; text-decoration: none; }
+.sketchLinks a:hover, .sketchLinks a:focus-visible, .sketchLinks a:hover span { text-decoration: none; }
+.sketchLinks a::after, .sketchLinks a span::after { display: none; }
+.sketchLinks svg { width: 62px; height: 60px; transition: transform .2s; overflow: visible; }
 .sketchLinks a:hover svg { transform: translateY(-3px); }
 .sketchLinks a:focus-visible { outline: 2px solid #344b68; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .sketchLinks svg { transition: none; }.sketchLinks a:hover svg { transform: none; } }
@@ -204,7 +206,7 @@
   .possibilities { padding: 95px 24px; }.possibilities h2 br { display: none; }
   .sketchLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 12px; margin-top: 45px; }
   .sketchLinks a { width: calc(33.333% - 10px); font-size: .77rem; gap: 14px; line-height: 1.5; }
-  .sketchLinks svg { width: 47px; height: 47px; }
+  .sketchLinks svg { width: 52px; height: 50px; }
   .features { padding: 25px 20px 70px; }.sectionTitle > p { font-size: 1rem; margin-top: 22px; }
   .featureGrid { grid-template-columns: 1fr; max-width: 480px; margin: 40px auto 0; gap: 26px; }
   .feature { height: 460px; }.feature h3 { font-size: 2.2rem; }.featureCopy p { font-size: 1rem; max-width: 32ch; }

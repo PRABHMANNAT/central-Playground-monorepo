@@ -5,6 +5,7 @@ import { WorkspacePreview } from "@/components/demo/WorkspacePreview";
 import { siteOrigin } from "@/lib/site";
 import { HeroShowcase } from "./HeroShowcase";
 import { FeaturePreviews, PencilIcon } from "./FeaturePreviews";
+import { SketchIcon } from "./SketchIcon";
 import { ProductRail } from "./ProductRail";
 import { SherlockSection } from "./SherlockSection";
 import { FounderQuote } from "./FounderQuote";
@@ -39,13 +40,13 @@ export default function Home() {
 
       <TesterMarquee />
       <section className={styles.possibilities} id="explore-playground" aria-labelledby="possibilities-title">
-        <h2 id="possibilities-title">Every idea comes with questions. <br />Find your answers in Playground.</h2>
+        <h2 id="possibilities-title">Build with real answers.</h2>
         <nav className={styles.sketchLinks} aria-label="Ways to use Playground">
-          <Link href="/human-research"><PencilIcon kind="audience" /><span>Customer discovery</span></Link>
-          <Link href="/market-research"><PencilIcon kind="market" /><span>Market research</span></Link>
-          <Link href="/simulation-theatre"><PencilIcon kind="test" /><span>Product testing</span></Link>
-          <Link href="/run-a-test"><PencilIcon kind="evidence" /><span>Pilot studies</span></Link>
-          <Link href="/demo?view=decisions"><PencilIcon kind="decisions" /><span>Next steps</span></Link>
+          <Link href="/human-research"><SketchIcon kind="audience" /><span>Customer discovery</span></Link>
+          <Link href="/market-research"><SketchIcon kind="market" /><span>Market research</span></Link>
+          <Link href="/simulation-theatre"><SketchIcon kind="test" /><span>Product testing</span></Link>
+          <Link href="/run-a-test"><SketchIcon kind="pilot" /><span>Pilot studies</span></Link>
+          <Link href="/demo?view=decisions"><SketchIcon kind="next" /><span>Next steps</span></Link>
         </nav>
       </section>
       <ProductRail />
