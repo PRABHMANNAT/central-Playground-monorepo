@@ -53,4 +53,6 @@ The homepage uses an original paper-and-cloud composition, a light research boar
 
 The hero sky, clouds, paper grain and dimensional icons are native SVG/CSS assets. The earlier generated garden and research-studio illustrations are preserved. No Craft customer photos, logos, awards or copy are included.
 
+The FAQ uses the owner-requested Craft cloud, green brushwork and paper texture. Original source URLs are recorded in `public/research/faq/SOURCES.md`; the existing questions and native details controls are unchanged.
+
 Run `tests/hero.spec.ts` and `tests/sherlock-home.spec.ts` for playback, pause and reduced-motion coverage. `tests/site.spec.ts` covers responsive homepage layouts, keyboard navigation, accessibility and link destinations. The central landing check runs these against a production build with an isolated test database.

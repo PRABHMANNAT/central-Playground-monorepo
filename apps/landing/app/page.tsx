@@ -80,13 +80,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section className={styles.faq} aria-labelledby="faq-title">
-        <h2 id="faq-title">A few things you<br />might be wondering.</h2>
-        <div className={styles.answers}>
-          <details><summary>Do I need a working product?</summary><p>No. Start with an idea and a question about the market, or bring a prototype or live page to test a specific task.</p></details>
-          <details><summary>Are agent tests the same as human feedback?</summary><p>No. Agent tests help identify possible friction. Interviews and pilot tests with people help you understand whether those findings matter to your customers.</p></details>
-          <details><summary>What does the 48-hour target cover?</summary><p>Our aim is to surface the first weak assumptions or product problems within 48 hours. A full study takes longer depending on the scope and participant recruitment.</p></details>
-          <details><summary>Can I try it before requesting a study?</summary><p>Yes. Explore the <Link href="/demo">public demo</Link> to follow an example project from research to its decision board. No account is required.</p></details>
+      <section className={styles.faqScene} aria-labelledby="faq-title">
+        <div className={styles.faqCloud} aria-hidden="true" />
+        <div className={styles.faq}>
+          <h2 id="faq-title">A few things you<br />might be wondering.</h2>
+          <div className={styles.answers}>
+            <details><summary>Do I need a working product?</summary><p>No. Start with an idea and a question about the market, or bring a prototype or live page to test a specific task.</p></details>
+            <details><summary>Are agent tests the same as human feedback?</summary><p>No. Agent tests help identify possible friction. Interviews and pilot tests with people help you understand whether those findings matter to your customers.</p></details>
+            <details><summary>What does the 48-hour target cover?</summary><p>Our aim is to surface the first weak assumptions or product problems within 48 hours. A full study takes longer depending on the scope and participant recruitment.</p></details>
+            <details><summary>Can I try it before requesting a study?</summary><p>Yes. Explore the <Link href="/demo">public demo</Link> to follow an example project from research to its decision board. No account is required.</p></details>
+          </div>
         </div>
       </section>
 
