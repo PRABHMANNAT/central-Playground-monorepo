@@ -6,3 +6,4 @@
 .avatar { width: 45px; height: 45px; border-radius: 50%; display: grid; place-items: center; background: #dce3f0; color: #56637d; font: 500 1rem Georgia, serif; flex-shrink: 0; }
 @media (max-width: 900px) { .quote { grid-template-columns: 1fr; gap: 25px; margin-bottom: 45px; }.quote figcaption { justify-content: flex-end; }.quote blockquote { font-size: 2rem; } }
 @media (max-width: 600px) { .quote { width: calc(100% - 48px); padding-block: 25px; margin-top: 20px; }.quote blockquote { font-size: 1.7rem; }.quote figcaption { justify-content: flex-start; gap: 13px; } }
+.quote figcaption div > span { color: #565e69; }

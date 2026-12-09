@@ -8,7 +8,7 @@
 .body { display: grid; grid-template-columns: 182px minmax(0, 1fr); }
 .sidebar { position: relative; border-right: 1px solid #e2e4ea; padding: 22px 11px 65px; background: #f0f2f7; }
 .workspaceName { display: flex; align-items: center; gap: 8px; font-size: .67rem; font-weight: 700; margin: 0 0 24px 5px; }.workspaceName > span { display: grid; place-items: center; width: 29px; height: 32px; background: #d3def1; border-radius: 6px; font-size: .64rem; color: #345071; }
-.workspaceName small { display: block; font-size: .56rem; font-weight: 500; color: #697285; margin-top: 4px; }
+.workspaceName small { display: block; font-size: .56rem; font-weight: 500; color: #536074; margin-top: 4px; }
 .navItem { display: flex; align-items: center; gap: 9px; padding: 11px 10px; border-radius: 7px; font-size: .73rem; color: #5a6473; margin-bottom: 4px; transition: background .3s, color .3s; }
 .navItem[data-active="true"] { background: #dbe4f5; color: #244874; font-weight: 700; }
 .sidebarFoot { position: absolute; bottom: 20px; left: 19px; right: 12px; display: flex; gap: 7px; font-size: .57rem; color: #69768a; align-items: center; line-height: 1.5; }
@@ -33,3 +33,6 @@
 @media (max-width: 760px) { .showcase { width: calc(100% - 28px); margin-top: 32px; border-radius: 12px; }.body { grid-template-columns: minmax(0,1fr); }.sidebar { display: none; }.toolbar { padding-inline: 13px; gap: 10px; }.brand { width: auto; }.brand strong { display: none; }.breadcrumb { font-size: .64rem; gap: 6px; }.playback > span { display: none; }.board { padding: 20px 14px; }.notes { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }.note { min-height: 185px; }.note h4 { font-size: .85rem; }.note p, .note ul { font-size: .65rem; }.note footer { font-size: .53rem; }.boardHead h3 { font-size: 1.14rem; }.sequence > div { display: none; }.sequence { justify-content: center; }.boardHead { padding-bottom: 21px; } }
 @media (max-width: 380px) { .board { padding-inline: 10px; }.notes { gap: 9px; }.note { padding: 8px; }.note h4 { font-size: .76rem; }.note p, .note ul { font-size: .6rem; }.note header { font-size: .5rem; } }
 @media (prefers-reduced-motion: reduce) { .note, .navItem { transition: none; }.note[data-active="true"] { transform: none; } }
+.avatarStack i { color: #34404d; }
+.sidebarFoot { color: #515e71; }
+@media (max-width: 760px) { .note { min-height: 172px; }.note h4 { line-height: 1.4; }.boardHead h3 { line-height: 1.35; } }
