@@ -2,6 +2,8 @@
 
 The sign-in and join routes share a focused white panel, a locally hosted Newsreader heading, forest-green controls and an original illustrated garden. Marketing navigation and footer are hidden only while the entry page is present. The white logo symbol, help, privacy and terms links remain available. The form retains visible labels, native validation, autocomplete, pending and error states, keyboard focus and the existing email account actions. The setup note and footer tagline were removed at the owner's request. Newsreader is distributed under the SIL Open Font License in `public/fonts/Newsreader-OFL.txt`; its Latin WOFF2 subset is loaded only by the entry component.
 
+The logo now has a forest-green background for contrast, and privacy/terms links sit on a light surface. Both entry pages hide the reading-progress bar. Sign-in fits the 1050×724 reference viewport without scrolling; short screens and larger text retain natural scrolling so form controls remain reachable. Join uses the four-word heading “Test your next idea.” and a single-line optional research-question field that preserves the demo's question context.
+
 ## Authentication ownership
 
 With `FOUNDER_PRODUCT_ORIGIN` configured, the landing page presents authentication choices instead of immediately redirecting. Google goes to the product app's `/auth/google`; email continues to its existing `/student/login`. Both preserve the founder destination and demo question. The product route creates the Supabase PKCE verifier on the product host and returns through its existing `/auth/callback`. It validates return paths, disables caching, and returns to product login on failure.

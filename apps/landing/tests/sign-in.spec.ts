@@ -44,3 +44,14 @@ test("email entry reports invalid credentials without navigating away", async ({
   // The first account action may also initialize the isolated test database.
   await expect(page.locator("form").getByRole("alert")).toContainText("Check the email and password.", { timeout: 15_000 });
 });
+
+test("sign-in fits the reference viewport without a progress bar", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1050, height: 724 });
+  await page.goto("/sign-in");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator(".site-reading-progress")).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(724);
+  const submit = await page.getByRole("button", { name: "Sign in", exact: true }).boundingBox();
+  expect(submit!.y + submit!.height).toBeLessThanOrEqual(724);
+});

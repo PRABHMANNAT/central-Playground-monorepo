@@ -34,7 +34,7 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
     redirect(localFounderMode && founderStart ? founderStart : fromDemo ? "/workspace?question=signup" : "/workspace");
 
   return (
-    <main id="main" className={`${styles.page} ${editorial.variable}`}>
+    <main id="main" className={`${styles.page} ${editorial.variable}`} data-entry={join ? "join" : "sign-in"}>
       <div className={styles.landscape} aria-hidden="true">
         <Image src="/auth/playground-garden.webp" alt="" fill sizes="100vw" priority />
       </div>
@@ -44,8 +44,8 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
       </header>
       <section className={styles.card} aria-labelledby="entry-title">
         <div className={styles.intro}>
-          <h1 id="entry-title">{join ? "Make room for your next idea." : "Welcome back"}</h1>
-          <p>{join ? "Create your Playground workspace." : "Your next discovery starts here."}</p>
+          <h1 id="entry-title">{join ? "Test your next idea." : "Welcome back"}</h1>
+          <p>{join ? "Find your audience. Build what they need." : "Research, test and improve your product."}</p>
         </div>
         {google ? (
           <a href={google} className={styles.google}><GoogleMark />Sign in with Google</a>

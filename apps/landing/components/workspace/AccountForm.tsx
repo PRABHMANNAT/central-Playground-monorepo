@@ -61,13 +61,13 @@ export function AccountForm({
       </label>
       {join && (
         <label>
-          Your first research question <small>Optional</small>
-          <textarea
+          <span className="ws-field-heading">Your first research question <small>Optional</small></span>
+          <input
+            type="text"
             name="question"
-            rows={2}
             maxLength={300}
             defaultValue={fromDemo ? signupQuestion : ""}
-            placeholder="What do you want to find out?"
+            placeholder="e.g. Would customers pay for this?"
           />
         </label>
       )}
