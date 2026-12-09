@@ -7,6 +7,7 @@ import { HeroShowcase } from "./HeroShowcase";
 import { FeaturePreviews, PencilIcon } from "./FeaturePreviews";
 import { ProductRail } from "./ProductRail";
 import { SherlockSection } from "./SherlockSection";
+import { FounderQuote } from "./FounderQuote";
 import styles from "./validation.module.css";
 
 const description = "Test a product idea before you build it. Playground combines AI market research, simulated product tests and customer interviews to show you what to build next.";
@@ -33,6 +34,7 @@ export default function Home() {
       </section>
 
       <ProductRail />
+      <FounderQuote />
       <SherlockSection />
 
       <section className={styles.features} id="how-it-works" aria-labelledby="features-title">
