@@ -113,9 +113,6 @@
 .databasePreview td + td { border-left: 1px solid #e2e7ed; color: #5b6979; }
 .fileIcon { display: inline-block; vertical-align: middle; height: 13px; width: 10px; border: 1px solid #7c9f91; border-radius: 2px; background: #e7f1e8; margin-right: 8px; }
 .databaseFoot { display: flex; justify-content: space-between; font-size: .55rem; color: #647281; padding: 14px; }
-.workspace { position: relative; padding: 90px 30px 110px; max-width: 1420px; margin: auto; }
-.workspaceFrame { margin: 54px auto 0; padding: 35px 35px 0; background: #e2e5f0 url("/research/cloud-paper.svg") center / cover; border-radius: 27px; overflow: hidden; box-shadow: 0 20px 30px #25293a0c; }
-.workspaceFrame > div { margin: 0 auto -35px; }
 .study { display: grid; grid-template-columns: 1fr 1fr; margin: 50px auto 110px; width: calc(100% - 64px); max-width: 1356px; overflow: hidden; border-radius: 28px; background: #f1eee9; }
 .studyImage { position: relative; min-height: 650px; }
 .studyImage img { object-fit: cover; }
@@ -215,8 +212,6 @@
   .agentPreview { width: calc(100% - 60px); left: 24px; top: 210px; }.databasePreview { top: 210px; }
   .inviteNote { bottom: 22px; right: 18px; width: 80%; padding: 18px 14px; }.inviteNote strong { font-size: .74rem; }.inviteNote small { font-size: .63rem; }
   .agentFinding { bottom: 20px; width: 80%; right: 18px; }.agentFinding strong { font-size: .78rem; }.agentFinding small { font-size: .65rem; }
-  .workspace { padding: 50px 20px 65px; }.workspaceFrame { padding: 14px 14px 0; margin-top: 35px; border-radius: 19px; }
-  .workspaceFrame > div { margin-bottom: -12px; }
   .study { grid-template-columns: 1fr; width: calc(100% - 40px); margin: 20px auto 70px; border-radius: 22px; }
   .studyImage { min-height: 330px; }.studyCopy { padding: 32px 26px; }
   .archive { grid-template-columns: 1fr; width: calc(100% - 48px); gap: 30px; padding: 25px 0 75px; }
@@ -254,9 +249,6 @@
 .peoplePreview .avatar { height: 28px; width: 28px; }
 .inviteNote { bottom: 12px; min-height: 54px; padding: 12px; }
 .cloudDecoration { mask-image: radial-gradient(ellipse at center, #000 15%, transparent 70%); }
-.workspaceFrame :is(h2, h3) { font-family: var(--font-sans), sans-serif; font-weight: 650; line-height: 1.2; }
-.workspaceFrame h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
-.workspaceFrame h3 { font-size: 1rem; }
 .atlasPrompt { display: flex; align-items: center; gap: 7px; margin: 12px 14px 0; border: 1px solid #d3ded8; border-radius: 6px; padding: 9px; font-size: .64rem; color: #4c6559; background: #f5faf6; }
 .heroCloudLeft {
   pointer-events: none; position: absolute; left: -110px; bottom: -50px; width: clamp(300px, 31vw, 510px);

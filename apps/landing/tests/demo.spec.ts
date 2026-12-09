@@ -1,5 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+test("the workspace preview lives on the demo page and returns to the signup study", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Interactive Playground preview", exact: true })).toHaveCount(0);
+  await page.goto("/demo");
+  const preview = page.getByRole("region", { name: "Interactive Playground preview", exact: true });
+  await preview.getByRole("button", { name: "Atlas", exact: true }).click();
+  await preview.getByRole("button", { name: "Validate an idea", exact: true }).click();
+  await expect(preview).toContainText("Test whether a student can explain their own contribution", { timeout: 10_000 });
+  await preview.getByRole("link", { name: "Full walkthrough" }).click();
+  await expect(page).toHaveURL(/\/demo#signup-study$/);
+  await expect(page.getByRole("heading", { name: "Inside a signup study." })).toBeInViewport();
+});
+
 test("demo findings have shareable URLs and a text report", async ({ page }) => {
   await page.goto("/demo?finding=signup-label");
   const main = page.getByRole("main");

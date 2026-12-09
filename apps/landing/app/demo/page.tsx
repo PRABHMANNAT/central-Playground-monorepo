@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { DemoConsole } from "@/components/demo/DemoConsole";
+import { WorkspacePreview } from "@/components/demo/WorkspacePreview";
 import { captureDate, evidence, findings, parseFinding, parseView, reviewSource } from "@/components/demo/walkthrough";
 import styles from "@/components/demo/DemoConsole.module.css";
 
@@ -17,7 +18,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Query }
   const query = await searchParams;
   return (
     <main id="main" className={styles.demoPage}>
-      <header className={styles.pageIntro}>
+      <header className={styles.pageIntro} id="signup-study">
         <h1>Inside a signup study.</h1>
         <p>Follow one JobPitch Studio finding from the first browser check to the next customer interview.</p>
       </header>
@@ -37,6 +38,14 @@ export default async function DemoPage({ searchParams }: { searchParams: Query }
           </article>)}
           <Link className={styles.join} href="/join?question=signup">Try this in your workspace <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
+      </section>
+      <section className={styles.workspace} aria-labelledby="workspace-title">
+        <div className={styles.workspaceIntro}>
+          <h2 id="workspace-title">All the thinking.<br />Together in one place.</h2>
+          <p>Research shouldn’t disappear into another document.<br /> Keep your questions, findings and next decisions in a shared workspace.</p>
+          <Link href="#signup-study">Take a look inside</Link>
+        </div>
+        <div className={styles.workspaceFrame}><WorkspacePreview walkthroughHref="#signup-study" /></div>
       </section>
     </main>
   );

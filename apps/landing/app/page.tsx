@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { WorkspacePreview } from "@/components/demo/WorkspacePreview";
 import { siteOrigin } from "@/lib/site";
 import { HeroShowcase } from "./HeroShowcase";
 import { FeaturePreviews, PencilIcon } from "./FeaturePreviews";
@@ -63,15 +62,6 @@ export default function Home() {
       </section>
 
       <AtlasQuote />
-
-      <section className={styles.workspace} aria-labelledby="workspace-title">
-        <div className={styles.sectionTitle}>
-          <h2 id="workspace-title">All the thinking.<br />Together in one place.</h2>
-          <p>Research shouldn’t disappear into another document.<br className={styles.desktopBreak} /> Keep your questions, findings and next decisions in a shared workspace.</p>
-          <Link href="/demo" className={styles.textLink}>Take a look inside</Link>
-        </div>
-        <div className={styles.workspaceFrame}><WorkspacePreview /></div>
-      </section>
 
       <ConnectedResearch />
 

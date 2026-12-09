@@ -168,7 +168,7 @@ function Atlas({ project, step, prompt, onPrompt }: {
   </div>;
 }
 
-export function WorkspacePreview() {
+export function WorkspacePreview({ walkthroughHref = "/demo" }: { walkthroughHref?: string }) {
   const [projectId, setProjectId] = useState<ProjectId>("ingen-student");
   const [view, setView] = useState<View>("dashboard");
   const [step, setStep] = useState(0);
@@ -250,7 +250,7 @@ export function WorkspacePreview() {
           <ActionIcon size={15} aria-hidden="true"/>{action}
         </button>
         <span className={styles.status} role="status">{step === 3 && <Check size={14} aria-hidden="true"/>}{status}</span>
-        <Link href="/demo">Full walkthrough <ArrowUpRight size={14} aria-hidden="true"/></Link>
+        <Link href={walkthroughHref}>Full walkthrough <ArrowUpRight size={14} aria-hidden="true"/></Link>
       </footer>
     </div>
   </section>;
