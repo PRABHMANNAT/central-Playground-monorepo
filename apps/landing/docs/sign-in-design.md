@@ -1,12 +1,12 @@
 # Illustrated sign-in
 
-The sign-in and join routes share a focused white panel, serif heading, purple controls and an original illustrated garden. Marketing navigation and footer are hidden only while the entry page is present. The compact logo, help, privacy and terms links remain available. The form retains visible labels, native validation, autocomplete, pending and error states, keyboard focus and the existing email account actions.
+The sign-in and join routes share a focused white panel, a locally hosted Newsreader heading, forest-green controls and an original illustrated garden. Marketing navigation and footer are hidden only while the entry page is present. The white logo symbol, help, privacy and terms links remain available. The form retains visible labels, native validation, autocomplete, pending and error states, keyboard focus and the existing email account actions. The setup note and footer tagline were removed at the owner's request. Newsreader is distributed under the SIL Open Font License in `public/fonts/Newsreader-OFL.txt`; its Latin WOFF2 subset is loaded only by the entry component.
 
 ## Authentication ownership
 
 With `FOUNDER_PRODUCT_ORIGIN` configured, the landing page presents authentication choices instead of immediately redirecting. Google goes to the product app's `/auth/google`; email continues to its existing `/student/login`. Both preserve the founder destination and demo question. The product route creates the Supabase PKCE verifier on the product host and returns through its existing `/auth/callback`. It validates return paths, disables caching, and returns to product login on failure.
 
-Without a product origin, or with development-only local founder accounts, the existing local email/password form remains active. Google is visibly unavailable in that mode; it never creates a local account or pretends to authenticate. Production Google login still requires the existing Supabase Google provider and callback allowlist. No provider credentials or deployment settings are changed by this UI update.
+Without a product origin, or with development-only local founder accounts, the existing local email/password form remains active. The Google button is disabled in that mode; it never creates a local account or pretends to authenticate. Production Google login still requires the existing Supabase Google provider and callback allowlist. No provider credentials or deployment settings are changed by this UI update.
 
 Deploy the product route before the landing change. A preview of the UI is not proof of a completed live Google login. The existing local email form requires JavaScript; a no-script notice replaces its submit action. The navigation and hosted provider links remain usable without it.
 

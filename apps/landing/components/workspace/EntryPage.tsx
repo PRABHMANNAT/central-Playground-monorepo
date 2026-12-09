@@ -1,4 +1,5 @@
 import Image from "next/image";
+import localFont from "next/font/local";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Mark } from "@/components/ui/Primitives";
@@ -6,6 +7,13 @@ import { founderStart, localFounderMode, productLogin, productGoogleLogin } from
 import { accountForSession } from "@/lib/workspace/auth";
 import { AccountForm } from "./AccountForm";
 import styles from "./EntryPage.module.css";
+
+const editorial = localFont({
+  src: "../../public/fonts/newsreader-latin.woff2",
+  variable: "--font-entry-serif",
+  weight: "200 800",
+  display: "swap",
+});
 
 function GoogleMark() {
   return (
@@ -26,7 +34,7 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
     redirect(localFounderMode && founderStart ? founderStart : fromDemo ? "/workspace?question=signup" : "/workspace");
 
   return (
-    <main id="main" className={styles.page}>
+    <main id="main" className={`${styles.page} ${editorial.variable}`}>
       <div className={styles.landscape} aria-hidden="true">
         <Image src="/auth/playground-garden.webp" alt="" fill sizes="100vw" priority />
       </div>
@@ -42,10 +50,7 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
         {google ? (
           <a href={google} className={styles.google}><GoogleMark />Sign in with Google</a>
         ) : (
-          <>
-            <button type="button" className={styles.google} disabled aria-describedby="google-note"><GoogleMark />Sign in with Google</button>
-            <p id="google-note" className={styles.note}>Google sign-in is available in the connected workspace. Use email for this local workspace.</p>
-          </>
+          <button type="button" className={styles.google} disabled><GoogleMark />Sign in with Google</button>
         )}
         <div className={styles.divider}><span>or use email</span></div>
         {login ? (
@@ -62,7 +67,7 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
         </p>
         {join && <p className={styles.policies}>By creating an account, you agree to our <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>}
       </section>
-      <footer className={styles.footer}><span>A little curiosity goes a long way.</span><div><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div></footer>
+      <footer className={styles.footer}><div><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div></footer>
     </main>
   );
 }

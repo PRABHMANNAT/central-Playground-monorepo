@@ -41,5 +41,6 @@ test("email entry reports invalid credentials without navigating away", async ({
   await page.getByLabel("Email address").fill("missing-account@example.org");
   await page.getByLabel("Password").fill("incorrect-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.locator("form").getByRole("alert")).toContainText("Check the email and password.");
+  // The first account action may also initialize the isolated test database.
+  await expect(page.locator("form").getByRole("alert")).toContainText("Check the email and password.", { timeout: 15_000 });
 });
