@@ -8,6 +8,7 @@ import { FeaturePreviews, PencilIcon } from "./FeaturePreviews";
 import { ProductRail } from "./ProductRail";
 import { SherlockSection } from "./SherlockSection";
 import { FounderQuote } from "./FounderQuote";
+import { ConnectedResearch } from "./ConnectedResearch";
 import styles from "./validation.module.css";
 
 const description = "Test a product idea before you build it. Playground combines AI market research, simulated product tests and customer interviews to show you what to build next.";
@@ -54,6 +55,8 @@ export default function Home() {
         </div>
         <div className={styles.workspaceFrame}><WorkspacePreview /></div>
       </section>
+
+      <ConnectedResearch />
 
       <section className={styles.study} aria-labelledby="study-title">
         <div className={styles.studyImage}><Image src="/research/research-studio.webp" alt="Illustrated research desk with product sketches and notes" fill sizes="(max-width: 760px) 100vw, 50vw" /></div>
