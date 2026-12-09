@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9dd6ed"/><stop offset=".65" stop-color="#d0e5f6"/><stop offset="1" stop-color="#b7c9f2"/></linearGradient>
+  <linearGradient id="blue"><stop stop-color="#a5bbee"/><stop offset="1" stop-color="#ced7f7"/></linearGradient>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h1600v1100H0z"/>
+ <g fill="none" stroke="#547c99" stroke-width="1" opacity=".25"><path d="M55 0v460q0 90 90 90h180M380 0v220q0 170-175 170H0M1180 0v255q0 110 110 110h310M1540 0v470"/><path d="M0 100h1600M1300 0v200q0 65 65 65h235"/></g>
+ <path d="M-30 678 82 626 112 646 179 596 192 623 286 599 333 620 410 588 439 608 508 597 559 632 637 601 677 642 741 631 798 673 830 664 895 718 959 706 1050 759 1051 1130H-30Z" fill="#f8fbff"/>
+ <path d="M-20 714 61 677 111 706 185 658 232 700 305 677 370 715 431 696 502 744 557 722 620 777 693 749 756 813 819 798 898 865 943 846 1020 916 1020 1110H-20Z" fill="url(#blue)"/>
+ <g transform="translate(1330 555) rotate(-12)"><path fill="#f0d775" d="M0 0h400v750H0z"/><g stroke="#7b9c5e" stroke-width="2" opacity=".5"><path d="M0 80h400M0 145h400M0 210h400M0 275h400M0 340h400M0 405h400M0 470h400M0 535h400M0 600h400"/></g></g>
+ <path filter="url(#paper)" opacity=".075" d="M0 0h1600v1100H0z"/>
+</svg>

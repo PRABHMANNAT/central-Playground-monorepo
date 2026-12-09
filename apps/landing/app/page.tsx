@@ -19,7 +19,7 @@ export default function Home() {
         url: siteOrigin, description, logo: siteOrigin + "/brand/icon-180.png",
       }) }} />
       <section className={styles.hero} aria-labelledby="home-title">
-        <div className={styles.heroBackdrop} aria-hidden="true"><Image src="/research/validation-garden.webp" alt="" fill priority sizes="100vw" /></div>
+        <div className={styles.heroBackdrop} aria-hidden="true"><Image src="/research/hero-paper-sky.svg" alt="" fill priority sizes="100vw" /></div>
         <div className={styles.heroInner}>
           <h1 id="home-title">A little curiosity.<br />A better next move.</h1>
           <p className={styles.lead}>Product testing for the things you’re about to launch.<br className={styles.desktopBreak} /> Find your customers, test your ideas and know what to build next.</p>
