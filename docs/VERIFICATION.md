@@ -29,3 +29,11 @@ The first all-app GitHub dry run skipped landing and product and correctly faile
 Additional redacted Gitleaks scans of the central controls, three apps’ domain-link changes and external review imports returned zero new findings. The initial push and subsequent pushes targeted the private central repository only. The deployment checks established HTTP reachability and a signed-out rejection on the CRM projects API. Production OAuth, mail, workspace data and RTC sessions require authorised test accounts and provider configuration.
 
 A final selected-product dry run on private main succeeded and skipped the application job because the target already matched. [Selected-product no-op run](https://github.com/PRABHMANNAT/central-Playground-monorepo/actions/runs/47710639103)
+
+## Cross-chat sign-in integration, 9 December 2026
+
+The illustrated sign-in was on a separate worktree and preview port 5192. Canonical localhost 5188 and production lacked commits d1506e7 and 943a15e. Both were merged without overwriting the newer homepage. Both worktrees were clean before integration; no additional independent landing changes were found on the remaining local branches. The older Meet-import merge has no landing tree delta. Separate domain-link and upstream-app review branches remain pending their own reviews.
+
+The combined landing tree passed lint, type checking, production build and all 189 isolated production-browser tests. Desktop 1050px and mobile 390px sign-in screenshots were reviewed on canonical localhost. The product Google route passed all nine isolated OAuth tests and its production build. Broader pre-existing product lint, type and Forge failures remain as documented above and in the sign-in design notes; they were not changed or bypassed. A live Google consent flow was not completed.
+
+The canonical handoff rule in AGENTS.md now requires checking the serving checkout, integrating requested worktree commits and verifying the live source before reporting publication.
