@@ -9,6 +9,7 @@ import { ProductRail } from "./ProductRail";
 import { SherlockSection } from "./SherlockSection";
 import { FounderQuote } from "./FounderQuote";
 import { AtlasQuote } from "./AtlasQuote";
+import { WorkflowQuote } from "./WorkflowQuote";
 import { ConnectedResearch } from "./ConnectedResearch";
 import { TesterMarquee } from "@/components/home/TesterMarquee";
 import styles from "./validation.module.css";
@@ -72,6 +73,8 @@ export default function Home() {
       </section>
 
       <ConnectedResearch />
+
+      <WorkflowQuote />
 
       <section className={styles.faqScene} aria-labelledby="faq-title">
         <div className={styles.faqCloud} aria-hidden="true" />
