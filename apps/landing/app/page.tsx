@@ -27,7 +27,7 @@ export default function Home() {
         <div className={styles.heroCloudLeft} aria-hidden="true" />
         <div className={styles.heroCloudRight} aria-hidden="true" />
         <div className={styles.heroInner}>
-          <h1 id="home-title">A little curiosity.<br />A better next move.</h1>
+          <h1 id="home-title">Test your product with people and AI.</h1>
           <p className={styles.lead}>Product testing for the things you’re about to launch.<br className={styles.desktopBreak} /> Find your customers, test your ideas and know what to build next.</p>
           <div className={styles.actions}><Link href="/join" className={styles.primary}>Join workspace</Link><Link href="/demo" className={styles.secondary}>Explore the demo</Link></div>
         </div>

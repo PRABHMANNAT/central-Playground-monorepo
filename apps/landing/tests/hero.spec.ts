@@ -32,5 +32,5 @@ test("the hero remains still when reduced motion is requested", async ({ page })
   await page.clock.runFor(26000);
   await expect(page.locator("[data-stage]")).toHaveAttribute("data-stage", "0");
   await expect(page.getByRole("button", { name: "Pause example animation" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1, name: "A little curiosity. A better next move." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Test your product with people and AI." })).toBeVisible();
 });

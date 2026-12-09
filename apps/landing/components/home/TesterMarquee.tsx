@@ -6,7 +6,8 @@ export function TesterMarquee() {
   return (
     <section className={styles.section} aria-labelledby="tester-companies-title">
       <div className={styles.heading}>
-        <h2 id="tester-companies-title">Our testers bring experience from</h2>
+        <h2 id="tester-companies-title">People who test with Playground</h2>
+        <p>Experience from teams like these.</p>
       </div>
       <div className={styles.viewport}>
         <input className={styles.toggle} type="checkbox" aria-label="Pause logo animation" />
