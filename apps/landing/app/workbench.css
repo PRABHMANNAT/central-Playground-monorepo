@@ -63,12 +63,16 @@ body {
 }
 .pg-toplinks a,
 .pg-signin {
-  padding: 12px 0;
+  padding: 12px;
+  border-radius: 12px;
+  white-space: nowrap;
 }
+.pg-toplinks { gap: 4px; }
+.pg-header a,
+.pg-header a:is(:hover, :focus, :active, :visited) { text-decoration: none; }
 .pg-toplinks a:hover,
 .pg-signin:hover {
-  text-decoration: underline;
-  text-underline-offset: 6px;
+  background: #e8eee580;
 }
 .pg-toplinks > a[aria-current],
 .pg-mobile > a[aria-current] {
@@ -82,7 +86,7 @@ body {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 3px -9px;
+  inset: 3px 0;
   border: 1px solid #bccfc194;
   border-radius: 12px;
   background: linear-gradient(160deg, #ffffffe8, #e7f0e9b3);

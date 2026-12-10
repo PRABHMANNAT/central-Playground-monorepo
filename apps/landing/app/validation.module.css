@@ -12,6 +12,7 @@
 :global(body):has(.page) :global(.pg-navbar) { width: 100%; min-height: 68px; padding: 8px 12px 8px 24px; gap: 22px; }
 :global(body):has(.page) :global(.pg-lockup) { font-size: 1.7rem; letter-spacing: -.065em; }
 :global(body):has(.page) :global(.pg-toplinks), :global(body):has(.page) :global(.pg-accountlinks) { gap: 22px; font-weight: 550; font-size: .9rem; }
+:global(body):has(.page) :global(.pg-toplinks) { gap: 4px; }
 :global(body):has(.page) :global(.pg-navjoin) { color: white; background: #101114; border-radius: 30px; padding: 14px 20px; white-space: nowrap; }
 :global(body):has(.page) :global(.pg-navjoin):hover { background: #343740; transform: translateY(-1px); }
 :global(body):has(.page) :global(.pg-research-menu) { display: none; }
@@ -171,6 +172,7 @@
 @media (max-width: 1160px) {
   :global(body):has(.page) :global(.pg-header) { width: calc(100% - 60px); }
   :global(body):has(.page) :global(.pg-toplinks), :global(body):has(.page) :global(.pg-accountlinks) { gap: 16px; font-size: .8rem; }
+  :global(body):has(.page) :global(.pg-toplinks) { gap: 2px; }
   :global(body):has(.page) :global(.pg-lockup) { font-size: 1.45rem; }
   :global(body):has(.page) :global(.pg-navjoin) { padding: 13px 16px; }
   .featureGrid { gap: 20px; }.feature { height: 435px; }.featureCopy { padding-inline: 12px; }
