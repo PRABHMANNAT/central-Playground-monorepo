@@ -115,12 +115,12 @@ export function DemoConsole({ compact = false, initialView = "theatre", initialF
     <div className={styles.frame} data-compact={compact || undefined} role="region" aria-label="Interactive JobPitch study">
       <div className={styles.shell}>
         <nav aria-label="Study views" className={styles.rail}>
-          <div className={styles.mark}><Mark /></div>
+          {compact && <div className={styles.mark}><Mark /></div>}
           {views.map((item) => {
             const Icon = icons[item];
-            return <button key={item} type="button" aria-label={viewCopy[item].label} title={viewCopy[item].label} aria-pressed={view === item} onClick={() => navigate(item)}><Icon size={18} strokeWidth={1.7}/></button>;
+            return <button key={item} type="button" aria-label={viewCopy[item].label} title={viewCopy[item].label} aria-pressed={view === item} onClick={() => navigate(item)}><Icon size={18} strokeWidth={1.7}/>{!compact && <span>{viewCopy[item].label}</span>}</button>;
           })}
-          <div className={styles.railEnd}><CircleDot size={17} aria-hidden="true"/></div>
+          {compact && <div className={styles.railEnd}><CircleDot size={17} aria-hidden="true"/></div>}
         </nav>
         <div className={styles.desktop}>
           <div className={styles.topbar}>
