@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { inquiryTopics, type InquiryTopic } from "@/lib/contact-inquiry";
 import styles from "./field-guide.module.css";
 
-export function ContactForm({ initialTopic, initialMessage }: { initialTopic: InquiryTopic; initialMessage: string }) {
+export function ContactForm({ initialTopic, initialMessage, projectStyle = false }: { initialTopic: InquiryTopic; initialMessage: string; projectStyle?: boolean }) {
   const reference = useRef("");
   const sending = useRef(false);
   const [state,setState] = useState<"idle"|"sending"|"sent"|"error">("idle");
@@ -37,9 +37,9 @@ export function ContactForm({ initialTopic, initialMessage }: { initialTopic: In
   if (state === "sent") return <p role="status">Your message was delivered to the Playground team.</p>;
   return <form className={styles.form} onSubmit={send} onChange={() => { reference.current = ""; if (state === "error") setState("idle"); }}>
     <fieldset disabled={state === "sending"} style={{ display: "grid", gap: "16px", padding: 0, margin: 0, border: 0, minWidth: 0 }}>
-      <label>What is your message about?<select name="topic" defaultValue={initialTopic}>{Object.entries(inquiryTopics).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label>Your reply email<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
-      <label>Message<textarea name="message" defaultValue={initialMessage} minLength={10} maxLength={3000} required /></label>
+      {projectStyle ? <input type="hidden" name="topic" value={initialTopic} /> : <label>What is your message about?<select name="topic" defaultValue={initialTopic}>{Object.entries(inquiryTopics).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>}
+      <label>Your reply email<input name="email" type="email" autoComplete="email" maxLength={254} placeholder={projectStyle ? "you@yourbusiness.com" : undefined} required /></label>
+      <label>{projectStyle ? "Tell us about your idea" : "Message"}<textarea name="message" defaultValue={initialMessage} placeholder={projectStyle ? "What would you like to build or make easier?" : undefined} minLength={10} maxLength={3000} required /></label>
       <label className={styles.honey} aria-hidden="true">Website<input name="website" autoComplete="off" tabIndex={-1} /></label>
       <p>{initialTopic === "project" ? "Tell us who will use it and what they need to do." : "Your message goes to the team inbox. Include the page and source for archive corrections. Please leave out passwords and other private records."}</p>
       <button type="submit">{state === "sending" ? "Sending…" : "Send message"}</button>

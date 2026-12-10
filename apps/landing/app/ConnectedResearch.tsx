@@ -35,7 +35,7 @@ export function ConnectedResearch() {
       <article className={styles.tray}>
         <div className={styles.trayHeading}><Blocks aria-hidden="true" /><h3>API workflows</h3></div>
         <ToolTray items={tools} />
-        <p><strong>Custom integrations on request.</strong> Scope a workflow for your team with <Link href="/tech-solutions">Tech Solutions</Link>.</p>
+        <p><strong>Custom integrations on request.</strong> Scope a workflow for your team with <Link href="/tech-solutions">Software Solutions</Link>.</p>
       </article>
     </div>
 

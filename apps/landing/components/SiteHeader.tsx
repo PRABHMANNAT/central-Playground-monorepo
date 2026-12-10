@@ -10,7 +10,7 @@ const pages = [
   ["/product", "Product"],
   ["/demo", "Demo"],
   ["/startup-graveyard", "Startup Graveyard"],
-  ["/tech-solutions", "Tech Solutions"],
+  ["/tech-solutions", "Software Solutions"],
 ];
 
 export function SiteHeader() {

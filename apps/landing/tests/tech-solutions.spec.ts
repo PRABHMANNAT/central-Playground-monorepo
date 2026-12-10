@@ -24,3 +24,22 @@ for (const width of [1440, 768, 390, 320]) {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
+
+test('project enquiry sends the project topic and reports delivery errors and success', async ({ page }) => {
+  await page.goto('/tech-solutions');
+  let attempts = 0;
+  await page.route('**/api/contact', async route => {
+    const payload = route.request().postDataJSON();
+    expect(payload.topic).toBe('project');
+    expect(payload.email).toBe('visitor@example.com');
+    attempts++;
+    await route.fulfill({ status: attempts === 1 ? 503 : 200, contentType: 'application/json', body: JSON.stringify(attempts === 1 ? { error: 'Please try again.' } : { accepted: true }) });
+  });
+  await expect(page.getByLabel('What is your message about?')).toHaveCount(0);
+  await page.getByLabel('Your reply email').fill('visitor@example.com');
+  await page.getByLabel('Tell us about your idea').fill('I need a website for my small business.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.locator('#project [role=alert]')).toContainText('Please try again.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.locator('#project [role=status]')).toContainText('delivered');
+});
