@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  outputFileTracingExcludes: { "/*": [".workspace-data/**", "test-results/**"] },
+  outputFileTracingExcludes: {
+    "/*": [".workspace-data/**", "test-results/**",
+      // The embedded database is development-only; hosted requests use PostgreSQL.
+      ...(process.env.VERCEL ? ["node_modules/@electric-sql/pglite", "node_modules/@electric-sql/pglite/**"] : []),
+    ],
+  },
   serverExternalPackages: ["pg", "@electric-sql/pglite"],
   poweredByHeader: false,
   devIndicators: false,

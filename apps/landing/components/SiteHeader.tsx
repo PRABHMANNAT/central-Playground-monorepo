@@ -72,11 +72,12 @@ export function SiteHeader() {
           {links}
         </nav>
         <div className="pg-accountlinks">
-          <Link href="/sign-in" className="pg-signin">
+          <Link href="/sign-in" prefetch={false} className="pg-signin">
             Sign in
           </Link>
           <Link
             className="pg-navjoin"
+            prefetch={false}
             href="/join"
             onClick={closeMenus}
           >

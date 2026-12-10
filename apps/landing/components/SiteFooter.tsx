@@ -61,7 +61,7 @@ export function SiteFooter() {
             <div key={group.title}>
               <h2>{group.title}</h2>
               {group.links.map(([label, href]) => (
-                <Link key={href} href={href}>
+                <Link key={href} href={href} prefetch={false}>
                   {label}
                 </Link>
               ))}
