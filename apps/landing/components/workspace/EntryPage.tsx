@@ -1,7 +1,8 @@
-import Image from "next/image";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowUpRight } from "lucide-react";
+import { SketchIcon } from "@/app/SketchIcon";
 import { Mark } from "@/components/ui/Primitives";
 import { founderStart, localFounderMode, productLogin, productGoogleLogin } from "@/lib/workspace/founder-product";
 import { accountForSession } from "@/lib/workspace/auth";
@@ -35,13 +36,22 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
 
   return (
     <main id="main" className={`${styles.page} ${editorial.variable}`} data-entry={join ? "join" : "sign-in"}>
-      <div className={styles.landscape} aria-hidden="true">
-        <Image src="/auth/playground-garden.webp" alt="" fill sizes="100vw" priority />
-      </div>
       <header className={styles.header}>
         <Link href="/" className={styles.brand} aria-label="Playground home"><Mark />playground</Link>
         <Link href="/contact" className={styles.help}>Need a hand?</Link>
       </header>
+      <div className={styles.stage}>
+        <aside className={styles.story} aria-labelledby="entry-story-title">
+          <p className={styles.eyebrow}>A little curiosity goes a long way</p>
+          <h2 id="entry-story-title">Good questions.<br /><em>Better next moves.</em></h2>
+          <p className={styles.storyLead}>A place to explore your market, meet your customers and find out what to build next.</p>
+          <div className={styles.researchNote}>
+            <span className={styles.noteHeading}>Your next idea starts here</span>
+            <div><span><SketchIcon kind="market" />Explore</span><i aria-hidden="true" /><span><SketchIcon kind="audience" />Listen</span><i aria-hidden="true" /><span><SketchIcon kind="test" />Try it</span></div>
+            <p>Follow the evidence. Make your next move.</p>
+          </div>
+          <Link href="/demo" className={styles.demo}>Take a look around <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </aside>
       <section className={styles.card} aria-labelledby="entry-title">
         <div className={styles.intro}>
           <h1 id="entry-title">{join ? "Test your next idea." : "Welcome back"}</h1>
@@ -67,6 +77,7 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
         </p>
         {join && <p className={styles.policies}>By creating an account, you agree to our <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>}
       </section>
+      </div>
       <footer className={styles.footer}><div><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div></footer>
     </main>
   );
