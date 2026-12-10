@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Archive, ArrowUpRight, CalendarDays, Compass, FlaskConical, Layers, MessageCircle, Search, Video } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { SketchIcon } from "../SketchIcon";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import { WorkspacePreview } from "@/components/demo/WorkspacePreview";
 import { SherlockDemo } from "../SherlockDemo";
@@ -10,15 +11,15 @@ import styles from "./product.module.css";
 export const metadata = pageMetadata("The Playground workspace", "Research the market, find your customers and test your product in one Playground workspace.", "/product");
 
 const tools = [
-  { name: "Atlas", description: "Explore your market", icon: Compass, href: "#atlas", color: "sage" },
-  { name: "Sherlock", description: "Find your people", icon: Search, href: "#sherlock", color: "blue" },
-  { name: "Product testing", description: "Spot the friction", icon: FlaskConical, href: "#product-testing", color: "peach" },
-  { name: "Pilot studies", description: "Try it in the real world", icon: CalendarDays, href: "/run-a-test", color: "gold" },
-  { name: "Interviews", description: "Hear their perspective", icon: Video, href: "/human-research", color: "blue" },
-  { name: "Decisions", description: "Choose what comes next", icon: Layers, href: "#decisions", color: "sage" },
-  { name: "Startup stories", description: "Learn from the past", icon: Archive, href: "/startup-graveyard", color: "gold" },
-  { name: "Your workspace", description: "Bring it all together", icon: MessageCircle, href: "/join", color: "peach" },
-];
+  { name: "Atlas", icon: "compass", href: "#atlas" },
+  { name: "Sherlock", icon: "audience", href: "#sherlock" },
+  { name: "Product testing", icon: "test", href: "#product-testing" },
+  { name: "Pilot studies", icon: "pilot", href: "/run-a-test" },
+  { name: "Interviews", icon: "interview", href: "/human-research" },
+  { name: "Decisions", icon: "next", href: "#decisions" },
+  { name: "Startup stories", icon: "archive", href: "/startup-graveyard" },
+  { name: "Your workspace", icon: "workspace", href: "/join" },
+] as const;
 
 export default function Page() {
   return (
@@ -40,11 +41,10 @@ export default function Page() {
       <section className={styles.tools} aria-labelledby="tools-title">
         <h2 id="tools-title">Room for every question.</h2>
         <nav className={styles.toolGrid} aria-label="Explore Playground tools">
-          {tools.map(({ name, description, icon: Icon, href, color }) => (
-            <Link key={name} href={href} data-color={color}>
-              <span className={styles.toolIcon} data-color={color}><Icon size={30} strokeWidth={1.5} aria-hidden="true" /></span>
-              <span className={styles.toolCopy}><strong>{name}</strong><span>{description}</span></span>
-              <ArrowUpRight className={styles.toolArrow} size={16} aria-hidden="true" />
+          {tools.map(({ name, icon, href }) => (
+            <Link key={name} href={href}>
+              <span className={styles.toolIcon}><SketchIcon kind={icon} /></span>
+              <span>{name}</span>
             </Link>
           ))}
         </nav>
