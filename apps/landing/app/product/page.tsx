@@ -10,14 +10,14 @@ import styles from "./product.module.css";
 export const metadata = pageMetadata("The Playground workspace", "Research the market, find your customers and test your product in one Playground workspace.", "/product");
 
 const tools = [
-  { name: "Atlas", icon: Compass, href: "#atlas", color: "sage" },
-  { name: "Sherlock", icon: Search, href: "#sherlock", color: "blue" },
-  { name: "Product testing", icon: FlaskConical, href: "#product-testing", color: "peach" },
-  { name: "Pilot studies", icon: CalendarDays, href: "/run-a-test", color: "gold" },
-  { name: "Interviews", icon: Video, href: "/human-research", color: "blue" },
-  { name: "Decisions", icon: Layers, href: "#decisions", color: "sage" },
-  { name: "Startup stories", icon: Archive, href: "/startup-graveyard", color: "gold" },
-  { name: "Your workspace", icon: MessageCircle, href: "/join", color: "peach" },
+  { name: "Atlas", description: "Explore your market", icon: Compass, href: "#atlas", color: "sage" },
+  { name: "Sherlock", description: "Find your people", icon: Search, href: "#sherlock", color: "blue" },
+  { name: "Product testing", description: "Spot the friction", icon: FlaskConical, href: "#product-testing", color: "peach" },
+  { name: "Pilot studies", description: "Try it in the real world", icon: CalendarDays, href: "/run-a-test", color: "gold" },
+  { name: "Interviews", description: "Hear their perspective", icon: Video, href: "/human-research", color: "blue" },
+  { name: "Decisions", description: "Choose what comes next", icon: Layers, href: "#decisions", color: "sage" },
+  { name: "Startup stories", description: "Learn from the past", icon: Archive, href: "/startup-graveyard", color: "gold" },
+  { name: "Your workspace", description: "Bring it all together", icon: MessageCircle, href: "/join", color: "peach" },
 ];
 
 export default function Page() {
@@ -40,10 +40,11 @@ export default function Page() {
       <section className={styles.tools} aria-labelledby="tools-title">
         <h2 id="tools-title">Room for every question.</h2>
         <nav className={styles.toolGrid} aria-label="Explore Playground tools">
-          {tools.map(({ name, icon: Icon, href, color }) => (
-            <Link key={name} href={href}>
+          {tools.map(({ name, description, icon: Icon, href, color }) => (
+            <Link key={name} href={href} data-color={color}>
               <span className={styles.toolIcon} data-color={color}><Icon size={30} strokeWidth={1.5} aria-hidden="true" /></span>
-              <span>{name}</span>
+              <span className={styles.toolCopy}><strong>{name}</strong><span>{description}</span></span>
+              <ArrowUpRight className={styles.toolArrow} size={16} aria-hidden="true" />
             </Link>
           ))}
         </nav>
