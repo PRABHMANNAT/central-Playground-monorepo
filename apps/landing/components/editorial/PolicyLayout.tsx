@@ -5,7 +5,6 @@ import home from "@/app/validation.module.css";
 import styles from "./policy.module.css";
 
 const pages = [
-  { href: "/about", name: "About", icon: BookOpen },
   { href: "/trust", name: "Trust", icon: ShieldCheck },
   { href: "/privacy", name: "Privacy", icon: Fingerprint },
   { href: "/terms", name: "Terms", icon: FileText },
@@ -32,7 +31,7 @@ export function PolicyLayout({ page, title, intro, note, sections }: {
         <span className={styles.seal}><ShieldCheck size={25} strokeWidth={1.5} /></span>
       </div>
     </header>
-    <nav className={styles.pageNav} aria-label="About and policies">
+    <nav className={styles.pageNav} aria-label="Policies">
       {pages.map(({href,name,icon: NavIcon}) => <Link key={href} href={href} aria-current={href === page ? "page" : undefined}><NavIcon size={18} aria-hidden="true" />{name}</Link>)}
     </nav>
     <div className={styles.reading} id="page-content">
