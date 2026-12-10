@@ -1,4 +1,21 @@
 import { expect, test } from "@playwright/test";
+import { archiveCases } from "../lib/archive-cases";
+
+test("the evidence diagram keeps the source, outcome and interview prompt together", async ({ page }) => {
+  await page.goto("/startup-graveyard");
+  const desk = page.getByRole("region", { name: "Follow the evidence" });
+  for (const item of archiveCases) {
+    await desk.getByLabel("Explore a case").selectOption(item.slug);
+    await expect(desk.getByRole("link", { name: item.name, exact: true })).toHaveAttribute("href", `/startup-graveyard/${item.slug}`);
+    await expect(desk.locator("blockquote")).toContainText(item.question);
+    await expect(desk.getByText(item.outcome, { exact: true })).toBeVisible();
+    await expect(desk.getByText(item.date, { exact: true })).toBeVisible();
+    await expect(desk.locator('a[href^="https://"]')).toHaveCount(item.sources.length);
+    for (const source of item.sources) {
+      await expect(desk.getByRole("link", { name: source.title, exact: false })).toHaveAttribute("href", source.url);
+    }
+  }
+});
 
 test("archived case links are public, attributed and discoverable in the sitemap", async ({ page, request }) => {
   await page.goto("/startup-graveyard");
