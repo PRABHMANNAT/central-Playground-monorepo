@@ -168,9 +168,9 @@ function Atlas({ project, step, prompt, onPrompt }: {
   </div>;
 }
 
-export function WorkspacePreview({ walkthroughHref = "/demo" }: { walkthroughHref?: string }) {
+export function WorkspacePreview({ walkthroughHref = "/demo", initialView = "dashboard" }: { walkthroughHref?: string; initialView?: View }) {
   const [projectId, setProjectId] = useState<ProjectId>("ingen-student");
-  const [view, setView] = useState<View>("dashboard");
+  const [view, setView] = useState<View>(initialView);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [prompt, setPrompt] = useState(0);
