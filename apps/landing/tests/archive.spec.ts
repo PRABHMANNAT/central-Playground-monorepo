@@ -39,6 +39,7 @@ test("the archive combines the search and outcome filters and can reset an empty
   await page.goto("/startup-graveyard");
   const main = page.getByRole("main");
   const search = main.getByLabel("Search cases", { exact: true });
+  await main.getByText("Search published stories", { exact: false }).click();
   const outcome = main.getByRole("combobox", { name: "Outcome", exact: true });
   await search.fill("RethinkDB");
   const rethink = main.locator('a[href="/startup-graveyard/rethinkdb"]').first();
