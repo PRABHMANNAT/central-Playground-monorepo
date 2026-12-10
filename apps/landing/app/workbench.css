@@ -89,16 +89,6 @@ body {
   box-shadow: inset 0 1px 0 white, 0 2px 3px #203c2d09;
   backdrop-filter: blur(8px);
 }
-.pg-toplinks > a[aria-current]::after {
-  content: "";
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  left: calc(50% - 2px);
-  bottom: 5px;
-  border-radius: 50%;
-  background: #3c7556;
-}
 .pg-mobile > a[aria-current]::before { inset: 3px 0; }
 .pg-navjoin {
   background: var(--pg-ink);
