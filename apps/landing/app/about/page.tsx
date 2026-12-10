@@ -1,4 +1,6 @@
-import { EntryList, FieldGuide, MarginNote, pageMetadata } from "@/components/editorial/FieldGuide";
+import Link from "next/link";
+import { PolicyLayout } from "@/components/editorial/PolicyLayout";
+import { pageMetadata } from "@/components/editorial/FieldGuide";
 
 export const metadata = pageMetadata("About Playground", "How Playground brings historical evidence, product simulations and first-hand customer research into startup decisions.", "/about");
 
@@ -21,15 +23,6 @@ const entries = [
 ];
 
 export default function Page() {
-  return (
-    <FieldGuide
-      section="About"
-      title="The question comes first."
-      intro="A founder can have plenty of feedback and still be unsure what to do on Monday. Playground keeps the product question, its evidence and the next decision together."
-      actions={[{ href: "/product", label: "See how Playground works" }]}
-      aside={<MarginNote label="Our approach"><p>Write down what would change your mind before you run the test.</p></MarginNote>}
-    >
-      <EntryList entries={entries} />
-    </FieldGuide>
-  );
+  const sections = entries.map(entry => ({ title: entry.title, content: <><p>{entry.text}</p><Link href={entry.action.href}>{entry.action.label}</Link></> }));
+  return <PolicyLayout page="/about" title="The question comes first." intro="A founder can have plenty of feedback and still be unsure what to do on Monday. Playground keeps the product question, its evidence and the next decision together." note="Write down what would change your mind before you run the test." sections={sections} />;
 }

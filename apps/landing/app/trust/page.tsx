@@ -1,4 +1,6 @@
-import { EntryList, FieldGuide, MarginNote, pageMetadata } from "@/components/editorial/FieldGuide";
+import Link from "next/link";
+import { PolicyLayout } from "@/components/editorial/PolicyLayout";
+import { pageMetadata } from "@/components/editorial/FieldGuide";
 
 export const metadata = pageMetadata("Trust and research practices", "Learn which evidence Playground uses, how examples are labeled and how to raise data or research concerns.", "/trust");
 
@@ -26,15 +28,6 @@ const entries = [
 ];
 
 export default function Page() {
-  return (
-    <FieldGuide
-      section="Trust"
-      title="Where the evidence comes from."
-      intro="A source, a simulation and a conversation each tell you something different. Playground identifies the type of evidence beside the finding so you can judge what it supports."
-      actions={[{ href: "/privacy", label: "Read the privacy notice" }]}
-      aside={<MarginNote label="Reading a report"><p>Look for the original source, the task that was attempted and the question still open.</p></MarginNote>}
-    >
-      <EntryList entries={entries} />
-    </FieldGuide>
-  );
+  const sections = entries.map(entry => ({ title: entry.title, content: <><p>{entry.text}</p><Link href={entry.action.href}>{entry.action.label}</Link></> }));
+  return <PolicyLayout page="/trust" title="Where the evidence comes from." intro="A source, a simulation and a conversation each tell you something different. Playground identifies the type of evidence beside the finding so you can judge what it supports." note="Look for the original source, the task that was attempted and the question still open." sections={sections} />;
 }
