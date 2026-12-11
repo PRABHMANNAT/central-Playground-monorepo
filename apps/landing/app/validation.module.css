@@ -313,3 +313,11 @@
 /* Keep the meadow artwork legible behind the hero copy. */
 .heroBackdrop img { object-position: center 66%; }
 .heroBackdrop::after { background: linear-gradient(180deg, #f8faf4b3 0%, #f5f9f59c 48%, #eaf3ea59 100%); }
+
+/* Keep the mobile menu short and retain one visible account action. */
+:global(body):has(.page) :global(.pg-mobile) { padding: 6px 12px 12px; }
+:global(body):has(.page) :global(.pg-mobile) a { border: 0; }
+@media(max-width:400px) {
+  :global(body):has(.page) :global(.pg-navjoin) { display: flex; padding: 11px 13px; }
+  :global(body):has(.page) :global(.pg-navbar) { padding-inline: 12px 8px; gap: 8px; }
+}

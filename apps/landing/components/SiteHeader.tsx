@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Mark } from "@/components/ui/Primitives";
 import { ProjectConversation } from "@/components/editorial/ProjectConversation";
@@ -36,7 +36,7 @@ export function SiteHeader() {
       aria-current={path === href ? "page" : undefined}
       onClick={closeMenus}
     >
-      {label}
+      <span>{label}</span><ArrowUpRight className="pg-mobile-arrow" size={16} aria-hidden="true" />
     </Link>
   ));
   return (
@@ -79,11 +79,12 @@ export function SiteHeader() {
           </Link>
           {projectsPage ? <ProjectConversation compact messageHref={path === "/contact" ? "/contact?topic=project#contact-form" : "#project"} /> : <Link
             className="pg-navjoin"
+            aria-label="Join workspace"
             prefetch={false}
             href="/join"
             onClick={closeMenus}
           >
-            Join workspace
+            <span>Join<span className="pg-join-suffix"> workspace</span></span>
           </Link>}
           <button
             ref={toggle}
@@ -108,12 +109,6 @@ export function SiteHeader() {
         {path === "/" && researchLinks.map(([href, label]) =>
           <Link key={href} href={href} onClick={closeMenus}>{label}</Link>
         )}
-        <Link href="/sign-in" onClick={closeMenus}>
-          Sign in
-        </Link>
-        <Link href="/join" onClick={closeMenus}>
-          Join workspace
-        </Link>
       </nav>
     </header>
   );

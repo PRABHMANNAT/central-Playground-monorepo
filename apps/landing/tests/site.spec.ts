@@ -109,6 +109,10 @@ test("mobile navigation works with keyboard and escape", async ({ page }) => {
   await expect(
     page.getByRole("navigation", { name: "Mobile navigation" }),
   ).toBeVisible();
+  const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
+  await expect(navigation.getByRole("link", { name: "Sign in", exact: true })).toHaveCount(0);
+  await expect(navigation.getByRole("link", { name: "Join workspace", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Join workspace", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(
     page.getByRole("navigation", { name: "Mobile navigation" }),
