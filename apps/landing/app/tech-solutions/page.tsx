@@ -17,7 +17,7 @@ export default function TechSolutions() {
   return <main id="main" className={`${home.page} ${styles.page}`}>
     <section className={styles.hero} aria-labelledby="tech-title">
       <div className={styles.heroArt} aria-hidden="true" />
-      <div className={styles.heroCopy}><p className={styles.eyebrow}>PLAYGROUND / SOFTWARE SOLUTIONS</p><h1 id="tech-title">Less work around work.<br />More room to grow.</h1><p className={styles.lead}>Websites, AI and custom software for your business.<br />Bring us the thing that’s slowing you down. Let’s build a better way.</p><div className={styles.actions}><a className={home.primary} href="#project">Tell us what you need <ArrowUpRight size={18} /></a><a className={home.secondary} href="#services">Explore what we build</a></div></div>
+      <div className={styles.heroCopy}><p className={styles.eyebrow}>PLAYGROUND / SOFTWARE SOLUTIONS</p><h1 id="tech-title">Custom Software<br />Development Sydney</h1><p className={styles.lead}>Websites, AI and custom software for your business.<br />Bring us the thing that’s slowing you down. Let’s build a better way.</p><div className={styles.actions}><a className={home.primary} href="#project">Tell us what you need <ArrowUpRight size={18} /></a><a className={home.secondary} href="#services">Explore what we build</a></div></div>
     </section>
     <CapabilityGrid />
     <WebsiteShowcase />

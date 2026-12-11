@@ -48,27 +48,16 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
       <section className={styles.card} aria-labelledby="entry-title">
         <Link href="/" className={styles.brand} aria-label="Playground home"><Mark />playground</Link>
         <div className={styles.intro}>
-          <h1 id="entry-title">{join ? "Test your next idea." : "Welcome back"}</h1>
-          <p>{join ? "Find your audience. Build what they need." : "Sign in to your workspace."}</p>
+          <h1 id="entry-title">{join ? "Create an account" : "Welcome back"}</h1>
+          <p>{join ? "Start your workspace." : "Sign in to your workspace."}</p>
         </div>
-        {!join && (login ? (
+        {login ? (
           <div className={styles.hosted}>
             <a className={styles.primary} href={login}>Continue with email</a>
           </div>
-        ) : <AccountForm join={false} fromDemo={fromDemo} />)}
-        {!join && google && <div className={styles.divider}><span>or</span></div>}
-        {(google || join) && (google ? (
-          <a href={google} className={styles.google}><GoogleMark />Sign in with Google</a>
-        ) : (
-          <button type="button" className={styles.google} disabled><GoogleMark />Sign in with Google</button>
-        ))}
-        {join && <div className={styles.divider}><span>or use email</span></div>}
-        {join && (login ? (
-          <div className={styles.hosted}>
-            <p>Continue to your workspace to {join ? "create an account" : "sign in"} with email.</p>
-            <a className={styles.primary} href={login}>Continue with email</a>
-          </div>
-        ) : <AccountForm join={join} fromDemo={fromDemo} />)}
+        ) : <AccountForm join={join} fromDemo={fromDemo} />}
+        {google && <div className={styles.divider}><span>or</span></div>}
+        {google && <a href={google} className={styles.google}><GoogleMark />{join ? "Continue with Google" : "Sign in with Google"}</a>}
         <p className={styles.switch}>
           {join ? "Already have a workspace?" : "New to Playground?"}{" "}
           <Link href={(join ? "/sign-in" : "/join") + (fromDemo ? "?question=signup" : "")}>

@@ -105,3 +105,13 @@
   .page[data-entry="join"] .card { padding: 22px 24px; }
   .page[data-entry="join"] .card :global(.ws-form) { gap: 12px; }
 }
+
+/* Keep the account form aligned with the sign-in experience. */
+.page[data-entry="join"] .card { width: min(100%, 428px); padding: 28px 34px 26px; }
+.page[data-entry="join"] .brand { margin-bottom: 23px; font-size: 24px; }
+.page[data-entry="join"] .intro { margin-bottom: 24px; }
+.page[data-entry="join"] .intro h1 { font-size: clamp(38px, 4vw, 44px); }
+.page[data-entry="join"] .card :global(.ws-form) { grid-template-columns: 1fr; gap: 14px; }
+.card :global(.ws-optional summary) { color: #486759; font-size: 12px; cursor: pointer; }
+.card :global(.ws-optional label) { margin-top: 12px; }
+@media(max-width:600px) { .page[data-entry="join"] .card { padding: 26px 24px; } }

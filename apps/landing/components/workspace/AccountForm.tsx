@@ -49,16 +49,15 @@ export function AccountForm({
       </label>
       <PasswordField join={join} pending={pending} />
       {join && (
-        <label>
-          <span className="ws-field-heading">Your first research question <small>Optional</small></span>
-          <input
-            type="text"
-            name="question"
-            maxLength={300}
-            defaultValue={fromDemo ? signupQuestion : ""}
-            placeholder="e.g. Would customers pay for this?"
-          />
-        </label>
+        <details className="ws-optional">
+          <summary>Add a research question (optional)</summary>
+          <label>
+            Your first research question
+            <input type="text" name="question" maxLength={300}
+              defaultValue={fromDemo ? signupQuestion : ""}
+              placeholder="What would you like to learn?" />
+          </label>
+        </details>
       )}
       {state.error && (
         <p role="alert" className="ws-error">

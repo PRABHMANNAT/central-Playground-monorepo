@@ -312,4 +312,4 @@
 
 /* Keep the meadow artwork legible behind the hero copy. */
 .heroBackdrop img { object-position: center 66%; }
-.heroBackdrop::after { background: linear-gradient(180deg, #f8faf4df 0%, #f5f9f5d9 48%, #eaf3eab0 100%); }
+.heroBackdrop::after { background: linear-gradient(180deg, #f8faf4b3 0%, #f5f9f59c 48%, #eaf3ea59 100%); }
