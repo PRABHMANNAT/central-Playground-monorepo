@@ -56,22 +56,25 @@ export function WebsiteShowcase() {
     <section id="website-showcase" className={styles.portfolio} aria-labelledby="websites-title">
       <h2 id="websites-title">Websites with a point of view.</h2>
       <p>Explore website concepts from Webstell Studio.</p>
-      <div ref={root} className={styles.rail} role="region" aria-label="Website concepts" tabIndex={0} data-resting={resting}>
-        <div className={styles.projectTrack}>
-          {[false, true].map(duplicate => (
-            <div key={String(duplicate)} className={styles.projectGroup} aria-hidden={duplicate || undefined}>
-              {projects.map(({ id, title, category, asset }) => (
-                <article key={id} className={styles.project}>
-                  <div className={styles.projectImage}>
-                    <Image src={media + asset} alt={duplicate ? "" : `${title} website concept`} fill sizes="(max-width: 650px) 78vw, (max-width: 950px) 42vw, 28vw" />
-                  </div>
-                  <h3>{title}</h3>
-                  <p>{category}</p>
-                </article>
+      <div ref={root} className={styles.rails} role="region" aria-label="Website concepts" tabIndex={0} data-resting={resting}>
+        {[projects.slice(0, Math.ceil(projects.length / 2)), projects.slice(Math.ceil(projects.length / 2))].map((row, rowIndex) => (
+          <div className={styles.rail} key={rowIndex} role="region" aria-label={rowIndex === 0 ? "First row of concepts" : "Second row of concepts"} tabIndex={0}>
+            <div className={`${styles.projectTrack} ${rowIndex === 1 ? styles.reverseTrack : ""}`}>
+              {[false, true].map(duplicate => (
+                <div key={String(duplicate)} className={styles.projectGroup} aria-hidden={duplicate || undefined}>
+                  {row.map(({ id, title, category, asset }) => (
+                    <article key={id} className={styles.project}>
+                      <div className={styles.projectImage}>
+                        <Image src={media + asset} alt={duplicate ? "" : `${title} website concept`} fill sizes="(max-width: 650px) 78vw, (max-width: 950px) 42vw, 28vw" />
+                      </div>
+                      <h3>{title}</h3><p>{category}</p>
+                    </article>
+                  ))}
+                </div>
               ))}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
       {!reducedMotion && <div className={styles.keyboardControls}>
         <button type="button" onClick={toggle}>{paused ? "Play website animation" : "Pause website animation"}</button>

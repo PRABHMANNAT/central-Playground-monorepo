@@ -17,7 +17,7 @@
 .projectTrack { display: flex; width: max-content; animation: portfolio-loop 230s linear infinite; }
 .projectGroup { display: flex; gap: var(--project-gap); padding-right: var(--project-gap); }
 .project { flex: none; width: clamp(270px, 29vw, 410px); }
-.rail[data-resting="true"] .projectTrack, .portfolio:focus-within .projectTrack { animation-play-state: paused; }
+.rails[data-resting="true"] .projectTrack, .portfolio:focus-within .projectTrack { animation-play-state: paused; }
 @media (hover: hover) { .portfolio:hover .projectTrack { animation-play-state: paused; } }
 .keyboardControls { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .keyboardControls:focus-within { position: relative; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; gap: 8px; justify-content: center; padding: 12px; }
@@ -84,3 +84,7 @@
   .capabilityGrid svg, .peek { transition: none; }
   .capabilityGrid a:hover svg { transform: none; }
 }
+
+.reverseTrack { animation-direction: reverse; }
+.rails { scrollbar-width: none; }
+.rails .rail + .rail { padding-top: 10px; }
