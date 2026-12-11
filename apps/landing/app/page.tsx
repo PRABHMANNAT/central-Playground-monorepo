@@ -65,9 +65,9 @@ export default function Home() {
 
       <ConnectedResearch />
 
-      <WorkflowQuote />
-
       <ProductRail />
+
+      <WorkflowQuote />
 
       <section className={styles.faqScene} aria-labelledby="faq-title">
         <div className={styles.faqCloud} aria-hidden="true" />

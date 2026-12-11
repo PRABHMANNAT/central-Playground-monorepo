@@ -1,9 +1,9 @@
-.section { padding: 100px 30px 80px; max-width: 1280px; margin: auto; text-align: center; }
+.section { padding: 45px 30px 30px; max-width: 1280px; margin: auto; text-align: center; }
 .section h2 { font-size: clamp(2rem, 3.2vw, 3rem); }
 .rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; margin-top: 45px; }
 .rail a { display: flex; align-items: center; flex-direction: column; padding: 5px 4px 12px; border-radius: 12px; }
 .rail strong { font-size: 1rem; font-weight: 750; margin-top: 15px; }
 .rail p { margin: 10px 0 0; font-size: .91rem; line-height: 1.6; max-width: 25ch; color: #4c5056; }
 .rail small { font-size: .68rem; color: #61666e; margin-top: 10px; line-height: 1.5; }
-@media (max-width: 760px) { .section { padding: 70px 24px 55px; }.rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 15px; }.rail p { font-size: .83rem; }.rail strong { font-size: .92rem; } }
+@media (max-width: 760px) { .section { padding: 35px 24px 25px; }.rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 15px; }.rail p { font-size: .83rem; }.rail strong { font-size: .92rem; } }
 @media (max-width: 359px) { .rail { gap: 24px 10px; }.rail p { font-size: .8rem; } }
