@@ -36,7 +36,7 @@ export default function Archive() {
           <p className={styles.lead}>When a product shuts down, its users still have a job to do. Find out what they needed, then test whether your idea meets that need.</p>
           <Link className={home.primary} href="/join">Start your research <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
-        <Image className={styles.artwork} src="/research/startup-graveyard/forest-cemetery-original.jpg" alt="" width={736} height={414} priority unoptimized />
+        <Image className={styles.artwork} src="/research/startup-graveyard/forest-cemetery-anime.webp" alt="" fill sizes="100vw" priority />
       </section>
       <section className={styles.index} aria-labelledby="case-index">
         <h2 id="case-index">What would you test first?</h2>
