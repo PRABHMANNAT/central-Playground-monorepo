@@ -57,11 +57,11 @@ export default function Home() {
         <FeaturePreviews />
       </section>
 
-      <AtlasQuote />
+      <FounderQuote />
       <TesterMarquee />
 
       <SherlockSection />
-      <FounderQuote />
+      <AtlasQuote />
 
       <ConnectedResearch />
 
