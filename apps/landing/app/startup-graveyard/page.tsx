@@ -2,7 +2,7 @@ import ResearchPreview from "./ResearchPreview";
 import { PencilIcon } from "../FeaturePreviews";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Check, FileText, MessageCircle, Search, Bookmark } from "lucide-react";
+import { ArrowUpRight, Check, FileText, MessageCircle, Search, Bookmark, SearchCheck, MessagesSquare, FlaskConical } from "lucide-react";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import home from "../validation.module.css";
 import styles from "./archive.module.css";
@@ -10,9 +10,9 @@ import styles from "./archive.module.css";
 export const metadata = pageMetadata("Startup Graveyard: learn before you build", "Learn from startup shutdowns and test your idea with real people before you spend months building.", "/startup-graveyard");
 
 const benefits = [
-  { icon: "spot-traps", title: "Spot the traps.", text: "See where others got stuck." },
-  { icon: "ask-questions", title: "Ask better questions.", text: "Know what to check with customers." },
-  { icon: "test-first", title: "Test the risky part first.", text: "Learn before you commit to building." },
+  { icon: "spot-traps", title: "Spot the risks", text: "See why similar ideas struggled." },
+  { icon: "ask-questions", title: "Ask your customers", text: "Check what people actually need." },
+  { icon: "test-first", title: "Test before building", text: "Try the riskiest assumption first." },
 ];
 const steps = [
   { label: "01", title: "Share your doubt.", text: "Bring one question you need to answer." },
@@ -66,11 +66,11 @@ export default function Archive() {
       <section className={`${styles.contentSection} ${styles.benefitsSection}`} aria-labelledby="why-title">
         <div className={styles.sectionHeader}>
           <p className={styles.eyebrow}>Why this matters</p>
-          <h2 id="why-title">Don’t learn everything the hard way.</h2>
+          <h2 id="why-title">Learn before you build.</h2>
         </div>
         <ol className={styles.benefitPath}>{benefits.map(benefit => (
           <li key={benefit.icon}>
-            <div className={styles.benefitIcon}><PencilIcon kind={benefit.icon === "spot-traps" ? "market" : benefit.icon === "ask-questions" ? "audience" : "test"} /></div>
+            <div className={styles.benefitIcon}>{benefit.icon === "spot-traps" ? <SearchCheck aria-hidden="true" /> : benefit.icon === "ask-questions" ? <MessagesSquare aria-hidden="true" /> : <FlaskConical aria-hidden="true" />}</div>
             <div><h3>{benefit.title}</h3><p>{benefit.text}</p></div>
           </li>
         ))}</ol>
