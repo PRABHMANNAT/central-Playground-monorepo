@@ -106,9 +106,6 @@ export function SiteHeader() {
         className="pg-mobile"
       >
         {links}
-        {path === "/" && researchLinks.map(([href, label]) =>
-          <Link key={href} href={href} onClick={closeMenus}>{label}</Link>
-        )}
       </nav>
     </header>
   );
