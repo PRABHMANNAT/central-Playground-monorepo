@@ -11,5 +11,5 @@ const sections = [
 ];
 
 export default function Page() {
-  return <PolicyLayout page="/cookies" title="Cookies and browser storage" intro="The public website can be explored without an account. Signing in to a workspace requires a session cookie." note="Your browser settings give you control over this site’s cookies." sections={sections} />;
+  return <PolicyLayout page="/cookies" title="Cookies & storage" intro="How your workspace session works and the controls in your browser. You can explore the public site without an account." note="Your browser settings give you control over this site’s cookies." sections={sections} />;
 }

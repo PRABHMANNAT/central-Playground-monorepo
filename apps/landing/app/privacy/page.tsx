@@ -15,5 +15,5 @@ const sections = [
 ];
 
 export default function Page() {
-  return <PolicyLayout page="/privacy" title="Privacy notice" intro="This notice covers the public website, workspace accounts and the information you choose to send the Playground team. A paid study has its own agreement about how research material will be used." note="Questions about your information? You can send a data request at any time." sections={sections} />;
+  return <PolicyLayout page="/privacy" title="Privacy notice" intro="How we handle the information you share, from your workspace to a research request. Paid studies have a separate agreement." note="Questions about your information? You can send a data request at any time." sections={sections} />;
 }

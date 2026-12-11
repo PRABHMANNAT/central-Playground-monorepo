@@ -14,5 +14,5 @@ const sections = [
 ];
 
 export default function Page() {
-  return <PolicyLayout page="/terms" title="Terms of use" intro="These terms apply when you use the website, open a workspace, request research or apply to take part. Paid research is scoped and agreed separately." note="Paid research is scoped and agreed separately, before work begins." sections={sections} />;
+  return <PolicyLayout page="/terms" title="Terms of use" intro="A shared understanding of using Playground, requesting research and taking part in studies. Paid work is agreed separately." note="Paid research is scoped and agreed separately, before work begins." sections={sections} />;
 }

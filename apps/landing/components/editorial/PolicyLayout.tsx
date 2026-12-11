@@ -1,14 +1,16 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowUpRight, BookOpen, Cookie, FileText, Fingerprint, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowUpRight, BookOpen, ChevronDown, Cookie, FileText, Fingerprint, ShieldCheck } from "lucide-react";
 import home from "@/app/validation.module.css";
-import styles from "./policy.module.css";
+import legacyStyles from "./policy.module.css";
+import illustratedStyles from "./policy-pages.module.css";
 
 const pages = [
-  { href: "/trust", name: "Trust", icon: ShieldCheck },
-  { href: "/privacy", name: "Privacy", icon: Fingerprint },
-  { href: "/terms", name: "Terms", icon: FileText },
-  { href: "/cookies", name: "Cookies", icon: Cookie },
+  { href: "/trust", name: "Trust", icon: ShieldCheck, eyebrow: "Research & responsibility", action: "Read our practices" },
+  { href: "/privacy", name: "Privacy", icon: Fingerprint, eyebrow: "Your information", action: "Read the privacy notice" },
+  { href: "/terms", name: "Terms", icon: FileText, eyebrow: "Our working agreement", action: "Read the terms" },
+  { href: "/cookies", name: "Cookies", icon: Cookie, eyebrow: "Your browser, your choice", action: "Explore your controls" },
 ];
 
 type Section = { title: string; content: ReactNode };
@@ -16,30 +18,37 @@ type Section = { title: string; content: ReactNode };
 export function PolicyLayout({ page, title, intro, note, sections }: {
   page: string; title: string; intro: string; note: string; sections: Section[];
 }) {
-  const Icon = pages.find(item => item.href === page)?.icon ?? BookOpen;
+  const policy = pages.find(item => item.href === page);
+  const styles = policy ? illustratedStyles : legacyStyles;
+  const Icon = policy?.icon ?? BookOpen;
+  const contact = page === "/privacy" || page === "/cookies" ? "/contact?topic=privacy" : "/contact";
+  const contents = <ol>{sections.map((section,index) => <li key={section.title}><a href={`#section-${index+1}`}><span>{String(index+1).padStart(2,"0")}</span>{section.title}</a></li>)}</ol>;
   return <main id="main" className={`${home.page} ${styles.page}`} data-page={page}>
     <header className={styles.hero}>
+      {policy && <div className={styles.heroArt} aria-hidden="true"><Image src={`/policies/${policy.name.toLowerCase()}-hero.webp`} alt="" fill sizes="(max-width: 650px) 650px, 100vw" preload /></div>}
       <div className={styles.heroCopy}>
-        <p className={styles.eyebrow}>The way we work</p>
+        <p className={styles.eyebrow}>{policy?.eyebrow ?? "The way we work"}</p>
         <h1>{title}</h1>
         <p className={styles.intro}>{intro}</p>
-        <a className={styles.jump} href="#page-content">Take a closer look <ArrowDown size={16} aria-hidden="true" /></a>
+        <a className={styles.jump} href="#page-content">{policy?.action ?? "Take a closer look"} <ArrowDown size={16} aria-hidden="true" /></a>
       </div>
-      <div className={styles.illustration} aria-hidden="true">
+      {!policy && <div className={styles.illustration} aria-hidden="true">
         <div className={styles.backSheet} />
         <div className={styles.frontSheet}><Icon size={58} strokeWidth={1.2} /><span>Playground</span><i /><i /><i /></div>
         <span className={styles.seal}><ShieldCheck size={25} strokeWidth={1.5} /></span>
-      </div>
+      </div>}
     </header>
     <nav className={styles.pageNav} aria-label="Policies">
       {pages.map(({href,name,icon: NavIcon}) => <Link key={href} href={href} aria-current={href === page ? "page" : undefined}><NavIcon size={18} aria-hidden="true" />{name}</Link>)}
     </nav>
     <div className={styles.reading} id="page-content">
       <aside className={styles.sidebar}>
-        <nav aria-label="On this page"><p className={styles.eyebrow}>On this page</p><ol>{sections.map((section,index) => <li key={section.title}><a href={`#section-${index+1}`}><span>{String(index+1).padStart(2,"0")}</span>{section.title}</a></li>)}</ol></nav>
+        <nav aria-label="On this page" className={policy ? styles.desktopContents : undefined}><p className={styles.eyebrow}>On this page</p>{contents}</nav>
+        {policy && <details className={styles.mobileContents}><summary>On this page <span>{sections.length} sections<ChevronDown size={16} aria-hidden="true" /></span></summary><nav aria-label="On this page">{contents}</nav></details>}
         <p className={styles.note}>{note}</p>
       </aside>
       <article className={styles.document}>
+        {policy && <div className={styles.documentHeader}><span><Icon size={18} aria-hidden="true" />{policy.name}</span><Link href={contact}>Ask a question <ArrowUpRight size={14} aria-hidden="true" /></Link></div>}
         {sections.map((section,index) => <section key={section.title} id={`section-${index+1}`}><span className={styles.number} aria-hidden="true">{String(index+1).padStart(2,"0")}</span><h2>{section.title}</h2><div>{section.content}</div></section>)}
         <a className={styles.backTop} href="#main">Back to top <ArrowUpRight size={15} aria-hidden="true" /></a>
       </article>

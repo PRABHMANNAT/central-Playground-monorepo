@@ -29,5 +29,5 @@ const entries = [
 
 export default function Page() {
   const sections = entries.map(entry => ({ title: entry.title, content: <><p>{entry.text}</p><Link href={entry.action.href}>{entry.action.label}</Link></> }));
-  return <PolicyLayout page="/trust" title="Where the evidence comes from." intro="A source, a simulation and a conversation each tell you something different. Playground identifies the type of evidence beside the finding so you can judge what it supports." note="Look for the original source, the task that was attempted and the question still open." sections={sections} />;
+  return <PolicyLayout page="/trust" title="Trust & research" intro="Where our evidence comes from, how we label examples and how to raise a concern." note="Look for the original source, the task that was attempted and the question still open." sections={sections} />;
 }
