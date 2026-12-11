@@ -21,6 +21,8 @@ for (const policy of policies) for (const width of [390, 1058]) {
     await expect(navigation.locator('[aria-current="page"]')).toHaveText(policy.name);
     await expect(navigation.getByRole("link")).toHaveCount(4);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(page.locator('#page-content > aside > p')).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Contact Playground Write to our team" })).toHaveAttribute("href", policy.path === "/privacy" || policy.path === "/cookies" ? "/contact?topic=privacy" : "/contact");
     const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(audit.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) }))).toEqual([]);
     await page.locator('main > header a[href="#page-content"]').click();
@@ -38,6 +40,8 @@ for (const policy of policies) for (const width of [390, 1058]) {
       return target?.getBoundingClientRect().top;
     });
     expect(destination).toBeGreaterThanOrEqual(90);
+    const lastTitle = await page.locator('article > section').last().locator('h2').textContent();
+    await expect(page.locator('#page-content aside a[aria-current="location"]').first()).toHaveText(lastTitle!);
   });
 }
 

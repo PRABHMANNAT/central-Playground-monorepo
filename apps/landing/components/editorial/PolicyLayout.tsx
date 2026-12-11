@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowUpRight, BookOpen, ChevronDown, Cookie, FileText, Fingerprint, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowUpRight, BookOpen, Cookie, FileText, Fingerprint, Mail, ShieldCheck } from "lucide-react";
+import { PolicyContents } from "./PolicyContents";
 import home from "@/app/validation.module.css";
 import legacyStyles from "./policy.module.css";
 import illustratedStyles from "./policy-pages.module.css";
@@ -22,6 +23,7 @@ export function PolicyLayout({ page, title, intro, note, sections }: {
   const styles = policy ? illustratedStyles : legacyStyles;
   const Icon = policy?.icon ?? BookOpen;
   const contact = page === "/privacy" || page === "/cookies" ? "/contact?topic=privacy" : "/contact";
+  const contactTitle = page === "/trust" ? "Questions about our research?" : page === "/terms" ? "Questions about these terms?" : page === "/cookies" ? "Questions about cookies?" : "Questions about your privacy?";
   const contents = <ol>{sections.map((section,index) => <li key={section.title}><a href={`#section-${index+1}`}><span>{String(index+1).padStart(2,"0")}</span>{section.title}</a></li>)}</ol>;
   return <main id="main" className={`${home.page} ${styles.page}`} data-page={page}>
     <header className={styles.hero}>
@@ -43,9 +45,10 @@ export function PolicyLayout({ page, title, intro, note, sections }: {
     </nav>
     <div className={styles.reading} id="page-content">
       <aside className={styles.sidebar}>
-        <nav aria-label="On this page" className={policy ? styles.desktopContents : undefined}><p className={styles.eyebrow}>On this page</p>{contents}</nav>
-        {policy && <details className={styles.mobileContents}><summary>On this page <span>{sections.length} sections<ChevronDown size={16} aria-hidden="true" /></span></summary><nav aria-label="On this page">{contents}</nav></details>}
-        <p className={styles.note}>{note}</p>
+        {policy ? <PolicyContents titles={sections.map(section => section.title)} /> : <>
+          <nav aria-label="On this page"><p className={styles.eyebrow}>On this page</p>{contents}</nav>
+          <p className={styles.note}>{note}</p>
+        </>}
       </aside>
       <article className={styles.document}>
         {policy && <div className={styles.documentHeader}><span><Icon size={18} aria-hidden="true" />{policy.name}</span><Link href={contact}>Ask a question <ArrowUpRight size={14} aria-hidden="true" /></Link></div>}
@@ -53,6 +56,9 @@ export function PolicyLayout({ page, title, intro, note, sections }: {
         <a className={styles.backTop} href="#main">Back to top <ArrowUpRight size={15} aria-hidden="true" /></a>
       </article>
     </div>
-    <section className={styles.contact} aria-labelledby="policy-contact-title"><div><p className={styles.eyebrow}>A conversation starts here</p><h2 id="policy-contact-title">Something on your mind?</h2><p>Ask a question, share a concern or tell us what could be clearer.</p></div><Link href={page === "/privacy" || page === "/cookies" ? "/contact?topic=privacy" : "/contact"}>Talk to Playground <ArrowUpRight size={18} aria-hidden="true" /></Link></section>
+    {policy ? <section className={styles.contact} aria-labelledby="policy-contact-title">
+      <div className={styles.contactCopy}><p className={styles.eyebrow}>Playground support</p><h2 id="policy-contact-title">{contactTitle}</h2><p>Send your question to the Playground team.</p></div>
+      <Link href={contact} className={styles.contactLink}><Mail size={24} strokeWidth={1.4} aria-hidden="true" /><span><strong>Contact Playground</strong><small>Write to our team</small></span><span className={styles.contactArrow}><ArrowUpRight size={20} aria-hidden="true" /></span></Link>
+    </section> : <section className={styles.contact} aria-labelledby="policy-contact-title"><div><p className={styles.eyebrow}>A conversation starts here</p><h2 id="policy-contact-title">Something on your mind?</h2><p>Ask a question, share a concern or tell us what could be clearer.</p></div><Link href={contact}>Talk to Playground <ArrowUpRight size={18} aria-hidden="true" /></Link></section>}
   </main>;
 }
