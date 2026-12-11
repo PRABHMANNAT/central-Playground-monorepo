@@ -27,20 +27,16 @@ for (const policy of policies) for (const width of [390, 1058]) {
     expect(audit.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) }))).toEqual([]);
     await page.locator('main > header a[href="#page-content"]').click();
     await expect(page).toHaveURL(/#page-content$/);
-    if (width < 650) {
-      const contents = page.locator("details").filter({ has: page.locator("summary", { hasText: "On this page" }) });
-      await contents.locator("summary").click();
-      await contents.getByRole("link").last().click();
-    } else {
-      await page.getByRole("navigation", { name: "On this page", exact: true }).getByRole("link").last().click();
-    }
+    const contents = page.locator("details").filter({ has: page.locator("summary", { hasText: "On this page" }) });
+    await contents.locator("summary").click();
+    await contents.getByRole("link").last().click();
     await expect(page).toHaveURL(/#section-\d+$/);
     const destination = await page.evaluate(() => {
       const target = document.querySelector(location.hash);
       return target?.getBoundingClientRect().top;
     });
     expect(destination).toBeGreaterThanOrEqual(90);
-    const lastTitle = await page.locator('article > section').last().locator('h2').textContent();
+    const lastTitle = await page.locator('article > section').last().locator('h3').textContent();
     await expect(page.locator('#page-content aside a[aria-current="location"]').first()).toHaveText(lastTitle!);
   });
 }

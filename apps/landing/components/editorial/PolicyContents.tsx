@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, List } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import styles from "./policy-pages.module.css";
 
 export function PolicyContents({ titles }: { titles: string[] }) {
@@ -42,14 +42,8 @@ export function PolicyContents({ titles }: { titles: string[] }) {
       }}>{title}</a>
   </li>)}</ol>;
 
-  return <>
-    <nav aria-label="On this page" className={styles.desktopContents}>
-      <p className={styles.contentsHeading}><List size={16} aria-hidden="true" />Contents</p>
-      {links}
-    </nav>
-    <details className={styles.mobileContents}>
+  return <details className={styles.contentsMenu}>
       <summary>On this page <span>{active + 1} / {titles.length}<ChevronDown size={16} aria-hidden="true" /></span></summary>
       <nav aria-label="On this page">{links}</nav>
-    </details>
-  </>;
+    </details>;
 }
