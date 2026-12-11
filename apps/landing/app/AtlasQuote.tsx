@@ -8,6 +8,6 @@ export function AtlasQuote() {
       <div><span className={styles.name}>Oliver Bennett</span><span className={styles.role}>Research Architect · Forge AI</span></div>
       <span className={styles.rule} aria-hidden="true" />
     </figcaption>
-    <blockquote>“With Playground Atlas, I can talk through an idea and figure out what’s worth testing first. It feels like having a product team to work things through with, and I’m much clearer on what to build next.”</blockquote>
+    <blockquote>“Playground Atlas feels like having a great product team to bounce ideas off. It helps me figure out what to test, make sense of what I learn, and decide what to build next. It’s been well worth it.”</blockquote>
   </figure>;
 }
