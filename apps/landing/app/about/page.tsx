@@ -71,39 +71,35 @@ export default function Page() {
     </ul>
 
     <section id="story" aria-labelledby="story-title" className={styles.story}>
-      <div className={styles.split}>
-        <div>
-          <span className={styles.kicker}>Our story</span>
-          <h2 id="story-title">It started with a question we couldn’t answer alone.</h2>
-        </div>
+      <div className={styles.editorialRow}>
         <div className={styles.prose}>
-          <p>How do you know someone will use your product before you spend months building it?</p>
-          <p>Friends can cheer you on. A pitch can fill a room. But the person who can show you what’s missing is often someone you haven’t met yet.</p>
-          <p>We built Playground to make that first conversation easier. Bring a question, find someone who lives with the problem and watch how they solve it today.</p>
+          <span className={styles.kicker}>Our story</span>
+          <h2 id="story-title">We built the tool we wanted as founders.</h2>
+          <p>Playground is a research workspace for early-stage startups. Find potential customers, talk to them, and put a prototype in their hands before you commit months to building it.</p>
+          <p>It started with a question we couldn’t answer from a pitch deck. Would someone change what they do today to use what we were building? To find out, we needed people who lived with the problem to show us how they already solved it.</p>
+          <p>We built Playground to make that work easier. Start with the assumption you’re least sure about, find someone who can challenge it, and keep what you learn beside the decision it changes.</p>
+        </div>
+        <div className={styles.operaArtwork}>
+          <Image src="/about/sydney-opera.webp" alt="Watercolour illustration of the Sydney Opera House" fill sizes="(max-width: 760px) 88vw, 48vw" />
         </div>
       </div>
+
+      <div className={styles.editorialRow + " " + styles.vision}>
+        <div className={styles.prose}>
+          <span className={styles.kicker}>Our vision</span>
+          <h2>Test more ideas <em>while they’re still sketches.</em></h2>
+          <p>A founder should be able to put a rough prototype in front of someone who might use it and leave the conversation knowing what to try next. We want that to be easy even for teams without a dedicated researcher.</p>
+          <p>We want customer evidence to shape what startups ship, what they charge for, and what they decide to cut.</p>
+        </div>
+        <div className={styles.eyesArtwork}>
+          <Image src="/about/marble-eyes.webp" alt="Fragment of a marble sculpture showing two eyes and a nose" fill sizes="(max-width: 760px) 75vw, 37vw" />
+        </div>
+      </div>
+
       <div className={styles.gallery}>
         {moments.map(([photo, alt], i) => <div key={photo}>
           <Image src={"/about/" + photo + ".webp"} alt={alt} fill sizes={i % 2 ? "(max-width: 600px) 100vw, (max-width: 1200px) 62vw, 720px" : "(max-width: 600px) 48vw, 37vw"} />
         </div>)}
-      </div>
-      <div className={styles.vision}>
-        <div className={styles.eyes} aria-hidden="true">
-          <Image src="/about/vision.webp" alt="" width={215} height={215} />
-        </div>
-        <div className={styles.bloom} aria-hidden="true">
-          <svg viewBox="0 0 128 128" fill="none">
-            <g stroke="#172f2b" strokeWidth="2.5">
-              <path fill="#ffce45" d="M63 31C45-17 12 11 35 44-7 29-8 82 33 73-2 106 39 132 54 91c-2 54 49 38 29-1 39 27 56-18 11-23 53-11 25-57-7-26C104 0 64-12 63 31Z" />
-              <circle cx="63" cy="62" r="24" fill="#fff7db" />
-              <path d="M55 54v6m15-6v6m-18 8q11 13 22-1" strokeLinecap="round" />
-            </g>
-          </svg>
-        </div>
-        <span className={styles.kicker}>Our vision</span>
-        <h2>We want every founder to see <em>what their customers see.</em></h2>
-        <p>You’re ready to redesign checkout. Then a customer shows you why they stopped. They just wanted to know when the parcel would arrive.</p>
-        <p>We want moments like that to happen while the idea is still a sketch.</p>
       </div>
     </section>
 
@@ -111,9 +107,9 @@ export default function Page() {
       <Globe />
       <div className={styles.worldCopy}>
         <span className={styles.kicker}>Testers around the world</span>
-        <h2 id="testers-title">“My postcode has <em>six digits.”</em></h2>
-        <p>Imagine trying to place an order, but the form only lets you type five digits. A team halfway around the world might never spot that until you show them.</p>
-        <p>Try a product on your own device and tell the founder where you got stuck. You don’t need to be a researcher.</p>
+        <h2 id="testers-title">Find people outside <em>your own circle.</em></h2>
+        <p>Say you’re building a budgeting app. With Playground, you can find people who already track their spending, ask them to show you how, and watch them try your first version on their own phones.</p>
+        <p>As a tester, you can show a founder what made sense, what slowed you down, and what would make you use the product again.</p>
         <Link className={home.secondary} href="/become-a-tester">Become a tester <ArrowUpRight size={18} aria-hidden /></Link>
       </div>
     </section>
