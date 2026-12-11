@@ -2,34 +2,28 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
   align-items: center;
-  gap: 5%;
+  gap: clamp(28px, 4vw, 64px);
   max-width: 1600px;
   width: calc(100% - 36px);
   margin: 18px auto 0;
-  padding: clamp(132px, 12vw, 180px) clamp(40px, 7vw, 112px) clamp(65px, 7vw, 110px);
+  padding: clamp(126px, 11vw, 158px) clamp(28px, 5vw, 80px) clamp(48px, 6vw, 88px);
   overflow: hidden;
   border-radius: 30px;
   color: #182f29;
-  background: #d6dfbc;
+  background: #f0f4e8;
 }
-.hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(90deg, #f4f5e5f5 0%, #f4f5e5e6 30%, #f4f5e580 48%, transparent 68%), url("/research/startup-graveyard/forest-cemetery.webp") center / cover no-repeat;
-}
+.artwork { display: block; width: 100%; height: auto; border-radius: 16px; image-rendering: auto; }
 .cardMeta, .cardFoot, .count, .flow small, .prompt figcaption {
   font-family: var(--font-mono), monospace;
   font-size: .73rem;
   letter-spacing: .045em;
 }
 .intro { max-width: 620px; }
-.hero h1 { font-size: clamp(4.2rem, 7.8vw, 8.4rem); line-height: .94; letter-spacing: -.065em; }
+.hero h1 { font-size: clamp(3.3rem, 6.2vw, 6.5rem); line-height: .94; letter-spacing: -.065em; }
 .hero h1 em { display: block; font-weight: 400; color: #38674d; }
-.lead { max-width: 40ch; margin: 25px 0; font-size: clamp(1rem, 1.35vw, 1.18rem); line-height: 1.65; }
+.lead { max-width: 34ch; margin: 24px 0 28px; font-size: clamp(1rem, 1.35vw, 1.18rem); line-height: 1.65; }
 .intro a { gap: 12px; text-decoration: none; }
 .index, .deskInner { width: min(1180px, calc(100% - 96px)); margin: auto; }
 .index { padding-block: clamp(60px, 7vw, 100px); }
@@ -116,7 +110,7 @@
 @media (max-width: 760px) {
   .hero { width: calc(100% - 20px); padding: 110px 25px 48px; grid-template-columns: 1fr; gap: 32px; }
   .hero h1 { font-size: clamp(3.4rem,11vw,5rem); }
-  .hero::before { background-image: linear-gradient(90deg, #f4f5e5ed, #f4f5e5b8 65%, #f4f5e555), url("/research/startup-graveyard/forest-cemetery.webp"); background-position: 60% center; }
+
   .index, .deskInner { width: calc(100% - 36px); }
   .cards { grid-template-columns: 1fr; gap: 23px; }
   .card { min-height: auto; }

@@ -1,5 +1,5 @@
-# Startup Graveyard hero
+# Startup Graveyard artwork
 
-Generated with the built-in image_gen tool from the owner-supplied forest cemetery reference on 2026-12-11.
+`forest-cemetery-original.jpg` is the exact owner-supplied image, copied without modification on 2026-12-11. The page uses this original without image optimization or cropping.
 
-Prompt: Regenerate the reference as wide 16:9 pixel-art forest cemetery artwork; preserve lush emerald trees, moss, warm pale sky, sunlit grass and pink flowers. Add about 18 varied weathered headstones and crosses in layered rows across the right and foreground, with misty distant graves. Keep the left third calm for the heading. Quiet, hopeful mood. No text, people, logos or UI.
+`forest-cemetery.webp` is the earlier generated variation, no longer used by the hero. It was created with the built-in image_gen tool. Prompt: regenerate the reference as wide pixel-art forest cemetery artwork, with about 18 layered graves, lush trees, sunlit grass and pink flowers, a calm left third, and no text or people.
