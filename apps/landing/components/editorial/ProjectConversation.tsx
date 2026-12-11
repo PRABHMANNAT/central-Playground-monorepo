@@ -17,7 +17,7 @@ export function ProjectWhatsApp({ className }: { className?: string }) {
 }
 
 // Adapted from the Webstell HireDialog and its pointer-tracking hero CTA.
-export function ProjectConversation({ messageHref, eyes = false }: { messageHref: string; eyes?: boolean }) {
+export function ProjectConversation({ messageHref, eyes = false, compact = false }: { messageHref: string; eyes?: boolean; compact?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const eyePanel = useRef<HTMLSpanElement>(null);
@@ -41,11 +41,11 @@ export function ProjectConversation({ messageHref, eyes = false }: { messageHref
 
   return (
     <>
-      <button ref={trigger} className={styles.trigger} type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      <button ref={trigger} className={compact ? `${styles.trigger} ${styles.compact}` : styles.trigger} type="button" aria-label="Discuss your project" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
         {eyes ? (
           <span ref={eyePanel} className={styles.eyes} aria-hidden="true"><i><b /></i><i><b /></i></span>
         ) : <span className={styles.triggerIcon}><ArrowUpRight aria-hidden="true" size={21} /></span>}
-        Discuss your project
+        <span className={styles.triggerLabel}>Discuss your project</span>
         {eyes && <ArrowUpRight aria-hidden="true" size={22} />}
       </button>
       <dialog

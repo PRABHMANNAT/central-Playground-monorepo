@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Mark } from "@/components/ui/Primitives";
+import { ProjectConversation } from "@/components/editorial/ProjectConversation";
 
 const pages = [
   ["/product", "Product"],
@@ -15,6 +16,7 @@ const pages = [
 
 export function SiteHeader() {
   const path = usePathname();
+  const projectsPage = path === "/tech-solutions" || path === "/contact";
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const research = useRef<HTMLDetailsElement>(null);
@@ -75,14 +77,14 @@ export function SiteHeader() {
           <Link href="/sign-in" prefetch={false} className="pg-signin">
             Sign in
           </Link>
-          <Link
+          {projectsPage ? <ProjectConversation compact messageHref={path === "/contact" ? "/contact?topic=project#contact-form" : "#project"} /> : <Link
             className="pg-navjoin"
             prefetch={false}
             href="/join"
             onClick={closeMenus}
           >
             Join workspace
-          </Link>
+          </Link>}
           <button
             ref={toggle}
             className="pg-menu"

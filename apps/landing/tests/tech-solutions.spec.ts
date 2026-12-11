@@ -47,7 +47,7 @@ test('project enquiry sends the project topic and reports delivery errors and su
 for (const path of ['/tech-solutions', '/contact']) {
   test(`the ${path} project dialog provides all three contact options`, async ({ page }) => {
     await page.goto(path);
-    const trigger = page.getByRole('button', { name: 'Discuss your project' });
+    const trigger = page.getByRole('banner').getByRole('button', { name: 'Discuss your project' });
     await trigger.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
