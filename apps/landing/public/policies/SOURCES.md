@@ -35,5 +35,3 @@ Regenerate this reference as a polished original landscape illustration for Play
 Prompt:
 
 Regenerate this reference as a polished original landscape illustration for Playground's cookies page hero. Subject: a white and ginger cat sitting beside flowering pots on a red rooftop, a small air conditioning unit and antenna, and soft clouds, inspired by the fourth reference. Hand-painted storybook animation background, tactile gouache brushwork, fine atmospheric details, soft summer light, natural sage green, warm cream, sky blue and pale golden accents. Wide banner composition approximately 2.5:1. Place the main subject mostly on the right and across the bottom quarter. Keep the left 45 percent and upper-middle as calm very pale cream-blue open sky with minimal detail, so dark green live website headings can overlay it clearly. Preserve the reference's peaceful character, improve coherent perspective and detail. Important: remove all existing lettering and quotes; no text, numbers, logos, watermarks, borders, frames, UI or typographic marks anywhere. This is only the background artwork, not a screenshot or webpage.
-
-

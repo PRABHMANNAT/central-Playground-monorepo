@@ -60,3 +60,11 @@ The hero sky, clouds, paper grain and dimensional icons are native SVG/CSS asset
 The FAQ uses the owner-requested Craft cloud, green brushwork and paper texture. Original source URLs are recorded in `public/research/faq/SOURCES.md`; the existing questions and native details controls are unchanged.
 
 Run `tests/hero.spec.ts` and `tests/sherlock-home.spec.ts` for playback, pause and reduced-motion coverage. `tests/site.spec.ts` covers responsive homepage layouts, keyboard navigation, accessibility and link destinations. The central landing check runs these against a production build with an isolated test database.
+
+## Policy pages
+
+`/trust`, `/privacy`, `/terms` and `/cookies` share compact illustrated heroes, a policy selector, a document layout and a native expandable contents menu on phones. Titles and introductions remain live text. About keeps its existing layout.
+
+The four background illustrations were regenerated with the built-in image tool from owner-supplied references and optimized to 1920px-wide WebP files. [Artwork and generation prompts](public/policies/SOURCES.md) are stored beside the assets. The policy sections and their existing links are preserved.
+
+`tests/policy-pages.spec.ts` checks the four routes on desktop and mobile, image loading, active navigation, section links, contrast and navigation without JavaScript. The central landing check also runs the production browser suite against isolated storage.
