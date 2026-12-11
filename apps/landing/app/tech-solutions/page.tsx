@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArrowUpRight, Globe2, Phone, Workflow, Code2 } from "lucide-react";
 import { ContactForm } from "@/components/editorial/ContactForm";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
@@ -23,7 +24,7 @@ export default function TechSolutions() {
     <WebsiteShowcase />
     <section className={styles.services} id="services" aria-labelledby="services-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>WHAT WE BUILD</p><h2 id="services-title">Software built around<br />the work you do.</h2><p>From a new product to an existing system, we help you choose the right place to start and build what your business needs.</p></div><div className={styles.serviceGrid}>{services.map(({icon:Icon,...s},i)=><article key={s.id} id={s.id} className={`${styles.service} ${styles[s.tone]}`}><div className={styles.serviceTop}><span>0{i+1}</span><Icon size={42} strokeWidth={1.35} /></div><h3>{s.title}</h3><p>{s.text}</p><div className={styles.tags}>{s.tags}</div><a href="#project">Discuss this service <ArrowUpRight size={18} /></a></article>)}</div></section>
     <SolutionFinder />
-    <section className={styles.faq} aria-labelledby="questions-title"><div><p className={styles.eyebrow}>COMMON QUESTIONS</p><h2 id="questions-title">Before we<br />{" "}get started.</h2></div><div className={styles.answers}>{[
+    <section className={styles.faq} aria-labelledby="questions-title"><div className={styles.faqHeading}><p className={styles.eyebrow}>COMMON QUESTIONS</p><h2 id="questions-title">Before we<br />{" "}get started.</h2><Image className={styles.faqFigure} src="/tech-solutions/faq-laptop-figure.webp" alt="" width={796} height={1100} sizes="(max-width: 700px) 190px, 300px" /></div><div className={styles.answers}>{[
       ["Do I need a technical brief?", "No. A description of the problem is enough to start. We’ll ask about your customers, your current tools and what a better outcome would look like."],
       ["Can you work with the tools we already use?", "We start by looking at what you have. We’ll check the available APIs, permissions and integration options before recommending how to connect them."],
       ["Can we start with one small thing?", "Yes. A single workflow, landing page or focused prototype can be a sensible first step. We’ll work out the scope together before development starts."],
@@ -33,3 +34,4 @@ export default function TechSolutions() {
     <section className={styles.contact} id="project" aria-labelledby="project-title"><div className={styles.contactCopy}><p className={styles.eyebrow}>LET’S WORK TOGETHER</p><h2 id="project-title">Tell us about<br />{" "}your project.</h2><p>Share what you want to build or improve. We’ll get back to you to talk through the next steps.</p><span className={styles.contactNote}>An idea is enough to get started.</span></div><div className={styles.formCard}><div className={styles.formIntro}><span className="brand-mark" aria-hidden="true" /><h3>Start a conversation.</h3></div><ContactForm initialTopic="project" initialMessage="" projectStyle /></div></section>
   </main>;
 }
+

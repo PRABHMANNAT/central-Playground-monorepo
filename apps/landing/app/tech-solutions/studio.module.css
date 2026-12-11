@@ -77,3 +77,9 @@
 .formCard form textarea { min-height: 128px; }
 .formCard form button { background: #203e30; border-radius: 10px; }
 .formCard form button:hover { background: #315841; }
+
+.faqHeading { position: relative; min-width: 0; }
+.faqFigure { display: block; width: min(275px, 85%); height: auto; margin: 12px auto 0; filter: drop-shadow(0 16px 16px #263e2b24); animation: faq-float 5s ease-in-out infinite; }
+@keyframes faq-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (max-width:700px) { .faqFigure { width: min(190px, 48%); margin: 10px auto 0; } }
+@media (prefers-reduced-motion: reduce) { .faqFigure { animation: none; } }
