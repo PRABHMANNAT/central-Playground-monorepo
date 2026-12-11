@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight, Check, Globe2, Phone, Workflow, PanelsTopLeft, ShoppingBag, Plug, FileSearch, Code2, ChartNoAxesCombined, Smartphone, PenTool } from "lucide-react";
+import { ArrowUpRight, Check, Globe2, Phone, Workflow, Code2 } from "lucide-react";
 import { ContactForm } from "@/components/editorial/ContactForm";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import home from "../validation.module.css";
@@ -13,15 +13,6 @@ const services = [
   { id: "ai-receptionists", icon: Phone, title: "A helpful first hello.", text: "An AI receptionist can answer everyday questions, collect enquiries and help with bookings, with a clear handover to your team.", tags: "Call answering · Enquiry capture · Human handover", tone: "peach" },
   { id: "automation", icon: Workflow, title: "Give the busywork a break.", text: "Connect the steps you repeat every day, from a new enquiry to a follow-up email or an updated customer record.", tags: "Follow-ups · Admin workflows · CRM connections", tone: "green" },
   { id: "custom-software", icon: Code2, title: "Software that fits your day.", text: "Build a focused first product or an internal tool around the way your team actually works.", tags: "MVPs · Quoting tools · Job management", tone: "yellow" },
-];
-const extras = [
-  { id: "ai-tools", icon: FileSearch, title: "Practical AI tools", text: "Find answers in your documents, organise enquiries and handle routine requests." },
-  { id: "dashboards", icon: PanelsTopLeft, title: "Dashboards & portals", text: "One place for customers and colleagues to find documents, updates and the next step." },
-  { id: "online-stores", icon: ShoppingBag, title: "Online stores", text: "Bring your catalogue, checkout and order management into one considered experience." },
-  { id: "integrations", icon: Plug, title: "Connected systems", text: "Help your existing tools share the right information through supported integrations." },
-  { id: "seo-growth", icon: ChartNoAxesCombined, title: "SEO & growth", text: "Make the site easier to find, then measure where visitors get stuck." },
-  { id: "mobile-apps", icon: Smartphone, title: "Mobile apps", text: "Design and build an iOS or Android experience around a task people do on the go." },
-  { id: "branding", icon: PenTool, title: "Branding & UI/UX", text: "Shape a distinctive visual identity and carry it through your website or product." },
 ];
 export default function TechSolutions() {
   return <main id="main" className={`${home.page} ${styles.page}`}>
@@ -38,7 +29,7 @@ export default function TechSolutions() {
     <WebsiteShowcase />
     <ServicesReel />
     <ServiceGallery />
-    <section className={styles.services} id="services" aria-labelledby="services-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>SMALL FIXES. BIGGER POSSIBILITIES.</p><h2 id="services-title">What would make<br />your day easier?</h2><p>A better website. A smoother booking. A job that takes care of itself.<br />We’ll help you turn the right idea into something useful.</p></div><div className={styles.serviceGrid}>{services.map(({icon:Icon,...s},i)=><article key={s.id} id={s.id} className={`${styles.service} ${styles[s.tone]}`}><div className={styles.serviceTop}><span>0{i+1}</span><Icon size={42} strokeWidth={1.35} /></div><h3>{s.title}</h3><p>{s.text}</p><div className={styles.tags}>{s.tags}</div><a href="#project">Let’s talk about it <ArrowUpRight size={18} /></a></article>)}</div><div className={styles.extras}>{extras.map(({id,icon:Icon,title,text})=><article id={id} key={id}><Icon size={32} strokeWidth={1.4} /><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+    <section className={styles.services} id="services" aria-labelledby="services-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>SMALL FIXES. BIGGER POSSIBILITIES.</p><h2 id="services-title">What would make<br />your day easier?</h2><p>A better website. A smoother booking. A job that takes care of itself.<br />We’ll help you turn the right idea into something useful.</p></div><div className={styles.serviceGrid}>{services.map(({icon:Icon,...s},i)=><article key={s.id} id={s.id} className={`${styles.service} ${styles[s.tone]}`}><div className={styles.serviceTop}><span>0{i+1}</span><Icon size={42} strokeWidth={1.35} /></div><h3>{s.title}</h3><p>{s.text}</p><div className={styles.tags}>{s.tags}</div><a href="#project">Let’s talk about it <ArrowUpRight size={18} /></a></article>)}</div></section>
     <SolutionFinder />
     <section className={styles.process} aria-labelledby="process-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>FROM “WHAT IF” TO WORKING</p><h2 id="process-title">A conversation first.<br />A useful thing next.</h2><p>For startups, local businesses and teams with too much on their plate.<br />You know your business. We’ll help with the technology.</p></div><ol className={styles.steps}>{[
       ["Talk it through", "Show us what takes too long, gets missed or makes your day harder."],

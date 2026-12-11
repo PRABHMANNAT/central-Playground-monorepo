@@ -12,26 +12,26 @@ const media = "/tech-solutions/webstell/";
 const portfolioTiming = [6000] as const;
 const capabilities: { label: string; mark: CapabilityMarkName; target: string }[] = [
   { label: "Websites", mark: "website", target: "website-design" },
-  { label: "Online stores", mark: "store", target: "online-stores" },
+  { label: "Online stores", mark: "store", target: "project" },
   { label: "Software & SaaS", mark: "software", target: "custom-software" },
-  { label: "AI tools & chatbots", mark: "ai", target: "ai-tools" },
+  { label: "AI tools & chatbots", mark: "ai", target: "project" },
   { label: "AI receptionists", mark: "voice", target: "ai-receptionists" },
   { label: "Automations", mark: "automation", target: "automation" },
-  { label: "Dashboards & portals", mark: "dashboard", target: "dashboards" },
-  { label: "Integrations", mark: "integration", target: "integrations" },
+  { label: "Dashboards & portals", mark: "dashboard", target: "project" },
+  { label: "Integrations", mark: "integration", target: "project" },
   { label: "Portfolios", mark: "portfolio", target: "website-showcase" },
-  { label: "SEO & growth", mark: "growth", target: "seo-growth" },
-  { label: "Mobile apps", mark: "mobile", target: "mobile-apps" },
-  { label: "Branding & UI/UX", mark: "design", target: "branding" },
+  { label: "SEO & growth", mark: "growth", target: "project" },
+  { label: "Mobile apps", mark: "mobile", target: "project" },
+  { label: "Branding & UI/UX", mark: "design", target: "project" },
 ];
 
 const previews = [
   { title: "Websites & E-commerce", target: "website-design", file: "service-website-design-reel" },
   { title: "Custom Software & SaaS", target: "custom-software", file: "service-software-automation" },
-  { title: "AI Chatbots & Automation", target: "ai-tools", file: "service-chatbot" },
-  { title: "Portfolios & Branding", target: "branding", file: "service-brand-uiux" },
-  { title: "SEO & Growth", target: "seo-growth", file: "service-ecommerce" },
-  { title: "Mobile Apps", target: "mobile-apps", file: "service-mobile-apps" },
+  { title: "AI Chatbots & Automation", target: "project", file: "service-chatbot" },
+  { title: "Portfolios & Branding", target: "project", file: "service-brand-uiux" },
+  { title: "SEO & Growth", target: "project", file: "service-ecommerce" },
+  { title: "Mobile Apps", target: "project", file: "service-mobile-apps" },
 ];
 
 export function CapabilityGrid() {
