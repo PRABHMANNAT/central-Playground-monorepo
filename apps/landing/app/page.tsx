@@ -48,9 +48,6 @@ export default function Home() {
           <Link href="/demo?view=decisions"><SketchIcon kind="next" /><span>Next steps</span></Link>
         </nav>
       </section>
-      <ProductRail />
-      <FounderQuote />
-      <SherlockSection />
 
       <section className={styles.features} id="how-it-works" aria-labelledby="features-title">
         <div className={styles.cloudDecoration} aria-hidden="true" />
@@ -63,9 +60,14 @@ export default function Home() {
 
       <AtlasQuote />
 
+      <SherlockSection />
+      <FounderQuote />
+
       <ConnectedResearch />
 
       <WorkflowQuote />
+
+      <ProductRail />
 
       <section className={styles.faqScene} aria-labelledby="faq-title">
         <div className={styles.faqCloud} aria-hidden="true" />
