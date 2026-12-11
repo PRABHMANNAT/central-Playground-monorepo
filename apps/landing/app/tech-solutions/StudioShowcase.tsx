@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useAutoplay } from "../useAutoplay";
 import ServiceSketch, { type CapabilityMarkName } from "./ServiceSketch";
 import projects from "./webstell-projects.json";
@@ -58,7 +58,9 @@ export function WebsiteShowcase() {
       <p>Explore website concepts from Webstell Studio.</p>
       <div ref={root} className={styles.rails} role="region" aria-label="Website concepts" tabIndex={0} data-resting={resting}>
         {[projects.slice(0, Math.ceil(projects.length / 2)), projects.slice(Math.ceil(projects.length / 2))].map((row, rowIndex) => (
-          <div className={styles.rail} key={rowIndex} role="region" aria-label={rowIndex === 0 ? "First row of concepts" : "Second row of concepts"} tabIndex={0}>
+          <Fragment key={rowIndex}>
+          {rowIndex === 1 && <div className={styles.portfolioStatement}><p>Good work starts with a clear idea.</p><span>Thoughtful design for the people who use it.</span></div>}
+          <div className={styles.rail} role="region" aria-label={rowIndex === 0 ? "First row of concepts" : "Second row of concepts"} tabIndex={0}>
             <div className={`${styles.projectTrack} ${rowIndex === 1 ? styles.reverseTrack : ""}`}>
               {[false, true].map(duplicate => (
                 <div key={String(duplicate)} className={styles.projectGroup} aria-hidden={duplicate || undefined}>
@@ -74,6 +76,7 @@ export function WebsiteShowcase() {
               ))}
             </div>
           </div>
+          </Fragment>
         ))}
       </div>
       {!reducedMotion && <div className={styles.keyboardControls}>

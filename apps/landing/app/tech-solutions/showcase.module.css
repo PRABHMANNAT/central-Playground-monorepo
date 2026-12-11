@@ -88,3 +88,7 @@
 .reverseTrack { animation-direction: reverse; }
 .rails { scrollbar-width: none; }
 .rails .rail + .rail { padding-top: 10px; }
+
+.portfolioStatement { width: min(760px, calc(100% - 48px)); margin: clamp(28px, 5vw, 64px) auto; padding: 32px 0; border-block: 1px solid #dce3d9; text-align: center; }
+.portfolioStatement p { margin: 0; color: #1d382c; font: italic 400 clamp(1.8rem, 3.3vw, 3rem)/1.2 Georgia, serif; letter-spacing: -.035em; }
+.portfolioStatement span { display: block; margin-top: 14px; color: #586a5d; font-size: .85rem; }

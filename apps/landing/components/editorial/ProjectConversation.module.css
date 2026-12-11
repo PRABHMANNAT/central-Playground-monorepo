@@ -90,3 +90,11 @@
 .options > .whatsapp { background: #dceabe; flex-basis: auto; }
 .options small, .optionIcon { display: none; }
 @media (max-width: 600px) { .panel { min-height: 440px; padding: 24px; background-position: center top; } .options > a { padding-inline: 14px; } }
+
+/* Clearer contact choices and a darker navigation action. */
+.trigger.compact { background: #101a16; border-color: #101a16; }
+.trigger.compact:hover { background: #294638; }
+.options { display: grid; grid-template-columns: 1fr; gap: 9px; width: min(100%, 380px); }
+.options > a, .options > .whatsapp { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 48px; }
+.panel { min-height: 530px; }
+@media (max-width: 600px) { .panel { min-height: 480px; } }
