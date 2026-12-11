@@ -37,7 +37,6 @@ export default function Home() {
         <p className={styles.heroNote}>Human insight and AI research, working on the same question.</p>
       </section>
 
-      <TesterMarquee />
       <section className={styles.possibilities} id="explore-playground" aria-labelledby="possibilities-title">
         <h2 id="possibilities-title">Know your customers. Test your ideas.</h2>
         <nav className={styles.sketchLinks} aria-label="Ways to use Playground">
@@ -59,6 +58,7 @@ export default function Home() {
       </section>
 
       <AtlasQuote />
+      <TesterMarquee />
 
       <SherlockSection />
       <FounderQuote />

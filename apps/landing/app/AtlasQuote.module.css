@@ -1,6 +1,6 @@
 .quote { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; gap: 60px; max-width: 1280px; width: calc(100% - 100px); margin: 20px auto 90px; padding: 40px 0; color: #252a32; }
 .quote figcaption { display: flex; align-items: center; gap: 15px; padding-top: 7px; }
-.avatar { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%; background: #dce7df; color: #385347; font: 500 1rem Georgia, serif; }
+.avatar { flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%; background: #dce7df; object-fit: cover; object-position: center 25%; }
 .name { display: block; white-space: nowrap; font-size: .94rem; color: #4a4e56; }
 .role { display: block; margin-top: 5px; font-size: .72rem; line-height: 1.5; color: #4a4e56; }
 .draft { display: block; margin-top: 5px; font-size: .7rem; color: #5c6560; }
