@@ -282,3 +282,23 @@
   .featureCopy li { font-size: .8rem; }
 }
 @media(prefers-reduced-motion:reduce) { .glassButton { transition: none; } .glassButton:hover { transform: none; } }
+
+.benefitsSection { padding-block: 64px 72px; }
+.benefitsSection > .sectionHeader { max-width: none; text-align: center; }
+.benefitsSection h2 { font-size: clamp(2.2rem,3.5vw,3.5rem); }
+.benefitPath { position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); list-style: none; margin: 44px 0 0; padding: 0; gap: 40px; }
+.benefitPath::before { content: ""; position: absolute; left: 17%; right: 17%; top: 65px; height: 1px; background: #bcc7ba; }
+.benefitPath li { position: relative; text-align: center; }
+.benefitIcon { position: relative; display: grid; place-items: center; width: 148px; height: 132px; margin: 0 auto 24px; background: #faf9f6; }
+.benefitIcon img { display: block; width: 132px; height: 132px; object-fit: contain; }
+.benefitPath h3 { font: 600 1rem/1.4 var(--font-sans),sans-serif; letter-spacing: -.01em; margin: 0 0 10px; }
+.benefitPath p { font-size: .94rem; line-height: 1.6; margin: 0 auto; max-width: 26ch; color: #40524b; }
+@media(max-width:760px) {
+  .benefitsSection { padding-block: 48px; }
+  .benefitPath { grid-template-columns: 1fr; gap: 30px; margin-top: 36px; }
+  .benefitPath::before { left: 50px; right: auto; top: 50px; bottom: 50px; width: 1px; height: auto; }
+  .benefitPath li { display: grid; grid-template-columns: 100px minmax(0,1fr); align-items: center; gap: 22px; text-align: left; }
+  .benefitIcon { width: 100px; height: 100px; margin: 0; }
+  .benefitIcon img { width: 100px; height: 100px; }
+  .benefitPath p { margin: 0; }
+}

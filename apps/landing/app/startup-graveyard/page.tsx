@@ -8,9 +8,9 @@ import styles from "./archive.module.css";
 export const metadata = pageMetadata("Startup Graveyard: learn before you build", "Learn from startup shutdowns and test your idea with real people before you spend months building.", "/startup-graveyard");
 
 const benefits = [
-  { title: "Spot the traps.", text: "See where others got stuck. Look for the assumptions about customers, pricing or distribution that you need to check." },
-  { title: "Ask better questions.", text: "When a product closes, its customers still have a problem to solve. What did they keep? Where did they go next? What would they pay for?" },
-  { title: "Test the risky part first.", text: "Use those clues to choose which customers to start with, what to build first, and what to test before you commit." },
+  { icon: "spot-traps", title: "Spot the traps.", text: "See where others got stuck." },
+  { icon: "ask-questions", title: "Ask better questions.", text: "Know what to check with customers." },
+  { icon: "test-first", title: "Test the risky part first.", text: "Learn before you commit to building." },
 ];
 const steps = [
   { label: "01", title: "Share your doubt.", text: "Will people pay for this? Do they need it often enough? Bring one question you need to answer." },
@@ -67,14 +67,17 @@ export default function Archive() {
         <Image className={styles.artwork} src="/research/startup-graveyard/churchyard-ink.webp" alt="" fill sizes="100vw" priority />
       </section>
 
-      <section className={styles.contentSection} aria-labelledby="why-title">
+      <section className={`${styles.contentSection} ${styles.benefitsSection}`} aria-labelledby="why-title">
         <div className={styles.sectionHeader}>
           <p className={styles.eyebrow}>Why this matters</p>
           <h2 id="why-title">Don’t learn everything the hard way.</h2>
         </div>
-        <div className={styles.standards}>{benefits.map(benefit => (
-          <div key={benefit.title}><h3>{benefit.title}</h3><p>{benefit.text}</p></div>
-        ))}</div>
+        <ol className={styles.benefitPath}>{benefits.map(benefit => (
+          <li key={benefit.icon}>
+            <div className={styles.benefitIcon}><Image src={`/research/startup-graveyard/benefits/${benefit.icon}.webp`} alt="" width={480} height={480} sizes="(max-width: 760px) 100px, 132px" /></div>
+            <div><h3>{benefit.title}</h3><p>{benefit.text}</p></div>
+          </li>
+        ))}</ol>
       </section>
 
       <section className={styles.contentSection} aria-labelledby="database-title">
