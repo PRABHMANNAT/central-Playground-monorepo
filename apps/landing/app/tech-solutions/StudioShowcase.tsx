@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useRef, useState } from "react";
+import { useAutoplay } from "../useAutoplay";
 import ServiceSketch, { type CapabilityMarkName } from "./ServiceSketch";
 import projects from "./webstell-projects.json";
 import styles from "./showcase.module.css";
 
 const media = "/tech-solutions/webstell/";
+const portfolioTiming = [6000] as const;
 const capabilities: { label: string; mark: CapabilityMarkName; target: string }[] = [
   { label: "Websites", mark: "website", target: "website-design" },
   { label: "Online stores", mark: "store", target: "online-stores" },
@@ -48,22 +50,31 @@ export function CapabilityGrid() {
 }
 
 export function WebsiteShowcase() {
-  const rail = useRef<HTMLDivElement>(null);
+  const playback = useAutoplay(portfolioTiming);
   return (
     <section id="website-showcase" className={styles.portfolio} aria-labelledby="websites-title">
       <h2 id="websites-title">Websites with a point of view.</h2>
       <p>Explore website concepts from Webstell Studio.</p>
-      <div ref={rail} className={styles.rail} role="region" aria-label="Website concepts" tabIndex={0}>
-        {projects.map(({ id, title, category, asset }) => (
-          <article key={id} className={styles.project}>
-            <div className={styles.projectImage}>
-              <Image src={media + asset} alt={`${title} website concept`} fill sizes="(max-width: 650px) 78vw, (max-width: 950px) 42vw, 28vw" />
+      <div ref={playback.root} className={styles.rail} role="region" aria-label="Website concepts" tabIndex={0} data-resting={playback.resting}>
+        <div className={styles.projectTrack}>
+          {[false, true].map(duplicate => (
+            <div key={String(duplicate)} className={styles.projectGroup} aria-hidden={duplicate || undefined}>
+              {projects.map(({ id, title, category, asset }) => (
+                <article key={id} className={styles.project}>
+                  <div className={styles.projectImage}>
+                    <Image src={media + asset} alt={duplicate ? "" : `${title} website concept`} fill sizes="(max-width: 650px) 78vw, (max-width: 950px) 42vw, 28vw" />
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{category}</p>
+                </article>
+              ))}
             </div>
-            <h3>{title}</h3>
-            <p>{category}</p>
-          </article>
-        ))}
+          ))}
+        </div>
       </div>
+      {!playback.reducedMotion && <div className={styles.keyboardControls}>
+        <button type="button" onClick={playback.toggle}>{playback.paused ? "Play website animation" : "Pause website animation"}</button>
+      </div>}
     </section>
   );
 }
