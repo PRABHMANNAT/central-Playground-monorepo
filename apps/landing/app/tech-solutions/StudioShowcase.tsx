@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAutoplay } from "../useAutoplay";
 import ServiceSketch, { type CapabilityMarkName } from "./ServiceSketch";
 import projects from "./webstell-projects.json";
@@ -57,27 +57,22 @@ export function WebsiteShowcase() {
       <h2 id="websites-title">Websites with a point of view.</h2>
       <p>Explore website concepts from Webstell Studio.</p>
       <div ref={root} className={styles.rails} role="region" aria-label="Website concepts" tabIndex={0} data-resting={resting}>
-        {[projects.slice(0, Math.ceil(projects.length / 2)), projects.slice(Math.ceil(projects.length / 2))].map((row, rowIndex) => (
-          <Fragment key={rowIndex}>
-          {rowIndex === 1 && <div className={styles.portfolioStatement}><p>Good work starts with a clear idea.</p><span>Thoughtful design for the people who use it.</span></div>}
-          <div className={styles.rail} role="region" aria-label={rowIndex === 0 ? "First row of concepts" : "Second row of concepts"} tabIndex={0}>
-            <div className={`${styles.projectTrack} ${rowIndex === 1 ? styles.reverseTrack : ""}`}>
-              {[false, true].map(duplicate => (
-                <div key={String(duplicate)} className={styles.projectGroup} aria-hidden={duplicate || undefined}>
-                  {row.map(({ id, title, category, asset }) => (
-                    <article key={id} className={styles.project}>
-                      <div className={styles.projectImage}>
-                        <Image src={media + asset} alt={duplicate ? "" : `${title} website concept`} fill sizes="(max-width: 650px) 78vw, (max-width: 950px) 42vw, 28vw" />
-                      </div>
-                      <h3>{title}</h3><p>{category}</p>
-                    </article>
-                  ))}
-                </div>
-              ))}
-            </div>
+        <div className={styles.rail} role="region" aria-label="Website concept images" tabIndex={0}>
+          <div className={styles.projectTrack}>
+            {[false, true].map(duplicate => (
+              <div key={String(duplicate)} className={styles.projectGroup} aria-hidden={duplicate || undefined}>
+                {projects.map(({ id, title, category, asset }) => (
+                  <article key={id} className={styles.project}>
+                    <div className={styles.projectImage}>
+                      <Image src={media + asset} alt={duplicate ? "" : `${title} website concept`} fill sizes="(max-width: 600px) 80vw, (max-width: 1375px) 32vw, 440px" />
+                    </div>
+                    <h3>{title}</h3><p>{category}</p>
+                  </article>
+                ))}
+              </div>
+            ))}
           </div>
-          </Fragment>
-        ))}
+        </div>
       </div>
       {!reducedMotion && <div className={styles.keyboardControls}>
         <button type="button" onClick={toggle}>{paused ? "Play website animation" : "Pause website animation"}</button>
