@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-for (const width of [390, 768, 1050, 1440]) {
+for (const width of [320, 390, 768, 1050, 1440]) {
   test("illustrated entry stays readable at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/sign-in");
@@ -10,6 +10,9 @@ for (const width of [390, 768, 1050, 1440]) {
     await expect(page.locator(".pg-footer")).toBeHidden();
     await expect(page.getByLabel("Email address")).toBeVisible();
     await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    const landscape = page.locator('img[src*="playground-meadow"]');
+    await expect(landscape).toBeVisible();
+    await expect.poll(() => landscape.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const violations = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(violations.violations).toEqual([]);

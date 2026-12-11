@@ -2,14 +2,14 @@ import Image from "next/image";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { SketchIcon } from "@/app/SketchIcon";
 import { Mark } from "@/components/ui/Primitives";
 import { founderStart, localFounderMode, productLogin, productGoogleLogin } from "@/lib/workspace/founder-product";
 import { accountForSession } from "@/lib/workspace/auth";
 import { AccountForm } from "./AccountForm";
 import entryStyles from "./EntryPage.module.css";
-import previousSignInStyles from "./PreviousSignIn.module.css";
+import signInStyles from "./SignIn.module.css";
 
 const editorial = localFont({
   src: "../../public/fonts/newsreader-latin.woff2",
@@ -30,7 +30,7 @@ function GoogleMark() {
 }
 
 export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: boolean }) {
-  const styles = join ? entryStyles : previousSignInStyles;
+  const styles = join ? entryStyles : signInStyles;
   const login = productLogin(join, fromDemo);
   const google = productGoogleLogin(fromDemo);
   // A local workspace cookie must never override the hosted product's session.
@@ -40,10 +40,11 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
   return (
     <main id="main" className={`${styles.page} ${editorial.variable}`} data-entry={join ? "join" : "sign-in"}>
       {!join && <div className={styles.landscape} aria-hidden="true">
-        <Image src="/auth/playground-garden.webp" alt="" fill sizes="100vw" priority />
+        <Image src="/auth/playground-meadow.webp" alt="" fill sizes="(max-aspect-ratio: 8/5) 160vh, 100vw" preload />
       </div>}
       <header className={styles.header}>
-        <Link href="/" className={styles.brand} aria-label="Playground home"><Mark />playground</Link>
+        {join ? <Link href="/" className={styles.brand} aria-label="Playground home"><Mark />playground</Link>
+          : <Link href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true" />Back to home</Link>}
         <Link href="/contact" className={styles.help}>Need a hand?</Link>
       </header>
       <div className={styles.stage}>
@@ -59,22 +60,29 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
           <Link href="/demo" className={styles.demo}>Take a look around <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </aside>}
       <section className={styles.card} aria-labelledby="entry-title">
+        {!join && <Link href="/" className={styles.brand} aria-label="Playground home"><Mark />playground</Link>}
         <div className={styles.intro}>
           <h1 id="entry-title">{join ? "Test your next idea." : "Welcome back"}</h1>
-          <p>{join ? "Find your audience. Build what they need." : "Research, test and improve your product."}</p>
+          <p>{join ? "Find your audience. Build what they need." : "Sign in to your workspace."}</p>
         </div>
-        {google ? (
+        {!join && (login ? (
+          <div className={styles.hosted}>
+            <a className={styles.primary} href={login}>Continue with email</a>
+          </div>
+        ) : <AccountForm join={false} fromDemo={fromDemo} />)}
+        {!join && google && <div className={styles.divider}><span>or</span></div>}
+        {(google || join) && (google ? (
           <a href={google} className={styles.google}><GoogleMark />Sign in with Google</a>
         ) : (
           <button type="button" className={styles.google} disabled><GoogleMark />Sign in with Google</button>
-        )}
-        <div className={styles.divider}><span>or use email</span></div>
-        {login ? (
+        ))}
+        {join && <div className={styles.divider}><span>or use email</span></div>}
+        {join && (login ? (
           <div className={styles.hosted}>
             <p>Continue to your workspace to {join ? "create an account" : "sign in"} with email.</p>
             <a className={styles.primary} href={login}>Continue with email</a>
           </div>
-        ) : <AccountForm join={join} fromDemo={fromDemo} />}
+        ) : <AccountForm join={join} fromDemo={fromDemo} />)}
         <p className={styles.switch}>
           {join ? "Already have a workspace?" : "New to Playground?"}{" "}
           <Link href={(join ? "/sign-in" : "/join") + (fromDemo ? "?question=signup" : "")}>

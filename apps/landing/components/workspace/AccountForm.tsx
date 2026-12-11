@@ -19,7 +19,7 @@ export function AccountForm({
   return (
     <form action={action} className="ws-form">
       <noscript>
-        <style>{".ws-form button[type=submit] { display: none; }"}</style>
+        <style>{".ws-form button[type=submit] { display: none !important; }"}</style>
         <p role="status">Enable JavaScript to sign in or create a workspace with email.</p>
       </noscript>
       <input type="hidden" name="fromDemo" value={fromDemo ? "yes" : "no"} />
