@@ -78,3 +78,15 @@
   .trigger, .eyes b, .close, .options > a { transition: none; }
   .dialog[open], .dialog::backdrop, .dialog[open] .panel > :is(h2, p, .options) { animation: none; }
 }
+
+/* Illustrated contact card: the landscape is decorative, actions remain real links. */
+.dialog { border: 0; background: #192321; color: #fff; overflow: auto; }
+.panel { min-height: 485px; display: flex; flex-direction: column; justify-content: flex-end; padding: 38px; background: #192321 url("/tech-solutions/contact-landscape.png") center top / cover no-repeat; }
+.panel > h2 { color: #fff; font-size: clamp(2.4rem, 5vw, 3.5rem); }
+.panel > p { color: #fff; margin: 8px 0 18px; font-size: .9rem; }
+.close { background: #263d37d9; z-index: 1; }
+.options { display: flex; flex-wrap: wrap; gap: 9px; }
+.options > a, .options > .whatsapp { display: inline-flex; min-height: 44px; padding: 10px 18px; border-radius: 30px; background: #fff; color: #182e25; }
+.options > .whatsapp { background: #dceabe; flex-basis: auto; }
+.options small, .optionIcon { display: none; }
+@media (max-width: 600px) { .panel { min-height: 440px; padding: 24px; background-position: center top; } .options > a { padding-inline: 14px; } }

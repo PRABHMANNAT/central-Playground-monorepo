@@ -58,8 +58,8 @@ export function ProjectConversation({ messageHref, eyes = false, compact = false
       >
         <div className={styles.panel}>
           <button type="button" className={styles.close} aria-label="Close conversation options" onClick={() => dialog.current?.close()}><X aria-hidden="true" size={20} /></button>
-          <h2 id={title}>Ready to build<br /><em>something useful?</em></h2>
-          <p id={description}>Tell us what you have in mind. Pick the easiest way to get in touch.</p>
+          <h2 id={title}>Let’s talk.</h2>
+          <p id={description}>Choose how you’d like to reach us.</p>
           <div className={styles.options}>
             <a className={styles.whatsapp} href={whatsapp + encodeURIComponent("Hi Playground, I’d like to discuss a project.")} target="_blank" rel="noreferrer">
               <span className={styles.optionIcon}><Image src="/tech-solutions/webstell/whatsapp-icon.png" width={30} height={30} alt="" /></span>
