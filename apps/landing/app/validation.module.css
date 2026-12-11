@@ -319,5 +319,5 @@
 :global(body):has(.page) :global(.pg-mobile) a { border: 0; }
 @media(max-width:400px) {
   :global(body):has(.page) :global(.pg-navjoin) { display: flex; padding: 11px 13px; }
-  :global(body):has(.page) :global(.pg-navbar) { padding-inline: 12px 8px; gap: 8px; }
+  :global(body):has(.page) :global(.pg-navbar) { padding-inline: 12px 8px; gap: 8px; flex-wrap: wrap; }
 }
