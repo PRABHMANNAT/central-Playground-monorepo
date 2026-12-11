@@ -31,5 +31,10 @@ export function useAutoplay(delays: readonly number[], suspended = false) {
     const timer = setTimeout(() => setStage(current => (current + 1) % delays.length), delays[stage]);
     return () => clearTimeout(timer);
   }, [stage, resting, delays]);
-  return { root, stage, paused, reducedMotion, resting, toggle: () => setPaused(value => !value) };
+  function select(index: number) {
+    if (!Number.isInteger(index) || index < 0 || index >= delays.length) return;
+    setStage(index);
+    setPaused(true);
+  }
+  return { root, stage, paused, reducedMotion, resting, select, toggle: () => setPaused(value => !value) };
 }

@@ -1,45 +1,79 @@
 "use client";
 
-import { useAutoplay } from "./useAutoplay";
-import { Pause, Play, Check, Search, ScanLine, ClipboardCheck, FileText, LayoutGrid, Compass, MoreHorizontal, ChevronDown } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useId, useState } from "react";
+import { ArrowUpRight, Check, CheckCheck, ChevronRight, ClipboardCheck, Compass, FileText, LockKeyhole, Pause, Play, ScanLine, Search, UsersRound, X } from "lucide-react";
 import { Mark } from "@/components/ui/Primitives";
+import { useAutoplay } from "./useAutoplay";
 import styles from "./HeroShowcase.module.css";
 
 const delays = [5500, 6500, 6500, 6500] as const;
-const steps = ["Your question", "Market research", "Product test", "Next decision"];
-const nav = [
-  { label: "Overview", icon: LayoutGrid }, { label: "Sherlock", icon: Search },
-  { label: "Atlas", icon: Compass }, { label: "Agent testing", icon: ScanLine }, { label: "Decisions", icon: ClipboardCheck },
+const views = [
+  { label: "Market research", icon: Compass, title: "Start with the alternatives.", note: "Before you build", insight: "Compare the tools people already use. What helps them get to their first practice session?", action: "Explore the comparison", href: "/demo?view=market#study-console" },
+  { label: "Product test", icon: ScanLine, title: "See where signup gets confusing.", note: "One thing to fix", insight: "Keep a visible email label, including after typing and autofill.", action: "Inspect the finding", href: "/demo?finding=signup-label#study-console" },
+  { label: "Find your people", icon: UsersRound, title: "Talk to someone who knows the problem.", note: "Your next conversation", insight: "Ask someone who recently tried a career tool to show you how they prepare.", action: "Open the interview brief", href: "/demo?view=people#study-console" },
+  { label: "Next decision", icon: ClipboardCheck, title: "Turn the finding into a plan.", note: "Keep the question open", insight: "A finding is a starting point. Watch someone try the revised signup before calling it solved.", action: "See the decision board", href: "/demo?view=decisions#study-console" },
+] as const;
+const people = [
+  { name: "Alex Rivera", detail: "Preparing for an interview", avatar: "vibrent_1" },
+  { name: "Jamie Morgan", detail: "Recently tried a career tool", avatar: "vibrent_3" },
+  { name: "Sam Kim", detail: "Planning a career change", avatar: "vibrent_5" },
 ];
-const stages = ["Start with one question", "Compare the alternatives", "Find the friction", "Choose your next test"];
+const tasks = ["Keep the field labels visible", "Check mobile and autofill", "Watch a customer try the revision"];
 
 export function HeroShowcase() {
-  const { root, stage, paused, reducedMotion, resting, toggle } = useAutoplay(delays);
+  const { root, stage, paused, reducedMotion, resting, toggle, select } = useAutoplay(delays);
+  const [fixed, setFixed] = useState(false);
+  const [email, setEmail] = useState("alex@example.com");
+  const [query, setQuery] = useState("");
+  const [checked, setChecked] = useState<number[]>([]);
+  const emailId = useId();
+  const queryId = useId();
+  const current = views[stage];
+  const matches = people.filter(person => (person.name + " " + person.detail).toLowerCase().includes(query.trim().toLowerCase()));
 
-  return <div ref={root} className={styles.showcase} data-stage={stage} data-resting={resting} aria-label="Autoplaying example product study">
+  return <div ref={root} className={styles.showcase} data-stage={stage} data-resting={resting} aria-label="Interactive example product study">
     <header className={styles.toolbar}>
-      <div className={styles.brand}><Mark /><strong>Playground</strong></div>
-      <div className={styles.breadcrumb}>JobPitch <span>/</span> Product study <ChevronDown size={12} /></div>
+      <div className={styles.brand}><Mark /><strong>Playground</strong><span className={styles.slash}>/</span><span className={styles.projectName}>JobPitch</span></div>
+      <Link href="/demo#study-console" prefetch={false} className={styles.openDemo}>Open demo <ArrowUpRight size={15} aria-hidden="true" /></Link>
     </header>
     <div className={styles.body}>
-      <aside className={styles.sidebar} aria-hidden="true">
-        <div className={styles.workspaceName}><span>JP</span><div>JobPitch Studio<small>Research workspace</small></div></div>
-        {nav.map(({ label, icon: Icon }, i) => <div className={styles.navItem} data-active={(stage === 0 && i === 0) || (stage === 1 && i === 2) || (stage === 2 && i === 3) || (stage === 3 && i === 4)} key={label}><Icon size={16}/>{label}</div>)}
-        <div className={styles.sidebarFoot}><FileText size={14} /><span>Your launch, with evidence.</span></div>
+      <aside className={styles.sidebar}>
+        <div className={styles.workspaceName}><span>JP</span><div><strong>JobPitch</strong><small>Signup study</small></div></div>
+        <nav className={`${styles.navigation} hero-preview-controls`} aria-label="Study views">
+          {views.map(({ label, icon: Icon }, index) => <button type="button" key={label} data-active={index === stage} aria-pressed={index === stage} aria-controls="hero-study-panel" onClick={() => select(index)}><Icon size={18} aria-hidden="true" /><span>{label}</span><ChevronRight className={styles.navArrow} size={13} aria-hidden="true" /></button>)}
+        </nav>
+        <span className={styles.sidebarFoot}><FileText size={15} aria-hidden="true" />Example project</span>
       </aside>
       <div className={styles.board}>
-        <div className={styles.boardHead}><div><span>PRODUCT VALIDATION</span><h3>A little evidence goes a long way.</h3></div><LayoutGrid size={17}/></div>
-        <div className={styles.notes}>
-          <article className={styles.note} data-color="coral" data-active={stage === 0}><header><FileText size={14}/><span>Start here</span><MoreHorizontal size={15}/></header><h4>What are we testing?</h4><p>Can a first-time visitor finish signup without losing context?</p><footer>One question to guide the study</footer></article>
-          <article className={styles.note} data-color="yellow" data-active={stage === 1}><header><Compass size={14}/><span>Atlas</span><MoreHorizontal size={15}/></header><h4>Understand the alternatives</h4><ul><li>JobPitch Studio</li><li>GetInterviewLoop</li></ul><footer>Compare how interview practice starts</footer></article>
-          <article className={styles.note} data-color="mint"><header><Search size={14}/><span>Sherlock</span><MoreHorizontal size={15}/></header><h4>Who should try it?</h4><p>People preparing for interviews who recently tried a career tool.</p><footer><span className={styles.avatarStack}><i>AL</i><i>JM</i><i>SK</i></span>Example pilot audience</footer></article>
-          <article className={styles.note} data-color="blue" data-active={stage === 2}><header><ScanLine size={14}/><span>Agent testing</span><MoreHorizontal size={15}/></header><h4>The label disappears.</h4><p>Once someone starts typing, the signup field no longer explains what belongs there.</p><footer>Simulated observation</footer></article>
-          <article className={styles.note} data-color="pink"><header><FileText size={14}/><span>Customer questions</span><MoreHorizontal size={15}/></header><h4>What would make you switch?</h4><p>“Show me how you prepare for an interview today.”</p><footer>A question for the next conversation</footer></article>
-          <article className={styles.note} data-color="lavender" data-active={stage === 3}><header><ClipboardCheck size={14}/><span>Next decision</span><MoreHorizontal size={15}/></header><h4>Keep signup labels visible.</h4><ul><li><Check size={13}/> Add persistent labels</li><li><Check size={13}/> Retest after autofill</li></ul><footer>Then test the revised flow with people</footer></article>
+        <div className={styles.boardHead}><div><span>Your research question</span><h3>Can a first-time visitor finish signup?</h3></div><span className={styles.studyBadge}>Product study</span></div>
+        <div className={styles.studyGrid}>
+          <section id="hero-study-panel" className={styles.panel} aria-labelledby="hero-view-title" onFocusCapture={() => select(stage)}>
+            <div className={styles.panelHeading}><span className={styles.viewNumber}>0{stage + 1}</span><h4 id="hero-view-title">{current.title}</h4></div>
+            <div className={styles.panelContent} key={stage}>
+              {stage === 0 && <div className={styles.market}>
+                <div className={styles.listHeading}><span>Interview practice</span><span>Source</span></div>
+                <a href="https://jobpitch.studio/features/interview-preparation" target="_blank" rel="noreferrer" className={styles.comparison}><span className={styles.productMark}>JP</span><span><strong>JobPitch Studio</strong><small>Prepare an answer from a career story.</small></span><ArrowUpRight size={16} aria-hidden="true" /></a>
+                <a href="https://getinterviewloop.com/" target="_blank" rel="noreferrer" className={styles.comparison}><span className={styles.productMark} data-tone="blue">IL</span><span><strong>GetInterviewLoop</strong><small>Practise with follow-up questions.</small></span><ArrowUpRight size={16} aria-hidden="true" /></a>
+                <div className={styles.marketQuestion}><Compass size={18} aria-hidden="true" /><p>What gets someone to their<br />first practice session?</p></div>
+              </div>}
+              {stage === 1 && <div className={styles.test}>
+                <div className={styles.browser}><div className={styles.address}><LockKeyhole size={12} aria-hidden="true" />jobpitch.studio / signup<span>Example</span></div><div className={styles.signup}><strong>Create your account</strong><div className={styles.fieldHeading}>{fixed ? <label htmlFor={emailId}>Email address</label> : <label htmlFor={emailId} className={styles.sr}>Email address</label>}</div><input id={emailId} aria-label="Email address" type="email" value={email} placeholder="Email address" onChange={event => setEmail(event.target.value)} data-fixed={fixed} autoComplete="off" /><p className={styles.fieldNote} data-fixed={fixed}>{fixed ? <Check size={13} aria-hidden="true" /> : <Search size={13} aria-hidden="true" />}{fixed ? "The label stays visible." : email ? "The field no longer names itself." : "Type in the field to try it."}</p></div></div>
+                <button type="button" className={styles.fixButton} aria-pressed={fixed} onClick={() => setFixed(value => !value)}>{fixed ? "Show original" : "Show the fix"}<CheckCheck size={16} aria-hidden="true" /></button>
+              </div>}
+              {stage === 2 && <div className={styles.people}>
+                <label htmlFor={queryId} className={styles.sr}>Filter example participants</label><div className={styles.search}><Search size={16} aria-hidden="true" /><input id={queryId} value={query} onChange={event => setQuery(event.target.value)} placeholder="Try “interview” or “career”" autoComplete="off" />{query && <button type="button" aria-label="Clear participant filter" onClick={() => setQuery("")}><X size={15} aria-hidden="true" /></button>}</div>
+                <div className={styles.personList}>{matches.map(person => <div className={styles.person} key={person.name}><Image src={"/research/avatars/" + person.avatar + ".webp"} alt="" width={35} height={35} /><span><strong>{person.name}</strong><small>{person.detail}</small></span><Check size={16} aria-hidden="true" /></div>)}{matches.length === 0 && <p className={styles.empty}>No example matches. Try “interview” or clear the filter.</p>}</div><span className={styles.exampleNote}>Illustrative participants</span>
+              </div>}
+              {stage === 3 && <div className={styles.decisions}><div className={styles.planHeading}><span>Before the next pilot</span><span>{checked.length} / {tasks.length}</span></div>{tasks.map((task, index) => <label className={styles.task} key={task}><input type="checkbox" checked={checked.includes(index)} onChange={() => setChecked(items => items.includes(index) ? items.filter(item => item !== index) : [...items, index])} /><span>{task}</span></label>)}<div className={styles.planNote}><ClipboardCheck size={17} aria-hidden="true" /><span>{checked.length === tasks.length ? "Checklist reviewed. What did your customers find?" : "Try the checklist. Keep each next step small."}</span></div></div>}
+            </div>
+          </section>
+          <aside className={styles.insight}><span className={styles.insightIcon}><current.icon size={22} aria-hidden="true" /></span><h4>{current.note}</h4><p>{current.insight}</p><Link href={current.href} prefetch={false}>{current.action}<ArrowUpRight size={15} aria-hidden="true" /></Link></aside>
         </div>
       </div>
     </div>
-    <div className={styles.sequence}><span>{stages[stage]}</span><div aria-hidden="true">{steps.map((label, index) => <span key={label} data-current={index === stage}>{label}</span>)}</div></div>
-    {!reducedMotion && <button className={styles.keyboardPlayback} type="button" aria-label={paused ? "Play example animation" : "Pause example animation"} onClick={toggle}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>}
+    <footer className={styles.sequence}><span>Interactive example<span className={styles.sequenceCount}>0{stage + 1} / 04</span></span><div className={styles.sequenceSteps} aria-hidden="true">{views.map(({label}, index) => <i key={label} data-current={index === stage} />)}</div>{!reducedMotion ? <button type="button" className={styles.playback} aria-label={paused ? "Play example animation" : "Pause example animation"} onClick={toggle}>{paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}<span>{paused ? "Resume tour" : "Autoplay on"}</span></button> : <span className={styles.motionNote}>Choose a view to explore</span>}</footer>
+    <noscript><style>{".hero-preview-controls { display: none !important; }"}</style><p className={styles.noScript}>Open the demo to explore the full study.</p></noscript>
   </div>;
 }
