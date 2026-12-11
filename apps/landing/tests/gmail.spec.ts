@@ -42,6 +42,32 @@ test("archive corrections use the team inbox without registering the sender", as
   expect(Buffer.from(body, "base64").toString("utf8")).toBe(message);
 });
 
+test("project enquiries go to the project contact inbox", async () => {
+  const transport = mockMailTransport();
+  await sendContactInquiry({ topic: "project", email: "founder@example.com", message: "Please help with our project." }, requestId, { env, fetch: transport.fetch });
+  const mime = Buffer.from(JSON.parse(transport.calls[1].body).raw, "base64url").toString("utf8");
+  expect(mime).toContain("To: contact@tryplayground.net");
+  expect(mime).toContain("Reply-To: founder@example.com");
+});
+
+test("project SMTP delivery uses the project contact envelope", async () => {
+  let recipient = "";
+  let mime = "";
+  await sendContactInquiry({ topic: "project", email: "founder@example.com", message: "Please help with our project." }, requestId, {
+    env: { ...env, GMAIL_APP_PASSWORD: "abcd efgh ijkl mnop" },
+    transportFactory: () => ({
+      async sendMail(message) {
+        recipient = message.envelope.to[0];
+        mime = message.raw.toString("utf8");
+        return { messageId: "confirmed", response: "250 OK", accepted: [recipient], rejected: [] };
+      },
+      close() {},
+    }),
+  });
+  expect(recipient).toBe("contact@tryplayground.net");
+  expect(mime).toContain("To: contact@tryplayground.net");
+});
+
 type HTTPCall = {
   url: string;
   method: string;

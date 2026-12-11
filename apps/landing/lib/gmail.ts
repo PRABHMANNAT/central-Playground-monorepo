@@ -400,7 +400,8 @@ export async function sendContactInquiry(input: ContactInquiry, requestId: strin
   const validated = validateInquiry(input);
   if ("error" in validated) throw new GmailNotificationError();
   const { email, topic, message } = validated.signup;
-  return deliverMime(requestId, options, (sender, recipient) => {
+  const deliveryOptions = topic === "project" ? { ...options, env: { ...(options.env ?? process.env), WAITLIST_NOTIFY_EMAIL: "contact@tryplayground.net" } } : options;
+  return deliverMime(requestId, deliveryOptions, (sender, recipient) => {
     const body = Buffer.from(message, "utf8").toString("base64").match(/.{1,76}/g)!.join("\r\n");
     return [
       `From: Playground <${sender}>`,

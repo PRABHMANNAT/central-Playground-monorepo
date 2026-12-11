@@ -21,7 +21,10 @@ export function validateInquiry(input: Record<string, unknown>): { signup: Conta
   if (input.kind === "call_request") return validateCallRequest(input, email);
   if (!isInquiryTopic(input.topic)) return { error: "Choose the reason for your message." };
   const message = typeof input.message === "string" ? input.message.trim() : "";
-  if (message.length < 10 || message.length > 3000) return { error: "Use between 10 and 3,000 characters for your message." };
+  if (input.topic === "project") {
+    if (message.length < 10 || message.length > 12000 || message.split(/\s+/u).length > 1200)
+      return { error: "Use at least 10 characters and no more than 1,200 words or 12,000 characters." };
+  } else if (message.length < 10 || message.length > 3000) return { error: "Use between 10 and 3,000 characters for your message." };
   return { signup: { email, topic: input.topic, message } };
 }
 

@@ -115,3 +115,6 @@
 .card :global(.ws-optional summary) { color: #486759; font-size: 12px; cursor: pointer; }
 .card :global(.ws-optional label) { margin-top: 12px; }
 @media(max-width:600px) { .page[data-entry="join"] .card { padding: 26px 24px; } }
+
+.page[data-entry="join"] .card :global(.ws-form button[type="submit"]) { background: #152d25; border-color: #152d25; box-shadow: 0 5px 14px #163b2a30; }
+.page[data-entry="join"] .card :global(.ws-form button[type="submit"]):hover { background: #284c39; }

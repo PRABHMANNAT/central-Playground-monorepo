@@ -48,17 +48,7 @@ export function AccountForm({
         />
       </label>
       <PasswordField join={join} pending={pending} />
-      {join && (
-        <details className="ws-optional">
-          <summary>Add a research question (optional)</summary>
-          <label>
-            Your first research question
-            <input type="text" name="question" maxLength={300}
-              defaultValue={fromDemo ? signupQuestion : ""}
-              placeholder="What would you like to learn?" />
-          </label>
-        </details>
-      )}
+      {join && fromDemo && <input type="hidden" name="question" value={signupQuestion} />}
       {state.error && (
         <p role="alert" className="ws-error">
           {state.error}

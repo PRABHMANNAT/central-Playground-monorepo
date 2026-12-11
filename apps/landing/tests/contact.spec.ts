@@ -341,3 +341,11 @@ test("SMTP sends the original résumé bytes with a safe Unicode filename", asyn
   expect(parts[1].headers).toContain("filename*=UTF-8''Zo%C3%AB%20%22CV%22.pdf");
   expect(parts[1].content).toEqual(pdfFixture);
 });
+
+
+test("project enquiry enforces the 1,200 word limit", async () => {
+  const { validateInquiry } = await import("../lib/contact-inquiry");
+  const input = { topic: "project", email: "founder@example.com" };
+  expect(validateInquiry({ ...input, message: Array(1200).fill("word").join(" ") })).toHaveProperty("signup");
+  expect(validateInquiry({ ...input, message: Array(1201).fill("word").join(" ") })).toHaveProperty("error");
+});

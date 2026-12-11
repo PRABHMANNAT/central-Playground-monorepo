@@ -15,6 +15,11 @@ export function ContactForm({ initialTopic, initialMessage, projectStyle = false
     if (sending.current) return;
     const form = event.currentTarget;
     const input = Object.fromEntries(new FormData(form));
+    if (projectStyle && typeof input.message === "string" && input.message.trim().split(/\s+/u).length > 1200) {
+      setError("Please use no more than 1,200 words.");
+      setState("error");
+      return;
+    }
     sending.current = true;
     setState("sending");
     try {
@@ -55,9 +60,9 @@ export function ContactForm({ initialTopic, initialMessage, projectStyle = false
       {callRequest ? <>
         <label>Preferred date<input name="date" type="date" required /></label>
         <label>Preferred time (your local time)<input name="time" type="time" required /></label>
-      </> : <label>{projectStyle ? "Tell us about your idea" : "Message"}<textarea name="message" defaultValue={initialMessage} placeholder={projectStyle ? "What would you like to build or make easier?" : undefined} minLength={10} maxLength={3000} required /></label>}
+      </> : <label>{projectStyle ? "Tell us about your idea" : "Message"}<textarea name="message" defaultValue={initialMessage} placeholder={projectStyle ? "What would you like to build or make easier?" : undefined} minLength={10} maxLength={projectStyle ? 12000 : 3000} required /></label>}
       <label className={styles.honey} aria-hidden="true">Website<input name="website" autoComplete="off" tabIndex={-1} /></label>
-      <p>{callRequest ? "Choose a time within the next 60 days. We’ll confirm by email." : initialTopic === "project" ? "Tell us who will use it and what they need to do." : "Your message goes to the team inbox. Include the page and source for archive corrections. Please leave out passwords and other private records."}</p>
+      <p>{callRequest ? "Choose a time within the next 60 days. We’ll confirm by email." : initialTopic === "project" ? "Up to 1,200 words or 12,000 characters." : "Your message goes to the team inbox. Include the page and source for archive corrections. Please leave out passwords and other private records."}</p>
       <button type="submit">{state === "sending" ? "Sending…" : callRequest ? "Request a call" : "Send message"}</button>
     </fieldset>
     {state === "error" && <p role="alert">{error}</p>}
