@@ -1,11 +1,12 @@
 .capabilities, .reel { width: min(1240px, calc(100% - 48px)); margin: clamp(56px, 9vw, 110px) auto; }
-.capabilityHeading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 26px; }
+.capabilityHeading { text-align: center; margin-bottom: 64px; }
 .capabilities .capabilityHeading h2 { font-size: clamp(2rem, 4vw, 3.3rem); }
-.capabilityGrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; margin: 0; list-style: none; border-bottom: 1px solid #d8dfd3; }
-.capabilityGrid li { border-top: 1px solid #d8dfd3; padding: 5px 0; }
-.capabilityGrid a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 124px; padding: 8px; border-radius: 14px; text-align: center; font-weight: 650; font-size: .85rem; text-decoration: none; transition: background .2s; }
-.capabilityGrid a:hover { background: #ecf1e5; text-decoration: none; }
-.capabilityGrid svg { width: clamp(42px, 6vw, 64px); height: auto; }
+.capabilityGrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 42px 20px; padding: 0; margin: 0; list-style: none; }
+.capabilityGrid a { display: flex; flex-direction: column; align-items: center; gap: 21px; min-height: 110px; padding: 8px 4px; border-radius: 8px; text-align: center; font-weight: 650; font-size: .95rem; line-height: 1.5; color: #111318; text-decoration: none; }
+.capabilityGrid a:hover { color: #254c3a; text-decoration: none; }
+.capabilityGrid a:hover svg { transform: translateY(-3px); }
+.capabilityGrid a:focus-visible { outline: 2px solid #344b68; outline-offset: 4px; }
+.capabilityGrid svg { width: 62px; height: 60px; overflow: visible; transition: transform .2s; }
 
 .portfolio { padding: 0 0 clamp(24px, 7vw, 75px); text-align: center; }
 .portfolio > :is(h2, p), .gallery > :is(h2, p) { padding-inline: 22px; }
@@ -57,12 +58,16 @@
 }
 @media (max-width: 600px) {
   .capabilities, .reel { width: calc(100% - 32px); }
-  .capabilityGrid a { min-height: 108px; font-size: .74rem; }
+  .capabilityGrid { gap: 28px 12px; }
+  .capabilityHeading { margin-bottom: 38px; }
+  .capabilityGrid a { min-height: 108px; font-size: .77rem; gap: 14px; }
+  .capabilityGrid svg { width: 52px; height: 50px; }
   .project { flex-basis: 76%; }
   .gallery { width: calc(100% - 20px); border-radius: 24px; }
   .serviceCard { width: 85%; }
   .reel video { border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .capabilityGrid a, .peek { transition: none; }
+  .capabilityGrid svg, .peek { transition: none; }
+  .capabilityGrid a:hover svg { transform: none; }
 }
