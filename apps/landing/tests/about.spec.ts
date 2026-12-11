@@ -1,0 +1,45 @@
+import { expect, test } from "@playwright/test";
+
+for (const width of [320, 390, 768, 1440]) {
+  test("About photos, links and globe at " + width + "px", async ({ page }) => {
+    await page.setViewportSize({ width, height: 860 });
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/about");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText("Good ideas need real people.");
+    await expect(main.getByRole("listitem")).toHaveCount(4);
+    await main.getByRole("link", { name: "Our story" }).click();
+    await expect(page.locator("#story-title")).toBeInViewport();
+    await expect(page.locator("#founders article")).toHaveCount(3);
+    for (const img of await main.locator("img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await img.evaluate((el: HTMLImageElement) => el.decode());
+    }
+    const globe = main.locator("canvas");
+    const frame = () => globe.evaluate((el: HTMLCanvasElement) => el.toDataURL("image/jpeg", 0.15));
+    const start = main.getByRole("button", { name: "Start rotation" });
+    await start.focus();
+    await expect(start).toBeFocused();
+    const still = await frame();
+    await start.press("Enter");
+    const pause = main.getByRole("button", { name: "Pause rotation" });
+    await expect(pause).toBeVisible();
+    await expect.poll(async () => (await frame()) !== still).toBe(true);
+    await pause.press("Space");
+    await expect(start).toBeVisible();
+    const paused = await frame();
+    await main.getByRole("button", { name: "Rotate west" }).click();
+    expect((await frame()) !== paused).toBe(true);
+    await main.getByRole("button", { name: "Rotate east" }).click();
+    for (const path of ["/become-a-tester", "/product", "/tech-solutions", "/contact"]) {
+      await expect(main.locator('a[href="' + path + '"]')).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await main.locator("h1,h2,h3,p,a,button").evaluateAll(nodes =>
+      nodes.filter(el => el.getBoundingClientRect().left < -1 || el.getBoundingClientRect().right > innerWidth + 1)
+        .map(el => el.textContent))).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
