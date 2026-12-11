@@ -293,3 +293,19 @@
  .feature { height: 535px; }
  .testCanvas { padding-inline: 30px; }
 }
+
+/* A quieter, more spacious canvas for the opening message. */
+.hero { min-height: 570px; padding: 155px 0 62px; display: flex; flex-direction: column; justify-content: center; }
+.heroBackdrop::after { background: linear-gradient(180deg, #fff8 0%, transparent 42%, #eff7f540 100%); }
+.heroCloudLeft, .heroCloudRight { display: none; }
+.heroInner { width: min(1020px, calc(100% - 48px)); margin: 0 auto; }
+.hero h1 { font-size: clamp(3rem, 6.1vw, 6rem); line-height: 1.02; max-width: 16ch; margin-inline: auto; color: #172b29; }
+.hero .lead { max-width: 55ch; color: #3c5550; margin: 27px auto 30px; }
+.hero .actions { gap: 12px; }
+.heroNote { position: relative; color: #4b655d; margin-top: 28px; }
+@media (max-width: 760px) {
+  .hero { min-height: 580px; padding: 140px 0 52px; }
+  .hero h1 { font-size: clamp(2.8rem, 10vw, 4.5rem); }
+  .hero .lead { margin: 22px auto 25px; }
+}
+@media (max-width: 360px) { .hero h1 { font-size: 2.65rem; } }

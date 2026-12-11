@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dff0ee"/><stop offset=".48" stop-color="#dbeaf3"/><stop offset="1" stop-color="#c6dcf2"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fffdf2" stop-opacity=".9"/><stop offset="1" stop-color="#fffdf2" stop-opacity="0"/></radialGradient>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0h1600v900H0z"/>
+<ellipse fill="url(#glow)" cx="810" cy="265" rx="790" ry="540"/>
+<g fill="none" stroke="#708f93" opacity=".18"><circle cx="80" cy="260" r="260"/><circle cx="1530" cy="660" r="350"/><path d="M0 735c300-125 460-95 660 5s467 109 940-30"/></g>
+<path fill="#fff" opacity=".24" d="M0 764c260-85 468-47 682 36 257 100 520 83 918-31v131H0z"/>
+<path filter="url(#grain)" opacity=".035" d="M0 0h1600v900H0z"/>
+</svg>

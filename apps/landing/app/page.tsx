@@ -24,7 +24,7 @@ export default function Home() {
         url: siteOrigin, description, logo: siteOrigin + "/brand/icon-180.png",
       }) }} />
       <section className={styles.hero} aria-labelledby="home-title">
-        <div className={styles.heroBackdrop} aria-hidden="true"><Image src="/research/hero-paper-sky.svg" alt="" fill priority sizes="100vw" /></div>
+        <div className={styles.heroBackdrop} aria-hidden="true"><Image src="/research/home-hero-sky.svg" alt="" fill priority sizes="100vw" /></div>
         <div className={styles.heroCloudLeft} aria-hidden="true" />
         <div className={styles.heroCloudRight} aria-hidden="true" />
         <div className={styles.heroInner}>
