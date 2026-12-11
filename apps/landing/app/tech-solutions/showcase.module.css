@@ -16,6 +16,8 @@
 .railControls button { border: 1px solid #c8d4ca; color: #243d31; background: #fff; }
 .railControls button:hover { background: #e8f0e6; }
 .rail { display: flex; gap: clamp(16px, 4vw, 52px); overflow-x: auto; padding: 0 max(24px, calc((100% - 1240px) / 2)) 24px; scroll-padding-inline: max(24px, calc((100% - 1240px) / 2)); scroll-snap-type: x mandatory; }
+.rail { scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
 .project { flex: 0 0 clamp(270px, 29vw, 410px); scroll-snap-align: start; }
 .projectImage { position: relative; aspect-ratio: 3 / 2; border-radius: 18px; overflow: hidden; background: #dce7e2; box-shadow: 0 12px 24px -12px #24382e55; }
 .projectImage img { object-fit: cover; }
