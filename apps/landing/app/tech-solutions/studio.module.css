@@ -43,3 +43,12 @@
 .formCard form [role=alert] { color: #a1302f; }
 @media(max-width:700px) { .answers summary { min-height: 68px; padding: 14px 54px 14px 15px; font-size: .88rem; gap: 12px; }.answers summary::after { right: 12px; top: 17px; }.answers p { padding: 0 45px 20px; }.formIntro { align-items: flex-start; }.page .formIntro h3 { font-size: 1.4rem; } }
 @media(prefers-reduced-motion:reduce) { .answers details,.formCard form :is(input,textarea,button) { transition: none; } }
+
+/* Keep the four service cards consistent while giving the details room to breathe. */
+.service { display: flex; flex-direction: column; min-height: 340px; border: 1px solid #ffffff99; }
+.serviceTop svg { padding: 8px; width: 54px; height: 54px; border: 1px solid #243d3124; border-radius: 16px; background: #ffffff52; }
+.service p { line-height: 1.7; }
+.tags { margin-top: auto; }
+.service a { align-self: flex-start; padding: 0 15px; border: 1px solid #1c352b38; border-radius: 24px; background: #ffffff82; }
+.service a:hover { background: #fff; }
+@media(max-width:700px) { .service { min-height: 0; } .tags { margin-top: 18px; } }
