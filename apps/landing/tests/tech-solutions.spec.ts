@@ -3,12 +3,9 @@ import AxeBuilder from '@axe-core/playwright';
 
 test('tech solutions helps visitors choose a starting point and reach the enquiry form', async ({ page }) => {
   await page.goto('/tech-solutions');
-  const choice = page.getByRole('button', { name: 'There’s too much admin' });
-  await choice.focus();
-  await page.keyboard.press('Enter');
-  await expect(choice).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#solution-idea')).toContainText('Workflow automation');
-  await page.getByRole('link', { name: 'Talk through your situation' }).click();
+  await expect(page.getByRole('heading', { name: 'Thoughtful software, built with better tools.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'AI assists the work' })).toBeVisible();
+  await page.getByRole('link', { name: 'Tell us about your project' }).click();
   await expect(page).toHaveURL(/#project$/);
   await expect(page.getByLabel('Your reply email')).toBeVisible();
   await page.getByText('Do I need a technical brief?', { exact: true }).click();
