@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Shared lifecycle for illustrative loops: no work offscreen or in a hidden tab. */
-export function useAutoplay(delays: readonly number[]) {
+export function useAutoplay(delays: readonly number[], suspended = false) {
   const root = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -25,7 +25,7 @@ export function useAutoplay(delays: readonly number[]) {
       observer.disconnect();
     };
   }, []);
-  const resting = paused || reducedMotion || !visible || !onScreen;
+  const resting = paused || suspended || reducedMotion || !visible || !onScreen;
   useEffect(() => {
     if (resting) return;
     const timer = setTimeout(() => setStage(current => (current + 1) % delays.length), delays[stage]);
