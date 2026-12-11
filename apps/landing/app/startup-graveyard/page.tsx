@@ -29,7 +29,7 @@ export default function Archive() {
         <p className={styles.lead}>A product can disappear while its customers still have a job to do. Learn what happened, question your assumptions, and test your next move.</p>
         <div className={styles.actions}><Link className={home.primary} href="/join">Test your startup <ArrowUpRight size={16} aria-hidden="true" /></Link><Link className={styles.textLink} href="#case-files">Browse case files ↓</Link></div>
       </div>
-      <Image className={styles.artwork} src="/research/startup-graveyard/forest-cemetery-anime.webp" alt="" fill sizes="100vw" priority />
+      <Image className={styles.artwork} src="/research/startup-graveyard/churchyard-ink.webp" alt="" fill sizes="100vw" priority />
     </section>
     <section className={styles.contentSection} aria-labelledby="collection-title">
       <div className={styles.sectionHeader}><p className={styles.eyebrow}>The collection</p><h2 id="collection-title">Startup history. Questions for your next decision.</h2><p className={styles.sectionLead}>The public Graveyard is a curated collection of source-linked case files. Each one separates the recorded outcome from our interpretation, then gives you a question to investigate in your own business.</p></div>
