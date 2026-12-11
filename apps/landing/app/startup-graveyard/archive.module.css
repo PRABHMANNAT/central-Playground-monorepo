@@ -16,7 +16,7 @@
   background: #f0f4e8;
 }
 .artwork { z-index: -2; object-fit: cover; object-position: center; }
-.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, #f5f5e5ed 0%, #f5f5e5cc 27%, #f5f5e55c 48%, transparent 68%); }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, #f5f0db99 0%, #f5f0db70 27%, #f5f0db20 48%, transparent 68%); }
 .cardMeta, .cardFoot, .count, .flow small, .prompt figcaption {
   font-family: var(--font-mono), monospace;
   font-size: .73rem;
