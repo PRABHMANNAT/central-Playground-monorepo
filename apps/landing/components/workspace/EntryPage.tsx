@@ -1,3 +1,4 @@
+import Image from "next/image";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -7,7 +8,8 @@ import { Mark } from "@/components/ui/Primitives";
 import { founderStart, localFounderMode, productLogin, productGoogleLogin } from "@/lib/workspace/founder-product";
 import { accountForSession } from "@/lib/workspace/auth";
 import { AccountForm } from "./AccountForm";
-import styles from "./EntryPage.module.css";
+import entryStyles from "./EntryPage.module.css";
+import previousSignInStyles from "./PreviousSignIn.module.css";
 
 const editorial = localFont({
   src: "../../public/fonts/newsreader-latin.woff2",
@@ -28,6 +30,7 @@ function GoogleMark() {
 }
 
 export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: boolean }) {
+  const styles = join ? entryStyles : previousSignInStyles;
   const login = productLogin(join, fromDemo);
   const google = productGoogleLogin(fromDemo);
   // A local workspace cookie must never override the hosted product's session.
@@ -36,12 +39,15 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
 
   return (
     <main id="main" className={`${styles.page} ${editorial.variable}`} data-entry={join ? "join" : "sign-in"}>
+      {!join && <div className={styles.landscape} aria-hidden="true">
+        <Image src="/auth/playground-garden.webp" alt="" fill sizes="100vw" priority />
+      </div>}
       <header className={styles.header}>
         <Link href="/" className={styles.brand} aria-label="Playground home"><Mark />playground</Link>
         <Link href="/contact" className={styles.help}>Need a hand?</Link>
       </header>
       <div className={styles.stage}>
-        <aside className={styles.story} aria-labelledby="entry-story-title">
+        {join && <aside className={styles.story} aria-labelledby="entry-story-title">
           <p className={styles.eyebrow}>A little curiosity goes a long way</p>
           <h2 id="entry-story-title">Good questions.<br /><em>Better next moves.</em></h2>
           <p className={styles.storyLead}>A place to explore your market, meet your customers and find out what to build next.</p>
@@ -51,7 +57,7 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
             <p>Follow the evidence. Make your next move.</p>
           </div>
           <Link href="/demo" className={styles.demo}>Take a look around <ArrowUpRight size={16} aria-hidden="true" /></Link>
-        </aside>
+        </aside>}
       <section className={styles.card} aria-labelledby="entry-title">
         <div className={styles.intro}>
           <h1 id="entry-title">{join ? "Test your next idea." : "Welcome back"}</h1>
