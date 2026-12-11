@@ -20,10 +20,10 @@ const founders = [
 ];
 
 const tools = [
-  ["compass", "Atlas", "Your AI teammate for market research, competitor tracking and product decisions."],
-  ["market", "Sherlock", "Find potential customers, testers and experts who know the problem firsthand."],
-  ["interview", "Playground Meet", "Schedule interviews and meet face to face over a video call."],
-  ["workspace", "Playground CRM", "Our team uses CRM to track conversations, projects and follow-ups."],
+  ["compass", "Atlas", "Keep track of what you’ve learned and what to test next."],
+  ["audience", "Sherlock", "Find a pilot customer, tester or expert to talk to."],
+  ["interview", "Meet", "Pick a time and talk face to face in Playground Meet."],
+  ["market", "Socrates", "Our market research agent compares competitors."],
 ] as const;
 
 const moments = [
@@ -41,10 +41,9 @@ const paths = [
 export default function Page() {
   return <main id="main" className={home.page + " " + styles.about}>
     <header className={styles.hero}>
-      <Image src="/about/horizon.webp" alt="" fill preload unoptimized />
-      <span className={styles.kicker}>About Playground</span>
-      <h1>Good ideas need <em>real people.</em></h1>
-      <p>Playground brings founders and testers together to find out what’s worth building.</p>
+      <Image src="/about/hillside.webp" alt="" fill preload unoptimized />
+      <h1>We’re <em>Playground.</em></h1>
+      <p>Three founders helping you test your idea with the people it’s for.</p>
       <a href="#story" className={styles.down}>Our story <ArrowDown size={17} aria-hidden /></a>
     </header>
 
@@ -74,20 +73,32 @@ export default function Page() {
         </div>)}
       </div>
       <div className={styles.vision}>
+        <div className={styles.eyes} aria-hidden="true">
+          <Image src="/about/vision.webp" alt="" width={215} height={215} />
+        </div>
+        <div className={styles.bloom} aria-hidden="true">
+          <svg viewBox="0 0 128 128" fill="none">
+            <g stroke="#172f2b" strokeWidth="2.5">
+              <path fill="#ffce45" d="M63 31C45-17 12 11 35 44-7 29-8 82 33 73-2 106 39 132 54 91c-2 54 49 38 29-1 39 27 56-18 11-23 53-11 25-57-7-26C104 0 64-12 63 31Z" />
+              <circle cx="63" cy="62" r="24" fill="#fff7db" />
+              <path d="M55 54v6m15-6v6m-18 8q11 13 22-1" strokeLinecap="round" />
+            </g>
+          </svg>
+        </div>
         <span className={styles.kicker}>Our vision</span>
-        <h2>Give the people who’ll use a product a say in how it’s built.</h2>
-        <p>Imagine watching a first-time customer stop at checkout. They’re looking for the delivery date. You were about to redesign the entire page. One conversation just changed what you’ll work on tomorrow.</p>
-        <p>We want every founder to have that kind of moment while there’s still time to change course.</p>
+        <h2>We want every founder to see <em>what their customers see.</em></h2>
+        <p>You’re ready to redesign checkout. Then a customer shows you why they stopped. They just wanted to know when the parcel would arrive.</p>
+        <p>We want moments like that to happen while the idea is still a sketch.</p>
       </div>
     </section>
 
     <section aria-labelledby="testers-title" className={styles.world}>
       <Globe />
       <div className={styles.worldCopy}>
-        <span className={styles.kicker}>Testing around the world</span>
-        <h2 id="testers-title">A different time zone. <em>A fresh pair of eyes.</em></h2>
-        <p>A date that looks clear in one country can mean a different day in another. Testers bring their own languages, devices and everyday habits to the same task.</p>
-        <p>Wherever you live, showing a founder how you’d use their product can change what they build next.</p>
+        <span className={styles.kicker}>Testers around the world</span>
+        <h2 id="testers-title">“My postcode has <em>six digits.”</em></h2>
+        <p>Imagine trying to place an order, but the form only lets you type five digits. A team halfway around the world might never spot that until you show them.</p>
+        <p>Try a product on your own device and tell the founder where you got stuck. You don’t need to be a researcher.</p>
         <Link className={home.secondary} href="/become-a-tester">Become a tester <ArrowUpRight size={18} aria-hidden /></Link>
       </div>
     </section>

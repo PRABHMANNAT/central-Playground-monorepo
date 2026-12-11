@@ -1,88 +1,79 @@
 "use client";
 
-import { Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import land from "./land.json";
 import styles from "./about.module.css";
 
-const rad = Math.PI / 180;
-const radius = 191;
-const tilt = 13 * rad;
+const size = 720;
+const width = 1800;
+const height = width / 2;
 
-// Natural Earth 1:110m land polygons, sampled every 1.6 degrees.
-// Each row holds a latitude and its ordered coastline crossings.
+// Natural Earth 1:110m land polygons in a plate carrée projection, 5px per degree.
 // https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/
-function surface(lat: number, lon: number) {
-  const ring = Math.cos(lat * rad);
-  return [ring * Math.sin(lon * rad), Math.sin(lat * rad), ring * Math.cos(lon * rad)];
+function atlas() {
+  const map = document.createElement("canvas");
+  map.width = width;
+  map.height = height;
+  const ctx = map.getContext("2d")!;
+  ctx.fillStyle = "#2168d2";
+  ctx.fillRect(0, 0, width, height);
+  const coastline = new Path2D(land.join(""));
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#123e7b";
+  ctx.stroke(coastline);
+  ctx.fillStyle = "#93cf5f";
+  ctx.fill(coastline, "evenodd");
+  ctx.beginPath();
+  for (let x = 0; x <= width; x += 150) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+  }
+  for (let y = 0; y < height; y += 150) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+  }
+  ctx.strokeStyle = "#fffacc55";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  return new Uint32Array(ctx.getImageData(0, 0, width, height).data.buffer);
 }
 
-const dots = land.flatMap(([lat, ...edges]) => {
-  const row = [];
-  const step = 1.6 / Math.cos(lat * rad);
-  for (let i = 0; i < edges.length; i += 2) {
-    for (let x = Math.ceil(edges[i] / step) * step; x < edges[i + 1]; x += step) row.push(surface(lat, x));
+// Precompute each visible pixel’s coordinates on the sphere. Only the
+// longitude changes during a turn, so no trigonometry runs per frame.
+function renderer(ctx: CanvasRenderingContext2D) {
+  const texture = atlas();
+  const frame = ctx.createImageData(size, size);
+  const pixels = new Uint32Array(frame.data.buffer);
+  const coords = new Int32Array(pixels.length).fill(-1);
+  const angle = 16 * Math.PI / 180;
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  for (let i = 0; i < coords.length; i++) {
+    const x = ((i % size) + .5) * 2 / size - 1;
+    const y = 1 - (Math.floor(i / size) + .5) * 2 / size;
+    const square = 1 - x * x - y * y;
+    if (square < 0) continue;
+    const z = Math.sqrt(square);
+    const lat = Math.asin(y * cos + z * sin);
+    const lon = Math.atan2(x, z * cos - y * sin);
+    const row = Math.floor(height * (.5 - lat / Math.PI));
+    coords[i] = row * width + Math.floor(width * (.5 + lon / (2 * Math.PI)));
   }
-  return row;
-});
-
-// Illustrative connections, independent of account or participant data.
-const places = [[51, 0], [6, 3], [28, 77], [1, 104], [-34, 151], [35, 140], [38, -122], [41, -74], [-23, -46]];
-
-function paint(ctx: CanvasRenderingContext2D, longitude: number) {
-  const cos = Math.cos(longitude), sin = Math.sin(longitude);
-  const vertical = Math.cos(tilt), depth = Math.sin(tilt);
-  function project([x, y, z]: number[]) {
-    const front = z * cos + x * sin;
-    return [240 + radius * (x * cos - z * sin), 240 - radius * (y * vertical - front * depth), front * vertical + y * depth];
-  }
-
-  ctx.clearRect(0, 0, 480, 480);
-  const sea = ctx.createRadialGradient(166, 115, 20, 240, 240, radius);
-  sea.addColorStop(0, "#337e81");
-  sea.addColorStop(.8, "#124650");
-  sea.addColorStop(.96, "#0b3847");
-  sea.addColorStop(1, "#518d8e");
-  ctx.fillStyle = sea;
-  ctx.beginPath();
-  ctx.arc(240, 240, radius, 0, 2 * Math.PI);
-  ctx.fill();
-
-  ctx.beginPath();
-  for (const point of dots) {
-    const [x, y, z] = project(point);
-    if (z <= 0) continue;
-    const size = .75 + z * 1.24;
-    ctx.moveTo(x + size, y);
-    ctx.arc(x, y, size, 0, 2 * Math.PI);
-  }
-  ctx.fillStyle = "#b5e7cb";
-  ctx.fill();
-
-  const pins = places.map(([lat, lon]) => project(surface(lat, lon)));
-  ctx.lineWidth = 1.2;
-  ctx.strokeStyle = "#ffdc85bc";
-  pins.forEach(([x, y, z], i) => {
-    if (z < .07) return;
-    const [u, v, w] = pins[(i + 1) % pins.length];
-    if (w > .07) {
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.quadraticCurveTo((x + u) / 2 + (v - y) * .28, (y + v) / 2 - Math.abs(u - x) * .4, u, v);
-      ctx.stroke();
+  return (offset: number) => {
+    for (let i = 0; i < coords.length; i++) {
+      const source = coords[i];
+      if (source < 0) continue;
+      const wrap = source % width + offset >= width;
+      pixels[i] = texture[source + offset - (wrap ? width : 0)];
     }
-    for (const size of [10, 4]) {
-      ctx.fillStyle = size === 4 ? "#ffdc85" : "#ffbd4b66";
-      ctx.beginPath();
-      ctx.arc(x, y, size, 0, 2 * Math.PI);
-      ctx.fill();
-    }
-  });
+    ctx.putImageData(frame, 0, 0);
+  };
 }
 
 export function Globe() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const angle = useRef(65 * rad);
+  const phase = useRef(305);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
@@ -95,44 +86,46 @@ export function Globe() {
 
   useEffect(() => {
     const element = canvas.current;
-    const ctx = element?.getContext("2d");
-    if (!element || !ctx) return;
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
-    paint(ctx, angle.current);
-    if (!playing) return;
+    const context = element?.getContext("2d");
+    if (!element || !context) return;
+    let draw: ReturnType<typeof renderer> | undefined;
     let frame = 0;
     let last = 0;
     const spin = (now: number) => {
       if (now - last >= 40) {
-        angle.current += Math.min(now - last, 70) * .00014;
-        paint(ctx, angle.current);
+        phase.current = (phase.current + Math.min(now - last, 80) * .038) % width;
+        draw?.(Math.floor(phase.current));
         last = now;
       }
       frame = requestAnimationFrame(spin);
     };
     const observer = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
-      if (entry.isIntersecting) frame = requestAnimationFrame(spin);
-    });
+      if (!entry.isIntersecting) return;
+      draw ??= renderer(context);
+      draw(Math.floor(phase.current));
+      if (playing) frame = requestAnimationFrame(spin);
+    }, { rootMargin: "120px" });
     observer.observe(element);
     return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, [playing]);
 
-  function turn(step: number) {
-    setPlaying(false);
-    angle.current += step * rad;
-    const ctx = canvas.current?.getContext("2d");
-    if (ctx) paint(ctx, angle.current);
-  }
-
   return <div className={styles.globe}>
-    <canvas ref={canvas} width="960" height="960" role="img" aria-label="Illustration of connections around the globe" />
-    <div role="group" aria-label="Globe controls">
-      <button type="button" aria-label="Rotate west" onClick={() => turn(-30)}><RotateCcw size={17} /></button>
-      <button type="button" aria-label={playing ? "Pause rotation" : "Start rotation"} onClick={() => setPlaying(v => !v)}>
-        {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
-      </button>
-      <button type="button" aria-label="Rotate east" onClick={() => turn(30)}><RotateCw size={17} /></button>
-    </div>
+    <Image className={styles.cloudBack} src="/research/faq/cloud.png" alt="" width={380} height={196} />
+    <button type="button" aria-label={playing ? "Pause globe rotation" : "Start globe rotation"}
+      onClick={() => setPlaying(value => !value)}>
+      <canvas ref={canvas} width={size} height={size} aria-hidden="true" />
+    </button>
+    <Image className={styles.cloudFront} src="/research/faq/cloud.png" alt="" width={380} height={196} />
+    <svg className={styles.orbit} viewBox="0 0 500 440" fill="none" aria-hidden="true">
+      <path d="M64 282C-8 341 11 386 143 349S456 193 478 118q6-25-44-24" stroke="#102e59" strokeWidth="2" strokeDasharray="7 7" strokeLinecap="round" />
+      <g stroke="#122d53" strokeWidth="2.5" strokeLinejoin="round">
+        <path d="m387 220 66-17-39 57-5-25Z" fill="#fff8db" />
+        <path d="m409 235 44-32-32 36-7 21Z" fill="#ffbc47" />
+        <path d="m421 239 22 13 10-49Z" fill="#fff8db" />
+        <path d="m84 69 6 18 17 6-17 5-6 20-6-20-17-5 17-6Z" fill="#ffcc4c" />
+        <path d="m375 334 4 11 12 4-12 5-4 13-4-13-12-5 12-4Z" fill="#fff8db" />
+      </g>
+    </svg>
   </div>;
 }
