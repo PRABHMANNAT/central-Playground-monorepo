@@ -40,6 +40,12 @@
 .card :global(.ws-form) button[type="submit"]:hover, .primary:hover { background: #122c20; box-shadow: 0 4px 10px #203e301a; transform: translateY(-1px); }
 .card :global(.ws-form) button:disabled { cursor: wait; opacity: .7; }
 .card :global(.ws-error) { color: #a02336; font-size: 13px; line-height: 1.5; }
+.card :global(.ws-password-field) { display: grid; gap: 7px; }
+.card :global(.ws-password-control) { position: relative; }
+.card :global(.ws-form .ws-password-control) input:not([type="hidden"]) { padding-right: 54px; }
+.card :global(.ws-form .ws-password-toggle) { position: absolute; top: 2px; right: 3px; display: grid; place-items: center; width: 43px; height: 43px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #5f7367; cursor: pointer; transition: color .2s, background .2s; }
+.card :global(.ws-form .ws-password-toggle):hover { color: var(--auth-ink); background: #e6ede5; }
+.card :global(.ws-form .ws-password-toggle):focus-visible { outline-offset: 0; }
 .divider { display: flex; align-items: center; gap: 14px; margin: 17px 0; color: var(--auth-muted); font-size: 12px; line-height: 1; }
 .divider::before, .divider::after { content: ""; height: 1px; background: #dce3dc; flex: 1; }
 .google { display: flex; align-items: center; justify-content: center; gap: 11px; width: 100%; min-height: 47px; border: 1px solid #ccd6ce; border-radius: 11px; background: #fff; color: var(--auth-ink); font-size: 14px; font-weight: 650; text-decoration: none; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }

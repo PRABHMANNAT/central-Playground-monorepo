@@ -2,7 +2,7 @@
 
 `/sign-in` uses the owner-supplied countryside meadow background, a compact white card, Playground branding, the existing Newsreader heading and forest-green controls. Email entry comes first. The form keeps visible labels, autocomplete, native validation, pending and error states, and keyboard focus. A short entrance animation respects reduced-motion preferences. Short screens and larger text retain natural scrolling.
 
-The home, contact, privacy, terms and create-account links remain accessible. Marketing navigation, footer and reading progress are hidden on entry routes, including before hydration and without JavaScript. `/join` keeps its existing design and demo question handoff.
+The home, contact, privacy, terms and create-account links remain accessible. Password visibility has a keyboard-accessible toggle with an announced pressed state; it never submits the form or changes the stored field value. JavaScript-only controls are hidden when scripts are unavailable. Marketing navigation, footer and reading progress are hidden on entry routes, including before hydration and without JavaScript. `/join` keeps its existing design and demo question handoff.
 
 ## Authentication ownership
 

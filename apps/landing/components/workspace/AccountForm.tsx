@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useId, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { authenticate } from "@/app/workspace/actions";
 
 import { signupQuestion } from "@/lib/workspace/types";
@@ -19,7 +20,7 @@ export function AccountForm({
   return (
     <form action={action} className="ws-form">
       <noscript>
-        <style>{".ws-form button[type=submit] { display: none !important; }"}</style>
+        <style>{".ws-form :is(button[type=submit], .ws-password-toggle) { display: none !important; }"}</style>
         <p role="status">Enable JavaScript to sign in or create a workspace with email.</p>
       </noscript>
       <input type="hidden" name="fromDemo" value={fromDemo ? "yes" : "no"} />
@@ -46,19 +47,7 @@ export function AccountForm({
           placeholder="you@example.com"
         />
       </label>
-      <label>
-        Password
-        <input
-          type="password"
-          name="password"
-          autoComplete={join ? "new-password" : "current-password"}
-          minLength={join ? 12 : 1}
-          maxLength={200}
-          required
-          placeholder={join ? "Create a password" : "Enter your password"}
-        />
-        {join && <small>Use at least 12 characters.</small>}
-      </label>
+      <PasswordField join={join} pending={pending} />
       {join && (
         <label>
           <span className="ws-field-heading">Your first research question <small>Optional</small></span>
@@ -80,5 +69,42 @@ export function AccountForm({
         {pending ? "Opening workspace…" : join ? "Create workspace" : "Sign in"}
       </button>
     </form>
+  );
+}
+
+function PasswordField({ join, pending }: { join: boolean; pending: boolean }) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  const input = <input
+    id={id}
+    type={visible ? "text" : "password"}
+    name="password"
+    autoComplete={join ? "new-password" : "current-password"}
+    minLength={join ? 12 : 1}
+    maxLength={200}
+    required
+    placeholder={join ? "Create a password" : "Enter your password"}
+  />;
+
+  if (join) return <label htmlFor={id}>Password{input}<small>Use at least 12 characters.</small></label>;
+
+  return (
+    <div className="ws-password-field">
+      <label htmlFor={id}>Password</label>
+      <div className="ws-password-control">
+        {input}
+        <button
+          className="ws-password-toggle"
+          type="button"
+          aria-label={visible ? "Hide password" : "Show password"}
+          aria-controls={id}
+          aria-pressed={visible}
+          disabled={pending}
+          onClick={() => setVisible(!visible)}
+        >
+          {visible ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
+        </button>
+      </div>
+    </div>
   );
 }
