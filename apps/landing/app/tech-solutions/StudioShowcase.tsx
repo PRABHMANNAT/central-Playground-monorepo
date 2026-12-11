@@ -12,12 +12,12 @@ const media = "/tech-solutions/webstell/";
 const portfolioTiming = [6000] as const;
 const serviceTiming = [6500, 6500, 6500, 6500, 6500, 6500] as const;
 const capabilities: { label: string; mark: CapabilityMarkName; target: string }[] = [
-  { label: "Websites", mark: "website", target: "website-design" },
+  { label: "Websites", mark: "website", target: "project" },
   { label: "Online stores", mark: "store", target: "project" },
-  { label: "Software & SaaS", mark: "software", target: "custom-software" },
+  { label: "Software & SaaS", mark: "software", target: "new-product" },
   { label: "AI tools & chatbots", mark: "ai", target: "project" },
-  { label: "AI receptionists", mark: "voice", target: "ai-receptionists" },
-  { label: "Automations", mark: "automation", target: "automation" },
+  { label: "AI receptionists", mark: "voice", target: "data-ai" },
+  { label: "Automations", mark: "automation", target: "data-ai" },
   { label: "Dashboards & portals", mark: "dashboard", target: "project" },
   { label: "Integrations", mark: "integration", target: "project" },
   { label: "Portfolios", mark: "portfolio", target: "website-showcase" },
@@ -27,8 +27,8 @@ const capabilities: { label: string; mark: CapabilityMarkName; target: string }[
 ];
 
 const previews = [
-  { title: "Websites & E-commerce", target: "website-design", file: "service-website-design-reel" },
-  { title: "Custom Software & SaaS", target: "custom-software", file: "service-software-automation" },
+  { title: "Websites & E-commerce", target: "project", file: "service-website-design-reel" },
+  { title: "Custom Software & SaaS", target: "new-product", file: "service-software-automation" },
   { title: "AI Chatbots & Automation", target: "project", file: "service-chatbot" },
   { title: "Portfolios & Branding", target: "project", file: "service-brand-uiux" },
   { title: "SEO & Growth", target: "project", file: "service-ecommerce" },
