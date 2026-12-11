@@ -80,7 +80,7 @@ export function WebsiteShowcase() {
   );
 }
 
-// The stacked Webstell service gallery, with adjacent posters and a single active video.
+// Cool Animation of Softwares: preserved for reuse; intentionally not mounted on the page.
 export function ServiceGallery() {
   const [focusWithin, setFocusWithin] = useState(false);
   const { root, resting, reducedMotion, toggle, paused, stage } = useAutoplay(serviceTiming, focusWithin);
