@@ -52,3 +52,8 @@
 .service a { align-self: flex-start; padding: 0 15px; border: 1px solid #1c352b38; border-radius: 24px; background: #ffffff82; }
 .service a:hover { background: #fff; }
 @media(max-width:700px) { .service { min-height: 0; } .tags { margin-top: 18px; } }
+
+/* Reduce the surrounding sky while keeping the workbench readable. */
+.hero { padding-bottom: 26px; }
+.workbench { margin-top: 36px; }
+@media (max-width: 700px) { .hero { padding-bottom: 16px; } .workbench { margin-top: 26px; } }

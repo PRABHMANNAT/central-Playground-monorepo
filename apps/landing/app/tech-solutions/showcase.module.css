@@ -97,3 +97,17 @@
 .capabilityGrid a { padding: 16px 6px; border: 1px solid transparent; transition: background .2s, border-color .2s, color .2s; }
 .capabilityGrid a:hover, .capabilityGrid a:focus-visible { background: #eef4ea; border-color: #d8e4d4; }
 .capabilityGrid svg { width: 66px; height: 62px; color: #254b3a; stroke-width: 1.9; }
+
+/* Compact capability overview without shrinking the touch targets. */
+.capabilities { margin-block: clamp(36px, 5vw, 64px); }
+.capabilityHeading { margin-bottom: 30px; }
+.capabilityGrid { gap: 18px 12px; }
+.capabilityGrid a { min-height: 88px; gap: 10px; padding: 8px 4px; font-size: .88rem; }
+.capabilityGrid svg { width: 48px; height: 46px; }
+@media (max-width: 600px) {
+  .capabilities { margin-block: 36px; }
+  .capabilityHeading { margin-bottom: 22px; }
+  .capabilityGrid { gap: 12px 8px; }
+  .capabilityGrid a { min-height: 82px; gap: 8px; font-size: .75rem; }
+  .capabilityGrid svg { width: 42px; height: 40px; }
+}
