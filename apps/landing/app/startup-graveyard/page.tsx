@@ -126,15 +126,6 @@ export default function Archive() {
         <blockquote>“We stopped adding features and found the next thing to test.”</blockquote>
       </figure>
 
-      <section className={styles.photoFeature} aria-labelledby="feature-title">
-        <Image src="/research/startup-graveyard/research-desk.webp" alt="" fill sizes="100vw" />
-        <div><p className={styles.eyebrow}>Keep the whole picture</p><h2 id="feature-title">Your research.<br />A clearer direction.</h2><p>Bring source notes and customer feedback together. Keep the evidence close to your next decision.</p><Link href="/demo?view=decisions" className={styles.glassButton}>Explore the workspace <ArrowUpRight size={17} /></Link></div>
-      </section>
-
-      <section className={styles.startBanner}>
-        <div><h2>Let’s find your next step.</h2><p>Bring an idea. Start with one question.</p></div>
-        <Link href="/join" className={styles.glassButton}>Start your research <ArrowUpRight size={17} /></Link>
-      </section>
       <section className={`${home.close} ${styles.archiveClose}`} aria-labelledby="closing-title">
         <div className={home.cloudDecoration} aria-hidden="true" />
         <PencilIcon kind="decisions" />

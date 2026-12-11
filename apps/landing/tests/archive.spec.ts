@@ -36,7 +36,7 @@ test("mobile readers can compare tools and follow research links without JavaScr
   await page.goto("/startup-graveyard");
   await expect(page.getByText("Decision-matrix software", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(page.getByRole("link", { name: "Start your research", exact: false })).toHaveAttribute("href", "/join");
+  await expect(page.getByRole("link", { name: "Test your idea", exact: true }).first()).toHaveAttribute("href", "/join");
   await context.close();
 });
 
