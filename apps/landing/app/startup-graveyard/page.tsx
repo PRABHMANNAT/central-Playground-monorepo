@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check, FileText, MessageCircle, Search, Bookmark } from "lucide-react";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import home from "../validation.module.css";
 import styles from "./archive.module.css";
@@ -23,6 +23,33 @@ const questions = [
   ["A similar startup failed. Should I quit?", "Not on that evidence alone. A different time, price or customer can change the result. Look at what happened, then test whether the same conditions apply to you."],
   ["Do I need a finished product?", "No. Bring your idea and one doubt. You can start by researching alternatives or talking to potential customers before you build."],
 ];
+
+const toolComparisons = [
+  { name: "General AI chat", label: "Explore the possibilities", points: [
+    ["Start", "Ask a broad question."], ["Context", "Supply your files and background."],
+    ["Research", "Explore explanations and options."], ["Customers", "Bring interview notes to discuss."],
+    ["Decision", "Ask for a plan or a summary."], ["Record", "Keep the conversation for reference."],
+  ] },
+  { name: "Decision-matrix software", label: "Weigh your options", points: [
+    ["Start", "Define the options to compare."], ["Context", "Choose your criteria and weights."],
+    ["Research", "Add evidence to each criterion."], ["Customers", "Use feedback to adjust your scores."],
+    ["Decision", "Rank options against your criteria."], ["Record", "Save the matrix and its inputs."],
+  ] },
+  { name: "Playground", label: "Built around your next test", points: [
+    ["Start", "Bring one doubt about your startup."], ["Context", "Research your market and alternatives."],
+    ["Research", "Keep sources beside your findings."], ["Customers", "Plan interviews or a product study."],
+    ["Decision", "Choose what to build, change or test."], ["Record", "Save the evidence behind your choice."],
+  ] },
+];
+
+function StepPreview({ step }: { step: string }) {
+  return <div className={`${styles.stepPreview} ${styles[`preview${step}`]}`} aria-hidden="true">
+    {step === "01" && <><div className={styles.previewSheet}><span>YOUR NEXT QUESTION</span><strong>Will people pay<br />for this?</strong><div className={styles.previewChips}><i>Pricing</i><i>Early idea</i></div></div><div className={styles.previewSticker}>Start with one doubt.</div></>}
+    {step === "02" && <><div className={styles.previewSheet}><span>MARKET NOTES</span><strong>What do people use today?</strong><div className={styles.previewRows}><b><Search size={14} /> Existing tools</b><b><FileText size={14} /> Source notes</b><b><Bookmark size={14} /> Saved alternatives</b></div></div><div className={styles.previewSticker}>Follow the evidence ↗</div></>}
+    {step === "03" && <><div className={styles.previewSheet}><span>INTERVIEW BRIEF</span><strong>Tell me about<br />the last time.</strong><div className={styles.previewRows}><b><MessageCircle size={14} /> What did you try?</b><b><MessageCircle size={14} /> What was difficult?</b></div></div><div className={styles.previewSticker}>Listen before you build.</div></>}
+    {step === "04" && <><div className={styles.previewSheet}><span>DECISION NOTE</span><strong>Test the import<br />flow first.</strong><div className={styles.previewRows}><b><Check size={14} /> Evidence attached</b><b><Check size={14} /> Next test agreed</b></div></div><div className={styles.previewSticker}>Keep the reason.</div></>}
+  </div>;
+}
 
 export default function Archive() {
   return (
@@ -60,14 +87,17 @@ export default function Archive() {
         </div>
       </section>
 
-      <section className={styles.contentSection} id="how-it-works" aria-labelledby="workflow-title">
+      <section className={`${styles.contentSection} ${styles.workflowSection}`} id="how-it-works" aria-labelledby="workflow-title">
         <div className={styles.sectionHeader}>
           <p className={styles.eyebrow}>How it works</p>
           <h2 id="workflow-title">Go from “I think” to “I checked.”</h2>
           <p className={styles.sectionLead}>Bring a question about your startup. Playground helps you work through it with market research, customer conversations and a record of what you learned.</p>
         </div>
-        <ol className={`${styles.steps} ${styles.fourSteps}`}>{steps.map(step => (
-          <li key={step.label}><span className={styles.stepLabel}>{step.label}</span><h3>{step.title}</h3><p>{step.text}</p></li>
+        <ol className={styles.stepGallery}>{steps.map(step => (
+          <li key={step.label}>
+            <StepPreview step={step.label} />
+            <div className={styles.stepCopy}><span className={styles.stepLabel}>Step {step.label}</span><h3>{step.title}</h3><p>{step.text}</p></div>
+          </li>
         ))}</ol>
         <p className={styles.note}>As the database grows, our aim is to bring relevant startup stories into this decision workflow.</p>
         <Link className={styles.textLink} href="/demo?view=decisions">See the decision board →</Link>
@@ -84,20 +114,36 @@ export default function Archive() {
           <h2 id="comparison-title">Turn a useful answer into something you can check.</h2>
           <p className={styles.sectionLead}>Playground is built for the moment when research has to become a decision. Should you build it, change it, or run one more test?</p>
         </div>
-        <dl className={styles.comparisonPanel}>
-          <div>
-            <dt>General AI chat</dt>
-            <dd>Explore a broad question, research options and organise the information you provide.</dd>
-          </div>
-          <div>
-            <dt>Decision-matrix software</dt>
-            <dd>Compare options against criteria your team has already defined.</dd>
-          </div>
-          <div>
-            <dt>Playground</dt>
-            <dd>Start with a question about your startup, test the assumption with customers, and keep the evidence behind your choice.</dd>
-          </div>
-        </dl>
+        <div className={styles.toolColumns}>
+          {toolComparisons.map(tool => <article key={tool.name} className={tool.name === "Playground" ? styles.playgroundColumn : styles.toolColumn}>
+            <p className={styles.toolLabel}>{tool.label}</p>
+            <h3>{tool.name}</h3>
+            <ul>{tool.points.map(([label, detail]) => <li key={label}><Check size={16} aria-hidden="true" /><span><strong>{label}</strong>{detail}</span></li>)}</ul>
+            {tool.name === "Playground" && <Link href="/join" className={styles.panelButton}>Test your idea <ArrowUpRight size={16} aria-hidden="true" /></Link>}
+          </article>)}
+        </div>
+      </section>
+
+      <figure className={styles.demoQuote}>
+        <figcaption>
+          <span className={styles.quoteAvatar} aria-hidden="true">AB</span>
+          <div><strong>Alex Bennett</strong><span>Founder, Wattle Metrics<br />Melbourne, Australia</span><small>Demo testimonial · fictional person and business</small></div>
+        </figcaption>
+        <blockquote>“We thought the next step was another feature. The better question was whether customers could move their existing work across. That gave us something specific to test.”</blockquote>
+      </figure>
+
+      <section className={styles.greenFeature} aria-labelledby="feature-title">
+        <div className={styles.decisionVisual} aria-label="Illustrative decision notes">
+          <div className={styles.researchWindow}><span>RESEARCH NOTES · EXAMPLE</span><h3>What would make<br />switching easier?</h3><p><Check size={16} aria-hidden="true" /> Ask about existing libraries</p><p><Check size={16} aria-hidden="true" /> Look at the current workaround</p><p><Check size={16} aria-hidden="true" /> Keep the original source</p></div>
+          <div className={styles.decisionWindow}><span>NEXT TEST · EXAMPLE</span><h3>Try importing<br />a saved library.</h3><p>Watch where people get stuck.<br />Decide what to change next.</p><div><i>Question</i><i>Evidence</i><i>Decision</i></div></div>
+        </div>
+        <div className={styles.featureCopy}>
+          <p className={styles.eyebrow}>Research that moves with you</p>
+          <h2 id="feature-title">From one doubt<br />to a clear next step.</h2>
+          <p>Bring your question, source notes and customer feedback together. Keep the reasoning close, so your next decision starts with what you already know.</p>
+          <Link href="/demo?view=decisions" className={styles.glassButton}>Open the demo <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <ul><li><Search aria-hidden="true" /> Market research</li><li><MessageCircle aria-hidden="true" /> Customer questions</li><li><FileText aria-hidden="true" /> Source notes</li><li><Bookmark aria-hidden="true" /> Saved decisions</li></ul>
+        </div>
       </section>
 
       <section className={styles.contentSection} aria-labelledby="faq-title">

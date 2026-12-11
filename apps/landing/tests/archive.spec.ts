@@ -5,7 +5,7 @@ test("the graveyard introduces research and leads to the decision workflow", asy
   await page.goto("/startup-graveyard");
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1 })).toHaveText("Startup Graveyard");
-  await expect(main.getByRole("link", { name: "Test your idea", exact: true })).toHaveAttribute("href", "/join");
+  await expect(main.getByRole("link", { name: "Test your idea", exact: true }).first()).toHaveAttribute("href", "/join");
   await main.getByRole("link", { name: "See how it works", exact: false }).click();
   await expect(page).toHaveURL(/#how-it-works$/);
   await expect(main.getByRole("heading", { name: "Go from “I think” to “I checked.”" })).toBeInViewport();
