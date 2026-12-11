@@ -64,7 +64,7 @@ export function WebsiteShowcase() {
                 {projects.map(({ id, title, category, asset }) => (
                   <article key={id} className={styles.project}>
                     <div className={styles.projectImage}>
-                      <Image src={media + asset} alt={duplicate ? "" : `${title} website concept`} fill sizes="(max-width: 600px) 80vw, (max-width: 1375px) 32vw, 440px" />
+                      <Image src={media + asset} alt={duplicate ? "" : `${title} website concept`} fill sizes="(max-width: 600px) 86vw, (max-width: 1350px) 40vw, 540px" />
                     </div>
                     <h3>{title}</h3><p>{category}</p>
                   </article>

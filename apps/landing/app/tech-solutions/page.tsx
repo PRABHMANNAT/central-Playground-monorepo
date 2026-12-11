@@ -1,5 +1,4 @@
-import Image from "next/image";
-import { ArrowUpRight, Check, Globe2, Phone, Workflow, Code2 } from "lucide-react";
+import { ArrowUpRight, Globe2, Phone, Workflow, Code2 } from "lucide-react";
 import { ContactForm } from "@/components/editorial/ContactForm";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import home from "../validation.module.css";
@@ -17,13 +16,8 @@ const services = [
 export default function TechSolutions() {
   return <main id="main" className={`${home.page} ${styles.page}`}>
     <section className={styles.hero} aria-labelledby="tech-title">
-      <div className={styles.heroArt} aria-hidden="true"><Image src="/research/hero-paper-sky.svg" alt="" fill priority sizes="100vw" /></div>
+      <div className={styles.heroArt} aria-hidden="true" />
       <div className={styles.heroCopy}><p className={styles.eyebrow}>PLAYGROUND / SOFTWARE SOLUTIONS</p><h1 id="tech-title">Less work around work.<br />More room to grow.</h1><p className={styles.lead}>Websites, AI and custom software for your business.<br />Bring us the thing that’s slowing you down. Let’s build a better way.</p><div className={styles.actions}><a className={home.primary} href="#project">Tell us what you need <ArrowUpRight size={18} /></a><a className={home.secondary} href="#services">Explore what we build</a></div></div>
-      <div className={styles.workbench} aria-label="Illustrative business workflow"><div className={styles.benchBar}><span><span className="brand-mark" aria-hidden="true" /> Your business, connected</span><small>An example of what’s possible</small></div><div className={styles.benchGrid}>
-        <article className={styles.enquiry}><span className={styles.miniLabel}><Phone size={16} /> NEW ENQUIRY</span><h2>Start with a hello.</h2><p>“Could I book a time to talk about a project?”</p><div className={styles.voice} aria-hidden="true">{[14,26,18,36,28,44,22,38,30,18,34,24,14].map((height,i)=><i key={i} style={{height}} />)}</div><span className={styles.check}><Check size={15} /> Details collected</span></article>
-        <article className={styles.calendar}><span className={styles.miniLabel}>A LITTLE MORE ORGANISED</span><h2>Make space for the work.</h2><div className={styles.days}>{["M","T","W","T","F"].map((day,i)=><span key={i}>{day}<b className={i===2?styles.selected:undefined}>{12+i}</b></span>)}</div><div className={styles.appointment}><span>10:00</span><div><strong>Project conversation</strong><small>Details ready. Everyone in the loop.</small></div><Check size={18} /></div></article>
-        <article className={styles.followup}><span className={styles.miniLabel}><Workflow size={16} /> THE NEXT STEP</span><h2>Keep things moving.</h2><ul><li><Check size={15} /> Save the enquiry</li><li><Check size={15} /> Confirm the booking</li><li><Check size={15} /> Send a useful follow-up</li></ul><span className={styles.note}>One less thing to remember.</span></article>
-      </div></div>
     </section>
     <CapabilityGrid />
     <WebsiteShowcase />

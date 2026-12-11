@@ -16,7 +16,7 @@
 .rail::-webkit-scrollbar { display: none; }
 .projectTrack { display: flex; width: max-content; animation: portfolio-loop 460s linear infinite; }
 .projectGroup { display: flex; gap: var(--project-gap); padding-right: var(--project-gap); }
-.project { flex: none; width: clamp(300px, 32vw, 440px); }
+.project { flex: none; width: clamp(340px, 40vw, 540px); }
 .rails[data-resting="true"] .projectTrack, .portfolio:focus-within .projectTrack { animation-play-state: paused; }
 @media (hover: hover) { .portfolio:hover .projectTrack { animation-play-state: paused; } }
 .keyboardControls { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -73,7 +73,7 @@
   .capabilityHeading { margin-bottom: 38px; }
   .capabilityGrid a { min-height: 108px; font-size: .77rem; gap: 14px; }
   .capabilityGrid svg { width: 52px; height: 50px; }
-  .project { width: 80vw; }
+  .project { width: 86vw; }
   .gallery { width: calc(100% - 20px); border-radius: 24px; }
   .serviceCard { width: 85%; }
 }
@@ -105,3 +105,5 @@
   .capabilityGrid a { min-height: 82px; gap: 8px; font-size: .75rem; }
   .capabilityGrid svg { width: 42px; height: 40px; }
 }
+
+.portfolio::before { content: ""; display: block; width: min(800px, calc(100% - 64px)); height: 1px; margin: 0 auto clamp(38px, 5vw, 64px); background: linear-gradient(90deg, transparent, #b8c9bc 18%, #b8c9bc 82%, transparent); }
