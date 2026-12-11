@@ -31,12 +31,6 @@ export default function TechSolutions() {
     <ServiceGallery />
     <section className={styles.services} id="services" aria-labelledby="services-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>SMALL FIXES. BIGGER POSSIBILITIES.</p><h2 id="services-title">What would make<br />your day easier?</h2><p>A better website. A smoother booking. A job that takes care of itself.<br />We’ll help you turn the right idea into something useful.</p></div><div className={styles.serviceGrid}>{services.map(({icon:Icon,...s},i)=><article key={s.id} id={s.id} className={`${styles.service} ${styles[s.tone]}`}><div className={styles.serviceTop}><span>0{i+1}</span><Icon size={42} strokeWidth={1.35} /></div><h3>{s.title}</h3><p>{s.text}</p><div className={styles.tags}>{s.tags}</div><a href="#project">Let’s talk about it <ArrowUpRight size={18} /></a></article>)}</div></section>
     <SolutionFinder />
-    <section className={styles.process} aria-labelledby="process-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>FROM “WHAT IF” TO WORKING</p><h2 id="process-title">A conversation first.<br />A useful thing next.</h2><p>For startups, local businesses and teams with too much on their plate.<br />You know your business. We’ll help with the technology.</p></div><ol className={styles.steps}>{[
-      ["Talk it through", "Show us what takes too long, gets missed or makes your day harder."],
-      ["Find the right fit", "Together, we agree on a useful first version, the scope, cost and timeline."],
-      ["Build it together", "See the work as it takes shape. Try it, share feedback and refine the details."],
-      ["Put it to work", "Launch with a clear handover and agree on any support or improvements you need."],
-    ].map(([title,text],i)=><li key={title}><span>0{i+1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></section>
     <section className={styles.faq} aria-labelledby="questions-title"><div><p className={styles.eyebrow}>A FEW GOOD QUESTIONS</p><h2 id="questions-title">Let’s clear <br />things up.</h2></div><div className={styles.answers}>{[
       ["Do I need a technical brief?", "No. A description of the problem is enough to start. We’ll ask about your customers, your current tools and what a better outcome would look like."],
       ["Can you work with the tools we already use?", "We start by looking at what you have. We’ll check the available APIs, permissions and integration options before recommending how to connect them."],
