@@ -24,6 +24,14 @@ export function ProjectConversation({ messageHref, eyes = false, compact = false
   const title = useId();
   const description = useId();
 
+  function warmArtwork() {
+    // Match the CSS image-set so an intended open reuses the same cached file.
+    const artwork = new window.Image();
+    artwork.src = window.devicePixelRatio > 1
+      ? "/tech-solutions/contact-landscape-1200.webp"
+      : "/tech-solutions/contact-landscape-600.webp";
+  }
+
   useEffect(() => {
     if (!eyes) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,7 +49,7 @@ export function ProjectConversation({ messageHref, eyes = false, compact = false
 
   return (
     <>
-      <button ref={trigger} className={compact ? `${styles.trigger} ${styles.compact}` : styles.trigger} type="button" aria-label="Discuss your project" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      <button ref={trigger} className={compact ? `${styles.trigger} ${styles.compact}` : styles.trigger} type="button" aria-label="Discuss your project" aria-haspopup="dialog" onPointerEnter={warmArtwork} onFocus={warmArtwork} onPointerDown={warmArtwork} onClick={() => dialog.current?.showModal()}>
         {eyes ? (
           <span ref={eyePanel} className={styles.eyes} aria-hidden="true"><i><b /></i><i><b /></i></span>
         ) : <span className={styles.triggerIcon}><ArrowUpRight aria-hidden="true" size={21} /></span>}

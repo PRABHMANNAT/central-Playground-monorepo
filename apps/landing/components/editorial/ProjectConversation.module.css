@@ -81,7 +81,7 @@
 
 /* Illustrated contact card: the landscape is decorative, actions remain real links. */
 .dialog { border: 0; background: #192321; color: #fff; overflow: auto; }
-.panel { min-height: 485px; display: flex; flex-direction: column; justify-content: flex-end; padding: 38px; background: #192321 url("/tech-solutions/contact-landscape.png") center top / cover no-repeat; }
+.panel { min-height: 485px; display: flex; flex-direction: column; justify-content: flex-end; padding: 38px; background: #192321 url("/tech-solutions/contact-landscape-600.webp") center top / cover no-repeat; background-image: image-set(url("/tech-solutions/contact-landscape-600.webp") 1x, url("/tech-solutions/contact-landscape-1200.webp") 2x); }
 .panel > h2 { color: #fff; font-size: clamp(2.4rem, 5vw, 3.5rem); }
 .panel > p { color: #fff; margin: 8px 0 18px; font-size: .9rem; }
 .close { background: #263d37d9; z-index: 1; }
