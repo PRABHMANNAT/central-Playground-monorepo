@@ -5,7 +5,7 @@ import { pageMetadata } from "@/components/editorial/FieldGuide";
 import home from "../validation.module.css";
 import { SolutionFinder } from "./SolutionFinder";
 import styles from "./studio.module.css";
-import { CapabilityGrid, ServiceGallery, ServicesReel, WebsiteShowcase } from "./StudioShowcase";
+import { CapabilityGrid, ServiceGallery, WebsiteShowcase } from "./StudioShowcase";
 
 export const metadata = pageMetadata("Software Solutions", "Websites, AI assistants, automations and custom software shaped around your business. Build your next useful thing with Playground.", "/tech-solutions");
 const services = [
@@ -27,7 +27,6 @@ export default function TechSolutions() {
     </section>
     <CapabilityGrid />
     <WebsiteShowcase />
-    <ServicesReel />
     <ServiceGallery />
     <section className={styles.services} id="services" aria-labelledby="services-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>SMALL FIXES. BIGGER POSSIBILITIES.</p><h2 id="services-title">What would make<br />your day easier?</h2><p>A better website. A smoother booking. A job that takes care of itself.<br />We’ll help you turn the right idea into something useful.</p></div><div className={styles.serviceGrid}>{services.map(({icon:Icon,...s},i)=><article key={s.id} id={s.id} className={`${styles.service} ${styles[s.tone]}`}><div className={styles.serviceTop}><span>0{i+1}</span><Icon size={42} strokeWidth={1.35} /></div><h3>{s.title}</h3><p>{s.text}</p><div className={styles.tags}>{s.tags}</div><a href="#project">Let’s talk about it <ArrowUpRight size={18} /></a></article>)}</div></section>
     <SolutionFinder />

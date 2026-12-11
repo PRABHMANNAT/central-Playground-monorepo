@@ -80,17 +80,6 @@ export function WebsiteShowcase() {
   );
 }
 
-export function ServicesReel() {
-  return (
-    <section className={styles.reel} aria-labelledby="reel-title">
-      <h2 id="reel-title">Creative technology in motion.</h2>
-      <video aria-labelledby="reel-title" controls muted playsInline preload="none" poster={media + "services-hero.webp"}>
-        <source src={media + "services-hero.web.mp4"} type="video/mp4" />
-      </video>
-    </section>
-  );
-}
-
 // The stacked Webstell service gallery, with adjacent posters and a single active video.
 export function ServiceGallery() {
   const [focusWithin, setFocusWithin] = useState(false);
