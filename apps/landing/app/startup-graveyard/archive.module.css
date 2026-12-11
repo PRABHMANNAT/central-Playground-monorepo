@@ -173,3 +173,30 @@
   .closing { width: calc(100% - 36px); margin: 44px auto 60px; }
 }
 @media(prefers-reduced-motion:reduce) { .caseCard { transition: none; } .caseCard:hover { transform: none; } }
+
+/* A larger page name anchors the simplified founder story. */
+.hero .intro { max-width: 650px; }
+.hero h1 { font-size: clamp(4.2rem, 8.5vw, 8.5rem); }
+.heroPromise { max-width: 29ch; margin: 26px 0 0; font: 1.5rem/1.3 var(--serif); text-wrap: balance; }
+.hero .lead { margin-top: 16px; max-width: 39ch; }
+.fourSteps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+.example { max-width: 850px; margin-top: 44px; padding: 30px; border-left: 3px solid #789580; background: #f0f4e8; }
+.example h3 { font: 1.8rem/1.2 var(--serif); margin: 0 0 16px; }
+.example p { line-height: 1.7; margin: 0 0 20px; color: #40524b; }
+.example a { color: #294936; text-underline-offset: 4px; }
+.simpleComparison { min-width: 0; margin-top: 30px; }
+.simpleComparison th:first-child { width: 28%; }
+.simpleComparison td { width: 72%; }
+.faqList { margin-top: 36px; max-width: 900px; }
+.faqList details { border-bottom: 1px solid #cad1c4; }
+.faqList summary { padding: 24px 0; cursor: pointer; font-size: 1.08rem; font-weight: 600; }
+.faqList summary:focus-visible { outline: 3px solid #2460a2; outline-offset: 3px; }
+.faqList p { max-width: 70ch; margin: 0 0 26px; line-height: 1.7; color: #40524b; }
+@media(max-width:1000px) { .fourSteps { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:760px) {
+  .hero h1 { font-size: clamp(3.5rem, 12vw, 5rem); }
+  .heroPromise { font-size: 1.35rem; }
+  .fourSteps { grid-template-columns: 1fr; }
+  .example { padding: 24px; }
+  .simpleComparison th, .simpleComparison td { padding: 16px 10px; overflow-wrap: anywhere; }
+}

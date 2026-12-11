@@ -1,55 +1,43 @@
 import { expect, test } from "@playwright/test";
 import { archiveCases } from "../lib/archive-cases";
 
-test("the evidence diagram keeps the source, outcome and interview prompt together", async ({ page }) => {
-  await page.goto("/startup-graveyard");
-  const desk = page.getByRole("region", { name: "Follow the evidence" });
-  for (const item of archiveCases) {
-    await desk.getByLabel("Explore a case").selectOption(item.slug);
-    await expect(desk.getByRole("link", { name: item.name, exact: true })).toHaveAttribute("href", `/startup-graveyard/${item.slug}`);
-    await expect(desk.locator("blockquote")).toContainText(item.question);
-    await expect(desk.getByText(item.outcome, { exact: true })).toBeVisible();
-    await expect(desk.getByText(item.date, { exact: true })).toBeVisible();
-    await expect(desk.locator('a[href^="https://"]')).toHaveCount(item.sources.length);
-    for (const source of item.sources) {
-      await expect(desk.getByRole("link", { name: source.title, exact: false })).toHaveAttribute("href", source.url);
-    }
-  }
-});
-
-test("archived case links are public, attributed and discoverable in the sitemap", async ({ page, request }) => {
+test("the graveyard introduces research and leads to the decision workflow", async ({ page }) => {
   await page.goto("/startup-graveyard");
   const main = page.getByRole("main");
-  const caseLinks = main.locator('a[href^="/startup-graveyard/"]');
-  await expect(caseLinks.first()).toBeVisible();
-  const hrefs = await caseLinks.evaluateAll(links => [...new Set(links.map(link => link.getAttribute("href")!))]);
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Startup Graveyard");
+  await expect(main.getByRole("link", { name: "Test your idea", exact: true })).toHaveAttribute("href", "/join");
+  await main.getByRole("link", { name: "See how it works", exact: false }).click();
+  await expect(page).toHaveURL(/#how-it-works$/);
+  await expect(main.getByRole("heading", { name: "Go from “I think” to “I checked.”" })).toBeInViewport();
+  await expect(main.getByRole("link", { name: "See the decision board", exact: false })).toHaveAttribute("href", "/demo?view=decisions");
+  await expect(main.getByRole("searchbox")).toHaveCount(0);
+});
+
+test("published case URLs remain public, attributed and discoverable in the sitemap", async ({ page, request }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.ok()).toBe(true);
   const xml = await sitemap.text();
-  for (const href of hrefs) {
+  for (const item of archiveCases) {
+    const href = `/startup-graveyard/${item.slug}`;
     expect(xml).toContain(href);
     expect((await page.goto(href))?.status()).toBe(200);
-    await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(main.locator('a[href^="https://"]').first()).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 1, name: item.name, exact: true })).toBeVisible();
+    for (const source of item.sources) {
+      await expect(main.locator(`a[href="${source.url}"]`).first()).toBeVisible();
+    }
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(href + "$"));
   }
 });
 
-test("the archive combines the search and outcome filters and can reset an empty result", async ({ page }) => {
+test("mobile readers can compare tools and open answers without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
   await page.goto("/startup-graveyard");
-  const main = page.getByRole("main");
-  const search = main.getByLabel("Search cases", { exact: true });
-  await main.getByText("Search published stories", { exact: false }).click();
-  const outcome = main.getByRole("combobox", { name: "Outcome", exact: true });
-  await search.fill("RethinkDB");
-  const rethink = main.locator('a[href="/startup-graveyard/rethinkdb"]').first();
-  await expect(rethink).toBeVisible();
-  await outcome.selectOption({ label: "Product shutdown" });
-  await expect(main.getByText("No cases match your search.", { exact: true })).toBeVisible();
-  await main.getByRole("button", { name: "Clear filters" }).click();
-  await expect(search).toHaveValue("");
-  await expect(outcome.locator("option:checked")).toHaveText("All outcomes");
-  await rethink.click();
-  await expect(main.getByRole("heading", { level: 1, name: "RethinkDB", exact: true })).toBeVisible();
-  await expect(main.getByRole("heading", { name: "Primary sources" })).toBeVisible();
+  await expect(page.getByRole("table")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByText("Do I need a finished product?", { exact: true }).click();
+  await expect(page.getByText("No. Bring your idea and one doubt.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start your research", exact: false })).toHaveAttribute("href", "/join");
+  await context.close();
 });

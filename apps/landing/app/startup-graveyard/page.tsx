@@ -2,67 +2,114 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
-import { ArchiveIndex } from "@/components/editorial/ArchiveIndex";
-import { EvidenceDesk } from "@/components/editorial/EvidenceDesk";
-import { archiveCases } from "@/lib/archive-cases";
 import home from "../validation.module.css";
 import styles from "./archive.module.css";
 
-export const metadata = pageMetadata("Startup Graveyard", "Learn from sourced startup closures and product shutdowns. Turn each case into a question you can research, simulate and test with customers.", "/startup-graveyard");
-const workflow = [
-  { label: "01 / Market research", title: "Find the assumption worth checking.", text: "Use a case to ask a sharper question about pricing, distribution or customer demand. Then investigate the alternatives in your market.", href: "/market-research", action: "Explore market research" },
-  { label: "02 / Simulation Theatre", title: "Rehearse the difficult questions.", text: "Explore a scripted customer conversation and follow the evidence in the demo. Use it to prepare your own questions. A simulation is a rehearsal, not proof of demand.", href: "/simulation-theatre", action: "Explore the simulation" },
-  { label: "03 / Human research", title: "Take the question to real people.", text: "Plan a study around the assumption that matters most. Ask customers about what they actually do, and use their feedback to decide what to test next.", href: "/human-research", action: "Plan an interview" },
+export const metadata = pageMetadata("Startup Graveyard: learn before you build", "Learn from startup shutdowns and test your idea with real people before you spend months building.", "/startup-graveyard");
+
+const benefits = [
+  { title: "Spot the traps.", text: "See where others got stuck. Look for the assumptions about customers, pricing or distribution that you need to check." },
+  { title: "Ask better questions.", text: "When a product closes, its customers still have a problem to solve. What did they keep? Where did they go next? What would they pay for?" },
+  { title: "Test the risky part first.", text: "Use those clues to choose which customers to start with, what to build first, and what to test before you commit." },
 ];
-const comparisons = [
-  ["Research", "Explore possible explanations through a conversation.", "Read linked sources and compare alternatives in the market research workflow."],
-  ["Assumptions", "Ask for objections and turn them into questions.", "Carry a question from a case into a simulation or a human research brief."],
-  ["Validation", "Treat generated answers as hypotheses to investigate.", "Request a study with real people. The demo's scripted sessions remain clearly labelled."],
-  ["Next step", "Summarise the discussion into a plan.", "Save evidence and decisions in your workspace, then choose the next test."],
+const steps = [
+  { label: "01", title: "Share your doubt.", text: "Will people pay for this? Do they need it often enough? Bring one question you need to answer." },
+  { label: "02", title: "Look around.", text: "Use Atlas to research your market and the alternatives customers already use. Read relevant startup stories with your decision in mind." },
+  { label: "03", title: "Ask real people.", text: "Talk to people who face the problem today. Ask about what they actually do, or run a product test to see where they get stuck." },
+  { label: "04", title: "Decide, and save the reason.", text: "Build it, change it or run another test. Keep the question, evidence and next step together so your team can revisit the decision." },
 ];
+const questions = [
+  ["Will this tell me if my startup will succeed?", "No one can promise that. Startup history helps you find questions worth asking. Customer research helps you decide what to check first."],
+  ["A similar startup failed. Should I quit?", "Not on that evidence alone. A different time, price or customer can change the result. Look at what happened, then test whether the same conditions apply to you."],
+  ["Do I need a finished product?", "No. Bring your idea and one doubt. You can start by researching alternatives or talking to potential customers before you build."],
+];
+
 export default function Archive() {
-  return <main id="main" className={home.page}>
-    <section className={styles.hero} aria-labelledby="archive-title">
-      <div className={styles.intro}>
-        <p className={styles.eyebrow}>Startup Graveyard</p>
-        <h1 id="archive-title">Learn from the <br /><em>last chapter.</em></h1>
-        <p className={styles.lead}>A product can disappear while its customers still have a job to do. Learn what happened, question your assumptions, and test your next move.</p>
-        <div className={styles.actions}><Link className={home.primary} href="/join">Test your startup <ArrowUpRight size={16} aria-hidden="true" /></Link><Link className={styles.textLink} href="#case-files">Browse case files ↓</Link></div>
-      </div>
-      <Image className={styles.artwork} src="/research/startup-graveyard/churchyard-ink.webp" alt="" fill sizes="100vw" priority />
-    </section>
-    <section className={styles.contentSection} aria-labelledby="collection-title">
-      <div className={styles.sectionHeader}><p className={styles.eyebrow}>The collection</p><h2 id="collection-title">Startup history. Questions for your next decision.</h2><p className={styles.sectionLead}>The public Graveyard is a curated collection of source-linked case files. Each one separates the recorded outcome from our interpretation, then gives you a question to investigate in your own business.</p></div>
-      <dl className={styles.facts}>
-        <div><dt>{archiveCases.length} public case files</dt><dd>Readable for free, with links to the original announcements.</dd></div>
-        <div><dt>First-party sources</dt><dd>Founder accounts, official notices and product updates.</dd></div>
-        <div><dt>300,000-story ambition</dt><dd>Our archive target, rather than the number published or analyzed today.</dd></div>
-      </dl>
-    </section>
-    <section className={styles.contentSection} id="case-files" aria-labelledby="case-title">
-      <div className={styles.sectionHeader}><p className={styles.eyebrow}>Public case files</p><h2 id="case-title">What happened. What to ask next.</h2><p className={styles.sectionLead}>Read the original accounts of company closures and product shutdowns. A closure is an outcome to understand; it does not establish a single cause of failure.</p></div>
-      <ul className={styles.caseGrid}>{archiveCases.map(item => <li key={item.slug}><Link className={styles.caseCard} href={`/startup-graveyard/${item.slug}`}><span className={styles.caseMeta}>{item.year} · {item.outcome}</span><h3>{item.name}</h3><p>{item.summary}</p><span className={styles.caseAction}>Read the case file <ArrowUpRight size={16} aria-hidden="true" /></span></Link></li>)}</ul>
-      <ArchiveIndex />
-      <p className={styles.inlineCta}>Building in a crowded category? Turn what you read into a question about your own product. <Link href="/demo">Explore the demo →</Link></p>
-    </section>
-    <EvidenceDesk />
-    <section className={styles.contentSection} aria-labelledby="workflow-title">
-      <div className={styles.sectionHeader}><p className={styles.eyebrow}>From a case file to your next test</p><h2 id="workflow-title">Make the lesson useful to your startup.</h2><p className={styles.sectionLead}>History gives you a starting question. Playground brings market research, simulation and human feedback into the work of answering it.</p></div>
-      <ol className={styles.steps}>{workflow.map(step => <li key={step.label}><span className={styles.stepLabel}>{step.label}</span><h3>{step.title}</h3><p>{step.text}</p><Link href={step.href}>{step.action} <ArrowUpRight size={16} aria-hidden="true" /></Link></li>)}</ol>
-    </section>
-    <section className={styles.contentSection} aria-labelledby="comparison-title">
-      <div className={styles.sectionHeader}><p className={styles.eyebrow}>Beyond the conversation</p><h2 id="comparison-title">Keep the evidence beside the answer.</h2><p className={styles.sectionLead}>A general AI conversation can help you explore an idea. Playground gives that work a place: source-linked research, explicit assumptions, study briefs and saved decisions.</p></div>
-      <div className={styles.tableWrap} role="region" aria-label="Research workflow comparison" tabIndex={0}><table className={styles.comparison}><thead><tr><th scope="col">The work</th><th scope="col">In a general AI conversation</th><th scope="col">In Playground</th></tr></thead><tbody>{comparisons.map(([label, conversation, playground]) => <tr key={label}><th scope="row">{label}</th><td>{conversation}</td><td>{playground}</td></tr>)}</tbody></table></div>
-      <p className={styles.note}>Neither historical cases nor simulated conversations guarantee an outcome. Customer evidence still needs to come from the market you plan to serve.</p>
-    </section>
-    <section className={styles.contentSection} id="method" aria-labelledby="method-title">
-      <div className={styles.sectionHeader}><p className={styles.eyebrow}>Editorial standards</p><h2 id="method-title">How we verify every public case.</h2></div>
-      <div className={styles.standards}>
-        <div><h3>Start with the source.</h3><p>Every published case links to a founder account, shutdown notice or official product update. Our interpretation is separate from the recorded facts.</p></div>
-        <div><h3>Name the outcome precisely.</h3><p>A product shutdown is different from a company closure. We record them separately, including when a project continues after its company closes.</p></div>
-        <div><h3>Keep the record open.</h3><p>Stronger evidence can change a case. If a date, source or interpretation needs attention, <Link href="/contact?topic=correction">send a correction →</Link></p></div>
-      </div>
-    </section>
-    <section className={styles.closing} aria-labelledby="closing-title"><p className={styles.eyebrow}>Your next chapter</p><h2 id="closing-title">Make your next move <br />a better-informed one.</h2><p>Choose one assumption. Gather evidence. Decide what to test before you commit to building.</p><div className={styles.actions}><Link href="/join" className={home.primary}>Join workspace <ArrowUpRight size={16} aria-hidden="true" /></Link><Link className={styles.textLink} href="/demo">Explore the demo →</Link></div></section>
-  </main>;
+  return (
+    <main id="main" className={home.page}>
+      <section className={styles.hero} aria-labelledby="archive-title">
+        <div className={styles.intro}>
+          <h1 id="archive-title">Startup <em>Graveyard</em></h1>
+          <p className={styles.heroPromise}>Before you build, see what others tried.</p>
+          <p className={styles.lead}>Someone may have tried your idea already. Learn what happened, ask better questions, and test your next move.</p>
+          <div className={styles.actions}>
+            <Link className={home.primary} href="/join">Test your idea <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            <Link className={styles.textLink} href="#how-it-works">See how it works ↓</Link>
+          </div>
+        </div>
+        <Image className={styles.artwork} src="/research/startup-graveyard/churchyard-ink.webp" alt="" fill sizes="100vw" priority />
+      </section>
+
+      <section className={styles.contentSection} aria-labelledby="why-title">
+        <div className={styles.sectionHeader}>
+          <p className={styles.eyebrow}>Why this matters</p>
+          <h2 id="why-title">Don’t learn everything the hard way.</h2>
+        </div>
+        <div className={styles.standards}>{benefits.map(benefit => (
+          <div key={benefit.title}><h3>{benefit.title}</h3><p>{benefit.text}</p></div>
+        ))}</div>
+      </section>
+
+      <section className={styles.contentSection} aria-labelledby="database-title">
+        <div className={styles.sectionHeader}>
+          <p className={styles.eyebrow}>The database</p>
+          <h2 id="database-title">Building toward 300,000 startup stories.</h2>
+          <p className={styles.sectionLead}>We’re documenting company closures and product shutdowns, with a goal of 300,000 startup stories. Every story we publish links to its original sources, so you can see what happened and judge how closely it applies to your business.</p>
+          <p className={styles.sectionLead}>Explore the stories with a decision in mind. A founder choosing a price will read the same story differently from a founder choosing a distribution channel.</p>
+          <Link className={styles.textLink} href="/contact?topic=correction">Suggest a startup →</Link>
+        </div>
+      </section>
+
+      <section className={styles.contentSection} id="how-it-works" aria-labelledby="workflow-title">
+        <div className={styles.sectionHeader}>
+          <p className={styles.eyebrow}>How it works</p>
+          <h2 id="workflow-title">Go from “I think” to “I checked.”</h2>
+          <p className={styles.sectionLead}>Bring a question about your startup. Playground helps you work through it with market research, customer conversations and a record of what you learned.</p>
+        </div>
+        <ol className={`${styles.steps} ${styles.fourSteps}`}>{steps.map(step => (
+          <li key={step.label}><span className={styles.stepLabel}>{step.label}</span><h3>{step.title}</h3><p>{step.text}</p></li>
+        ))}</ol>
+        <p className={styles.note}>As the database grows, our aim is to bring relevant startup stories into this decision workflow.</p>
+        <Link className={styles.textLink} href="/demo?view=decisions">See the decision board →</Link>
+        <aside className={styles.example} aria-labelledby="example-title">
+          <h3 id="example-title">A real case. A decision you can test.</h3>
+          <p>If you’re building a read-it-later app, the Pocket shutdown raises a useful question: what did readers want to take with them? Ask former users what they moved and what made switching difficult. Their answers can help you decide whether importing a saved library belongs in your first release.</p>
+          <Link href="/startup-graveyard/pocket">Read the Pocket story →</Link>
+        </aside>
+      </section>
+
+      <section className={styles.contentSection} aria-labelledby="comparison-title">
+        <div className={styles.sectionHeader}>
+          <p className={styles.eyebrow}>Why Playground</p>
+          <h2 id="comparison-title">Turn a useful answer into something you can check.</h2>
+          <p className={styles.sectionLead}>Playground is built for the moment when research has to become a decision. Should you build it, change it, or run one more test?</p>
+        </div>
+        <table className={`${styles.comparison} ${styles.simpleComparison}`}>
+          <thead><tr><th scope="col">Tool</th><th scope="col">Where it fits</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">General AI chat</th><td>Explore a broad question, research options and organise the information you provide.</td></tr>
+            <tr><th scope="row">Decision-matrix software</th><td>Compare options against criteria your team has already defined.</td></tr>
+            <tr><th scope="row">Playground</th><td>Start with a question about your startup, test the assumption with customers, and keep the evidence behind your choice.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section className={styles.contentSection} aria-labelledby="faq-title">
+        <div className={styles.sectionHeader}><p className={styles.eyebrow}>Common questions</p><h2 id="faq-title">Before you start.</h2></div>
+        <div className={styles.faqList}>{questions.map(([question, answer]) => (
+          <details key={question}><summary>{question}</summary><p>{answer}</p></details>
+        ))}</div>
+      </section>
+
+      <section className={styles.closing} aria-labelledby="closing-title">
+        <p className={styles.eyebrow}>What are you deciding this week?</p>
+        <h2 id="closing-title">Test your idea while changing it is still cheap.</h2>
+        <p>Bring a question about your product, pricing or market. Start with the evidence you have and find out what you need to learn next.</p>
+        <div className={styles.actions}>
+          <Link href="/join" className={home.primary}>Start your research <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link className={styles.textLink} href="/demo">Explore the demo →</Link>
+        </div>
+      </section>
+    </main>
+  );
 }
