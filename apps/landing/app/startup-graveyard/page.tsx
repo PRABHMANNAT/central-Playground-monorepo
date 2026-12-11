@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Compass, FolderOpen, MessagesSquare, Paperclip, ScanLine } from "lucide-react";
+import { ArrowUpRight, Compass, MessagesSquare, ScanLine } from "lucide-react";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import { ArchiveIndex } from "@/components/editorial/ArchiveIndex";
 import { EvidenceDesk } from "@/components/editorial/EvidenceDesk";
@@ -34,16 +34,6 @@ export default function Archive() {
           <h1 id="archive-title">Startup <em>Graveyard</em></h1>
           <p className={styles.lead}>When a product shuts down, its users still have a job to do. Find out what they needed, then test whether your idea meets that need.</p>
           <Link className={home.primary} href="/join">Start your research <ArrowUpRight size={16} aria-hidden="true" /></Link>
-        </div>
-        <div className={styles.folder} aria-hidden="true">
-          <div className={styles.folderBack} />
-          {["What people kept", "Where they went", "Who paid for it"].map(lesson => (
-            <div key={lesson} className={styles.slip}>
-              <strong>{lesson}</strong>
-            </div>
-          ))}
-          <div className={styles.pocket}><FolderOpen size={26} strokeWidth={1.4} /><span>Lessons from closed products</span></div>
-          <Paperclip className={styles.clip} size={60} strokeWidth={1.3} />
         </div>
       </section>
       <section className={styles.index} aria-labelledby="case-index">

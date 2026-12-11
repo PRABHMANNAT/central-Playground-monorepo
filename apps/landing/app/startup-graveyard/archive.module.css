@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: 1fr;
   align-items: center;
   gap: 5%;
   max-width: 1600px;
@@ -12,42 +12,25 @@
   overflow: hidden;
   border-radius: 30px;
   color: #182f29;
-  background: repeating-linear-gradient(0deg, transparent 0 30px, #51776617 30px 31px), #f0f4e8;
+  background: #d6dfbc;
 }
 .hero::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: url("/research/connection-grain.svg"), #b0dabc;
-  clip-path: polygon(0 0,100% 0,100% 100%,85% 100%,80% 88%,79% 88%,71% 71%,70% 71%,58% 49%,57% 49%,48% 34%,47% 34%,39% 20%,38% 20%,26% 7%,0 9%);
+  background: linear-gradient(90deg, #f4f5e5f5 0%, #f4f5e5e6 30%, #f4f5e580 48%, transparent 68%), url("/research/startup-graveyard/forest-cemetery.webp") center / cover no-repeat;
 }
-.cardMeta, .cardFoot, .count, .folder span, .flow small, .prompt figcaption {
+.cardMeta, .cardFoot, .count, .flow small, .prompt figcaption {
   font-family: var(--font-mono), monospace;
   font-size: .73rem;
   letter-spacing: .045em;
 }
+.intro { max-width: 620px; }
 .hero h1 { font-size: clamp(4.2rem, 7.8vw, 8.4rem); line-height: .94; letter-spacing: -.065em; }
 .hero h1 em { display: block; font-weight: 400; color: #38674d; }
 .lead { max-width: 40ch; margin: 25px 0; font-size: clamp(1rem, 1.35vw, 1.18rem); line-height: 1.65; }
 .intro a { gap: 12px; text-decoration: none; }
-.folder {
-  position: relative;
-  width: min(100%, 370px);
-  aspect-ratio: 1.18;
-  justify-self: center;
-  transform: rotate(4deg);
-  filter: drop-shadow(0 20px 14px #24483024);
-}
-.folderBack, .pocket { position: absolute; inset: 22% 0 0; border: 1px solid #69866f; border-radius: 10px; background: #97b59a; }
-.folderBack::before { content: ""; position: absolute; width: 36%; height: 16%; bottom: 99%; left: -1px; border: 1px solid #69866f; border-bottom: 0; border-radius: 10px 15px 0 0; background: inherit; }
-.slip { position: absolute; inset: 0 10% 24% 7%; border-radius: 5px; padding: 10px 15px; border: 1px solid #abaaa0; background: #c2c9df; transform: rotate(-9deg); }
-.slip strong { font: normal clamp(.9rem, 1.65vw, 1.4rem) var(--serif); }
-.slip:nth-of-type(3) { inset: 14% 5% 10% 8%; transform: rotate(3deg); background: #f1cfb9; }
-.slip:nth-of-type(4) { inset: 31% 9% 5% 5%; transform: rotate(-4deg); background: #fff5d4; }
-.pocket { inset: 52% -1% 0; padding: 6%; display: flex; align-items: flex-end; gap: 10px; color: #203f32; background: linear-gradient(150deg,#c7dcb8,#aec99e); border-top: 2px solid #eef6dc; }
-.pocket span { align-self: flex-end; font-size: clamp(.75rem,1.3vw,1rem); }
-.clip { position: absolute; right: 14%; top: 46%; color: #425549; transform: rotate(14deg); }
 .index, .deskInner { width: min(1180px, calc(100% - 96px)); margin: auto; }
 .index { padding-block: clamp(60px, 7vw, 100px); }
 .deskHeading { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
@@ -133,7 +116,7 @@
 @media (max-width: 760px) {
   .hero { width: calc(100% - 20px); padding: 110px 25px 48px; grid-template-columns: 1fr; gap: 32px; }
   .hero h1 { font-size: clamp(3.4rem,11vw,5rem); }
-  .folder { width: min(76%, 260px); }
+  .hero::before { background-image: linear-gradient(90deg, #f4f5e5ed, #f4f5e5b8 65%, #f4f5e555), url("/research/startup-graveyard/forest-cemetery.webp"); background-position: 60% center; }
   .index, .deskInner { width: calc(100% - 36px); }
   .cards { grid-template-columns: 1fr; gap: 23px; }
   .card { min-height: auto; }
