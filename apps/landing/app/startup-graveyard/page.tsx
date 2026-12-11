@@ -80,7 +80,7 @@ export default function Archive() {
         ))}</ol>
       </section>
 
-      <section className={styles.contentSection} aria-labelledby="database-title">
+      <section className={styles.contentSection} id="method" aria-labelledby="database-title">
         <div className={styles.sectionHeader}>
           <p className={styles.eyebrow}>The database</p>
           <h2 id="database-title">Building toward 300,000 startup stories.</h2>
