@@ -31,15 +31,19 @@
 .reel video { width: 100%; display: block; background: #24392d; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 24px; margin-top: 28px; }
 
 .gallery {
+  position: relative;
+  isolation: isolate;
   width: calc(100% - 36px);
   margin: 0 auto;
   padding: clamp(38px, 7vw, 88px) 0 45px;
   overflow: hidden;
   text-align: center;
-  border-radius: 30px;
-  color: #f8fbf4;
-  background: linear-gradient(180deg, #182b22bc, #142b20f2), url("/tech-solutions/webstell/webstell-landscape.avif") center bottom / cover;
+  color: #202c30;
+  background: #faf9f7;
 }
+.gallery::before, .gallery::after { content: ""; position: absolute; z-index: -1; width: min(760px, 80vw); height: 620px; pointer-events: none; background: url("/research/cloud-paper.svg") center / contain no-repeat; opacity: .8; }
+.gallery::before { top: 65px; left: -180px; transform: rotate(-12deg); }
+.gallery::after { right: -180px; bottom: -70px; transform: rotate(18deg); }
 .stage { position: relative; display: grid; place-items: center; margin: 32px 0 20px; }
 .peek { position: absolute; left: 50%; width: clamp(175px, 30vw, 395px); aspect-ratio: 1.14; overflow: hidden; border-radius: 16px; transition: transform .5s ease; }
 .peek img { object-fit: cover; }
@@ -58,7 +62,7 @@
 .serviceCard footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 16px; }
 .gallery .serviceCard h3 { font-size: clamp(1.45rem, 2.8vw, 2.2rem); }
 .serviceCard footer a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; min-height: 44px; border-radius: 24px; background: #dceec9; color: #193026; font-size: .78rem; font-weight: 650; text-decoration: none; }
-.gallery > p { margin: 0; color: #d6e6d9; font-size: .84rem; }
+.gallery > p { margin: 0; color: #485b51; font-size: .84rem; }
 @media (max-width: 820px) {
   .capabilityGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
