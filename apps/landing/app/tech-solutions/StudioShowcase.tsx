@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useRef, useState } from "react";
-import CapabilityMark, { type CapabilityMarkName } from "./CapabilityMark";
+import ServiceSketch, { type CapabilityMarkName } from "./ServiceSketch";
 import projects from "./webstell-projects.json";
 import styles from "./showcase.module.css";
 
@@ -41,7 +41,7 @@ export function CapabilityGrid() {
       </header>
       <ul className={styles.capabilityGrid}>
         {capabilities.map(({ label, mark, target }) => (
-          <li key={mark}><a href={`#${target}`}><CapabilityMark name={mark} /><span>{label}</span></a></li>
+          <li key={mark}><a href={`#${target}`}><ServiceSketch name={mark} /><span>{label}</span></a></li>
         ))}
       </ul>
     </section>
