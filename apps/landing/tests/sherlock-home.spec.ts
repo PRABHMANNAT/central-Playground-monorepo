@@ -10,6 +10,7 @@ test("Sherlock autoplay pauses, resumes and stops working offscreen", async ({ p
   await expect(demo).toHaveAttribute("data-sherlock-stage", "0");
   await page.clock.runFor(3000);
   await expect(demo).toHaveAttribute("data-sherlock-stage", "1");
+  await page.getByRole("button", { name: "Pause Sherlock animation" }).focus();
   await page.getByRole("button", { name: "Pause Sherlock animation" }).click();
   await page.clock.runFor(10000);
   await expect(demo).toHaveAttribute("data-sherlock-stage", "1");
@@ -37,18 +38,21 @@ test("Sherlock presents completed matches without motion when requested", async 
   await expect(demo).toHaveAttribute("data-sherlock-stage", "3");
   await expect(demo.locator('[data-matched="true"]')).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Pause Sherlock animation" })).toHaveCount(0);
-  await expect(demo.getByText("Illustrative profiles", { exact: true })).toBeVisible();
+  await expect(demo.getByText("Example", { exact: true })).toBeVisible();
+  await expect(demo.getByText("Illustrative profiles", { exact: true }).locator("..")).toHaveCSS("clip-path", "inset(50%)");
   for (const img of await demo.locator("img").all()) {
     expect(await img.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   }
 });
 
 for (const width of [320, 768, 1050]) {
-  test(`Sherlock playback controls are not clipped at ${width}px`, async ({ page }) => {
+  test(`Sherlock hides its footer and reveals keyboard controls at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 724 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     const pause = page.getByRole("button", { name: "Pause Sherlock animation" });
+    await expect(pause.locator("..")).toHaveCSS("clip-path", "inset(50%)");
+    await pause.focus();
     await pause.scrollIntoViewIfNeeded();
     await expect(pause).toBeInViewport();
     const bounds = await pause.evaluate(button => {

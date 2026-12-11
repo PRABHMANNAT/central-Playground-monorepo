@@ -20,7 +20,8 @@
 .profile small { display: block; font-size: .57rem; color: #806a5c; margin-top: 4px; line-height: 1.4; }
 .profile > svg { margin-left: auto; flex-shrink: 0; color: #89624b; opacity: .15; transform: scale(.7); transition: transform .25s, opacity .25s; }
 .profile[data-matched="true"] > svg { opacity: 1; transform: scale(1); }
-.resultFooter { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #eadfd7; margin-top: 4px; min-height: 44px; font-size: .57rem; color: #806b5f; }
+.resultFooter { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.resultFooter:focus-within { position: relative; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; align-items: center; justify-content: space-between; margin-top: 4px; min-height: 44px; font-size: .57rem; color: #806b5f; }
 .resultFooter button { display: flex; gap: 5px; align-items: center; justify-content: center; min-width: 64px; min-height: 44px; padding: 0 5px; color: #6b5245; border: 0; background: transparent; font: inherit; cursor: pointer; }.resultFooter button:hover { color: #241f1c; }
 .demo[data-resting="true"] *, .demo[data-resting="true"] *::before { animation-play-state: paused!important; }
 @keyframes scan { from { transform: scaleX(0); } to { transform: scaleX(1); } }
