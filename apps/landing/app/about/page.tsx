@@ -5,6 +5,7 @@ import { pageMetadata } from "@/components/editorial/FieldGuide";
 import { SketchIcon } from "../SketchIcon";
 import home from "../validation.module.css";
 import { Globe } from "./Globe";
+import { TiltCard } from "./TiltCard";
 import styles from "./about.module.css";
 
 export const metadata = pageMetadata(
@@ -34,14 +35,28 @@ const moments = [
 ];
 
 const paths = [
-  ["valley", "Product research", "What should we build?", "Find people who face the problem and see how they use your first version.", "Explore Playground", "/product"],
-  ["mountain", "Software Solutions", "Who can build it with us?", "Bring us your brief and target date. We’ll agree on scope, price and how to check the finished work.", "Plan a build", "/tech-solutions"],
+  {
+    image: "/about/research-garden.webp",
+    label: "Product research",
+    title: "Find out what to build.",
+    body: "Try your idea with real people. See where they get stuck and what they’d come back for.",
+    action: "Explore Playground",
+    href: "/product",
+  },
+  {
+    image: "/about/studio-computer.webp",
+    label: "Software Solutions",
+    title: "Build it with us.",
+    body: "Bring us your brief and target date. We’ll agree on what to ship, what it costs and how we’ll check it together.",
+    action: "Plan a build",
+    href: "/tech-solutions",
+  },
 ];
 
 export default function Page() {
   return <main id="main" className={home.page + " " + styles.about}>
     <header className={styles.hero}>
-      <Image src="/about/hillside.webp" alt="" fill preload unoptimized />
+      <Image src="/about/hillside-wide.webp" alt="" fill preload sizes="(max-width: 680px) 950px, 100vw" />
       <h1>We’re <em>Playground.</em></h1>
       <p>Three founders helping you test your idea with the people it’s for.</p>
       <a href="#story" className={styles.down}>Our story <ArrowDown size={17} aria-hidden /></a>
@@ -118,19 +133,21 @@ export default function Page() {
     </section>
 
     <section className={styles.paths} aria-labelledby="paths-title">
-      <h2 id="paths-title">What’s next for you?</h2>
+      <h2 id="paths-title">What are you working on?</h2>
       <div className={styles.links}>
-        {paths.map(([art, label, title, body, action, href]) => <article key={href}>
-          <div className={styles.cover}>
-            <Image src={art === "valley" ? "/brand/process-valley.webp" : "/brand/mountain-dawn.webp"} alt="" fill sizes="(max-width: 680px) 95vw, 560px" />
-          </div>
-          <div className={styles.invitation}>
-            <span className={styles.kicker}>{label}</span>
-            <h3>{title}</h3>
-            <p>{body}</p>
-            <Link href={href} className={home.primary}>{action} <ArrowUpRight size={18} aria-hidden /></Link>
-          </div>
-        </article>)}
+        {paths.map(({ image, label, title, body, action, href }) => <TiltCard key={href}>
+          <Link href={href} className={styles.pathLink}>
+            <div className={styles.cover}>
+              <Image src={image} alt="" fill sizes="(max-width: 680px) calc(100vw - 60px), (max-width: 1250px) 44vw, 544px" />
+            </div>
+            <div className={styles.invitation}>
+              <span className={styles.kicker}>{label}</span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+              <span className={styles.cardAction}>{action} <ArrowUpRight size={19} aria-hidden /></span>
+            </div>
+          </Link>
+        </TiltCard>)}
       </div>
       <p>Have a question for us? <Link href="/contact">Talk to the team <ArrowUpRight size={16} aria-hidden /></Link></p>
     </section>

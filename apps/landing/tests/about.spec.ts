@@ -49,3 +49,26 @@ for (const width of [320, 390, 768, 1440]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("About cards tilt with a mouse and stay flat with reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 860 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/about");
+  const cards = page.getByRole("region", { name: "What are you working on?" });
+  const research = cards.getByRole("link", { name: /Explore Playground/ });
+  const studio = cards.getByRole("link", { name: /Plan a build/ });
+  await expect(research).toHaveAttribute("href", "/product");
+  await expect(studio).toHaveAttribute("href", "/tech-solutions");
+  await research.hover({ position: { x: 80, y: 100 } });
+  const tilted = () => research.evaluate(element => !new DOMMatrix(getComputedStyle(element).transform).isIdentity);
+  await expect.poll(tilted).toBe(true);
+  await page.mouse.move(10, 10);
+  await expect.poll(tilted).toBe(false);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await research.hover({ position: { x: 90, y: 110 } });
+  expect(await tilted()).toBe(false);
+  await research.focus();
+  await expect(research).toBeFocused();
+  await research.press("Enter");
+  await expect(page).toHaveURL(/\/product$/);
+});
