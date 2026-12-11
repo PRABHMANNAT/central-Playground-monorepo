@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { siteOrigin } from "@/lib/site";
-import { HeroShowcase } from "./HeroShowcase";
 import { FeaturePreviews, PencilIcon } from "./FeaturePreviews";
 import { SketchIcon } from "./SketchIcon";
 import { ProductRail } from "./ProductRail";
@@ -33,7 +32,6 @@ export default function Home() {
           <p className={styles.lead}>Product testing for the things you’re about to launch.<br className={styles.desktopBreak} /> Find your customers, test your ideas and know what to build next.</p>
           <div className={styles.actions}><Link href="/join" className={styles.primary}>Join workspace</Link><Link href="/demo" className={styles.secondary}>Explore the demo</Link></div>
         </div>
-        <HeroShowcase />
         <p className={styles.heroNote}>Human insight and AI research, working on the same question.</p>
       </section>
 
