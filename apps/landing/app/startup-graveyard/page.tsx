@@ -84,14 +84,20 @@ export default function Archive() {
           <h2 id="comparison-title">Turn a useful answer into something you can check.</h2>
           <p className={styles.sectionLead}>Playground is built for the moment when research has to become a decision. Should you build it, change it, or run one more test?</p>
         </div>
-        <table className={`${styles.comparison} ${styles.simpleComparison}`}>
-          <thead><tr><th scope="col">Tool</th><th scope="col">Where it fits</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">General AI chat</th><td>Explore a broad question, research options and organise the information you provide.</td></tr>
-            <tr><th scope="row">Decision-matrix software</th><td>Compare options against criteria your team has already defined.</td></tr>
-            <tr><th scope="row">Playground</th><td>Start with a question about your startup, test the assumption with customers, and keep the evidence behind your choice.</td></tr>
-          </tbody>
-        </table>
+        <dl className={styles.comparisonPanel}>
+          <div>
+            <dt>General AI chat</dt>
+            <dd>Explore a broad question, research options and organise the information you provide.</dd>
+          </div>
+          <div>
+            <dt>Decision-matrix software</dt>
+            <dd>Compare options against criteria your team has already defined.</dd>
+          </div>
+          <div>
+            <dt>Playground</dt>
+            <dd>Start with a question about your startup, test the assumption with customers, and keep the evidence behind your choice.</dd>
+          </div>
+        </dl>
       </section>
 
       <section className={styles.contentSection} aria-labelledby="faq-title">

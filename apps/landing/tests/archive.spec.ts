@@ -34,7 +34,7 @@ test("mobile readers can compare tools and open answers without JavaScript", asy
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto("/startup-graveyard");
-  await expect(page.getByRole("table")).toBeVisible();
+  await expect(page.getByText("Decision-matrix software", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByText("Do I need a finished product?", { exact: true }).click();
   await expect(page.getByText("No. Bring your idea and one doubt.", { exact: false })).toBeVisible();
