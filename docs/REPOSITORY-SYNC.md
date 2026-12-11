@@ -1,6 +1,6 @@
 # One-way repository synchronisation
 
-The private source is PRABHMANNAT/central-Playground-monorepo on main. Each apps/<name> prefix maps to the original repository listed in AGENTS.md. Imports retain original commits as parents. An initial split reproduces the original app tip. Later splits can have different SHAs from the central commit. Authors and commit messages travel with app changes.
+The owner-approved public source is PRABHMANNAT/central-Playground-monorepo on main. Repository visibility does not gate publishing; the exact central repository, main branch, explicit release authorization, scoped secret and successful validation remain required. Each apps/<name> prefix maps to the original repository listed in AGENTS.md. Imports retain original commits as parents. An initial split reproduces the original app tip. Later splits can have different SHAs from the central commit. Authors and commit messages travel with app changes.
 
 ## Preview and publish
 
@@ -22,7 +22,7 @@ The local preview compares committed HEAD to fresh destination main refs. Use `c
 
 1. In GitHub Settings → Developer settings → Personal access tokens → Fine-grained tokens, choose Generate new token. Select PRABHMANNAT as resource owner. Choose Only select repositories and select exactly the four original names in AGENTS.md.
 2. Set a short expiration (for example 30 days). Set Contents to Read and write. Metadata read is implicit. Add Workflows Read and write only for an approved release that changes an app's .github/workflows files. Leave administration, secrets, deployments and all organisation permissions unset. The account must already have permission for an ordinary fast-forward push. A protected branch that requires a pull request will reject this direct workflow. Preserve that rule and complete the target's required review.
-3. Open the **private central** repository → Settings → Secrets and variables → Actions → Secrets → New repository secret. Name it PLAYGROUND_SYNC_TOKEN. Paste the token there. Never put it in chat, a remote URL, .env, a command argument or a workflow file.
+3. Open the **central** repository → Settings → Secrets and variables → Actions → Secrets → New repository secret. Name it PLAYGROUND_SYNC_TOKEN. Paste the token there. Never put it in chat, a remote URL, .env, a command argument or a workflow file.
 4. In Actions, dispatch a dry run on main for the selected app. Review the mapping, validation result and redacted scan. Review access to central main and changes to scripts and workflows. Production activation requires the owner's separate approval. After approval set the central Actions **variable** SYNC_ENABLED to true. With that variable unset, automatic writes stay disabled. A maintainer can approve a one-time release for one app by dispatching dry_run=false on main. Both paths require the scoped secret and passing validation. Set SYNC_ENABLED to false to suspend all writes.
 5. Rotate before expiry by creating a replacement with the same repositories and permissions, replacing the secret, verifying the next approved run, and revoking the old token. To suspend immediately, set SYNC_ENABLED to false, cancel active runs and revoke the token. No central access is needed on the cross-repo token.
 

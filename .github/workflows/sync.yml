@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
-    if: github.ref == 'refs/heads/main' && github.repository == 'PRABHMANNAT/central-Playground-monorepo' && github.event.repository.private && (github.event_name == 'workflow_dispatch' || vars.SYNC_ENABLED == 'true')
+    if: github.ref == 'refs/heads/main' && github.repository == 'PRABHMANNAT/central-Playground-monorepo' && (github.event_name == 'workflow_dispatch' || vars.SYNC_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:

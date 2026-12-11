@@ -54,7 +54,7 @@ jobs:
   publish:
     needs: validate
     if: >-
-      inputs.write && github.ref == 'refs/heads/main' && github.event.repository.private &&
+      inputs.write && github.ref == 'refs/heads/main' && github.repository == 'PRABHMANNAT/central-Playground-monorepo' &&
       ((github.event_name == 'push' && vars.SYNC_ENABLED == 'true') ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'false' &&
       github.event.inputs.app == inputs.app && vars.SYNC_ENABLED != 'false'))
