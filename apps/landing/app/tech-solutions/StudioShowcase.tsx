@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useAutoplay } from "../useAutoplay";
 import ServiceSketch, { type CapabilityMarkName } from "./ServiceSketch";
 import projects from "./webstell-projects.json";
@@ -10,6 +10,7 @@ import styles from "./showcase.module.css";
 
 const media = "/tech-solutions/webstell/";
 const portfolioTiming = [6000] as const;
+const serviceTiming = [6500, 6500, 6500, 6500, 6500, 6500] as const;
 const capabilities: { label: string; mark: CapabilityMarkName; target: string }[] = [
   { label: "Websites", mark: "website", target: "website-design" },
   { label: "Online stores", mark: "store", target: "project" },
@@ -50,12 +51,12 @@ export function CapabilityGrid() {
 }
 
 export function WebsiteShowcase() {
-  const playback = useAutoplay(portfolioTiming);
+  const { root, resting, reducedMotion, toggle, paused } = useAutoplay(portfolioTiming);
   return (
     <section id="website-showcase" className={styles.portfolio} aria-labelledby="websites-title">
       <h2 id="websites-title">Websites with a point of view.</h2>
       <p>Explore website concepts from Webstell Studio.</p>
-      <div ref={playback.root} className={styles.rail} role="region" aria-label="Website concepts" tabIndex={0} data-resting={playback.resting}>
+      <div ref={root} className={styles.rail} role="region" aria-label="Website concepts" tabIndex={0} data-resting={resting}>
         <div className={styles.projectTrack}>
           {[false, true].map(duplicate => (
             <div key={String(duplicate)} className={styles.projectGroup} aria-hidden={duplicate || undefined}>
@@ -72,8 +73,8 @@ export function WebsiteShowcase() {
           ))}
         </div>
       </div>
-      {!playback.reducedMotion && <div className={styles.keyboardControls}>
-        <button type="button" onClick={playback.toggle}>{playback.paused ? "Play website animation" : "Pause website animation"}</button>
+      {!reducedMotion && <div className={styles.keyboardControls}>
+        <button type="button" onClick={toggle}>{paused ? "Play website animation" : "Pause website animation"}</button>
       </div>}
     </section>
   );
@@ -92,16 +93,30 @@ export function ServicesReel() {
 
 // The stacked Webstell service gallery, with adjacent posters and a single active video.
 export function ServiceGallery() {
-  const [active, setActive] = useState(0);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const { root, resting, reducedMotion, toggle, paused, stage } = useAutoplay(serviceTiming, focusWithin);
+  const [offset, setOffset] = useState(0);
   const swipe = useRef<number | null>(null);
-  const current = previews[active];
+  const video = useRef<HTMLVideoElement>(null);
   const count = previews.length;
-  const move = (direction: number) => setActive(index => (index + direction + count) % count);
+  const active = (stage + offset) % count;
+  const current = previews[active];
+  const move = (direction: number) => setOffset(value => (value + direction + count) % count);
+
+  useEffect(() => {
+    const element = video.current;
+    if (!element) return;
+    if (resting) element.pause();
+    else void element.play().catch(() => undefined);
+  }, [resting, current.file]);
 
   return (
-    <section id="service-previews" className={styles.gallery} aria-labelledby="service-preview-title">
+    <section id="service-previews" className={styles.gallery} aria-labelledby="service-preview-title"
+      onFocusCapture={() => setFocusWithin(true)}
+      onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocusWithin(false); }}
+    >
       <h2 id="service-preview-title">See what we can build.</h2>
-      <div className={styles.stage}>
+      <div ref={root} className={styles.stage} data-service-stage={active} data-resting={resting}>
         {[-2, -1, 1, 2].map(offset => {
           const preview = previews[(active + offset + count) % count];
           return (
@@ -111,6 +126,7 @@ export function ServiceGallery() {
           );
         })}
         <article
+          key={current.file}
           className={styles.serviceCard}
           onPointerDown={event => { if (event.pointerType === "touch") swipe.current = event.clientX; }}
           onPointerUp={event => {
@@ -119,18 +135,17 @@ export function ServiceGallery() {
           }}
           onPointerCancel={() => { swipe.current = null; }}
         >
-          <header><span>Playground</span><span>{String(active + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span></header>
           <div className={styles.cardMedia}>
-            <video key={current.file} aria-label={`${current.title} preview`} controls muted playsInline loop preload="none" poster={media + current.file + ".webp"}>
-              <source src={media + current.file + ".web.mp4"} type="video/mp4" />
-            </video>
-            <button type="button" className={styles.prev} aria-label="Previous service" onClick={() => move(-1)}><ArrowLeft aria-hidden="true" size={20} /></button>
-            <button type="button" className={styles.next} aria-label="Next service" onClick={() => move(1)}><ArrowRight aria-hidden="true" size={20} /></button>
+            <video ref={video} key={current.file} aria-label={`${current.title} preview`} muted playsInline loop preload="none" poster={media + current.file + ".webp"} src={reducedMotion ? undefined : media + current.file + ".web.mp4"} />
           </div>
-          <footer><h3 aria-live="polite">{current.title}</h3><a href={`#${current.target}`}>Explore service <ArrowRight aria-hidden="true" size={16} /></a></footer>
+          <footer><h3 aria-live={paused || reducedMotion ? "polite" : "off"}>{current.title}</h3><a href={`#${current.target}`}>Explore service <ArrowRight aria-hidden="true" size={16} /></a></footer>
         </article>
       </div>
-      <p>Swipe or use the arrows to explore.</p>
+      <div className={styles.keyboardControls}>
+        <button type="button" aria-label="Previous service" onClick={() => move(-1)}>Previous service</button>
+        {!reducedMotion && <button type="button" onClick={toggle}>{paused ? "Play service animation" : "Pause service animation"}</button>}
+        <button type="button" aria-label="Next service" onClick={() => move(1)}>Next service</button>
+      </div>
     </section>
   );
 }

@@ -51,9 +51,9 @@
 .peek[data-offset="-1"] { transform: translateX(-133%) scale(.95); opacity: .6; }
 .peek[data-offset="1"] { transform: translateX(33%) scale(.95); opacity: .6; }
 .peek[data-offset="2"] { transform: translateX(86%) scale(.85); opacity: .27; }
-.serviceCard { position: relative; z-index: 1; width: min(410px, 78%); overflow: hidden; border: 1px solid #5d796b; border-radius: 20px; text-align: left; background: #11251b; box-shadow: 0 25px 60px #07140d80; touch-action: pan-y; }
+.serviceCard { position: relative; z-index: 1; width: min(410px, 78%); overflow: hidden; border: 1px solid #fff; border-radius: 24px; text-align: left; background: #f8fbf5; box-shadow: 0 24px 44px -20px #294a3e55; touch-action: pan-y; }
 .serviceCard header { display: flex; justify-content: space-between; gap: 10px; padding: 15px 18px; font-size: .76rem; }
-.cardMedia { position: relative; background: #2f493b; }
+.cardMedia { position: relative; background: #e4efe5; }
 .cardMedia video { display: block; width: 100%; aspect-ratio: 1.12; object-fit: cover; }
 .cardMedia > button { position: absolute; top: 44%; border: 1px solid #ffffff75; background: #182c24; color: #fff; }
 .cardMedia > button:hover { background: #39594a; }
@@ -61,6 +61,9 @@
 .next { right: 10px; }
 .serviceCard footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 16px; }
 .gallery .serviceCard h3 { font-size: clamp(1.45rem, 2.8vw, 2.2rem); }
+.serviceCard footer { background: #edf4e8; }
+.stage[data-resting="false"] .serviceCard { animation: card-arrive 600ms cubic-bezier(.2, .8, .2, 1); }
+@keyframes card-arrive { from { opacity: .7; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .serviceCard footer a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; min-height: 44px; border-radius: 24px; background: #dceec9; color: #193026; font-size: .78rem; font-weight: 650; text-decoration: none; }
 .gallery > p { margin: 0; color: #485b51; font-size: .84rem; }
 @media (max-width: 820px) {
@@ -78,6 +81,7 @@
   .reel video { border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .serviceCard { animation: none !important; }
   .projectTrack { animation: none; }
   .projectGroup[aria-hidden="true"] { display: none; }
   .capabilityGrid svg, .peek { transition: none; }

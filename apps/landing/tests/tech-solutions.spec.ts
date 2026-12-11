@@ -102,11 +102,43 @@ test('the call form sends a local date and time and waits for confirmed delivery
 test('service previews wrap and capability links lead to their service descriptions', async ({ page }) => {
   await page.goto('/tech-solutions');
   const previews = page.locator('#service-previews');
+  await previews.getByRole('button', { name: 'Previous service' }).focus();
   await previews.getByRole('button', { name: 'Previous service' }).click();
   await expect(previews.getByRole('heading', { name: 'Mobile Apps' })).toBeVisible();
   await previews.getByRole('link', { name: 'Explore service' }).click();
-  await expect(page).toHaveURL(/#mobile-apps$/);
-  await expect(page.locator('#mobile-apps')).toBeInViewport();
+  await expect(page).toHaveURL(/#project$/);
+  await expect(page.getByLabel('Your reply email')).toBeInViewport();
+  await previews.getByRole('button', { name: 'Next service' }).focus();
   await previews.getByRole('button', { name: 'Next service' }).click();
   await expect(previews.getByRole('heading', { name: 'Websites & E-commerce' })).toBeVisible();
+});
+
+test('the website loop and service previews autoplay while visible and rest offscreen', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await page.goto('/tech-solutions');
+  const portfolio = page.getByRole('region', { name: 'Website concepts' });
+  await portfolio.scrollIntoViewIfNeeded();
+  await expect(portfolio).toHaveAttribute('data-resting', 'false');
+  await expect(portfolio).toHaveCSS('scrollbar-width', 'none');
+  await expect(page.getByRole('button', { name: 'Next website concepts' })).toHaveCount(0);
+
+  const gallery = page.locator('#service-previews');
+  const stage = gallery.locator('[data-service-stage]');
+  await stage.scrollIntoViewIfNeeded();
+  await expect(stage).toHaveAttribute('data-resting', 'false');
+  await expect(stage).toHaveAttribute('data-service-stage', '0');
+  for (const expected of ['1', '2', '3', '4', '5', '0']) {
+    await page.clock.runFor(6500);
+    await expect(stage).toHaveAttribute('data-service-stage', expected);
+  }
+  await expect(gallery.locator('video')).not.toHaveAttribute('controls', '');
+  const pause = gallery.getByRole('button', { name: 'Pause service animation' });
+  await pause.focus();
+  await pause.click();
+  await page.clock.runFor(20000);
+  await expect(stage).toHaveAttribute('data-service-stage', '0');
+  await expect(stage).toHaveAttribute('data-resting', 'true');
+  await page.locator('h1').scrollIntoViewIfNeeded();
+  await expect(portfolio).toHaveAttribute('data-resting', 'true');
 });
