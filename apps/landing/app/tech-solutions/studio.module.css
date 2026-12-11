@@ -75,8 +75,8 @@
 .page .formIntro h3 { font-family: var(--font-sans), sans-serif; font-size: clamp(1rem, 1.8vw, 1.2rem); font-weight: 600; letter-spacing: -.025em; }
 .formCard form :is(input:not([type=hidden]), textarea) { background: #fff; border-color: #cbd8d5; border-radius: 9px; }
 .formCard form textarea { min-height: 128px; }
-.formCard form button { background: #203e30; border-radius: 10px; }
-.formCard form button:hover { background: #315841; }
+.formCard form button { background: #111318; color: #fff; border-radius: 10px; }
+.formCard form button:hover { background: #292c32; }
 
 .faqHeading { position: relative; min-width: 0; }
 .faqFigure { display: block; width: min(275px, 85%); height: auto; margin: 12px auto 0; filter: drop-shadow(0 16px 16px #263e2b24); animation: faq-float 5s ease-in-out infinite; }
