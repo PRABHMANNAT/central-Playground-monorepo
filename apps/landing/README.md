@@ -29,7 +29,7 @@ On a self-hosted HTTPS deployment, set `WORKSPACE_SECURE_COOKIES=true`. Vercel u
 - `/market-research`, `/simulation-theatre`, `/human-research` explain the three research methods and link to the existing product experiences.
 - `/startup-graveyard` contains searchable sourced case files. The methodology identifies the 300,000-story archive target.
 - `/join`, `/sign-in`, `/workspace` and `/workspace/watchlist` provide accounts, saved questions, decisions and price observations. Private pages require a valid server-side session. Passwords use salted scrypt. Only a digest of the random session token is stored.
-- `/run-a-test`, `/waitlist` and `/become-a-tester` preserve the existing intake routes. `/contact` handles general, correction and privacy requests.
+- `/run-a-test`, `/waitlist` and `/become-a-tester` preserve the existing intake routes. `/contact` handles general, correction and privacy requests. `/schedule-project` sends a preferred time for a discovery call to the same contact inbox for confirmation.
 - `/about`, `/trust`, `/privacy`, `/terms` and `/cookies` describe the supporting service. Public discovery uses `/sitemap.xml`, `/robots.txt` and `/llms.txt`.
 
 The live watchlist checks **published price text** at the supported source URLs. Review the source for changes to billing periods or currency. The demo’s browser walkthrough uses an existing annotated capture and scripted scenes. Human recruitment starts with a study brief. Receiving a brief does not book an interview or begin billing.
@@ -39,6 +39,8 @@ The live watchlist checks **published price text** at the supported source URLs.
 Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. To test a running local app, set `PLAYWRIGHT_BASE_URL` to its address. Workspace tests create synthetic accounts in that instance. Use a local or dedicated QA database. Intake tests use mocked mail transports.
 
 `lib/analytics.ts` dispatches provider-neutral browser events, including demo completion, signup and first saved question. The default build sends no interaction data to a third-party analytics provider.
+
+The Software Solutions portfolio previews, capability artwork and reels are from the [Webstell Studio source repository](https://github.com/PRABHMANNAT/webstell). Project images are presented as studio concepts. The project dialog follows Webstell’s three-option flow and uses Playground’s contact inbox and the supplied Australian WhatsApp number.
 
 ## Homepage presentation
 

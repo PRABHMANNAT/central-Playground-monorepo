@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { POST as joinWaitlist } from "../app/api/waitlist/route";
 import { POST as applyAsTester } from "../app/api/testers/route";
 import { POST as sendBrief } from "../app/api/lead/route";
+import { POST as sendContact } from "../app/api/contact/route";
 import { sendTesterNotification, type GmailSMTPMessage } from "../lib/gmail";
 import { validateTester } from "../lib/tester";
 import { MAX_RESUME_BYTES, MAX_RESUME_BASE64_LENGTH, validateResume } from "../lib/resume";
@@ -58,6 +59,27 @@ async function fillTester(page: Page) {
   await page.getByLabel("What do you do?", { exact: true }).fill(tester.role);
   await page.getByLabel("Company (optional)", { exact: true }).fill(tester.company);
 }
+
+test("a discovery call request reaches the contact inbox with the local time and reply address", async ({ page }) => {
+  let delivered: Awaited<ReturnType<typeof mockedDelivery>> | undefined;
+  await page.route("**/api/contact", async route => {
+    delivered = await mockedDelivery(route, sendContact);
+  });
+  await page.goto("/schedule-project");
+  const form = page.getByRole("main");
+  await form.getByLabel("Your name").fill("Test Founder");
+  await form.getByLabel("Your reply email").fill(brief.email);
+  const date = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  await form.getByLabel("Preferred date").fill(date);
+  await form.getByLabel("Preferred time (your local time)").fill("14:30");
+  await form.getByRole("button", { name: "Request a call" }).click();
+  await expect(form.getByRole("status")).toContainText("We’ll reply by email to confirm a time.");
+  expect(delivered?.headers).toContain(`Reply-To: ${brief.email}`);
+  expect(delivered?.body).toContain("30-minute discovery call request");
+  expect(delivered?.body).toContain("Name: Test Founder");
+  expect(delivered?.body).toContain("Preferred time:");
+  expect(delivered?.body).toContain("UTC:");
+});
 
 for (const { path, api, handler, isTester } of [
   { path: "/waitlist", api: "/api/waitlist", handler: joinWaitlist, isTester: false },

@@ -15,6 +15,7 @@ const paths = [
   "/tech-solutions",
   "/about",
   "/contact",
+  "/schedule-project",
   "/waitlist",
   "/run-a-test",
   "/become-a-tester",

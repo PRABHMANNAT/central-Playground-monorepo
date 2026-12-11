@@ -1,36 +1,57 @@
 import Image from "next/image";
-import { ArrowUpRight, Check, Globe2, Phone, Workflow, PanelsTopLeft, ShoppingBag, Plug, FileSearch, Code2 } from "lucide-react";
+import { ArrowUpRight, Globe2, Phone, Workflow, PanelsTopLeft, ShoppingBag, Plug, FileSearch, Code2, ChartNoAxesCombined, Smartphone, PenTool } from "lucide-react";
+import { ProjectConversation, ProjectWhatsApp } from "@/components/editorial/ProjectConversation";
 import { ContactForm } from "@/components/editorial/ContactForm";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import home from "../validation.module.css";
 import { SolutionFinder } from "./SolutionFinder";
 import styles from "./studio.module.css";
+import showcase from "./showcase.module.css";
+import { CapabilityGrid, ServiceGallery, ServicesReel, WebsiteShowcase } from "./StudioShowcase";
 
 export const metadata = pageMetadata("Software Solutions", "Websites, AI assistants, automations and custom software shaped around your business. Build your next useful thing with Playground.", "/tech-solutions");
 const services = [
-  { icon: Globe2, title: "Websites that open doors.", text: "Give people a clear picture of your business and an easy way to enquire, book or buy.", tags: "Business websites · Landing pages · Booking sites", tone: "blue" },
-  { icon: Phone, title: "A helpful first hello.", text: "An AI receptionist can answer everyday questions, collect enquiries and help with bookings, with a clear handover to your team.", tags: "Call answering · Enquiry capture · Human handover", tone: "peach" },
-  { icon: Workflow, title: "Give the busywork a break.", text: "Connect the steps you repeat every day, from a new enquiry to a follow-up email or an updated customer record.", tags: "Follow-ups · Admin workflows · CRM connections", tone: "green" },
-  { icon: Code2, title: "Software that fits your day.", text: "Build a focused first product or an internal tool around the way your team actually works.", tags: "MVPs · Quoting tools · Job management", tone: "yellow" },
+  { id: "website-design", icon: Globe2, title: "Websites that open doors.", text: "Give people a clear picture of your business and an easy way to enquire, book or buy.", tags: "Business websites · Landing pages · Booking sites", tone: "blue" },
+  { id: "ai-receptionists", icon: Phone, title: "A helpful first hello.", text: "An AI receptionist can answer everyday questions, collect enquiries and help with bookings, with a clear handover to your team.", tags: "Call answering · Enquiry capture · Human handover", tone: "peach" },
+  { id: "automation", icon: Workflow, title: "Give the busywork a break.", text: "Connect the steps you repeat every day, from a new enquiry to a follow-up email or an updated customer record.", tags: "Follow-ups · Admin workflows · CRM connections", tone: "green" },
+  { id: "custom-software", icon: Code2, title: "Software that fits your day.", text: "Build a focused first product or an internal tool around the way your team actually works.", tags: "MVPs · Quoting tools · Job management", tone: "yellow" },
 ];
 const extras = [
-  { icon: FileSearch, title: "Practical AI tools", text: "Find answers in your documents, organise enquiries and handle routine requests." },
-  { icon: PanelsTopLeft, title: "Dashboards & portals", text: "One place for customers and colleagues to find documents, updates and the next step." },
-  { icon: ShoppingBag, title: "Online stores", text: "Bring your catalogue, checkout and order management into one considered experience." },
-  { icon: Plug, title: "Connected systems", text: "Help your existing tools share the right information through supported integrations." },
+  { id: "ai-tools", icon: FileSearch, title: "Practical AI tools", text: "Find answers in your documents, organise enquiries and handle routine requests." },
+  { id: "dashboards", icon: PanelsTopLeft, title: "Dashboards & portals", text: "One place for customers and colleagues to find documents, updates and the next step." },
+  { id: "online-stores", icon: ShoppingBag, title: "Online stores", text: "Bring your catalogue, checkout and order management into one considered experience." },
+  { id: "integrations", icon: Plug, title: "Connected systems", text: "Help your existing tools share the right information through supported integrations." },
+  { id: "seo-growth", icon: ChartNoAxesCombined, title: "SEO & growth", text: "Make the site easier to find, then measure where visitors get stuck." },
+  { id: "mobile-apps", icon: Smartphone, title: "Mobile apps", text: "Design and build an iOS or Android experience around a task people do on the go." },
+  { id: "branding", icon: PenTool, title: "Branding & UI/UX", text: "Shape a distinctive visual identity and carry it through your website or product." },
 ];
 export default function TechSolutions() {
   return <main id="main" className={`${home.page} ${styles.page}`}>
     <section className={styles.hero} aria-labelledby="tech-title">
-      <div className={styles.heroArt} aria-hidden="true"><Image src="/research/hero-paper-sky.svg" alt="" fill priority sizes="100vw" /></div>
-      <div className={styles.heroCopy}><p className={styles.eyebrow}>PLAYGROUND / SOFTWARE SOLUTIONS</p><h1 id="tech-title">Less work around work.<br />More room to grow.</h1><p className={styles.lead}>Websites, AI and custom software for your business.<br />Bring us the thing that’s slowing you down. Let’s build a better way.</p><div className={styles.actions}><a className={home.primary} href="#project">Tell us what you need <ArrowUpRight size={18} /></a><a className={home.secondary} href="#services">Explore what we build</a></div></div>
-      <div className={styles.workbench} aria-label="Illustrative business workflow"><div className={styles.benchBar}><span><span className="brand-mark" aria-hidden="true" /> Your business, connected</span><small>An example of what’s possible</small></div><div className={styles.benchGrid}>
-        <article className={styles.enquiry}><span className={styles.miniLabel}><Phone size={16} /> NEW ENQUIRY</span><h2>Start with a hello.</h2><p>“Could I book a time to talk about a project?”</p><div className={styles.voice} aria-hidden="true">{[14,26,18,36,28,44,22,38,30,18,34,24,14].map((height,i)=><i key={i} style={{height}} />)}</div><span className={styles.check}><Check size={15} /> Details collected</span></article>
-        <article className={styles.calendar}><span className={styles.miniLabel}>A LITTLE MORE ORGANISED</span><h2>Make space for the work.</h2><div className={styles.days}>{["M","T","W","T","F"].map((day,i)=><span key={i}>{day}<b className={i===2?styles.selected:undefined}>{12+i}</b></span>)}</div><div className={styles.appointment}><span>10:00</span><div><strong>Project conversation</strong><small>Details ready. Everyone in the loop.</small></div><Check size={18} /></div></article>
-        <article className={styles.followup}><span className={styles.miniLabel}><Workflow size={16} /> THE NEXT STEP</span><h2>Keep things moving.</h2><ul><li><Check size={15} /> Save the enquiry</li><li><Check size={15} /> Confirm the booking</li><li><Check size={15} /> Send a useful follow-up</li></ul><span className={styles.note}>One less thing to remember.</span></article>
-      </div></div>
+      <div className={styles.heroArt} aria-hidden="true"><Image src="/tech-solutions/webstell/webstell-landscape.avif" alt="" fill priority sizes="100vw" /></div>
+      <div className={showcase.heroContent}>
+        <div>
+          <h1 id="tech-title">Tech solutions.<br /><em>Built for business.</em></h1>
+          <p className={showcase.heroLead}>From websites and SaaS to AI automation, mobile apps and SEO, we build the tools that help your business reach customers, simplify everyday work and grow.</p>
+          <div className={showcase.heroActions}>
+            <ProjectConversation messageHref="#project" eyes />
+            <ProjectWhatsApp />
+          </div>
+        </div>
+        <article className={showcase.heroProject}>
+          <a href="#website-showcase">
+            <span className={showcase.heroProjectHeader}>Explore website concepts <ArrowUpRight aria-hidden="true" size={18} /></span>
+            <div className={showcase.heroProjectImage}><Image src="/tech-solutions/webstell/anclote.webp" alt="Anclote real estate website concept" fill sizes="(max-width: 820px) 90vw, 42vw" /></div>
+            <span className={showcase.heroProjectCaption}><strong>Anclote</strong><small>Real estate · Webstell Studio concept</small></span>
+          </a>
+        </article>
+      </div>
     </section>
-    <section className={styles.services} id="services" aria-labelledby="services-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>SMALL FIXES. BIGGER POSSIBILITIES.</p><h2 id="services-title">What would make<br />your day easier?</h2><p>A better website. A smoother booking. A job that takes care of itself.<br />We’ll help you turn the right idea into something useful.</p></div><div className={styles.serviceGrid}>{services.map(({icon:Icon,...s},i)=><article key={s.title} className={`${styles.service} ${styles[s.tone]}`}><div className={styles.serviceTop}><span>0{i+1}</span><Icon size={42} strokeWidth={1.35} /></div><h3>{s.title}</h3><p>{s.text}</p><div className={styles.tags}>{s.tags}</div><a href="#project">Let’s talk about it <ArrowUpRight size={18} /></a></article>)}</div><div className={styles.extras}>{extras.map(({icon:Icon,title,text})=><article key={title}><Icon size={32} strokeWidth={1.4} /><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+    <CapabilityGrid />
+    <WebsiteShowcase />
+    <ServicesReel />
+    <ServiceGallery />
+    <section className={styles.services} id="services" aria-labelledby="services-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>SMALL FIXES. BIGGER POSSIBILITIES.</p><h2 id="services-title">What would make<br />your day easier?</h2><p>A better website. A smoother booking. A job that takes care of itself.<br />We’ll help you turn the right idea into something useful.</p></div><div className={styles.serviceGrid}>{services.map(({icon:Icon,...s},i)=><article key={s.id} id={s.id} className={`${styles.service} ${styles[s.tone]}`}><div className={styles.serviceTop}><span>0{i+1}</span><Icon size={42} strokeWidth={1.35} /></div><h3>{s.title}</h3><p>{s.text}</p><div className={styles.tags}>{s.tags}</div><a href="#project">Let’s talk about it <ArrowUpRight size={18} /></a></article>)}</div><div className={styles.extras}>{extras.map(({id,icon:Icon,title,text})=><article id={id} key={id}><Icon size={32} strokeWidth={1.4} /><h3>{title}</h3><p>{text}</p></article>)}</div></section>
     <SolutionFinder />
     <section className={styles.process} aria-labelledby="process-title"><div className={styles.sectionIntro}><p className={styles.eyebrow}>FROM “WHAT IF” TO WORKING</p><h2 id="process-title">A conversation first.<br />A useful thing next.</h2><p>For startups, local businesses and teams with too much on their plate.<br />You know your business. We’ll help with the technology.</p></div><ol className={styles.steps}>{[
       ["Talk it through", "Show us what takes too long, gets missed or makes your day harder."],

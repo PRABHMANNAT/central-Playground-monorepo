@@ -1,0 +1,74 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  max-width: 100%;
+  padding: 6px 17px 6px 6px;
+  border: 1px solid #20372c;
+  border-radius: 18px;
+  background: #20372c;
+  color: #fff;
+  font: 650 .94rem var(--font-sans), sans-serif;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 12px 28px #183c3026;
+  transition: transform .2s, background .2s;
+}
+.trigger:hover { background: #2d493b; transform: translateY(-2px); }
+.trigger svg { flex: none; }
+.triggerIcon, .eyes {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #f8fcf2;
+  color: #233b2c;
+}
+.eyes { width: clamp(48px, 6vw, 68px); height: clamp(46px, 6vw, 65px); gap: 3px; }
+.eyes i { position: relative; width: 34%; height: 51%; border: 1.7px solid currentColor; border-radius: 50%; overflow: hidden; }
+.eyes b { position: absolute; width: 48%; aspect-ratio: 1; left: 50%; top: 50%; border-radius: 50%; background: currentColor; transform: translate(calc(-50% + var(--eye-x, 0px)), calc(-50% + var(--eye-y, 0px))); transition: transform 110ms linear; }
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(590px, calc(100% - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 26px;
+  background: #f8f9f3;
+  color: #182e25;
+  box-shadow: 0 30px 100px #101e1852;
+  overscroll-behavior: contain;
+}
+.dialog[open] { animation: panel-in 420ms cubic-bezier(.22, 1, .36, 1) both; }
+.dialog::backdrop { background: #132019a8; backdrop-filter: blur(12px); animation: fade-in 280ms ease both; }
+:global(body):has(.dialog[open]) { overflow: hidden; }
+.panel { position: relative; padding: clamp(20px, 5vw, 40px); text-align: left; }
+.panel > h2 { max-width: 100%; padding-right: 34px; margin: 0; font: 400 clamp(1.85rem, 4vw, 2.8rem)/1.06 var(--serif), Georgia, serif; letter-spacing: -.045em; }
+.panel > h2 em { color: #365d47; }
+.panel > p { margin: 16px 0 24px; color: #495d51; font-size: .93rem; }
+.close { display: grid; place-items: center; position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #20372c; color: white; cursor: pointer; transition: transform .22s; }
+.close:hover { transform: rotate(90deg); }
+.dialog[open] .panel > h2 { animation: panel-in 360ms 40ms both; }
+.dialog[open] .panel > p { animation: panel-in 360ms 85ms both; }
+.dialog[open] .options { animation: panel-in 360ms 130ms both; }
+.options { display: grid; gap: 10px; }
+.options > a { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px; min-height: 72px; border-radius: 15px; background: #20372c; color: #fff; text-decoration: none; transition: transform .22s; }
+.options > a:hover { transform: translateY(-2px); text-decoration: none; }
+.options > .whatsapp { background: #e0edc8; color: #20372c; }
+.options small { display: block; color: #e3eae0; margin-top: 4px; line-height: 1.4; }
+.options .whatsapp small { color: #344f3e; }
+.optionIcon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: #eff4e6; color: #20372c; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .trigger, .eyes b, .close, .options > a { transition: none; }
+  .dialog[open], .dialog::backdrop, .dialog[open] .panel > :is(h2, p, .options) { animation: none; }
+}

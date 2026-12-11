@@ -43,3 +43,70 @@ test('project enquiry sends the project topic and reports delivery errors and su
   await page.getByRole('button', { name: 'Send message' }).click();
   await expect(page.locator('#project [role=status]')).toContainText('delivered');
 });
+
+for (const path of ['/tech-solutions', '/contact']) {
+  test(`the ${path} project dialog provides all three contact options`, async ({ page }) => {
+    await page.goto(path);
+    const trigger = page.getByRole('button', { name: 'Discuss your project' });
+    await trigger.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    const whatsapp = dialog.getByRole('link', { name: /Chat with us on WhatsApp/ });
+    await expect(whatsapp).toHaveAttribute('href', /^https:\/\/wa\.me\/61402355064\?text=/);
+    await expect(whatsapp).toHaveAttribute('target', '_blank');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await dialog.getByRole('link', { name: /Send us the details/ }).click();
+    await expect(page).toHaveURL(path === '/contact' ? /\?topic=project#contact-form$/ : /#project$/);
+    await expect(page.getByLabel('Your reply email')).toBeVisible();
+    if (path === '/contact') await expect(page.getByLabel('What is your message about?')).toHaveValue('project');
+
+    await trigger.click();
+    await dialog.getByRole('link', { name: /Book a discovery call/ }).click();
+    await expect(page).toHaveURL(/\/schedule-project$/);
+    await expect(page.getByLabel('Preferred date')).toBeVisible();
+  });
+}
+
+test('the call form sends a local date and time and waits for confirmed delivery', async ({ page }) => {
+  let attempts = 0;
+  await page.route('**/api/contact', async route => {
+    expect(route.request().postDataJSON()).toMatchObject({
+      kind: 'call_request',
+      email: 'visitor@example.com',
+      name: 'Example Visitor',
+      preferredAt: expect.stringMatching(/T.*Z$/),
+      timeZone: expect.any(String),
+    });
+    attempts++;
+    await route.fulfill({
+      status: attempts === 1 ? 503 : 200,
+      json: attempts === 1 ? { error: 'Please try again.' } : { accepted: true },
+    });
+  });
+  await page.goto('/schedule-project');
+  await page.getByLabel('Your name').fill('Example Visitor');
+  await page.getByLabel('Your reply email').fill('visitor@example.com');
+  await page.getByLabel('Preferred date').fill(new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10));
+  await page.getByLabel('Preferred time (your local time)').fill('14:30');
+  const requestCall = page.getByRole('button', { name: 'Request a call' });
+  await requestCall.click();
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Please try again.');
+  await expect(page.getByLabel('Preferred time (your local time)')).toHaveValue('14:30');
+  await requestCall.click();
+  await expect(page.getByRole('status')).toContainText('We’ll reply by email to confirm a time.');
+});
+
+test('service previews wrap and capability links lead to their service descriptions', async ({ page }) => {
+  await page.goto('/tech-solutions');
+  const previews = page.locator('#service-previews');
+  await previews.getByRole('button', { name: 'Previous service' }).click();
+  await expect(previews.getByRole('heading', { name: 'Mobile Apps' })).toBeVisible();
+  await previews.getByRole('link', { name: 'Explore service' }).click();
+  await expect(page).toHaveURL(/#mobile-apps$/);
+  await expect(page.locator('#mobile-apps')).toBeInViewport();
+  await previews.getByRole('button', { name: 'Next service' }).click();
+  await expect(previews.getByRole('heading', { name: 'Websites & E-commerce' })).toBeVisible();
+});
