@@ -7,9 +7,9 @@ export default function NotFound() {
       <section className={styles.scene} aria-labelledby="missing-title">
         <span className={styles.number} aria-hidden="true">404</span>
         <div className={styles.content}>
-          <p className={styles.eyebrow}>A LITTLE OFF THE MAP</p>
-          <h1 id="missing-title">This page wandered off.</h1>
-          <p>Let’s get you back to somewhere familiar.</p>
+          <p className={styles.eyebrow}>ERROR 404</p>
+          <h1 id="missing-title">Page not found.</h1>
+          <p>The page you’re looking for isn’t here. Playground helps you research customers and test product ideas.</p>
           <Link href="/">Go to homepage <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
