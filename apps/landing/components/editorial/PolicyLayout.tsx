@@ -3,7 +3,6 @@ import Image from "next/image";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowUpRight, BookOpen, Cookie, FileText, Fingerprint, Mail, ShieldCheck } from "lucide-react";
-import { PolicyContents } from "./PolicyContents";
 import home from "@/app/validation.module.css";
 import legacyStyles from "./policy.module.css";
 import illustratedStyles from "./policy-pages.module.css";
@@ -14,13 +13,6 @@ const documentSerif = localFont({
   weight: "200 800",
   display: "swap",
 });
-
-const documentIntroductions: Record<string, { title: string; description: string }> = {
-  "/trust": { title: "How we do research", description: "Our approach to sources, research and product decisions." },
-  "/privacy": { title: "Your information, explained", description: "What you share, where it goes and the choices you have." },
-  "/terms": { title: "Using Playground", description: "The details of using Playground and taking part in research." },
-  "/cookies": { title: "What your browser remembers", description: "What’s stored in your browser, and how to control it." },
-};
 
 const pages = [
   { href: "/trust", name: "Trust", icon: ShieldCheck, eyebrow: "Research & responsibility", action: "Read our practices" },
@@ -36,7 +28,6 @@ export function PolicyLayout({ page, title, intro, note, sections }: {
 }) {
   const policy = pages.find(item => item.href === page);
   const styles = policy ? illustratedStyles : legacyStyles;
-  const introduction = documentIntroductions[page];
   const SectionHeading = policy ? "h3" : "h2";
   const Icon = policy?.icon ?? BookOpen;
   const contact = page === "/privacy" || page === "/cookies" ? "/contact?topic=privacy" : "/contact";
@@ -61,17 +52,10 @@ export function PolicyLayout({ page, title, intro, note, sections }: {
       {pages.map(({href,name,icon: NavIcon}) => <Link key={href} href={href} aria-current={href === page ? "page" : undefined}><NavIcon size={18} aria-hidden="true" />{name}</Link>)}
     </nav>
     <div className={styles.reading} id="page-content">
-      {policy && <header className={styles.documentIntro}>
-        <p className={styles.documentEyebrow}>The details</p>
-        <h2>{introduction.title}</h2>
-        <p>{introduction.description}</p>
-      </header>}
-      <aside className={styles.sidebar}>
-        {policy ? <PolicyContents titles={sections.map(section => section.title)} /> : <>
+      {!policy && <aside className={styles.sidebar}>
           <nav aria-label="On this page"><p className={styles.eyebrow}>On this page</p>{contents}</nav>
           <p className={styles.note}>{note}</p>
-        </>}
-      </aside>
+      </aside>}
       <div className={policy ? styles.documentFrame : undefined}><article className={styles.document}>
         {policy && <header className={styles.documentHeader}><h2 className={styles.documentTitle}>{title}</h2></header>}
         {sections.map((section,index) => <section key={section.title} id={`section-${index+1}`}>{!policy && <span className={styles.number} aria-hidden="true">{String(index+1).padStart(2,"0")}</span>}<SectionHeading>{section.title}</SectionHeading><div>{section.content}</div></section>)}

@@ -63,10 +63,10 @@ Run `tests/hero.spec.ts` and `tests/sherlock-home.spec.ts` for playback, pause a
 
 ## Policy pages
 
-`/trust`, `/privacy`, `/terms` and `/cookies` share compact illustrated heroes, a policy selector, a document layout and a native expandable contents menu on phones. Titles and introductions remain live text. About keeps its existing layout.
+`/trust`, `/privacy`, `/terms` and `/cookies` share compact illustrated heroes, a policy selector, a single paper document panel. Titles and introductions remain live text. About keeps its existing layout.
 
-The reading area follows the Craft About page's centered introduction and layered white paper layout: a 672px sheet, 48px desktop padding, near-black text, 42px document titles and 30px section headings. Contents use a native disclosure on every screen. The font stacks name Untitled Serif and Untitled Sans, but their licensed webfont files are not bundled. The included OFL Newsreader font and system Arial provide the current rendering; exact Craft typography requires separately licensed font files.
+The reading area follows the Craft About page's layered white paper layout: a 672px sheet, 48px desktop padding, near-black text, 42px document titles and 30px section headings. The document sits directly beneath the policy selector, without a second introduction or contents dropdown. The font stacks name Untitled Serif and Untitled Sans, but their licensed webfont files are not bundled. The included OFL Newsreader font and system Arial provide the current rendering; exact Craft typography requires separately licensed font files.
 
 The four background illustrations were regenerated with the built-in image tool from owner-supplied references and optimized to 1920px-wide WebP files. [Artwork and generation prompts](public/policies/SOURCES.md) are stored beside the assets. The policy sections and their existing links are preserved.
 
-`tests/policy-pages.spec.ts` checks the four routes on desktop and mobile, image loading, active navigation, section links, contrast and navigation without JavaScript. The central landing check also runs the production browser suite against isolated storage.
+`tests/policy-pages.spec.ts` checks the four routes on desktop and mobile, image loading, active policy navigation, direct section links, contrast and navigation without JavaScript. The central landing check also runs the production browser suite against isolated storage.
