@@ -37,7 +37,6 @@ export function CapabilityGrid() {
     <section className={styles.capabilities} aria-labelledby="capability-title">
       <header className={styles.capabilityHeading}>
         <h2 id="capability-title">What can we build for you?</h2>
-        <a href="#services">Explore services <ArrowUpRight aria-hidden="true" size={17} /></a>
       </header>
       <ul className={styles.capabilityGrid}>
         {capabilities.map(({ label, mark, target }) => (
