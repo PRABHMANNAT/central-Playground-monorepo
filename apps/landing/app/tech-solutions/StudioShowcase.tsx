@@ -49,19 +49,10 @@ export function CapabilityGrid() {
 
 export function WebsiteShowcase() {
   const rail = useRef<HTMLDivElement>(null);
-  function move(direction: number) {
-    const element = rail.current;
-    if (!element) return;
-    element.scrollBy({ left: direction * element.clientWidth * .8, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-  }
   return (
     <section id="website-showcase" className={styles.portfolio} aria-labelledby="websites-title">
       <h2 id="websites-title">Websites with a point of view.</h2>
       <p>Explore website concepts from Webstell Studio.</p>
-      <div className={styles.railControls}>
-        <button type="button" onClick={() => move(-1)} aria-label="Previous website concepts"><ArrowLeft aria-hidden="true" size={20} /></button>
-        <button type="button" onClick={() => move(1)} aria-label="Next website concepts"><ArrowRight aria-hidden="true" size={20} /></button>
-      </div>
       <div ref={rail} className={styles.rail} role="region" aria-label="Website concepts" tabIndex={0}>
         {projects.map(({ id, title, category, asset }) => (
           <article key={id} className={styles.project}>

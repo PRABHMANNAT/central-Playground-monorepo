@@ -11,10 +11,6 @@
 .portfolio { padding: 0 0 clamp(24px, 7vw, 75px); text-align: center; }
 .portfolio > :is(h2, p), .gallery > :is(h2, p) { padding-inline: 22px; }
 .portfolio > p { margin: 14px 0 0; color: #4a5850; }
-.railControls { display: flex; justify-content: flex-end; gap: 8px; margin: 14px max(24px, calc((100% - 1240px) / 2)) 15px; }
-.railControls button, .cardMedia > button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }
-.railControls button { border: 1px solid #c8d4ca; color: #243d31; background: #fff; }
-.railControls button:hover { background: #e8f0e6; }
 .rail { display: flex; gap: clamp(16px, 4vw, 52px); overflow-x: auto; padding: 0 max(24px, calc((100% - 1240px) / 2)) 24px; scroll-padding-inline: max(24px, calc((100% - 1240px) / 2)); scroll-snap-type: x mandatory; }
 .rail { scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
