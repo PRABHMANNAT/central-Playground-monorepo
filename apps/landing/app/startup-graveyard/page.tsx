@@ -1,3 +1,5 @@
+import ResearchPreview from "./ResearchPreview";
+import { PencilIcon } from "../FeaturePreviews";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Check, FileText, MessageCircle, Search, Bookmark } from "lucide-react";
@@ -13,17 +15,11 @@ const benefits = [
   { icon: "test-first", title: "Test the risky part first.", text: "Learn before you commit to building." },
 ];
 const steps = [
-  { label: "01", title: "Share your doubt.", text: "Will people pay for this? Do they need it often enough? Bring one question you need to answer." },
-  { label: "02", title: "Look around.", text: "Use Atlas to research your market and the alternatives customers already use. Read relevant startup stories with your decision in mind." },
-  { label: "03", title: "Ask real people.", text: "Talk to people who face the problem today. Ask about what they actually do, or run a product test to see where they get stuck." },
-  { label: "04", title: "Decide, and save the reason.", text: "Build it, change it or run another test. Keep the question, evidence and next step together so your team can revisit the decision." },
+  { label: "01", title: "Share your doubt.", text: "Bring one question you need to answer." },
+  { label: "02", title: "Look around.", text: "Research your market and the alternatives people use today." },
+  { label: "03", title: "Ask real people.", text: "Ask about the last time they faced the problem." },
+  { label: "04", title: "Save your decision.", text: "Build, change or test again. Keep the evidence with your choice." },
 ];
-const questions = [
-  ["Will this tell me if my startup will succeed?", "No one can promise that. Startup history helps you find questions worth asking. Customer research helps you decide what to check first."],
-  ["A similar startup failed. Should I quit?", "Not on that evidence alone. A different time, price or customer can change the result. Look at what happened, then test whether the same conditions apply to you."],
-  ["Do I need a finished product?", "No. Bring your idea and one doubt. You can start by researching alternatives or talking to potential customers before you build."],
-];
-
 const toolComparisons = [
   { name: "General AI chat", label: "Explore the possibilities", points: [
     ["Start", "Ask a broad question."], ["Context", "Supply your files and background."],
@@ -53,7 +49,7 @@ function StepPreview({ step }: { step: string }) {
 
 export default function Archive() {
   return (
-    <main id="main" className={home.page}>
+    <main id="main" className={`${home.page} ${styles.archivePage}`}>
       <section className={styles.hero} aria-labelledby="archive-title">
         <div className={styles.intro}>
           <h1 id="archive-title">Startup <em>Graveyard</em></h1>
@@ -74,27 +70,28 @@ export default function Archive() {
         </div>
         <ol className={styles.benefitPath}>{benefits.map(benefit => (
           <li key={benefit.icon}>
-            <div className={styles.benefitIcon}><Image src={`/research/startup-graveyard/benefits/${benefit.icon}.webp`} alt="" width={480} height={480} sizes="(max-width: 760px) 100px, 132px" /></div>
+            <div className={styles.benefitIcon}><PencilIcon kind={benefit.icon === "spot-traps" ? "market" : benefit.icon === "ask-questions" ? "audience" : "test"} /></div>
             <div><h3>{benefit.title}</h3><p>{benefit.text}</p></div>
           </li>
         ))}</ol>
       </section>
 
-      <section className={styles.contentSection} id="method" aria-labelledby="database-title">
+      <section className={`${styles.contentSection} ${styles.databaseSection}`} id="method" aria-labelledby="database-title">
         <div className={styles.sectionHeader}>
           <p className={styles.eyebrow}>The database</p>
-          <h2 id="database-title">Building toward 300,000 startup stories.</h2>
-          <p className={styles.sectionLead}>We’re documenting company closures and product shutdowns, with a goal of 300,000 startup stories. Every story we publish links to its original sources, so you can see what happened and judge how closely it applies to your business.</p>
-          <p className={styles.sectionLead}>Explore the stories with a decision in mind. A founder choosing a price will read the same story differently from a founder choosing a distribution channel.</p>
-          <Link className={styles.textLink} href="/contact?topic=correction">Suggest a startup →</Link>
+          <h2 id="database-title">Past attempts. Future possibilities.</h2>
+          <p className={styles.archiveNumber}>300,000 <span>stories is our goal</span></p>
+          <p className={styles.sectionLead}>We’re documenting startup closures and product shutdowns. Every published story links to original sources, so you can decide what applies to your idea.</p>
+          <Link className={styles.glassButton} href="/contact?topic=correction">Suggest a startup <ArrowUpRight size={16} /></Link>
         </div>
+        <Image className={styles.statue} src="/research/startup-graveyard/statue-cutout.webp" alt="" width={600} height={900} />
       </section>
 
       <section className={`${styles.contentSection} ${styles.workflowSection}`} id="how-it-works" aria-labelledby="workflow-title">
         <div className={styles.sectionHeader}>
           <p className={styles.eyebrow}>How it works</p>
           <h2 id="workflow-title">Go from “I think” to “I checked.”</h2>
-          <p className={styles.sectionLead}>Bring a question about your startup. Playground helps you work through it with market research, customer conversations and a record of what you learned.</p>
+          <p className={styles.sectionLead}>One question. Four steps toward a better decision.</p>
         </div>
         <ol className={styles.stepGallery}>{steps.map(step => (
           <li key={step.label}>
@@ -102,20 +99,14 @@ export default function Archive() {
             <div className={styles.stepCopy}><span className={styles.stepLabel}>Step {step.label}</span><h3>{step.title}</h3><p>{step.text}</p></div>
           </li>
         ))}</ol>
-        <p className={styles.note}>As the database grows, our aim is to bring relevant startup stories into this decision workflow.</p>
-        <Link className={styles.textLink} href="/demo?view=decisions">See the decision board →</Link>
-        <aside className={styles.example} aria-labelledby="example-title">
-          <h3 id="example-title">A real case. A decision you can test.</h3>
-          <p>If you’re building a read-it-later app, the Pocket shutdown raises a useful question: what did readers want to take with them? Ask former users what they moved and what made switching difficult. Their answers can help you decide whether importing a saved library belongs in your first release.</p>
-          <Link href="/startup-graveyard/pocket">Read the Pocket story →</Link>
-        </aside>
       </section>
+      <ResearchPreview />
 
       <section className={styles.contentSection} aria-labelledby="comparison-title">
         <div className={styles.sectionHeader}>
           <p className={styles.eyebrow}>Why Playground</p>
-          <h2 id="comparison-title">Turn a useful answer into something you can check.</h2>
-          <p className={styles.sectionLead}>Playground is built for the moment when research has to become a decision. Should you build it, change it, or run one more test?</p>
+          <h2 id="comparison-title">Find your next move.</h2>
+          <p className={styles.sectionLead}>Explore. Compare. Put your idea to the test.</p>
         </div>
         <div className={styles.toolColumns}>
           {toolComparisons.map(tool => <article key={tool.name} className={tool.name === "Playground" ? styles.playgroundColumn : styles.toolColumn}>
@@ -132,37 +123,26 @@ export default function Archive() {
           <span className={styles.quoteAvatar} aria-hidden="true">AB</span>
           <div><strong>Alex Bennett</strong><span>Founder, Wattle Metrics<br />Melbourne, Australia</span><small>Demo testimonial · fictional person and business</small></div>
         </figcaption>
-        <blockquote>“We thought the next step was another feature. The better question was whether customers could move their existing work across. That gave us something specific to test.”</blockquote>
+        <blockquote>“We stopped adding features and found the next thing to test.”</blockquote>
       </figure>
 
-      <section className={styles.greenFeature} aria-labelledby="feature-title">
-        <div className={styles.decisionVisual} aria-label="Illustrative decision notes">
-          <div className={styles.researchWindow}><span>RESEARCH NOTES · EXAMPLE</span><h3>What would make<br />switching easier?</h3><p><Check size={16} aria-hidden="true" /> Ask about existing libraries</p><p><Check size={16} aria-hidden="true" /> Look at the current workaround</p><p><Check size={16} aria-hidden="true" /> Keep the original source</p></div>
-          <div className={styles.decisionWindow}><span>NEXT TEST · EXAMPLE</span><h3>Try importing<br />a saved library.</h3><p>Watch where people get stuck.<br />Decide what to change next.</p><div><i>Question</i><i>Evidence</i><i>Decision</i></div></div>
-        </div>
-        <div className={styles.featureCopy}>
-          <p className={styles.eyebrow}>Research that moves with you</p>
-          <h2 id="feature-title">From one doubt<br />to a clear next step.</h2>
-          <p>Bring your question, source notes and customer feedback together. Keep the reasoning close, so your next decision starts with what you already know.</p>
-          <Link href="/demo?view=decisions" className={styles.glassButton}>Open the demo <ArrowUpRight size={17} aria-hidden="true" /></Link>
-          <ul><li><Search aria-hidden="true" /> Market research</li><li><MessageCircle aria-hidden="true" /> Customer questions</li><li><FileText aria-hidden="true" /> Source notes</li><li><Bookmark aria-hidden="true" /> Saved decisions</li></ul>
-        </div>
+      <section className={styles.photoFeature} aria-labelledby="feature-title">
+        <Image src="/research/startup-graveyard/research-desk.webp" alt="" fill sizes="100vw" />
+        <div><p className={styles.eyebrow}>Keep the whole picture</p><h2 id="feature-title">Your research.<br />A clearer direction.</h2><p>Bring source notes and customer feedback together. Keep the evidence close to your next decision.</p><Link href="/demo?view=decisions" className={styles.glassButton}>Explore the workspace <ArrowUpRight size={17} /></Link></div>
       </section>
 
-      <section className={styles.contentSection} aria-labelledby="faq-title">
-        <div className={styles.sectionHeader}><p className={styles.eyebrow}>Common questions</p><h2 id="faq-title">Before you start.</h2></div>
-        <div className={styles.faqList}>{questions.map(([question, answer]) => (
-          <details key={question}><summary>{question}</summary><p>{answer}</p></details>
-        ))}</div>
+      <section className={styles.startBanner}>
+        <div><h2>Let’s find your next step.</h2><p>Bring an idea. Start with one question.</p></div>
+        <Link href="/join" className={styles.glassButton}>Start your research <ArrowUpRight size={17} /></Link>
       </section>
-
-      <section className={styles.closing} aria-labelledby="closing-title">
-        <p className={styles.eyebrow}>What are you deciding this week?</p>
-        <h2 id="closing-title">Test your idea while changing it is still cheap.</h2>
-        <p>Bring a question about your product, pricing or market. Start with the evidence you have and find out what you need to learn next.</p>
-        <div className={styles.actions}>
-          <Link href="/join" className={home.primary}>Start your research <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          <Link className={styles.textLink} href="/demo">Explore the demo →</Link>
+      <section className={`${home.close} ${styles.archiveClose}`} aria-labelledby="closing-title">
+        <div className={home.cloudDecoration} aria-hidden="true" />
+        <PencilIcon kind="decisions" />
+        <h2 id="closing-title">The next chapter<br />starts with a good test.</h2>
+        <p>Learn from the past. Build with a clearer purpose.</p>
+        <div className={home.actions}>
+          <Link href="/join" className={home.primary}>Test your idea</Link>
+          <Link href="/demo" className={home.secondary}>Explore the demo</Link>
         </div>
       </section>
     </main>

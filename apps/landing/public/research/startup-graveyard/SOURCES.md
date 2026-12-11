@@ -15,3 +15,10 @@
 ## Current ink churchyard background
 
 `churchyard-ink.webp` was generated with the built-in image_gen tool on 2026-12-11 from the owner-supplied churchyard illustration. Prompt: expand the reference into a panoramic hero while preserving bold black hand-inked outlines, flat muted teal sky, cream clouds, olive grass, charcoal gravestones, distant spires and the stone church with a large foreground cross on the right. Keep the left 40 percent quieter for heading text. Restrained hand-painted colour and subtle paper texture; no glow, photographic lighting, pixel art, text, people or UI.
+
+## Floating statue, December 2026
+`statue-cutout.webp`: owner-supplied marble statue reference, background removed using the built-in image generation tool, then resized and encoded as WebP with alpha. Prompt: Extract the supplied classical marble torso statue with leafy branch exactly as shown into a clean genuinely transparent PNG cutout. Remove checkerboard background, preserve sculpted face, band, torso, engraved lines and muted stone and sage colors. Entire statue centered with small padding.
+
+Benefit sketches reuse the original PencilIcon SVG system. Research preview is illustrative; saved state is local to the example, not an account.
+
+`research-desk.webp`: built-in image generation. Prompt: Wide editorial photograph of a quiet wooden desk by a leafy window, slim laptop on the right with a minimal abstract research document, ceramic cup, notebook, natural daylight and subtle grain. Dark empty foliage on the left for text. No logos or readable screen text. Illustrative artwork, not a product screenshot.

@@ -30,14 +30,24 @@ test("published case URLs remain public, attributed and discoverable in the site
   }
 });
 
-test("mobile readers can compare tools and open answers without JavaScript", async ({ browser }) => {
+test("mobile readers can compare tools and follow research links without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto("/startup-graveyard");
   await expect(page.getByText("Decision-matrix software", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByText("Do I need a finished product?", { exact: true }).click();
-  await expect(page.getByText("No. Bring your idea and one doubt.", { exact: false })).toBeVisible();
   await expect(page.getByRole("link", { name: "Start your research", exact: false })).toHaveAttribute("href", "/join");
   await context.close();
+});
+
+
+test("research examples update the evidence and save state", async ({ page }) => {
+  await page.goto("/startup-graveyard");
+  await page.getByRole("button", { name: "Pricing", exact: true }).click();
+  await expect(page.getByText("What would people pay for?", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Pricing research guide/ })).toHaveAttribute("href", "/market-research");
+  await page.getByRole("button", { name: "Save example", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Saved", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "First release", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Save example", exact: true })).toHaveAttribute("aria-pressed", "false");
 });
