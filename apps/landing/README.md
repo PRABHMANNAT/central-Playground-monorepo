@@ -49,7 +49,7 @@ The homepage uses an original paper-and-cloud composition, a light research boar
 - `app/useAutoplay.ts` suspends both loops offscreen, in hidden tabs, when paused, or under reduced motion. Sherlock displays completed example matches when reduced motion is requested.
 - `public/research/avatars/` contains the existing product demo's Alohe illustrations and their MIT license. They are not customer photographs.
 - The Anne Thompson testimonial uses owner-supplied attribution and permission to draft the wording. The owner supplied `public/research/testimonial-portrait.png` as a temporary image for the attribution slot, to be replaced with her own approved portrait. It does not establish the pictured person's identity.
-- `app/AtlasQuote.tsx` is a visibly labelled draft testimonial for Playground Atlas with the placeholder name Oliver Bennett, the owner-requested Research Architect at Forge AI role, and an owner-supplied temporary portrait. The image does not establish the pictured person's identity. Replace the name, role and wording with a customer's approved statement before presenting it as their review.
+- `app/AtlasQuote.tsx` uses owner-approved wording and attribution for Oliver Bennett, with an owner-supplied portrait. The image does not independently establish the pictured person's identity.
 - `app/WorkflowQuote.tsx` uses the placeholder name James Mitchell, draft comparison copy and the owner-supplied `public/research/workflow-portrait.png`. The image does not establish the pictured person's identity. The visible draft label remains until an actual customer approves their attribution and statement.
 - The Startup Graveyard's 300,000-story figure is an archive target, not a claim about the number of records currently published.
 
