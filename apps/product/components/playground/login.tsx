@@ -6,8 +6,6 @@ import Link from "next/link"
 import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { workspaceHome, type Workspace } from "@/lib/playground/routes"
-import { isIndustryId } from "@/lib/playground/product-industries"
-import { IndustryOptions } from "./industry-options"
 import { PlaygroundBrand } from "./brand"
 import { ThemeButton } from "./workspace-shell"
 
@@ -57,8 +55,9 @@ type LoginProps = {
 }
 
 export function PlaygroundLogin({ initialWorkspace, returnPath, callbackFailed, signup }: LoginProps) {
-  const [workspace, setWorkspace] = useState(initialWorkspace)
-  const destination = (workspace === initialWorkspace && returnPath) || workspaceHome[workspace]
+  const workspace = initialWorkspace
+  const destination = returnPath && !returnPath.startsWith("/founder") && !returnPath.startsWith("/tester")
+    ? returnPath : "/setup" + (returnPath ? "?next=" + encodeURIComponent(returnPath) : "")
 
   return (
     <div className="pg-app pg-login">
@@ -76,19 +75,7 @@ export function PlaygroundLogin({ initialWorkspace, returnPath, callbackFailed, 
       <main className="pg-wrap pg-login-main">
         <div className="pg-login-content">
           <h1>Sign in to Playground</h1>
-          <p className="pg-lead">Choose the workspace for your connected account.</p>
-          <fieldset className="pg-role-fieldset">
-            <legend>Workspace</legend>
-            <div className="pg-role-options">
-              {(["founder", "tester"] as const).map((role) => (
-                <label key={role} className="pg-role-option">
-                  <input type="radio" name="workspace" value={role} checked={workspace === role} onChange={() => setWorkspace(role)} />
-                  {role === "founder" ? "Founder" : "Tester"}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
+          <p className="pg-lead">{signup ? "Create your " + workspace + " workspace." : "Continue to your workspace."}</p>
           <SupabaseLogin signup={signup} workspace={workspace} destination={destination} callbackFailed={callbackFailed} />
         </div>
 
@@ -116,13 +103,24 @@ function SupabaseLogin({ workspace, destination, callbackFailed, signup }: {
   workspace: Workspace; destination: string; callbackFailed: boolean; signup?: boolean
 }) {
   const [creating, setCreating] = useState(Boolean(signup))
+  const [choice, setChoice] = useState(workspace)
+  const pickRole = creating && !signup
   const [busy, setBusy] = useState<"google" | "email" | null>(null)
   const [error, setError] = useState(callbackFailed ? "Sign-in could not be completed. Try again." : "")
   const [notice, setNotice] = useState("")
 
   function callbackUrl() {
     const url = new URL("/auth/callback", window.location.origin)
-    url.searchParams.set("next", destination)
+    const target = new URL(destination, window.location.origin)
+    if (pickRole) {
+      if (target.pathname !== "/setup") {
+        target.search = new URLSearchParams({ next: destination }).toString()
+        target.pathname = "/setup"
+        target.hash = ""
+      }
+      target.searchParams.set("join", choice)
+    }
+    url.searchParams.set("next", target.pathname + target.search + target.hash)
     return url.toString()
   }
 
@@ -154,15 +152,13 @@ function SupabaseLogin({ workspace, destination, callbackFailed, signup }: {
     try {
       const client = createClient()
       if (creating) {
-        const industry = form.get("industry")
         const { data, error: authError } = await client.auth.signUp({
           email,
           password,
           options: {
             data: {
-              role: workspace === "founder" ? "recruiter" : "student",
-              full_name: String(form.get("name") ?? "").trim(),
-              ...(workspace === "founder" && isIndustryId(industry) ? { industry } : {}),
+              playground_ref: new URL(destination, window.location.origin).searchParams.get("ref") ?? "",
+              role: choice === "founder" ? "recruiter" : "student",
             },
             emailRedirectTo: callbackUrl(),
           },
@@ -187,13 +183,15 @@ function SupabaseLogin({ workspace, destination, callbackFailed, signup }: {
 
   return (
     <>
+      {pickRole && <div className="pg-form">
+        <label>Workspace<select value={choice} disabled={!!busy} onChange={e => setChoice(e.target.value === "tester" ? "tester" : "founder")}>
+          <option value="founder">Founder</option>
+          <option value="tester">Tester</option>
+        </select></label>
+      </div>}
       <GoogleSignIn onClick={signInWithGoogle} busy={busy !== null} pending={busy === "google"} />
       <EmailDivider />
       <form className="pg-form" onSubmit={submitEmail} key={String(creating)}>
-        {creating && <label>Full name<input name="name" type="text" autoComplete="name" maxLength={100} required /></label>}
-        {creating && workspace === "founder" && <label>Industry
-          <select name="industry"><IndustryOptions emptyLabel="Select your industry (optional)" /></select>
-        </label>}
         <label>Email<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>
         <label>Password<input name="password" type="password" autoComplete={creating ? "new-password" : "current-password"} minLength={creating ? 6 : undefined} required /></label>
         {error && <p className="pg-form-error" role="alert">{error}</p>}

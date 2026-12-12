@@ -73,6 +73,8 @@ export function PlaygroundWorkspace({
   const pages = [
     ...(founder ? founderPages : testerPages),
     ...(showStudies && founder ? [{ title: "Studies", href: "/founder/studies", icon: BookOpen, section: routes.dashboard }] : []),
+    ...(signedIn ? [{ title: "Edit profile", href: "/profile", icon: UserRound, section: "/profile" }] : []),
+    ...(signedIn ? [{ title: "Referrals", href: "/referrals", icon: ArrowLeftRight, section: "/referrals" }] : []),
     { title: "Settings", href: settings, icon: Settings2, section: settings },
   ]
   const current = pages.find(({ href }) => pathname === href)
@@ -138,6 +140,9 @@ export function PlaygroundWorkspace({
             </Link>)}
           </nav>
           <div className={styles.sidebarFooter}>
+            {signedIn && <Link href="/referrals" className={styles.navLink + " " + rail.link} aria-current={pathname === "/referrals" ? "page" : undefined} onClick={() => setMenuOpen(false)}>
+              <ArrowLeftRight size={20} aria-hidden="true" /><span>Referrals</span>
+            </Link>}
             <Link href={settings} className={`${styles.navLink} ${rail.link}`} aria-current={pathname === settings ? "page" : current.section === settings ? "location" : undefined} onClick={() => setMenuOpen(false)}><Settings2 size={20} aria-hidden="true" /><span>Settings</span></Link>
             <Popover open={accountOpen} onOpenChange={setAccountOpen}>
               <PopoverTrigger asChild aria-controls="workspace-options">
@@ -151,12 +156,12 @@ export function PlaygroundWorkspace({
                   <div><strong>{signedIn ? company || "Playground account" : "Guest"}</strong><small>{workspaceLabel}</small></div>
                 </div>
                 <div className={styles.accountGroup}>
-                  {(founder || signedIn) && <Link className={styles.accountItem} href={founder ? "/settings/profile" : settings + "#account"} onClick={closeAccount}>
-                    <UserRound size={16} aria-hidden="true" />{founder ? "Personal settings" : "Account settings"}
+                  {(founder || signedIn) && <Link className={styles.accountItem} href={signedIn ? "/profile" : "/settings/profile"} onClick={closeAccount}>
+                    <UserRound size={16} aria-hidden="true" />{signedIn ? "Edit profile" : "Personal settings"}
                   </Link>}
-                  <Link className={styles.accountItem} href={founder ? workspaceHome.tester : workspaceHome.founder} onClick={closeAccount}>
+                  {!signedIn && <Link className={styles.accountItem} href={founder ? workspaceHome.tester : workspaceHome.founder} onClick={closeAccount}>
                     <ArrowLeftRight size={16} aria-hidden="true" />{founder ? "Tester workspace" : "Founder workspace"}
-                  </Link>
+                  </Link>}
                   <ThemeButton inAccountMenu />
                 </div>
                 <div className={styles.accountGroup}>

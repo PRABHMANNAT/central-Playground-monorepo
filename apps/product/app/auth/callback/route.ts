@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { createClient } from "@/lib/supabase/server"
-import { getRole, homePathForRole } from "@/lib/auth"
 import { syncLinkedInProfile } from "@/lib/profile/linkedin"
 import { safeReturnPath, signInHref, workspaceForPath } from "@/lib/playground/routes"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
@@ -15,7 +14,14 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient()
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
-      const destination = next || homePathForRole(getRole(data.user))
+      const setup = next && next.split("?")[0] === "/setup" ? new URL(next, origin) : null
+      const choice = setup?.searchParams.get("join")
+      if (choice === "founder" || choice === "tester") {
+        // The database only accepts a choice for a newly provisioned Google ID.
+        const { error } = await supabase.rpc("playground_join_google", { chosen: choice, invite: setup?.searchParams.get("ref") ?? "" })
+        if (error && setup) return NextResponse.redirect(setup)
+      }
+      const destination = next || "/setup"
       const redirectUrl = new URL(destination, origin)
       if (mode === "linkedin-connect" && data.user) {
         await syncLinkedInProfile(supabase, data.user)

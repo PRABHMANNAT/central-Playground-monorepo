@@ -9,7 +9,11 @@ const origin = process.env.PLAYGROUND_LOCAL_LANDING_ORIGIN
 export const localLanding = process.env.NODE_ENV === "development" && !isSupabaseConfigured()
   && origin && /^http:\/\/localhost:\d+$/.test(origin) ? origin : null
 
+export type TesterBasics = { name: string; country: string; timezone: string; interests: string }
 type LocalAccount = {
+  referrals: { code: string; founder: number; tester: number }
+  role: "founder" | "tester"
+  tester?: TesterBasics | null
   id: string
   product: string
   question: string
@@ -28,10 +32,17 @@ async function localRequest(method: "GET" | "POST" | "DELETE", value?: unknown) 
   if (!result.ok) throw new Error("The local founder account could not be loaded.")
   return result
 }
-export const localFounder = cache(async (): Promise<LocalAccount | null> => {
+export const localAccount = cache(async (): Promise<LocalAccount | null> => {
   const response = await localRequest("GET")
   return response ? response.json() : null
 })
+export const localFounder = cache(async () => {
+  const account = await localAccount()
+  return account?.role === "founder" ? account : null
+})
+export async function saveLocalTester(data: TesterBasics) {
+  return Boolean(await localRequest("POST", { data }))
+}
 export async function saveLocalContext(value: { data: StartupContext; completed: boolean }) {
   return Boolean(await localRequest("POST", value))
 }

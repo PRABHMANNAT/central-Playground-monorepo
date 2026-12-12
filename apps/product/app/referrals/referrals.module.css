@@ -1,0 +1,7 @@
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit,minmax(min(300px,100%),1fr)); max-width: 940px; }
+.grid article { display: grid; min-width: 0; padding: clamp(16px,3vw,32px); gap: 16px; background: var(--pg-surface); border: 1px solid var(--pg-line); border-radius: 18px; }
+.grid h2 { font: 600 1.35rem "Playground Bricolage",sans-serif; }
+.grid strong { font-size: 2rem; }
+.grid input { min-width: 0; width: 100%; padding: 12px; border: 1px solid var(--pg-control); border-radius: 10px; background: var(--pg-paper); font-size: 16px; }
+.grid button { min-height: 44px; }
+.grid span { min-height: 1.4em; font-size: .9rem; }

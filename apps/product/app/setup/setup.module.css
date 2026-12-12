@@ -1,0 +1,16 @@
+.card {
+  width: min(540px, calc(100% - 24px)); margin: clamp(14px,4vw,56px) auto;
+  display: grid; gap: 22px; padding: clamp(18px,4vw,38px); border: 1px solid var(--pg-line);
+  background: var(--pg-surface); color: var(--pg-ink); border-radius: 24px;
+  box-shadow: 0 15px 55px #1828180d; overflow-wrap: anywhere;
+}
+.card header strong { color: var(--pg-accent); font-size: .9rem; }
+.card h1 { font: 550 clamp(1.7rem,4vw,2.3rem)/1.12 "Playground Bricolage", sans-serif; letter-spacing: -.04em; margin: 10px 0 0; }
+.fields, .fields label { display: grid; min-width: 0; gap: 14px; }
+.fields label { gap: 6px; font-size: .92rem; font-weight: 600; }
+.card :is(input,textarea) { padding: 11px 13px; border-radius: 10px; font-size: 16px; line-height: 1.45; font-weight: 400; width: 100%; min-width: 0; border: 1px solid var(--pg-control); background: var(--pg-paper); color: inherit; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.card :is(button,a) { min-height: 44px; cursor: pointer; }
+.actions :is(button,a) { display: inline-flex; align-items: center; color: var(--pg-accent); font-size: .9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.card button:disabled { cursor: default; opacity: .6; }
+.card :focus-visible { outline: 3px solid var(--pg-accent); outline-offset: 3px; }

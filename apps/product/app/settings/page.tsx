@@ -1,3 +1,4 @@
+import { guardWorkspace } from "@/lib/playground/member"
 import type { Metadata } from "next"
 import { PlaygroundWorkspace } from "@/components/playground/workspace-shell"
 import { WorkspaceSettings } from "@/components/playground/workspace-settings"
@@ -7,9 +8,10 @@ import { isSupabaseConfigured } from "@/lib/supabase/config"
 export const metadata: Metadata = { title: "Settings" }
 
 export default async function SettingsPage() {
+  const current = await guardWorkspace("founder")
   const session = await getWorkspaceSession()
   return (
-    <PlaygroundWorkspace workspace="founder" signedIn={Boolean(session)} showStudies={isSupabaseConfigured()}>
+    <PlaygroundWorkspace workspace="founder" signedIn={Boolean(current || session)} liveNotifications={Boolean(session)} showStudies={isSupabaseConfigured()}>
       <WorkspaceSettings personalSettings />
     </PlaygroundWorkspace>
   )
