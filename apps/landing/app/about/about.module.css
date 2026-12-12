@@ -222,6 +222,7 @@
 @keyframes drift { to { translate: 5% -6%; } }
 @keyframes artFloat { to { translate: 0 -7px; } }
 .team, .paths { text-align: center; }
+.team { margin-bottom: clamp(32px, 4vw, 56px); }
 .people, .links { display: grid; gap: clamp(16px,2vw,32px); grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 48px; text-align: left; }
 .people article { position: relative; padding: 12px 12px 23px; background: #fff; border-radius: 22px; box-shadow: 0 2px 5px #392d2010, 0 18px 42px -16px #4332202b; }
 .people article::before {
