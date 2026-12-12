@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { ContactForm } from "@/components/editorial/ContactForm";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
+import quote from "../FounderQuote.module.css";
 import home from "../validation.module.css";
 import { QuoteReveal } from "./QuoteReveal";
 import { SolutionFinder } from "./SolutionFinder";
@@ -40,9 +41,13 @@ export default function TechSolutions() {
     </section>
     <CapabilityGrid />
     <WebsiteShowcase />
-    <figure className={styles.projectQuote}>
-      <blockquote><QuoteReveal text="“We need a team that can take this from brief to launch. Give us one price for the work so we can plan the build before we commit to hiring.”" /></blockquote>
-      <figcaption>Example project brief <span>Fixed scope and project pricing</span></figcaption>
+    <figure className={quote.quote + " " + styles.projectQuote}>
+      <blockquote><QuoteReveal text="“Can you take us from prototype to launch and give us one price for the work?”" /></blockquote>
+      <figcaption>
+        <span className={quote.rule} aria-hidden="true" />
+        <div><strong>Example project brief</strong><span>Fixed scope and pricing</span></div>
+        <Image className={quote.avatar} src="/tech-solutions/service-design.webp" alt="" width={45} height={45} />
+      </figcaption>
     </figure>
     <section className={styles.services} id="services" aria-labelledby="services-title">
       <div className={styles.sectionIntro}>
@@ -54,7 +59,6 @@ export default function TechSolutions() {
             <div>
               <h3>{title}</h3>
               <p>{text}</p>
-              <a href="#project" aria-label={"Discuss this service: " + title}>Discuss this service <ArrowUpRight size={16} aria-hidden /></a>
             </div>
             <Image className={styles.serviceArt} src={"/tech-solutions/service-" + art + ".webp"} alt="" width={280} height={280} sizes="(max-width: 600px) 64px, (max-width: 950px) 78px, 120px" />
           </article>

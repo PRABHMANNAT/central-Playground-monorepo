@@ -71,28 +71,9 @@
 .yellow { background-color: #f0eac7; }
 .page .service h3 { font-size: clamp(1.55rem, 2.6vw, 2.25rem); line-height: 1.06; text-wrap: balance; }
 .service p { color: #36434b; font-size: .92rem; line-height: 1.6; margin: 10px 0; }
-.service a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .84rem; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
-.service a:hover { color: #183e6b; }
-.service a svg { flex: none; }
 .serviceArt { width: 100%; height: auto; filter: drop-shadow(0 8px 7px #34434732); }
-.projectQuote {
-  width: min(1050px, calc(100% - 48px));
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(125px, .25fr);
-  gap: 24px;
-  align-items: center;
-  margin: 0 auto;
-  padding: clamp(24px, 3.4vw, 42px) 0;
-  border-block: 1px solid #cddbd0;
-}
-.projectQuote blockquote {
-  margin: 0;
-  font: italic 400 clamp(1.6rem, 2.65vw, 2.4rem)/1.25 Georgia, serif;
-  letter-spacing: -.04em;
-  color: #243c33;
-}
-.projectQuote figcaption { font-size: .85rem; font-weight: 700; color: #354936; }
-.projectQuote figcaption span { display: block; margin-top: 5px; color: #526259; font-size: .8rem; font-weight: 550; }
+.page .projectQuote { margin: 0 auto; padding-block: clamp(28px, 4vw, 54px); }
+.page .projectQuote blockquote { font-size: clamp(1.35rem, 2.25vw, 2.15rem); }
 .quoteReveal > span { display: inline; }
 @media (prefers-reduced-motion: no-preference) {
   .serviceArt { animation: service-float 6s ease-in-out 2; }
@@ -102,8 +83,7 @@
 @keyframes service-float { 50% { transform: translateY(-6px); } }
 @keyframes quote-word { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
 @media (max-width: 800px) {
-  .serviceGrid, .projectQuote { grid-template-columns: minmax(0, 1fr); }
-  .projectQuote { gap: 14px; }
+  .serviceGrid { grid-template-columns: minmax(0, 1fr); }
 }
 
 

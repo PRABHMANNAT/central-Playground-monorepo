@@ -102,27 +102,34 @@ test('the saved service animation is not displayed on the page', async ({ page }
   await expect(page.getByRole('heading', { name: 'See what we can build.' })).toHaveCount(0);
 });
 
-test('the website gallery is still until visitors browse it', async ({ page }) => {
+test('the website marquee loops and supports manual browsing with reduced motion', async ({ page }) => {
   await page.goto('/tech-solutions');
   const portfolio = page.getByRole('region', { name: 'Website concepts' });
   await expect(portfolio.getByRole('heading', { name: 'Noctra · Night-sky editorial' })).toHaveCount(1);
   await expect(page.getByRole('button', { name: /Pause website animation/ })).toHaveCount(0);
-  const offset = () => portfolio.evaluate(rail => rail.scrollLeft);
-  const originalOffset = await offset();
-  await page.getByRole('button', { name: 'Next website concept' }).click();
-  await expect.poll(offset).toBeGreaterThan(originalOffset);
-  await page.getByRole('button', { name: 'Previous website concept' }).click();
-  await expect.poll(offset).toBe(originalOffset);
+  await expect(page.locator('#services a')).toHaveCount(0);
+  const track = portfolio.locator(':scope > div');
+  await expect(track).toHaveCSS('animation-name', 'none');
+  await portfolio.evaluate(rail => rail.scrollLeft = 300);
+  await expect.poll(() => portfolio.evaluate(rail => rail.scrollLeft)).toBeGreaterThan(0);
   const quote = page.locator('main blockquote');
   await expect(quote).toContainText('one price for the work');
   await quote.scrollIntoViewIfNeeded();
   await expect(quote.locator('[data-revealed] span').first()).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.mouse.move(1, 1);
+  await portfolio.scrollIntoViewIfNeeded();
+  await expect(track).toHaveCSS('animation-play-state', 'running');
+  await expect.poll(() => track.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeLessThan(-1);
+  await portfolio.hover();
+  await expect(track).toHaveCSS('animation-play-state', 'paused');
 });
 
 test('capabilities use a chalkboard hover and respect reduced motion', async ({ page }) => {
   await page.goto('/tech-solutions');
   const tile = page.getByRole('link', { name: 'Websites', exact: true });
   await tile.hover();
+  await expect(tile).toHaveCSS('background-color', 'rgb(6, 6, 7)');
   await expect(tile).toHaveCSS('color', 'rgb(255, 253, 244)');
   await expect(tile).toHaveCSS('transform', 'none');
 
