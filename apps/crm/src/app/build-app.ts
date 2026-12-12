@@ -2,6 +2,7 @@ import { registerTeamChatRoutes } from "../modules/team-chat/routes.js";
 import { registerDesktopAlertRoutes } from "../modules/desktop-alerts/routes.js";
 import { registerConnectionsRoutes } from '../modules/connections/routes.js';
 import { registerDiscussionRoutes } from '../modules/discussions/routes.js';
+import { registerReferralRoutes } from "../modules/referrals/routes.js";
 import { registerWorkspaceRoutes } from "../modules/workspace/routes.js";
 import { registerWorkspaceAccess } from "../modules/workspace/access.js";
 import Fastify from "fastify";
@@ -161,6 +162,7 @@ export async function buildApp(context: AppContext) {
   await app.register(registerSocratesRoutes, { prefix: "/v1" });
   await app.register(registerEditorConnectorRoutes, { prefix: "/v1" });
   await app.register(registerWorkspaceRoutes, { prefix: "/v1" });
+  await app.register(registerReferralRoutes);
   await app.register(registerTeamChatRoutes, { prefix: "/v1" });
   await app.register(registerDesktopAlertRoutes, { prefix: "/v1" });
   await app.register(registerConnectionsRoutes, { prefix: '/v1' });
@@ -198,6 +200,8 @@ function isAllowedBetaRoute(
   const path = rawUrl.split("?")[0] ?? rawUrl;
   if (path === "/health" || path === "/metrics") return true;
   if (path === "/v1/workspace/bootstrap") return true;
+  if (method === "POST" && path === "/api/internal/referral-events") return true;
+  if (["GET", "HEAD"].includes(method) && path === "/v1/workspace/referrals") return true;
   if (path.startsWith("/v1/auth")) return true;
   // HQ reuses existing project-scoped calendar/team services. Auth and mutation
   // authority remain enforced by those services, never by a dashboard selection.

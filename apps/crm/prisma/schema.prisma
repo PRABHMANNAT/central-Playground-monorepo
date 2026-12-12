@@ -882,6 +882,7 @@ model Organization {
   fdeDecisionEngineeringLinks FdeDecisionEngineeringLink[]
   editorConnectors ProjectEditorConnector[]
   projectJoinCodes ProjectJoinCode[]
+  referralSignups ReferralSignup[]
 
   @@map("organizations")
 }
@@ -3611,4 +3612,37 @@ model ProgressUpdate {
   @@index([projectId, createdAt, id])
   @@index([projectId, userId, createdAt, id])
   @@map("progress_updates")
+}
+
+enum ReferralRole {
+  founder
+  tester
+}
+
+enum ReferralStatus {
+  signed_up
+  setup_completed
+}
+
+model ReferralSignup {
+  orgId        String         @map("org_id") @db.Uuid
+  refereeId    String         @map("referee_id") @db.VarChar(255)
+  referralId   String         @map("referral_id") @db.VarChar(255)
+  referrerId   String         @map("referrer_id") @db.VarChar(255)
+  refereeEmail String         @map("referee_email") @db.VarChar(254)
+  role         ReferralRole
+  status       ReferralStatus
+  occurredAt   DateTime       @map("occurred_at") @db.Timestamptz(6)
+  organization Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@id([orgId, refereeId])
+  @@index([orgId, occurredAt, refereeId])
+  @@map("referral_signups")
+}
+
+model ReferralEventReceipt {
+  eventId     String @id @map("event_id") @db.VarChar(255)
+  payloadHash String @map("payload_hash") @db.Char(64)
+
+  @@map("referral_event_receipts")
 }

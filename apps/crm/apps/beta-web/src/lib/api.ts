@@ -20,6 +20,11 @@ export interface AuthUser {
   workspaceRoleDefault: "manager" | "dev" | "client";
 }
 
+export function canReviewReferrals(user: AuthUser | null) {
+  return !isWorkspaceMode() && !canUseMockFallback() && user?.workspaceRoleDefault !== "client"
+    && (user?.globalRole === "owner" || user?.globalRole === "admin");
+}
+
 export interface ProjectSummary {
   id: string;
   name: string;

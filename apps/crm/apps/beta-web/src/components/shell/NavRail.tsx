@@ -1,8 +1,9 @@
-import { TrendingUp, CalendarDays, ChevronLeft, ChevronRight, ContactRound, UsersRound, Database, LayoutGrid, ListChecks, MessagesSquare, Settings2, Video } from "lucide-react";
+import { TrendingUp, CalendarDays, ChevronLeft, ChevronRight, ContactRound, Handshake, UsersRound, Database, LayoutGrid, ListChecks, MessagesSquare, Settings2, Video } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { create } from "zustand";
 import { useId } from "react";
 import { useAuth } from "../../context/AuthContext";
+import { canReviewReferrals } from "../../lib/api";
 import { useRecords } from "../../features/workspace/RecordsContext";
 import { FOUNDERS } from "../../features/company/types";
 import { useTeamChat } from "../../features/team-chat/store";
@@ -23,6 +24,7 @@ const ITEMS = [
   { label: "Progress", route: "/progress", Icon: TrendingUp },
   { label: "Tasks", route: "/tasks", Icon: ListChecks },
   { label: "Pipeline", route: "/pipeline", Icon: ContactRound },
+  { label: "Referrals", route: "/referrals", Icon: Handshake },
   { label: "Memory", route: "/memory", Icon: Database },
   { label: "Connections", route: "/connections", Icon: UsersRound },
   { label: "Conflicts & Doubts", route: "/conflicts", Icon: Scale },
@@ -45,7 +47,7 @@ export function NavRail() {
   return <aside className={`pg-sidebar ${isExpanded ? "is-expanded" : "is-collapsed"}`} aria-label="Workspace navigation">
     <NavLink to="/dashboard" className="pg-brand" aria-label="Playground home"><span className="pg-brand-mark"><PlaygroundMark /></span><span className="pg-nav-label">playground<span className="pg-brand-dot"></span></span></NavLink>
     <p className="pg-nav-heading pg-nav-label">Workspace</p>
-    <nav className="pg-navigation" aria-label="Main navigation">{ITEMS.map(({ label, route, Icon }) => <NavLink key={route} to={route} title={label} className={({ isActive }) => `pg-nav-item ${isActive || route === "/socrates" && pathname.startsWith("/chat") ? "is-active" : ""}`}><Icon size={19} strokeWidth={1.65} /><span className="pg-nav-label">{label}</span>{label === "Tasks" && outstanding > 0 && <span className="pg-nav-count pg-nav-label">{outstanding}</span>}{label === "Team chat" && unreadCount > 0 && <span className="pg-nav-count pg-nav-label" aria-label={`${unreadCount} unread messages`}>{unreadCount}</span>}</NavLink>)}</nav>
+    <nav className="pg-navigation" aria-label="Main navigation">{ITEMS.filter(({ route }) => route !== "/referrals" || canReviewReferrals(user)).map(({ label, route, Icon }) => <NavLink key={route} to={route} title={label} className={({ isActive }) => `pg-nav-item ${isActive || route === "/socrates" && pathname.startsWith("/chat") ? "is-active" : ""}`}><Icon size={19} strokeWidth={1.65} /><span className="pg-nav-label">{label}</span>{label === "Tasks" && outstanding > 0 && <span className="pg-nav-count pg-nav-label">{outstanding}</span>}{label === "Team chat" && unreadCount > 0 && <span className="pg-nav-count pg-nav-label" aria-label={`${unreadCount} unread messages`}>{unreadCount}</span>}</NavLink>)}</nav>
     <div className="pg-sidebar-bottom">
       <div className="pg-workspace-pulse pg-nav-label"><div><span>This workspace</span><ListChecks size={15} /></div><strong>{completed}<span> / {tasks.length} tasks complete</span></strong><div className="pg-progress-track" role="progressbar" aria-label="Completed workspace tasks" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${progress}%` }} /></div><div className="pg-team-stack">{FOUNDERS.map((founder) => <FounderAvatar key={founder.id} person={founder.id} decorative />)}<small>One team. Shared context.</small></div></div>
       <div className="pg-sidebar-tools"><NavLink to="/settings" className="pg-nav-item" title="Settings"><Settings2 size={19} /><span className="pg-nav-label">Settings</span></NavLink></div>
