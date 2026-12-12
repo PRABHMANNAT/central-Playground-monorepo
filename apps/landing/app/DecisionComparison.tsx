@@ -15,7 +15,7 @@ const comparison = [
   ["Track test results elsewhere", "Keep results beside your next decision"],
 ];
 
-export function DecisionComparison({ artwork }: { artwork: "compact" | "portrait" }) {
+export function DecisionComparison() {
   return (
     <section className={styles.comparisonScene} aria-labelledby="comparison-title">
       <div className={styles.contentSection}>
@@ -35,7 +35,7 @@ export function DecisionComparison({ artwork }: { artwork: "compact" | "portrait
               ))}
             </ul>
           </article>
-          <article className={`${styles.comparisonCard} ${styles.featuredComparison}`} aria-labelledby="playground-comparison-title" data-artwork={artwork}>
+          <article className={`${styles.comparisonCard} ${styles.featuredComparison}`} aria-labelledby="playground-comparison-title">
             <h3 id="playground-comparison-title">Playground Market Intelligence</h3>
             <ul className={styles.comparisonPoints}>
               {comparison.map(([, point]) => (

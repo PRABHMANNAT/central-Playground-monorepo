@@ -67,14 +67,16 @@ export default function Home() {
 
       <WorkflowQuote />
 
-      <DecisionComparison artwork="compact" />
+      <DecisionComparison />
 
       <section className={styles.faqScene} aria-labelledby="faq-title">
         <div className={styles.faqCloud} aria-hidden="true" />
         <div className={styles.faq}>
           <div className={styles.faqIntro}>
             <h2 id="faq-title">Playground FAQ</h2>
-            <Image className={styles.faqArt} src="/tech-solutions/faq-laptop-figure.webp" alt="" width={796} height={1100} sizes="(max-width: 760px) 140px, 220px" />
+            <div className={styles.faqIllustration} aria-hidden="true">
+              <Image className={styles.faqArt} src="/tech-solutions/faq-laptop-figure.webp" alt="" width={796} height={1100} sizes="(max-width: 760px) 140px, 220px" />
+            </div>
           </div>
           <div className={styles.answers}>
             <details><summary>Do I need a working product?</summary><p>No. Start with an idea and a question you need answered. If you already have a prototype or live page, pick one task you want people to try.</p></details>

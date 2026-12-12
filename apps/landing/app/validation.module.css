@@ -143,11 +143,21 @@
 .faq::after, .greenPaper::after { background: url('/research/faq/paper-texture.webp') left top / 298px 211px repeat; mix-blend-mode: overlay; opacity: .3; }
 .faq h2 { font-size: clamp(2.4rem, 3.6vw, 3.6rem); }
 .faqIntro { display: grid; gap: clamp(16px, 4vw, 48px); align-content: start; }
+.faqIllustration { position: relative; isolation: isolate; justify-self: center; width: min(100%, 220px); }
+.faqIllustration::before, .faqIllustration::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  aspect-ratio: 828 / 426;
+  background: url("/research/faq/cloud.png") center / contain no-repeat;
+}
+.faqIllustration::before { width: 68%; top: 26%; left: -37%; opacity: .74; }
+.faqIllustration::after { width: 55%; bottom: 16%; right: -30%; opacity: .82; }
 .faqArt {
   display: block;
-  width: min(100%, 220px);
+  width: 100%;
   height: auto;
-  justify-self: center;
   filter: drop-shadow(0 16px 16px #1b3a2d35);
   animation: faqFloat 4.5s ease-in-out;
 }
@@ -155,6 +165,8 @@
 @media (prefers-reduced-motion: reduce) { .faqArt { animation: none; } }
 @media (max-width: 760px) {
   .faqIntro { grid-template-columns: minmax(0, 1fr) minmax(65px, 30%); gap: 12px; align-items: center; }
+  .faqIllustration::before { top: 16%; left: -20%; }
+  .faqIllustration::after { bottom: 8%; right: -14%; }
 }
 .answers { min-width: 0; border-top: 1px solid #244d3540; }
 .answers details { border-bottom: 1px solid #244d3540; }
