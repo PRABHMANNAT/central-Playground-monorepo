@@ -38,15 +38,17 @@ const text = (limit: number) => z.string().trim().min(1).max(limit)
 const tester = z.object({ name: text(100), country: text(100), timezone, interests: text(300) })
 const defaults = Object.fromEntries(Object.keys(contextSchema.shape).map(key => [key, ""]))
 
-export async function saveBasics(edit: boolean, next: string, _: string, form: FormData) {
+type SetupResult = { message?: string; next?: string }
+
+export async function saveBasics(edit: boolean, next: string, _: SetupResult, form: FormData): Promise<SetupResult> {
   const account = await member()
-  if (!account) return "Your session ended. Sign in again."
+  if (!account) return { message: "Your session ended. Sign in again." }
   const values = Object.fromEntries(form)
   try {
     if (account.role === "tester") {
       const data = tester.parse(values)
       if (account.local) {
-        if (!await saveLocalTester(data)) return "Please sign in again."
+        if (!await saveLocalTester(data)) return { message: "Please sign in again." }
       } else {
         checked(await database().from("playground_tester_basics").upsert({ owner: account.id, ...data }))
       }
@@ -60,15 +62,19 @@ export async function saveBasics(edit: boolean, next: string, _: string, form: F
       })
       const record = { data, completed: true }
       if (account.local) {
-        if (!await saveLocalContext(record)) return "Please sign in again."
+        if (!await saveLocalContext(record)) return { message: "Please sign in again." }
       } else {
         checked(await database().from("pg_sherlock_context").upsert({ owner: account.id, ...record, updated_at: new Date().toISOString() }))
       }
     }
   } catch (error) {
-    return error instanceof z.ZodError ? "Check your details, including the website or time zone." : "Your changes could not be saved. Please try again."
+    return {
+      message: error instanceof z.ZodError
+        ? "Check your details, including the website or time zone."
+        : "Your changes could not be saved. Please try again.",
+    }
   }
-  if (!edit) redirect(destination(account.role, next))
+  if (!edit) return { next: destination(account.role, next) }
   revalidatePath("/", "layout")
-  return "Profile saved."
+  return { message: "Profile saved." }
 }

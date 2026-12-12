@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useActionState, useState, useTransition } from "react"
+import { useActionState, useEffect, useState, useTransition } from "react"
 import type { TesterBasics } from "@/lib/sherlock-beta/local-founder"
 import { signOutOfPlayground } from "@/app/login/actions"
 import { importBusiness, saveBasics } from "./actions"
@@ -12,7 +12,7 @@ export function BasicsForm(props: {
   tester?: TesterBasics | null; edit: boolean; next: string; fromDemo: boolean
 }) {
   const { role, edit, tester } = props
-  const [status, action, saving] = useActionState(saveBasics.bind(null, edit, props.next), "")
+  const [status, action, saving] = useActionState(saveBasics.bind(null, edit, props.next), {})
   const [name, setName] = useState(props.name)
   const [country, setCountry] = useState(tester?.country || "")
   const [interests, setInterests] = useState(tester?.interests || "")
@@ -23,6 +23,10 @@ export function BasicsForm(props: {
   const [message, setMessage] = useState("")
   const [importing, start] = useTransition()
   const [zone, setZone] = useState(() => tester?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC")
+
+  useEffect(() => {
+    if (status.next) window.location.assign(status.next)
+  }, [status.next])
 
   function prefill() {
     const url = /^https?:\/\//i.test(website.trim()) ? website.trim() : "https://" + website.trim()
@@ -62,8 +66,9 @@ export function BasicsForm(props: {
         <datalist id="zones">{Intl.supportedValuesOf("timeZone").map(tz => <option key={tz} value={tz} />)}</datalist>
         <label>Interests<textarea name="interests" value={interests} onChange={e => setInterests(e.target.value)} rows={3} placeholder="Travel apps, online shopping…" maxLength={300} required /></label>
       </>}
-      {status && !changed && !saving && <p role="status">{status}</p>}
-      <button className="pg-button pg-primary" type="submit" disabled={saving || importing}>{saving ? "Saving…" : edit ? "Save changes" : "Open workspace"}</button>
+      {status.message && !changed && !saving && <p role="status">{status.message}</p>}
+      {status.next && <p role="status">Setup saved. <a href={status.next}>Continue to your workspace</a></p>}
+      <button className="pg-button pg-primary" type="submit" disabled={saving || importing || !!status.next}>{saving || status.next ? "Saving…" : edit ? "Save changes" : "Open workspace"}</button>
     </form>
     <div className={styles.actions}>
       {edit && <Link href={"/" + role}>Back to workspace</Link>}
