@@ -446,7 +446,7 @@
 .archivePage .atlasQuote {
   align-items: center;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: clamp(30px, 5vw, 65px);
+  gap: clamp(16px, 2vw, 36px);
   margin: 0 auto;
   padding-block: clamp(40px, 5.6vw, 78px);
   max-width: 1180px;
