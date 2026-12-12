@@ -8,15 +8,19 @@ test("the graveyard introduces research and leads to the decision workflow", asy
   await expect(main.getByRole("link", { name: "Test your idea", exact: true }).first()).toHaveAttribute("href", "/join");
   await main.getByRole("link", { name: "See how it works", exact: false }).click();
   await expect(page).toHaveURL(/#how-it-works$/);
-  const workflow = main.getByRole("region", { name: "Would your customers switch?" });
+  const workflow = main.getByRole("region", { name: "Is your idea ready to launch?" });
   await expect(workflow.getByRole("heading", { level: 2 })).toBeInViewport();
   await expect(workflow.getByRole("heading", { level: 3 })).toHaveText([
-    "Find what’s at risk",
-    "Check what transfers",
-    "Talk to a reader",
-    "Test the import",
+    "Describe your idea",
+    "Compare similar startups",
+    "Meet an industry expert",
+    "Check before launch",
   ]);
-  await expect(workflow.getByRole("link", { name: "Pocket case file" })).toHaveAttribute("href", "/startup-graveyard/pocket");
+  await expect(main.locator("#database-title")).toHaveText("300,000 failed startups");
+  await expect(main.locator("figure figcaption").filter({ hasText: "Gagan" })).toContainText("Marketing at FieldsAI");
+  await expect(workflow).not.toContainText("Pocket");
+  await expect(workflow).toContainText("Playground Meet");
+  await expect(main.getByRole("link", { name: "Try Playground", exact: true })).toHaveAttribute("href", "/join");
   await expect(main.getByRole("link", { name: "See the decision board", exact: false })).toHaveAttribute("href", "/demo?view=decisions");
   await expect(main.getByRole("searchbox")).toHaveCount(0);
 });

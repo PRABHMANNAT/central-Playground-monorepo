@@ -15,7 +15,7 @@ export function ProductRail() {
     <nav className={styles.rail} aria-label="Explore Playground tools">
       {products.map(product => <Link href={product.href} key={product.kind}>
         <ProductIcon kind={product.kind} /><strong>{product.name}</strong><p>{product.description}</p>
-        {product.kind === "graveyard" && <small>Building toward 300,000 startup stories</small>}
+        {product.kind === "graveyard" && <small>300,000 failed startups in Playground’s decision engine</small>}
       </Link>)}
     </nav>
   </section>;

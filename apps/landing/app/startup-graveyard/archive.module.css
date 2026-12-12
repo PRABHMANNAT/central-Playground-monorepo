@@ -316,9 +316,22 @@
 .databaseSection { position: relative; isolation: isolate; display: grid; grid-template-columns: 1.4fr .7fr; align-items: center; gap: 50px; min-height: 440px; }
 .databaseSection::before { content: ''; position: absolute; inset: 0 -35px; z-index: -1; background: url('/research/faq/cloud.png') right center / 60% auto no-repeat; opacity: .55; }
 .databaseSection .sectionHeader { max-width: 650px; }
-.databaseSection h2 { font-size: clamp(2.3rem,3.7vw,3.6rem); max-width: 18ch; }
-.archiveNumber { font: 4.3rem/1 var(--serif); margin: 24px 0 16px; letter-spacing: -.045em; color: #395b48; }
-.archiveNumber span { display: inline-block; font: .75rem/1.5 var(--font-sans),sans-serif; max-width: 8ch; letter-spacing: 0; margin-left: 10px; }
+.databaseSection .archiveNumber {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 22px;
+  font: clamp(4.5rem, 10vw, 8.5rem)/.98 var(--serif);
+  letter-spacing: -.055em;
+  color: #315842;
+}
+.archiveNumber span {
+  padding-bottom: .55em;
+  max-width: 14ch;
+  font: 650 .87rem/1.35 var(--font-sans), sans-serif;
+  letter-spacing: 0;
+}
 .statue { width: 100%; height: 390px; object-fit: contain; filter: drop-shadow(0 20px 14px #334b3720); transform: rotate(4deg); }
 .archivePage .workflowSection { border: 0; }
 .researchDemo { width: min(1180px,calc(100% - 96px)); margin: 30px auto 50px; display: grid; grid-template-columns: .8fr 1.2fr; gap: 60px; align-items: center; }
@@ -364,7 +377,7 @@
 @media(max-width:900px) { .researchDemo { gap: 30px; }.toolColumn,.playgroundColumn { padding: 22px 17px; } }
 @media(max-width:760px) {
 .archivePage .contentSection { padding-block: 38px; }
-.databaseSection { grid-template-columns: 1fr; gap: 0; }.databaseSection .sectionHeader { position: relative; z-index: 1; }.databaseSection h2 { max-width: 16ch; }.databaseSection::before { inset: auto -15px 0; height: 300px; background-size: contain; }.statue { height: 265px; width: 70%; justify-self: end; margin-top: -15px; }.archiveNumber { font-size: 3.7rem; }
+.databaseSection { grid-template-columns: 1fr; gap: 0; }.databaseSection .sectionHeader { position: relative; z-index: 1; }.databaseSection::before { inset: auto -15px 0; height: 300px; background-size: contain; }.statue { height: 265px; width: 70%; justify-self: end; margin-top: -15px; }.databaseSection .archiveNumber { font-size: clamp(4rem, 18vw, 7rem); }
 .researchDemo { width: calc(100% - 36px); grid-template-columns: 1fr; margin-block: 30px; }.demoQuote { grid-template-columns: 1fr; gap: 20px; padding-block: 35px; }.demoQuote blockquote { font-size: 1.9rem; }.greenFeature { padding-block: 30px; }.decisionVisual { min-height: 370px; }.featureCopy h2 { font-size: 2.7rem; }
 .archiveClose { margin-top: 15px; }
 }
@@ -387,7 +400,9 @@
   .archivePage *, .archivePage *::before, .archivePage *::after { animation: none !important; transition: none !important; }
 }
 
+.archivePage .atlasQuote figcaption { padding-top: 0; }
 .archivePage .atlasQuote {
+  align-items: center;
   border-block: 1px solid #d9ddd5;
   margin: 0 auto 22px;
   max-width: 1180px;

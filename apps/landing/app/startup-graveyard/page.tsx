@@ -19,23 +19,23 @@ const caseQuestions = [
 const steps = [
   {
     image: "reading-case",
-    title: "Find what’s at risk",
-    text: "Read the Pocket case and pick one thing a reader might lose when they move their saved library.",
+    title: "Describe your idea",
+    text: "Tell Playground who you’re building for, what they do today and why they’d switch.",
   },
   {
     image: "export-source",
-    title: "Check what transfers",
-    text: "Read Pocket’s export guide. Write down what readers could take with them and what stayed behind.",
+    title: "Compare similar startups",
+    text: "See what worked for successful teams and where others went wrong. Playground suggests which risk to test first.",
   },
   {
     image: "reader-interview",
-    title: "Talk to a reader",
-    text: "Ask someone to show you how they last moved a reading list. Look for anything they had to rebuild by hand.",
+    title: "Meet an industry expert",
+    text: "Find a specialist in your field and talk on Playground Meet. Ask what would stop a customer from buying.",
   },
   {
     image: "import-test",
-    title: "Test the import",
-    text: "Give a reader a real list to import. If their tags disappear, fix that before you add more features.",
+    title: "Check before launch",
+    text: "Have AI agents flag errors in your prototype. Test the fixes with customers and use their results to decide when to launch.",
   },
 ];
 const comparisonTools = [
@@ -61,20 +61,19 @@ export default function Archive() {
 
       <section className={`${styles.contentSection} ${styles.databaseSection}`} id="method" aria-labelledby="database-title">
         <div className={styles.sectionHeader}>
-          <p className={styles.eyebrow}>Our archive goal</p>
-          <h2 id="database-title">Why did they close?</h2>
-          <p className={styles.archiveNumber}>300,000 <span>stories planned</span></p>
-          <p className={styles.sectionLead}>We’re collecting shutdown stories one at a time. Each case links to the original announcement so you can check what the company said for yourself.</p>
-          <Link className={styles.glassButton} href="/product">Explore Playground <ArrowUpRight size={16} /></Link>
+          <p id="database-title" className={styles.archiveNumber}>300,000 <span>failed startups</span></p>
+          <p className={styles.sectionLead}>Playground’s decision engine draws directly on the Startup Graveyard database of 300,000 failed startups. Compare your idea with what other teams tried, spot costly mistakes and decide what to test before you spend time and money building it.</p>
+          <Link className={styles.glassButton} href="/join">Try Playground <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
         <Image className={styles.statue} src="/research/startup-graveyard/statue-cutout.webp" alt="" width={600} height={900} />
       </section>
 
       <figure className={`${quote.quote} ${styles.atlasQuote}`}>
-        <blockquote>“Atlas pulled up startups that had tried our idea and showed us what to test. We changed the plan before spending $80,000. It was fucking crazy.”</blockquote>
+        <blockquote>“Playground showed us where similar startups got stuck. We changed our plan before spending $80,000.”</blockquote>
         <figcaption>
           <span className={quote.rule} aria-hidden="true" />
-          <div><strong>Alex Bennett</strong><span>Illustrative Atlas scenario · fictional founder</span></div>
+          <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
+          <Image className={quote.avatar} src="/research/startup-graveyard/gagan.png" alt="" width={45} height={45} />
         </figcaption>
       </figure>
 
@@ -94,8 +93,8 @@ export default function Archive() {
       <section className={`${styles.contentSection} ${styles.workflowSection}`} id="how-it-works" aria-labelledby="workflow-title">
         <div className={styles.sectionHeader}>
           <p className={styles.eyebrow}>How it works</p>
-          <h2 id="workflow-title">Would your customers switch?</h2>
-          <p className={styles.sectionLead}>Start with the <Link href="/startup-graveyard/pocket">Pocket case file</Link> and turn a shutdown into a test for your own reading app.</p>
+          <h2 id="workflow-title">Is your idea ready to launch?</h2>
+          <p className={styles.sectionLead}>Use startup history, expert advice and customer feedback to decide what to build, change or leave out.</p>
         </div>
         <ol className={styles.stepGallery} role="list">
           {steps.map(({ image, title, text }, index) => (

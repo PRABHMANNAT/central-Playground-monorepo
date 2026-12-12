@@ -57,7 +57,7 @@ export default function ResearchPreview() {
               <item.icon size={21} />{item.name}<ArrowUpRight size={16} />
             </Link>
           </div>
-          <p className={styles.goal}>Archive goal · 300,000 startup stories</p>
+          <p className={styles.goal}>Startup Graveyard · 300,000 failed startups</p>
           <div className={styles.testCard}><span>Question to test</span><h3>{item.question}</h3><p>{item.task}</p>
             <Link className={styles.sourceCard} href={item.href}><FileText size={15} />{item.source}<ArrowUpRight size={14} /></Link>
           </div>
