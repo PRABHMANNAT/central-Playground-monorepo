@@ -11,6 +11,8 @@ test('tech solutions helps visitors choose a starting point and reach the enquir
   const retail = page.getByRole('article', { name: 'Retail POS & inventory management' });
   await expect(retail).toContainText('Cin7');
   await expect(retail.getByRole('listitem')).toHaveCount(3);
+  await expect(page.locator('#services article').last()).toHaveAttribute('id', 'retail-systems');
+  await expect(page.locator('#data-ai + #retail-systems img')).toHaveAttribute('src', /service-retail/);
   await expect(page.locator('#services article li')).toHaveCount(15);
   await expect(page.locator('main').getByRole('link', { name: 'Book a discovery call', exact: true })).toHaveAttribute('href', '/schedule-project');
   await page.getByRole('link', { name: 'Tell us what you need' }).click();

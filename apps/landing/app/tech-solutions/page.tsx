@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight, Boxes } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { ContactForm } from "@/components/editorial/ContactForm";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import quote from "../FounderQuote.module.css";
@@ -47,6 +47,15 @@ const services = [
       "Add AI to sort requests or draft replies for review.",
     ],
   },
+  {
+    id: "retail-systems", tone: "lavender", art: "retail",
+    title: "Retail POS & inventory management",
+    points: [
+      "Connect Cin7, your point of sale and your online store.",
+      "Manage stocktakes, transfers, SKUs and pricing.",
+      "Match daily register sales to payments.",
+    ],
+  },
 ];
 
 export default function TechSolutions() {
@@ -69,25 +78,11 @@ export default function TechSolutions() {
       <div className={styles.sectionIntro}>
         <h2 id="services-title">How can we help your business?</h2>
       </div>
-      <article className={styles.retail} id="retail-systems" aria-labelledby="retail-title">
-        <div className={styles.retailIntro}>
-          <span className={styles.retailIcon}><Boxes size={23} strokeWidth={1.6} aria-hidden="true" /></span>
-          <div>
-            <h3 id="retail-title">Retail POS &amp; inventory management</h3>
-            <p>Connect your point of sale, inventory and online store. We can work with your existing Cin7 setup and build back-office tools around the way your stores operate.</p>
-          </div>
-        </div>
-        <ul className={styles.retailWorkflows}>
-          <li><strong>Stock across stores</strong><span>See what’s on hand and manage stocktakes and transfers.</span></li>
-          <li><strong>Products and pricing</strong><span>Keep SKUs, pack sizes and prices consistent across channels.</span></li>
-          <li><strong>Sales reconciliation</strong><span>Match daily register sales to payments and spot discrepancies.</span></li>
-        </ul>
-      </article>
       <div className={styles.serviceGrid}>
         {services.map(({ id, title, tone, art, points }) => (
-          <article key={id} id={id} className={styles.service + " " + styles[tone]}>
+          <article key={id} id={id} aria-labelledby={id + "-title"} className={styles.service + " " + styles[tone]}>
             <div>
-              <h3>{title}</h3>
+              <h3 id={id + "-title"}>{title}</h3>
               <ul>{points.map(point => <li key={point}>{point}</li>)}</ul>
             </div>
             <Image className={styles.serviceArt} src={"/tech-solutions/service-" + art + ".webp"} alt="" width={280} height={280} sizes="(max-width: 600px) 64px, (max-width: 950px) 78px, 120px" />
