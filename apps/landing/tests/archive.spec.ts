@@ -61,6 +61,7 @@ test("mobile readers can compare tools and follow research links without JavaScr
 test("research examples update the evidence and save state", async ({ page }) => {
   await page.goto("/startup-graveyard");
   await page.getByRole("button", { name: "Pricing", exact: true }).click();
+  await expect(page.getByRole("link", { name: "RethinkDB" })).toHaveAttribute("href", "/startup-graveyard/rethinkdb");
   await expect(page.getByText("What would people pay for?", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Pricing research guide/ })).toHaveAttribute("href", "/market-research");
   await page.getByRole("button", { name: "Save example", exact: true }).click();

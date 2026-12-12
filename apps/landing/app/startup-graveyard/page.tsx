@@ -12,9 +12,9 @@ import styles from "./archive.module.css";
 export const metadata = pageMetadata("Startup Graveyard: learn before you build", "Learn from startup shutdowns and test your idea with real people before you spend months building.", "/startup-graveyard");
 
 const caseQuestions = [
-  { icon: "market", title: "What went wrong?", text: "Read the original account and look for what the team learned too late." },
-  { icon: "audience", title: "Could it happen here?", text: "Compare who you’re building for, what they use today and what it costs to serve them." },
-  { icon: "test", title: "How can you tell?", text: "Pick one risk and watch a customer try the task it could affect." },
+  { icon: "market", title: "Find similar startups", text: "Tell Atlas, our AI assistant, what you sell and who buys it. It looks for startups that served similar customers." },
+  { icon: "audience", title: "Compare the risks", text: "Atlas points to the original shutdown notes so you can see where your business differs and which risks you share." },
+  { icon: "test", title: "Choose a test", text: "Atlas suggests a task for a customer to try. Watch where they get stuck before you spend time building a fix." },
 ] as const;
 const steps = [
   {
@@ -39,8 +39,8 @@ const steps = [
   },
 ];
 const comparisonTools = [
-  { name: "AI chat", strength: "Quickly generates interview questions and possible reasons readers stay.", limit: "You still have to check which reasons apply to your readers." },
-  { name: "Decision matrix", strength: "Makes trade-offs between an importer and a better reader explicit.", limit: "The ranking depends on the evidence behind your scores." },
+  { name: "AI chat", strength: "Suggests reasons readers might switch, like better search or offline access.", limit: "You still need to check which reasons matter to your readers." },
+  { name: "Decision matrix", strength: "Ranks features by effort, cost and expected demand.", limit: "If demand is a guess, your top pick could change after one interview." },
 ];
 
 export default function Archive() {
@@ -79,7 +79,7 @@ export default function Archive() {
       </figure>
 
       <section className={`${styles.contentSection} ${styles.caseQuestions}`} aria-labelledby="case-questions-title">
-        <h2 id="case-questions-title">Three questions to ask when reading a case.</h2>
+        <h2 id="case-questions-title">How Atlas uses the Startup Graveyard for you</h2>
         <ol className={styles.questionPath}>
           {caseQuestions.map(({ icon, title, text }) => (
             <li key={icon}>
@@ -122,11 +122,11 @@ export default function Archive() {
       <section className={styles.contentSection} aria-labelledby="comparison-title">
         <div className={styles.sectionHeader}>
           <h2 id="comparison-title">Which feature should you build first?</h2>
-          <p className={styles.sectionLead}>Before you choose, find out what would make a reader switch.</p>
+          <p className={styles.sectionLead}>Imagine you’re building a reading app. Do you improve search or help readers bring their saved articles over?</p>
         </div>
         <div className={styles.comparisonCards}>
           <article className={styles.comparisonCard} aria-labelledby="chat-matrix-title">
-            <h3 id="chat-matrix-title">AI chat + decision matrix</h3>
+            <h3 id="chat-matrix-title">AI chat &amp; decision tools</h3>
             <dl className={styles.comparisonPoints}>
               {comparisonTools.map(({ name, strength, limit }) => (
                 <div key={name}>
@@ -138,15 +138,15 @@ export default function Archive() {
             </dl>
           </article>
           <article className={`${styles.comparisonCard} ${styles.featuredComparison}`} aria-labelledby="playground-comparison-title">
-            <h3 id="playground-comparison-title">Playground</h3>
+            <h3 id="playground-comparison-title">Playground Market Intelligence</h3>
             <dl className={styles.comparisonPoints}>
               <div>
-                <dt>Find a risk worth testing</dt>
-                <dd><Check size={16} aria-hidden="true" />Bring your idea to Atlas and use startup cases to choose a question.</dd>
+                <dt>Start with the Pocket case</dt>
+                <dd><Check size={16} aria-hidden="true" />Atlas points you to Pocket’s export instructions. Could readers bring years of saved articles into your app?</dd>
               </div>
               <div>
-                <dt>Watch someone try it</dt>
-                <dd><Check size={16} aria-hidden="true" />Ask a reader to import a saved library. If their tags vanish, you know what to fix first.</dd>
+                <dt>Test the feature with a reader</dt>
+                <dd><Check size={16} aria-hidden="true" />Watch a reader import their library. If missing tags stop them from switching, fix the importer first.</dd>
               </div>
             </dl>
             <Link href="/join" className={styles.comparisonAction}>
