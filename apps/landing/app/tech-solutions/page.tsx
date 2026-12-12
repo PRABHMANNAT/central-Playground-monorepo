@@ -57,14 +57,6 @@ export default function TechSolutions() {
     </section>
     <CapabilityGrid />
     <WebsiteShowcase />
-    <figure className={quote.quote + " " + styles.projectQuote}>
-      <blockquote><QuoteReveal text="“By our second funding round, hiring engineers was eating into our budget. We gave Playground a brief and a deadline. They shipped on time, stayed on for maintenance and saved us over A$80,000.”" /></blockquote>
-      <figcaption>
-        <span className={quote.rule} aria-hidden="true" />
-        <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
-        <Image className={quote.avatar} src="/research/startup-graveyard/gagan.png" alt="" width={45} height={45} />
-      </figcaption>
-    </figure>
     <section className={styles.services} id="services" aria-labelledby="services-title">
       <div className={styles.sectionIntro}>
         <h2 id="services-title">How can we help your business?</h2>
@@ -81,6 +73,14 @@ export default function TechSolutions() {
         ))}
       </div>
     </section>
+    <figure className={quote.quote + " " + styles.projectQuote}>
+      <blockquote><QuoteReveal text="“By our second funding round, hiring engineers was eating into our budget. We gave Playground a brief and a deadline. They shipped on time, stayed on for maintenance and saved us over A$80,000.”" /></blockquote>
+      <figcaption>
+        <span className={quote.rule} aria-hidden="true" />
+        <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
+        <Image className={quote.avatar} src="/research/startup-graveyard/gagan.png" alt="" width={45} height={45} />
+      </figcaption>
+    </figure>
     <SolutionFinder />
     <section className={styles.faq} aria-labelledby="questions-title"><div className={styles.faqHeading}><p className={styles.eyebrow}>COMMON QUESTIONS</p><h2 id="questions-title">Before we start.</h2><Image className={styles.faqFigure} src="/tech-solutions/faq-laptop-figure.webp" alt="" width={796} height={1100} sizes="(max-width: 700px) 190px, 300px" /></div><div className={styles.answers}>{[
       ["Do I need a technical brief?", "No. A description of the problem is enough to start. We’ll ask about your customers, your current tools and what a better outcome would look like."],
@@ -93,7 +93,7 @@ export default function TechSolutions() {
       ["Are there ongoing hosting or software costs?", "There may be costs for hosting, domains or third-party services. We’ll discuss the expected costs and who manages them when we scope your project."],
       ["What happens after launch?", "We’ll show you how to use what we’ve built and discuss maintenance and support. Any ongoing work is agreed with you as part of the project."],
     ].map(([q,a],i)=><details key={q}><summary><span className={styles.faqNumber}>0{i+1}</span><span>{q}</span></summary><p>{a}</p></details>)}</div></section>
-    <section className={styles.contact} id="project" aria-labelledby="project-title"><div className={styles.contactCopy}><p className={styles.eyebrow}>LET’S WORK TOGETHER</p><h2 id="project-title">When do you need to launch?</h2><p>Tell us who will use your software, what they need to do and your deadline. We’ll match you with engineers and outline what we can deliver, what it will cost and which security checks we’ll run before launch.</p><span className={styles.contactNote}>A rough brief is fine.</span></div><div className={styles.formCard}><div className={styles.formIntro}><span className="brand-mark" aria-hidden="true" /><h3>Start a conversation.</h3></div><ContactForm initialTopic="project" initialMessage="" projectStyle /></div></section>
+    <section className={styles.contact} id="project" aria-labelledby="project-title"><div className={styles.contactCopy}><p className={styles.eyebrow}>LET’S WORK TOGETHER</p><h2 id="project-title">Let’s plan your launch.</h2><p>Tell us who will use your software, what they need to do and your deadline. We’ll match you with engineers and outline what we can deliver, what it will cost and which security checks we’ll run before launch.</p><span className={styles.contactNote}>A rough brief is fine.</span></div><div className={styles.formCard}><div className={styles.formIntro}><span className="brand-mark" aria-hidden="true" /><h3>Start a conversation.</h3></div><ContactForm initialTopic="project" initialMessage="" projectStyle /></div></section>
   </main>;
 }
 

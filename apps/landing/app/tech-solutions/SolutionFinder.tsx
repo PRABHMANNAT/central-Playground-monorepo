@@ -2,9 +2,9 @@ import { ArrowUpRight, MapPin, Layers, ShieldCheck } from "lucide-react";
 import styles from "./studio.module.css";
 
 const principles = [
-  { icon: MapPin, title: "Get found locally", text: "We improve your local listings and app store page, then track which searches lead to calls or downloads." },
-  { icon: Layers, title: "Ship a complex build", text: "We bring in engineers to connect your systems and coordinate releases across teams." },
-  { icon: ShieldCheck, title: "Secure your AI prototype", text: "We review AI-generated code, fix access gaps and check what data your AI tools can read or share." },
+  { icon: MapPin, title: "Get found locally", text: <>We improve your local listings and app store page, then track which searches lead to <strong>calls or downloads</strong>.</> },
+  { icon: Layers, title: "Ship a complex build", text: <>We bring in engineers to connect your systems and <strong>coordinate releases across teams</strong>.</> },
+  { icon: ShieldCheck, title: "Secure your AI prototype", text: <>We review AI-generated code, fix access gaps and check <strong>what data your AI tools can read or share</strong>.</> },
 ];
 
 export function SolutionFinder() {
@@ -13,8 +13,7 @@ export function SolutionFinder() {
       <div className={styles.buildCards}>
         {principles.map(({ icon: Icon, title, text }) => (
           <article className={styles.buildCard} key={title}>
-            <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
-            <h3>{title}</h3>
+            <h3><Icon size={23} strokeWidth={1.6} aria-hidden="true" />{title}</h3>
             <p>{text}</p>
           </article>
         ))}
