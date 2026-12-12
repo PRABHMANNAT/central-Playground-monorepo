@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { request } from '@/lib/client';
+import { quickBookingHandle } from '@/lib/calendar/model';
 import styles from './google-sign-in.module.css';
 
 export function googleFeedback(status: string | null | undefined) {
@@ -35,11 +36,15 @@ export function GoogleSignIn({
     setBusy(true);
     setError('');
     try {
-      const returnPage = location.pathname.startsWith('/schedule')
-        ? '/schedule'
-        : location.pathname === '/meetings'
-          ? '/meetings'
-          : '/';
+      const pathname = location.pathname;
+      const returnPage =
+        pathname.startsWith('/book/') && quickBookingHandle.test(pathname.slice(6))
+          ? pathname
+          : pathname.startsWith('/schedule')
+            ? '/schedule'
+            : pathname === '/meetings'
+              ? '/meetings'
+              : '/';
       const { url } = await request<{ url: string }>('/api/auth/google', { mode, returnPage });
       location.assign(url);
     } catch (failure) {

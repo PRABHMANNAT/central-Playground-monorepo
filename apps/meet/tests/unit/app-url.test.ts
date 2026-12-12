@@ -1,11 +1,12 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { appOrigin } from '../../src/lib/app-url';
+import { appOrigin, publicOrigin } from '../../src/lib/app-url';
 import { sameOrigin } from '../../src/lib/http';
 
 afterEach(() => vi.unstubAllEnvs());
 function environment() {
   for (const key of [
     'APP_URL',
+    'MEET_PUBLIC_URL',
     'VERCEL',
     'VERCEL_ENV',
     'VERCEL_URL',
@@ -24,6 +25,30 @@ test('local and Vercel URLs are resolved without a hard-coded production domain'
   expect(appOrigin()).toBe('https://playground-meet.vercel.app');
   vi.stubEnv('APP_URL', 'https://meet.example.com/');
   expect(appOrigin()).toBe('https://meet.example.com');
+});
+
+test('the public link origin does not change trusted write origins', () => {
+  environment();
+  vi.stubEnv('APP_URL', 'https://legacy.vercel.app');
+  expect(publicOrigin()).toBe('https://legacy.vercel.app');
+
+  vi.stubEnv('MEET_PUBLIC_URL', 'https://meet.example.com/');
+  expect(publicOrigin()).toBe('https://meet.example.com');
+  expect(appOrigin()).toBe('https://legacy.vercel.app');
+  expect(() =>
+    sameOrigin(
+      new Request('https://legacy.vercel.app/api/session', {
+        headers: { origin: 'https://legacy.vercel.app' },
+      }),
+    ),
+  ).not.toThrow();
+  expect(() =>
+    sameOrigin(
+      new Request('https://legacy.vercel.app/api/session', {
+        headers: { origin: 'https://meet.example.com' },
+      }),
+    ),
+  ).toThrow();
 });
 
 test('Vercel previews accept their exact assigned origins while rejecting arbitrary hosts', () => {

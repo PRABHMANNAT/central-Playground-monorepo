@@ -14,6 +14,13 @@ CREATE TABLE IF NOT EXISTS booking_requests (id text PRIMARY KEY,host text NOT N
  minutes integer NOT NULL,label text NOT NULL,email text NOT NULL,name text NOT NULL,status text NOT NULL,
  room text REFERENCES rooms(id) ON DELETE SET NULL,policy integer NOT NULL, secret text UNIQUE NOT NULL);
 CREATE INDEX IF NOT EXISTS booking_host_time ON booking_requests(host,starts);
+ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS guest_note text NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS booking_request_room ON booking_requests(room) WHERE room IS NOT NULL;
+CREATE TABLE IF NOT EXISTS booking_links (
+ secret text PRIMARY KEY, host text NOT NULL REFERENCES people(id), title text NOT NULL,
+ minutes integer NOT NULL, zone text NOT NULL, used boolean NOT NULL DEFAULT false);
+ALTER TABLE booking_links ADD COLUMN IF NOT EXISTS host_name text;
+ALTER TABLE booking_requests ADD COLUMN IF NOT EXISTS link_secret text REFERENCES booking_links(secret);
 CREATE TABLE IF NOT EXISTS calendar_notices (id bigserial PRIMARY KEY, person text NOT NULL REFERENCES people(id),
  message text NOT NULL, room text REFERENCES rooms(id) ON DELETE CASCADE, created bigint NOT NULL, seen boolean NOT NULL DEFAULT false);
 CREATE INDEX IF NOT EXISTS calendar_inbox ON calendar_notices(person,id DESC);
@@ -22,6 +29,10 @@ CREATE TABLE IF NOT EXISTS calendar_preferences(person text PRIMARY KEY REFERENC
 CREATE TABLE IF NOT EXISTS calendar_alerts(person text NOT NULL REFERENCES people(id),room text NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
  starts bigint NOT NULL,offset_min integer NOT NULL, PRIMARY KEY(person,room,starts,offset_min));
 CREATE TABLE IF NOT EXISTS calendar_notes(person text NOT NULL REFERENCES people(id),room text NOT NULL REFERENCES rooms(id) ON DELETE CASCADE, note text NOT NULL,PRIMARY KEY(person,room));
+CREATE TABLE IF NOT EXISTS calendar_hidden (
+ person text NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+ room text NOT NULL REFERENCES rooms(id) ON DELETE CASCADE, PRIMARY KEY(person,room));
+CREATE INDEX IF NOT EXISTS calendar_hidden_room ON calendar_hidden(room);
 CREATE TABLE IF NOT EXISTS calendar_push(person text NOT NULL REFERENCES people(id),endpoint text PRIMARY KEY,subscription jsonb NOT NULL);
 CREATE TABLE IF NOT EXISTS calendar_push_identity(singleton boolean PRIMARY KEY CHECK(singleton),public_key text NOT NULL,private_key text NOT NULL);
 ALTER TABLE calendar_push ADD COLUMN IF NOT EXISTS session_hash text REFERENCES sessions(hash) ON DELETE CASCADE;

@@ -1,8 +1,10 @@
 'use client';
 import { useState, useRef, useEffect, useId } from 'react';
 import { Temporal } from '@js-temporal/polyfill';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { localDate, type CalendarEvent } from '@/lib/calendar/model';
+import { MeetingOptionPicker } from '../meeting-option-picker';
+import { useToast } from '../providers';
 import { format, dayPlus } from './shared';
 
 function meetingStatus(event: CalendarEvent, now: number) {
@@ -23,29 +25,40 @@ const statusLabel = {
   scheduled: 'Scheduled',
   'in-progress': 'In progress',
 };
+const calendarViews = [
+  { id: 'Month', name: 'Month' },
+  { id: 'Week', name: 'Week' },
+  { id: 'Day', name: 'Day' },
+] as const;
+
 export function CalendarGrid({
   events,
   zone,
   now,
   onEvent,
   onSlot,
+  onRemove,
 }: {
   events: CalendarEvent[];
   zone: string;
   now: number;
-  onEvent: (e: CalendarEvent) => void;
+  onEvent: (e: CalendarEvent, confirmCancellation?: boolean) => void;
   onSlot: (day: string, time: string) => void;
+  onRemove: (id: string) => Promise<void>;
 }) {
   const today = localDate(now, zone),
     [selected, select] = useState(today),
-    [mode, view] = useState<'Month' | 'Week' | 'Day'>('Month');
+    [mode, view] = useState<(typeof calendarViews)[number]['id']>('Month');
   const day = Temporal.PlainDate.from(selected),
     base = mode === 'Month' ? day.with({ day: 1 }) : day,
     first = mode === 'Day' ? selected : base.subtract({ days: base.dayOfWeek - 1 }).toString();
   const scroll = useRef<HTMLDivElement>(null);
   const selectionRef = useRef<HTMLDivElement>(null);
+  const todayButton = useRef<HTMLButtonElement>(null);
   const selectionId = useId();
   const [eventId, selectEvent] = useState('');
+  const [removing, setRemoving] = useState(false);
+  const toast = useToast();
   useEffect(() => {
     if (eventId) selectionRef.current?.scrollIntoView({ block: 'nearest' });
   }, [eventId]);
@@ -108,25 +121,28 @@ export function CalendarGrid({
     );
   };
   return (
-    <section>
+    <section className="cal-grid">
       <div className="cal-tools cal-month-toolbar">
         <h2>{day.toLocaleString('en', { month: 'long', year: 'numeric' })}</h2>
-        <button onClick={() => navigate(today)}>Today</button>
+        <button ref={todayButton} onClick={() => navigate(today)}>
+          Today
+        </button>
         <button aria-label="Previous period" onClick={() => shift(-1)}>
           <ChevronLeft size={16} />
         </button>
         <button aria-label="Next period" onClick={() => shift(1)}>
           <ChevronRight size={16} />
         </button>
-        <select
-          aria-label="Calendar view"
-          value={mode}
-          onChange={(e) => view(e.target.value as typeof mode)}
-        >
-          {['Month', 'Week', 'Day'].map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
+        <div className="cal-view-picker">
+          <MeetingOptionPicker
+            compact
+            label="Calendar view"
+            icon={CalendarDays}
+            options={calendarViews}
+            value={mode}
+            onChange={view}
+          />
+        </div>
       </div>
       {mode === 'Month' ? (
         <div key={base.toString()} className="cal-month">
@@ -210,23 +226,76 @@ export function CalendarGrid({
           </div>
         </div>
       )}
-      {events.length > 0 && (
-        <ul className="cal-legend" aria-label="Meeting status colours">
-          <li data-status="scheduled">Scheduled</li>
-          <li data-status="pending">Pending or tentative</li>
-          <li data-status="ended">Past or ended</li>
-        </ul>
-      )}
       {preview && previewStatus && (
-        <div className="cal-selection" id={selectionId} ref={selectionRef}>
+        <div
+          className="cal-selection"
+          data-status={previewStatus}
+          id={selectionId}
+          ref={selectionRef}
+        >
           <div className="cal-selection-info" role="status">
-            <strong>{preview.title}</strong>
+            <div className="cal-selection-title">
+              <strong>{preview.title}</strong>
+              <span className="cal-selection-status">{statusLabel[previewStatus]}</span>
+            </div>
             <small>
-              {format(preview.start, zone)} · {preview.minutes} min · {statusLabel[previewStatus]}
+              <time dateTime={new Date(preview.start).toISOString()}>
+                {format(preview.start, zone)}
+              </time>{' '}
+              · {preview.minutes} min
             </small>
           </div>
-          <button onClick={() => onEvent(preview)}>Meeting details</button>
+          <div className="cal-selection-actions">
+            <button
+              type="button"
+              className="cal-selection-details"
+              onClick={() => onEvent(preview)}
+            >
+              Meeting details <ArrowRight size={14} aria-hidden="true" />
+            </button>
+            {preview.ended && (
+              <button
+                type="button"
+                className="cal-selection-manage"
+                disabled={removing}
+                onClick={async ({ currentTarget }) => {
+                  setRemoving(true);
+                  try {
+                    await onRemove(preview.id);
+                    selectEvent((current) => (current === preview.id ? '' : current));
+                    if (
+                      document.activeElement === currentTarget ||
+                      document.activeElement === document.body
+                    ) {
+                      todayButton.current?.focus({ preventScroll: true });
+                    }
+                    toast('Removed from your calendar.');
+                  } catch (error) {
+                    toast((error as Error).message);
+                  } finally {
+                    setRemoving(false);
+                  }
+                }}
+              >
+                Remove from calendar
+              </button>
+            )}
+            {!preview.ended &&
+              !preview.started &&
+              preview.answer === 'organizer' &&
+              preview.start > now && (
+                <button
+                  type="button"
+                  className="cal-selection-manage cal-selection-cancel"
+                  onClick={() => onEvent(preview, true)}
+                >
+                  Cancel meeting
+                </button>
+              )}
+          </div>
           <button
+            type="button"
+            className="cal-selection-close"
             aria-label="Close meeting preview"
             onClick={() => {
               selectEvent('');

@@ -1,3 +1,7 @@
+export function browserShareOrigin() {
+  return document.body.dataset.meetOrigin || window.location.origin;
+}
+
 export async function request<T = Record<string, unknown>>(
   path: string,
   data?: unknown,

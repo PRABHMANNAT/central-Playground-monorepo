@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Check, Video } from 'lucide-react';
 import { AdminMeetingEnd } from './meetings/[id]/end-meeting';
 import { adminMeetings, adminPageNumber, adminViewer } from '@/lib/admin';
-import { AdminSignIn, AdminSignOut } from './admin-session';
+import { AdminSignIn } from './admin-session';
 import { AdminPagination, AdminSearch, AdminTime, adminTimeZone } from './report-ui';
 import styles from './admin.module.css';
 
@@ -21,15 +21,12 @@ export default async function Page({
   return (
     <>
       <h1 className={styles.visuallyHidden}>Meeting activity</h1>
-      <div className={styles.reportToolbar}>
-        <AdminSearch
-          action="/admin"
-          label="Search meetings"
-          placeholder="Title, host, or attendee"
-          query={filter}
-        />
-        <AdminSignOut />
-      </div>
+      <AdminSearch
+        action="/admin"
+        label="Search meetings"
+        placeholder="Title, host, or attendee"
+        query={filter}
+      />
       {meetings.length ? (
         <div
           className={styles.tableArea + ' ' + styles.meetingActivity}

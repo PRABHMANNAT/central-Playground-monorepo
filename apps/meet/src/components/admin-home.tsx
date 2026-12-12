@@ -18,6 +18,8 @@ export function AdminHome({
   eventId,
   schedule,
   setInspecting,
+  onSignIn,
+  onBookingLink,
 }: {
   children: React.ReactNode;
   admin: boolean;
@@ -30,6 +32,8 @@ export function AdminHome({
   eventId: string;
   schedule: ReturnType<typeof useHomeSchedule>;
   setInspecting: (inspecting: boolean) => void;
+  onSignIn: () => void;
+  onBookingLink: () => void;
 }) {
   const router = useRouter();
   const active =
@@ -39,7 +43,7 @@ export function AdminHome({
         ? view
         : 'calendar';
   const inMeetings = active === 'upcoming' || active === 'history';
-  const setPanel = (next: Exclude<typeof active, 'booking'>) => {
+  const setPanel = (next: typeof active) => {
     if (next === active) return;
     const params = next === 'history' || next === 'monitor' ? 'panel' : 'view';
     router.push(next === 'calendar' ? '/' : `/?${params}=${next}`, { scroll: false });
@@ -47,10 +51,6 @@ export function AdminHome({
   return (
     <div className={styles.homePanel}>
       <div className={styles.switcher} role="group" aria-label="Meeting views">
-        <button aria-pressed={active === 'calendar'} onClick={() => setPanel('calendar')}>
-          <CalendarDays size={16} />
-          Calendar
-        </button>
         <button
           aria-pressed={inMeetings}
           onClick={() => {
@@ -60,10 +60,14 @@ export function AdminHome({
           <CalendarClock size={16} aria-hidden="true" />
           Meetings
         </button>
+        <button aria-pressed={active === 'calendar'} onClick={() => setPanel('calendar')}>
+          <CalendarDays size={16} />
+          Calendar
+        </button>
         {person?.account && (
           <button
             className={styles.invitationTab}
-            aria-pressed={active === 'invitations'}
+            aria-pressed={active === 'invitations' || active === 'booking'}
             onClick={() => setPanel('invitations')}
           >
             <Inbox size={16} />
@@ -103,6 +107,8 @@ export function AdminHome({
             initialTitle={initialTitle}
             schedule={schedule}
             setInspecting={setInspecting}
+            onSignIn={onSignIn}
+            onBookingLink={onBookingLink}
           />
         )}
       </div>

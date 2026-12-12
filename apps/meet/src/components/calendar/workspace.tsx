@@ -1,10 +1,21 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { CalendarDays, CalendarClock, ChevronDown, Inbox, Send, Link2, Search } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  CalendarClock,
+  ChevronDown,
+  Inbox,
+  Send,
+  Link2,
+  Search,
+} from 'lucide-react';
 import type { Person } from '@/lib/types';
 import type { useHomeSchedule } from '@/hooks/use-home-schedule';
 import { localDate, roomPath, type CalendarEvent } from '@/lib/calendar/model';
-import { absolute, countdown, format, groupDay, myZone, statusText } from './shared';
+import { absolute, act, countdown, format, groupDay, myZone, statusText } from './shared';
 import { Availability } from './availability';
 import { CalendarGrid } from './grid';
 import { EventEditor } from './editor';
@@ -26,10 +37,14 @@ export function ScheduleWorkspace({
   eventId = '',
   schedule,
   setInspecting,
+  onSignIn,
+  onBookingLink,
 }: {
   view: keyof typeof titles;
   schedule: ReturnType<typeof useHomeSchedule>;
   setInspecting: (inspecting: boolean) => void;
+  onSignIn: () => void;
+  onBookingLink: () => void;
   person: Person | null;
   loading: boolean;
   compose?: boolean;
@@ -39,7 +54,7 @@ export function ScheduleWorkspace({
   const { data, error, refresh, zone, setZone } = schedule;
   const [now, clock] = useState(Date.now),
     [filter, search] = useState(''),
-    [selected, select] = useState(eventId),
+    [selected, select] = useState({ id: eventId, confirmCancellation: false }),
     [draft, edit] = useState<Draft | null>(null),
     [sent, setSent] = useState(false);
   const composed = useRef(false);
@@ -53,9 +68,9 @@ export function ScheduleWorkspace({
     });
   }, [compose, zone]);
   useEffect(() => {
-    setInspecting(Boolean(selected));
+    setInspecting(Boolean(selected.id));
     return () => setInspecting(false);
-  }, [selected, setInspecting]);
+  }, [selected.id, setInspecting]);
   useEffect(() => {
     const timer = setInterval(() => clock(Date.now()), view === 'upcoming' ? 1000 : 30000);
     return () => clearInterval(timer);
@@ -74,8 +89,9 @@ export function ScheduleWorkspace({
     visible = events.filter((e) => !e.ended && e.answer !== 'declined'),
     upcoming = visible.filter((e) => e.start + e.minutes * 60000 > now),
     invitations = events.filter((e) => e.invites.length > 0 && (e.answer === 'organizer') === sent),
-    current = data?.events.find((e) => e.id === selected);
-  const details = (e: CalendarEvent) => select(e.id);
+    current = data?.events.find((e) => e.id === selected.id);
+  const details = (e: CalendarEvent, confirmCancellation = false) =>
+    select({ id: e.id, confirmCancellation });
   const zones = Array.from(
     new Set([
       myZone(),
@@ -100,6 +116,12 @@ export function ScheduleWorkspace({
           {view === 'upcoming' && <CalendarClock size={19} aria-hidden="true" />}
           {titles[view]}
         </h2>
+        {view === 'booking' && (
+          <Link href="/?view=invitations#calendar" className="cal-booking-nav">
+            <ArrowLeft size={15} aria-hidden="true" />
+            Back to invitations
+          </Link>
+        )}
         {data && view !== 'booking' && (
           <details className="cal-filter-settings">
             <summary>
@@ -139,10 +161,17 @@ export function ScheduleWorkspace({
       {loading || !zone ? (
         <p role="status">Loading schedule…</p>
       ) : !person?.account ? (
-        <div className="cal-empty">
-          <CalendarDays aria-hidden="true" />
-          <h3>Your calendar</h3>
-          <p>Sign in to see your calendar and invitations.</p>
+        <div className="home-empty-panel cal-sign-in-empty">
+          <span className="home-empty-icon" aria-hidden="true">
+            <CalendarDays size={21} />
+          </span>
+          <div>
+            <h3>Your calendar</h3>
+            <p>Sign in to see your schedule and invitations.</p>
+          </div>
+          <button type="button" className="cal-primary" onClick={onSignIn}>
+            Sign in
+          </button>
         </div>
       ) : !data || data.person !== person.id ? (
         !error && <p role="status">Loading your calendar…</p>
@@ -155,26 +184,33 @@ export function ScheduleWorkspace({
           </datalist>
           {view === 'calendar' && (
             <CalendarGrid
-              events={events.filter((e) => e.answer !== 'declined')}
+              events={events.filter((e) => !e.calendarHidden && e.answer !== 'declined')}
               zone={zone}
               now={now}
               onSlot={openDraft}
               onEvent={details}
+              onRemove={async (id) => {
+                await act('remove', { id });
+                await refresh();
+              }}
             />
           )}
           {view === 'upcoming' && (
             <section className="cal-upcoming-list">
               {upcoming[0] && (
                 <div className="cal-next">
-                  <div>
+                  <div className="cal-next-info">
                     <small>
                       {upcoming[0].start > now
                         ? 'Next meeting · ' + countdown(upcoming[0].start - now)
                         : 'In progress'}
                     </small>
-                    <h2>{upcoming[0].title}</h2>
+                    <h3>{upcoming[0].title}</h3>
                     <p>
-                      {format(upcoming[0].start, zone)} · {upcoming[0].minutes} min
+                      <time dateTime={new Date(upcoming[0].start).toISOString()}>
+                        {format(upcoming[0].start, zone)}
+                      </time>
+                      <span>{upcoming[0].minutes} min</span>
                     </p>
                   </div>
                   <a className="cal-row-join" href={roomPath(upcoming[0].id)}>
@@ -216,6 +252,11 @@ export function ScheduleWorkspace({
           )}
           {view === 'invitations' && (
             <section className="cal-invitation-list">
+              <a href="#start" onClick={onBookingLink} className="cal-booking-entry">
+                <Link2 size={16} aria-hidden="true" />
+                <span>Create booking link</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </a>
               <div className="cal-invite-switch" role="group" aria-label="Invitation direction">
                 {['Received', 'Sent'].map((l, i) => (
                   <button
@@ -265,8 +306,9 @@ export function ScheduleWorkspace({
               key={current.id}
               event={current}
               zone={zone}
-              close={() => select('')}
+              close={() => select({ id: '', confirmCancellation: false })}
               refresh={refresh}
+              confirmCancellation={selected.confirmCancellation}
               edit={(duplicate) =>
                 edit({
                   day: localDate(now + 86400000, zone),
@@ -289,7 +331,7 @@ export function ScheduleWorkspace({
               onClose={() => edit(null)}
               onSave={(id) => {
                 edit(null);
-                select(id);
+                select({ id, confirmCancellation: false });
                 window.dispatchEvent(new Event('calendar-updated'));
               }}
             />

@@ -1,7 +1,15 @@
 import { Temporal } from '@js-temporal/polyfill';
-import { request } from '@/lib/client';
-import { localDate, roomPath, type CalendarEvent } from '@/lib/calendar/model';
-export const myZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+import { browserShareOrigin, request } from '@/lib/client';
+import { localDate, roomPath, tz, type CalendarEvent } from '@/lib/calendar/model';
+export const bookingCelebrationKey = 'meet-booking-celebration';
+export function myZone(fallback = 'UTC') {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return tz.safeParse(zone).success ? zone : fallback;
+  } catch {
+    return fallback;
+  }
+}
 export function format(
   ms: number,
   zone: string,
@@ -16,8 +24,7 @@ export const guest = <T = Record<string, unknown>>(action: string, fields: objec
 export function dayPlus(day: string, days: number) {
   return Temporal.PlainDate.from(day).add({ days }).toString();
 }
-export const absolute = (path: string) =>
-  new URL(path, document.body.dataset.meetOrigin || window.location.origin).href;
+export const absolute = (path: string) => new URL(path, browserShareOrigin()).href;
 export const shareText = (e: CalendarEvent, zone: string) =>
   [
     e.title,

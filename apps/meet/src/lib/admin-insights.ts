@@ -2,7 +2,7 @@ import 'server-only';
 import { notFound } from 'next/navigation';
 import { query, transaction } from './db';
 import { requireAdminAccount } from './admin';
-import { roomService } from './livekit';
+import { localMediaServerStopped, roomService } from './livekit';
 import { invariant, HttpError } from './errors';
 import { limit } from './rate-limit';
 
@@ -174,7 +174,10 @@ export async function liveMeetingMonitor() {
   let rooms;
   try {
     rooms = await roomService(5).listRooms();
-  } catch {
+  } catch (error) {
+    if (localMediaServerStopped(error)) {
+      throw new HttpError(503, 'Local LiveKit is stopped. No calls are connected to it.');
+    }
     throw new HttpError(503, 'The live meeting service is unavailable. Try refreshing.');
   }
   const active = new Map(rooms.filter((r) => r.numParticipants > 0).map((r) => [r.name, r]));

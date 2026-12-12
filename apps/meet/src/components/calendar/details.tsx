@@ -23,19 +23,22 @@ export function MeetingDetails({
   close,
   edit,
   refresh,
+  confirmCancellation,
 }: {
   event: CalendarEvent;
   zone: string;
   close: () => void;
   edit: (duplicate: boolean) => void;
   refresh: () => Promise<void>;
+  confirmCancellation: boolean;
 }) {
   const [msg, message] = useState(''),
     [busy, working] = useState(false),
     [note, setNote] = useState(e.note),
-    [confirmCancel, setConfirmCancel] = useState(false);
+    [confirmCancel, setConfirmCancel] = useState(confirmCancellation);
   const owner = e.answer === 'organizer',
     future = e.start > Date.now() && !e.ended,
+    canCancel = owner && future && !e.started,
     active = !e.ended && e.start + e.minutes * 60000 > Date.now(),
     external = exportEvent(e, absolute('/'));
   const perform = async (fn: () => Promise<unknown>, success = '') => {
@@ -93,6 +96,12 @@ export function MeetingDetails({
           </div>
         </div>
         {e.info.description && <p>{e.info.description}</p>}
+        {e.guestNote && (
+          <div>
+            <h3>Note from the guest</h3>
+            <p className="cal-guest-note">{e.guestNote}</p>
+          </div>
+        )}
         {e.ended && <strong>{e.info.cancelled ? 'Cancelled' : 'Ended'}</strong>}
         <div className="cal-tools cal-meeting-links">
           {active && (
@@ -219,7 +228,7 @@ export function MeetingDetails({
           </div>
         </details>
         <div className="cal-tools cal-meeting-actions">
-          {owner && future && (
+          {canCancel && (
             <button disabled={busy} onClick={() => edit(false)}>
               <PencilLine size={15} aria-hidden="true" /> Edit or invite
             </button>
@@ -227,15 +236,16 @@ export function MeetingDetails({
           <button disabled={busy} onClick={() => edit(true)}>
             <Files size={15} aria-hidden="true" /> Duplicate meeting
           </button>
-          {owner && future && !confirmCancel && (
+          {canCancel && !confirmCancel && (
             <button className="cal-danger" disabled={busy} onClick={() => setConfirmCancel(true)}>
               <CalendarX size={15} aria-hidden="true" /> Cancel meeting
             </button>
           )}
         </div>
-        {owner && future && confirmCancel && (
+        {canCancel && confirmCancel && (
           <div className="cal-cancel-confirm">
             <p>Cancel this meeting for all participants?</p>
+            <p>It will be removed from your calendar.</p>
             <div className="cal-tools">
               <button autoFocus disabled={busy} onClick={() => setConfirmCancel(false)}>
                 Keep meeting
@@ -244,7 +254,10 @@ export function MeetingDetails({
                 className="cal-danger"
                 disabled={busy}
                 onClick={() =>
-                  void perform(() => act('cancel', { id: e.id }), 'Meeting cancelled.')
+                  void perform(
+                    () => act('cancel', { id: e.id, removeFromCalendar: true }),
+                    'Meeting cancelled and removed from your calendar.',
+                  )
                 }
               >
                 {busy ? 'Cancelling…' : 'Confirm cancellation'}

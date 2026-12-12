@@ -1,3 +1,5 @@
+import { browserShareOrigin } from './client';
+
 // Shared by navigation, history and invitation copy actions.
 export const meetingCodePattern = /^[a-f0-9]{6}-[a-f0-9]{6}-[a-f0-9]{6}$/;
 
@@ -6,7 +8,7 @@ export function meetingPath(id: string, recap = false) {
   return `/playground-meet/${id}${recap ? '/recap' : ''}`;
 }
 
-export function meetingInviteUrl(id: string, origin: string) {
+export function meetingInviteUrl(id: string, origin = browserShareOrigin()) {
   return new URL(meetingPath(id), new URL(origin).origin).href;
 }
 

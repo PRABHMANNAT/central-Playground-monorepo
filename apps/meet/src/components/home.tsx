@@ -6,7 +6,7 @@ import { AdminHome } from './admin-home';
 import styles from './admin-dashboard.module.css';
 import { Header } from './header';
 import { Account } from './account';
-import { MeetingForm } from './meeting-form';
+import { MeetingForm, type MeetingAction } from './meeting-form';
 import { History } from './history';
 import { useSession } from '@/hooks/use-session';
 import { useHomeSchedule } from '@/hooks/use-home-schedule';
@@ -27,7 +27,9 @@ export function Home({
   const { person, setPerson, loading } = useSession();
   const [meetingsVersion, setMeetingsVersion] = useState(0);
   const [inbox, setInbox] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [inspecting, setInspecting] = useState(false);
+  const [meetingMode, setMeetingMode] = useState<MeetingAction>('start');
   const schedule = useHomeSchedule(
     person?.account ? person.id : undefined,
     inbox || inspecting || view === 'invitations',
@@ -61,7 +63,11 @@ export function Home({
                 setOpen={setInbox}
               />
             )}
-            <Account person={person} onChange={setPerson} />
+            <Account
+              person={person}
+              onChange={setPerson}
+              dialogState={[accountOpen, setAccountOpen]}
+            />
           </>
         }
       />
@@ -71,8 +77,11 @@ export function Home({
             <h1>Meet with your team.</h1>
           </div>
           <MeetingForm
+            mode={meetingMode}
+            setMode={setMeetingMode}
             person={person}
             onChange={setPerson}
+            onSignIn={() => setAccountOpen(true)}
             onScheduled={() => {
               setMeetingsVersion((value) => value + 1);
               window.dispatchEvent(new Event('calendar-updated'));
@@ -90,6 +99,8 @@ export function Home({
             initialTitle={initialTitle}
             schedule={schedule}
             setInspecting={setInspecting}
+            onSignIn={() => setAccountOpen(true)}
+            onBookingLink={() => setMeetingMode('invite')}
           >
             {history}
           </AdminHome>

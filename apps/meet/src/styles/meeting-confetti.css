@@ -10,7 +10,7 @@
   position: absolute;
   top: -45px;
   display: block;
-  animation: confetti-fall 4s cubic-bezier(0.18, 0.55, 0.45, 1) both;
+  animation: confetti-fall var(--confetti-duration, 4s) cubic-bezier(0.18, 0.55, 0.45, 1) both;
   animation-delay: var(--fall-delay);
 }
 .confetti-piece b {

@@ -28,7 +28,8 @@ vi.mock('next/headers', () => ({
     },
   }),
 }));
-vi.mock('../../src/lib/livekit', () => ({
+vi.mock('../../src/lib/livekit', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/lib/livekit')>()),
   roomService: () => ({
     listRooms: fixture.listRooms,
     removeParticipant: fixture.removeParticipant,
@@ -60,6 +61,7 @@ beforeEach(async () => {
     .mockReset()
     .mockResolvedValue([{ name: room, numParticipants: 2, creationTimeMs: BigInt(now - day) }]);
   fixture.removeParticipant.mockReset().mockResolvedValue(undefined);
+  fixture.deleteRoom.mockReset().mockResolvedValue(undefined);
   await createSession('admin', true);
 });
 afterAll(async () => {
@@ -170,6 +172,46 @@ test('lets an admin retry a pending live disconnection without recording a secon
     (await db.query("SELECT actor FROM events WHERE kind='end' AND room=$1", [id])).rows,
   ).toEqual([{ actor: 'admin' }]);
   await db.query('DELETE FROM rooms WHERE id=$1', [id]);
+});
+
+test('clears pending disconnection only when the refused endpoint directly hosts local calls', async () => {
+  const id = 'aaa222-bbb333-ccc444';
+  await db.query(
+    "INSERT INTO rooms(id,title,host,created,state) VALUES($1,'Local fixture','admin',$2,'{}')",
+    [id, now],
+  );
+  const refused = new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } });
+  fixture.deleteRoom.mockRejectedValue(refused);
+  fixture.listRooms.mockRejectedValue(refused);
+  vi.stubEnv('LIVEKIT_URL', 'ws://localhost:7888');
+  vi.stubEnv('LIVEKIT_INTERNAL_URL', 'http://localhost:7999');
+  try {
+    await expect(adminEndMeeting(id)).resolves.toHaveProperty('warning');
+    expect(
+      (await db.query('SELECT ended,state FROM rooms WHERE id=$1', [id])).rows[0],
+    ).toMatchObject({
+      ended: true,
+      state: { adminDisconnectPending: true },
+    });
+
+    vi.stubEnv('LIVEKIT_INTERNAL_URL', 'http://localhost:7888');
+    await expect(adminEndMeeting(id)).resolves.toEqual({ ok: true });
+    expect(
+      (
+        await db.query(
+          "SELECT state ? 'adminDisconnectPending' AS pending FROM rooms WHERE id=$1",
+          [id],
+        )
+      ).rows,
+    ).toEqual([{ pending: false }]);
+    await expect(liveMeetingMonitor()).rejects.toMatchObject({
+      status: 503,
+      message: 'Local LiveKit is stopped. No calls are connected to it.',
+    });
+  } finally {
+    vi.unstubAllEnvs();
+    await db.query('DELETE FROM rooms WHERE id=$1', [id]);
+  }
 });
 
 test('records the date of a guest becoming an account once', async () => {
