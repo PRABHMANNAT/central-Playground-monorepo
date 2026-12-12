@@ -123,7 +123,8 @@ test('the website marquee loops and supports manual browsing with reduced motion
   await expect(portfolio.getByRole('heading', { name: 'Latte Haven · Coffee tasting' })).toHaveCount(1);
   await expect(portfolio.getByRole('heading', { name: /Above · Property showcase|Latte Haven Journal/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Pause website animation/ })).toHaveCount(0);
-  await expect(page.locator('#services a')).toHaveCount(0);
+  await expect(page.locator('#services a')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Try the inventory demo' })).toHaveAttribute('href', '/tech-solutions/retail');
   const track = portfolio.locator(':scope > div');
   await expect(track).toHaveCSS('animation-name', 'none');
   await portfolio.evaluate(rail => rail.scrollLeft = 300);

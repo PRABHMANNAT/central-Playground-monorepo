@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ContactForm } from "@/components/editorial/ContactForm";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
@@ -51,7 +52,7 @@ const services = [
     id: "retail-systems", tone: "lavender", art: "retail",
     title: "Retail POS & inventory management",
     points: [
-      "Connect Cin7, your point of sale and your online store.",
+      "Integrate Cin7 with the tools your team already uses.",
       "Manage stocktakes, transfers, SKUs and pricing.",
       "Match daily register sales to payments.",
     ],
@@ -83,7 +84,13 @@ export default function TechSolutions() {
           <article key={id} id={id} aria-labelledby={id + "-title"} className={styles.service + " " + styles[tone]}>
             <div>
               <h3 id={id + "-title"}>{title}</h3>
+              {id === "retail-systems" && <p className={styles.retailLead}>Connect your point of sale, inventory and online store.</p>}
               <ul>{points.map(point => <li key={point}>{point}</li>)}</ul>
+              {id === "retail-systems" && (
+                <Link className={styles.retailDemo} href="/tech-solutions/retail">
+                  Try the inventory demo <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              )}
             </div>
             <Image className={styles.serviceArt} src={"/tech-solutions/service-" + art + ".webp"} alt="" width={280} height={280} sizes="(max-width: 600px) 64px, (max-width: 950px) 78px, 120px" />
           </article>
