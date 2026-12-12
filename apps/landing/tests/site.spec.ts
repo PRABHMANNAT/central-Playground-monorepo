@@ -110,6 +110,7 @@ test("mobile navigation works with keyboard and escape", async ({ page }) => {
     page.getByRole("navigation", { name: "Mobile navigation" }),
   ).toBeVisible();
   const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
+  await expect(navigation.getByRole("link")).toHaveText(["Software Solutions", "Startup Graveyard", "About", "Sign in"]);
   await expect(navigation.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Join workspace", exact: true })).toHaveCount(0);
   await expect(page.getByRole("banner").getByRole("link", { name: "Join workspace", exact: true })).toBeVisible();
@@ -125,6 +126,11 @@ test("mobile navigation works with keyboard and escape", async ({ page }) => {
   await expect(
     page.getByRole("navigation", { name: "Mobile navigation" }),
   ).toHaveCount(0);
+  await menu.click();
+  await expect(navigation.getByRole("link")).toHaveText(["Home", "Software Solutions", "Startup Graveyard", "About", "Sign in"]);
+  await expect(navigation.getByRole("link", { name: "Startup Graveyard" })).toHaveAttribute("aria-current", "page");
+  await navigation.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 async function fillBrief(page: import("@playwright/test").Page) {
   await page.setExtraHTTPHeaders({

@@ -8,8 +8,8 @@ import { Mark } from "@/components/ui/Primitives";
 import { ProjectConversation } from "@/components/editorial/ProjectConversation";
 
 const pages = [
-  ["/startup-graveyard", "Startup Graveyard"],
   ["/tech-solutions", "Software Solutions"],
+  ["/startup-graveyard", "Startup Graveyard"],
   ["/about", "About"],
 ];
 
@@ -28,7 +28,7 @@ export function SiteHeader() {
     setOpen(false);
     if (research.current) research.current.open = false;
   };
-  const links = pages.map(([href, label]) => (
+  const links = (path === "/" ? pages : [["/", "Home"], ...pages]).map(([href, label]) => (
     <Link
       key={href}
       href={href}
@@ -64,13 +64,13 @@ export function SiteHeader() {
           playground
         </Link>
         <nav className="pg-toplinks" aria-label="Main navigation">
+          {links}
           {path === "/" && <details className="pg-research-menu" ref={research}>
             <summary>Research <ChevronDown size={14} aria-hidden="true" /></summary>
             <div>{researchLinks.map(([href, label]) =>
               <Link key={href} href={href} onClick={closeMenus}>{label}</Link>
             )}</div>
           </details>}
-          {links}
         </nav>
         <div className="pg-accountlinks">
           <Link href="/sign-in" prefetch={false} className="pg-signin">

@@ -6,7 +6,9 @@ test("homepage leads to the demo without the embedded showcase", async ({ page }
   await expect(page.getByLabel("Interactive example product study")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Explore the demo" }).first()).toHaveAttribute("href", "/product#walkthrough");
   await expect(page.locator("main > section:last-child")).toHaveAccessibleName("Find out what’s worth building.");
-  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Product", exact: true })).toHaveCount(0);
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(navigation.locator(":scope > a")).toHaveText(["Software Solutions", "Startup Graveyard", "About"]);
+  await expect(navigation.getByRole("link", { name: "Product", exact: true })).toHaveCount(0);
 });
 
 test("the homepage uses a static headline and places the comparison before the FAQ", async ({ page }) => {
