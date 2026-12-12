@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Plus, Trash2, Sparkles, X, Rocket, Settings2 } from "lucide-react";
 import { taskDeadlineUrgency } from "../../../../shared/task-deadline";
 import { TaskDeadlineBadge } from "../features/workspace/TaskDeadlineBadge";
+import { Referrals } from "../features/workspace/Referrals";
 import { RecordsToolbar } from "../features/workspace/RecordsToolbar";
 import { PipelineCategoriesDialog } from "../features/workspace/PipelineCategoriesDialog";
 import { usePipelineSettings } from "../features/workspace/usePipelineSettings";
@@ -31,6 +32,9 @@ export function RecordsPage({ kind }: { kind: RecordKind }) {
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const pipelineSettings = usePipelineSettings(pipeline ? projectId : "", preview);
   const categories = pipelineSettings.settings?.categories ?? DEFAULT_PIPELINE_CATEGORIES;
+  const [showReferrals, setShowReferrals] = useState(false);
+  const canReadReferrals = pipeline && !preview && (user?.globalRole === "admin" || user?.globalRole === "owner");
+  const referralView = canReadReferrals && showReferrals;
   const acceleratorView = pipeline && category === ACCELERATOR_TAB;
   const categoriesEditable = store.editable && Boolean(pipelineSettings.settings);
   const remembered = useRef(useCopilotStore.getState().context);
@@ -115,14 +119,15 @@ export function RecordsPage({ kind }: { kind: RecordKind }) {
     {!pipeline && <nav className="pg-task-scopes" aria-label="Task assignment views">{([{ id: "all", label: "All tasks", count: store.tasks.length }, { id: "mine", label: "Assigned to me", count: store.tasks.filter((task) => !!actorOwner && task.owner === actorOwner).length }, { id: "assigned", label: "Assigned by me", count: store.tasks.filter((task) => task.assignment?.assignedBy?.id === store.taskActor.id).length }] as const).map((scope) => <button key={scope.id} aria-pressed={taskScope === scope.id} onClick={() => { setTaskScope(scope.id); setOwner(""); }}>{scope.label}<span>{scope.count}</span></button>)}</nav>}
     {pipeline && <div className="pg-pipeline-categories">
       <nav className="workspace-category-tabs" aria-label="Relationship categories">
-        <button aria-current={!category ? "page" : undefined} onClick={() => setCategory("")}>All <small>{all.length}</small></button>
-        {activeCategories.map((item) => <button key={item.key} aria-current={category === item.key ? "page" : undefined} onClick={() => setCategory(item.key)}>{item.label}</button>)}
-        <button aria-current={acceleratorView ? "page" : undefined} onClick={() => { setCategory(ACCELERATOR_TAB); setParams((current) => { const next = new URLSearchParams(current); next.delete("record"); return next; }); }}><Rocket size={15} /> Accelerators</button>
+        <button aria-current={!referralView && !category ? "page" : undefined} onClick={() => { setShowReferrals(false); setCategory(""); }}>All <small>{all.length}</small></button>
+        {activeCategories.map((item) => <button key={item.key} aria-current={!referralView && category === item.key ? "page" : undefined} onClick={() => { setShowReferrals(false); setCategory(item.key); }}>{item.label}</button>)}
+        <button aria-current={!referralView && acceleratorView ? "page" : undefined} onClick={() => { setShowReferrals(false); setCategory(ACCELERATOR_TAB); setParams((current) => { const next = new URLSearchParams(current); next.delete("record"); return next; }); }}><Rocket size={15} /> Accelerators</button>
+        {canReadReferrals && <button aria-current={referralView ? "page" : undefined} onClick={() => setShowReferrals(true)}>Referrals</button>}
       </nav>
       <button className="workspace-button" disabled={!categoriesEditable} onClick={() => setCategoriesOpen(true)} aria-label="Manage categories"><Settings2 size={15} /> <span>Categories</span></button>
     </div>}
     {pipelineSettings.error && <div role="alert" className="workspace-inline-error">{pipelineSettings.error}<button onClick={pipelineSettings.reload}>Reload Pipeline</button></div>}
-    {acceleratorView ? <Suspense fallback={<p role="status">Loading accelerators…</p>}><Accelerators key={projectId} applications={pipelineSettings.settings?.applications ?? []} canEdit={categoriesEditable} busy={pipelineSettings.busy} today={today} onChange={pipelineSettings.mutate} /></Suspense> : <>
+    {referralView ? <Referrals key={projectId + user.id} projectId={projectId} /> : acceleratorView ? <Suspense fallback={<p role="status">Loading accelerators…</p>}><Accelerators key={projectId} applications={pipelineSettings.settings?.applications ?? []} canEdit={categoriesEditable} busy={pipelineSettings.busy} today={today} onChange={pipelineSettings.mutate} /></Suspense> : <>
     <RecordsToolbar
       view={view} onView={setView}
       owner={owner} onOwner={setOwner}

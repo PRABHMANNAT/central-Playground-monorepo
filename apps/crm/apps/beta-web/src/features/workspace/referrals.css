@@ -1,0 +1,7 @@
+.pg-referral-report { min-height: 0; overflow: auto; font-size: 14px; }
+.pg-referral-report :is(header,footer) { display: flex; align-items: center; gap: 12px; padding: 16px 0; }
+.pg-referral-report h2 { font-size: 18px; font-weight: 600; margin-right: auto; }
+.pg-referral-report table { width: 100%; min-width: 650px; text-align: left; }
+.pg-referral-report :is(td,th) { padding: 14px 12px; border-bottom: 1px solid #86868640; overflow-wrap: anywhere; }
+.pg-referral-report th { font-weight: 600; }
+.pg-referral-report button:disabled { opacity: .55; cursor: default; }
