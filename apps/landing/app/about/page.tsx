@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Mail } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import { SketchIcon } from "../SketchIcon";
 import home from "../validation.module.css";
@@ -62,6 +62,17 @@ export default function Page() {
       <a href="#story" className={styles.down}>Our story <ArrowDown size={17} aria-hidden /></a>
     </header>
 
+    <section className={styles.toolSection} aria-labelledby="tools-title">
+      <h2 id="tools-title">Inside Playground</h2>
+      <ul className={styles.tools} aria-labelledby="tools-title">
+        {tools.map(([kind, title, description]) => <li key={kind}>
+          <span><SketchIcon kind={kind} /></span>
+          <h3>{title}</h3>
+          <p>{description}</p>
+        </li>)}
+      </ul>
+    </section>
+
     <section id="story" aria-labelledby="story-title" className={styles.story}>
       <div className={styles.editorialRow}>
         <div className={styles.prose}>
@@ -109,21 +120,10 @@ export default function Page() {
       </div>
     </section>
 
-    <section className={styles.toolSection} aria-labelledby="tools-title">
-      <h2 id="tools-title">Inside Playground</h2>
-      <ul className={styles.tools} aria-labelledby="tools-title">
-        {tools.map(([kind, title, description]) => <li key={kind}>
-          <span><SketchIcon kind={kind} /></span>
-          <h3>{title}</h3>
-          <p>{description}</p>
-        </li>)}
-      </ul>
-    </section>
-
     <section aria-labelledby="testers-title" className={styles.world}>
       <div className={styles.worldCopy}>
         <span className={styles.kicker}>Testers around the world</span>
-        <h2 id="testers-title">Try a startup’s first version.</h2>
+        <h2 id="testers-title">Shape what startups build next.</h2>
         <p>Say a founder is building a budgeting app. Open it on your phone and try setting a spending limit. Did you find it right away? What did you expect to happen when you tapped save?</p>
         <p>You don’t need research experience. Just tell the founder what you tried and where you got stuck.</p>
         <Link className={styles.actionLink + " " + styles.testerLink} href="/become-a-tester">
@@ -151,14 +151,11 @@ export default function Page() {
         </TiltCard>)}
       </div>
       <div className={styles.contact}>
-        <div className={styles.contactCopy}>
-          <span className={styles.contactIcon}><Mail size={21} aria-hidden /></span>
-          <div>
-            <h3>Get in touch.</h3>
-            <p>Ask us about a study, a software project, or testing with Playground.</p>
-          </div>
+        <div>
+          <h3>Get in touch.</h3>
+          <p>Tell us what you’d like to study, build or test.</p>
         </div>
-        <Link href="/contact" className={styles.actionLink + " " + styles.contactLink}>
+        <Link href="/contact" className={home.primary + " " + styles.contactLink}>
           Talk to the team <ArrowUpRight size={18} aria-hidden />
         </Link>
       </div>

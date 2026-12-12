@@ -13,10 +13,10 @@ for (const width of [320, 390, 768, 1440]) {
     const sectionNames = await main.locator(":scope > section").evaluateAll(sections =>
       sections.map(section => document.getElementById(section.getAttribute("aria-labelledby") ?? "")?.textContent));
     expect(sectionNames).toEqual([
+      "Inside Playground",
       "We built the tool we wanted as founders.",
       "Meet the founders.",
-      "Inside Playground",
-      "Try a startup’s first version.",
+      "Shape what startups build next.",
       "What are you working on?",
     ]);
     await main.getByRole("link", { name: "Our story" }).click();
