@@ -53,6 +53,7 @@
 .services .sectionIntro { margin-bottom: clamp(20px, 3vw, 38px); }
 .services .sectionIntro h2 { font-size: clamp(2.25rem, 4vw, 3.7rem); }
 .serviceGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.serviceGrid > [id="retail-systems"] { grid-column: 1 / -1; }
 .service {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(64px, 9vw, 120px);

@@ -27,6 +27,9 @@ for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/tech-solutions');
     await expect(page.locator('main h1')).toHaveCount(1);
+    const retail = page.locator('#retail-systems');
+    const [card, grid] = await Promise.all([retail.boundingBox(), retail.locator('..').boundingBox()]);
+    expect(card?.width).toBeCloseTo(grid!.width, 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
