@@ -10,6 +10,15 @@ for (const width of [320, 390, 768, 1440]) {
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1 })).toHaveText("We’re Playground.");
     await expect(main.getByRole("listitem")).toHaveCount(4);
+    const sectionNames = await main.locator(":scope > section").evaluateAll(sections =>
+      sections.map(section => document.getElementById(section.getAttribute("aria-labelledby") ?? "")?.textContent));
+    expect(sectionNames).toEqual([
+      "We built the tool we wanted as founders.",
+      "Meet the founders.",
+      "Inside Playground",
+      "Try a startup’s first version.",
+      "What are you working on?",
+    ]);
     await main.getByRole("link", { name: "Our story" }).click();
     await expect(page.locator("#story-title")).toBeInViewport();
     await expect(page.locator("#founders article")).toHaveCount(3);
@@ -17,7 +26,7 @@ for (const width of [320, 390, 768, 1440]) {
       await img.scrollIntoViewIfNeeded();
       await img.evaluate((el: HTMLImageElement) => el.decode());
     }
-    const tools = main.locator("li h2");
+    const tools = main.getByRole("list", { name: "Inside Playground" }).getByRole("heading", { level: 3 });
     await expect(tools).toHaveText(["Atlas", "Sherlock", "Meet", "Socrates"]);
     expect(await tools.evaluateAll(headings => headings.every(el =>
       el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1))).toBe(true);
