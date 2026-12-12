@@ -1,3 +1,4 @@
+import { registerReferralRoutes } from "./referrals.js";
 import { registerProgressRoutes } from './progress.js';
 import type { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
@@ -9,6 +10,7 @@ const params = z.object({ projectId: z.string().uuid(), kind: z.enum(["relations
 export const registerWorkspaceRoutes: FastifyPluginAsync = async (app) => {
   await registerPipelineRoutes(app);
   await registerProgressRoutes(app);
+  await registerReferralRoutes(app);
   app.get("/projects/:projectId/workspace/records", internalAuthGuard(async (req) => {
     const { projectId } = params.pick({ projectId: true }).parse(req.params);
     return { data: await req.appContext.services.workspaceService.list(projectId, req.authUser!.userId), meta: null, error: null };
