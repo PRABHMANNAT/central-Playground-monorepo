@@ -15,9 +15,9 @@ const comparison = [
   ["Track test results elsewhere", "Keep results beside your next decision"],
 ];
 
-export function DecisionComparison({ compact = false }: { compact?: boolean }) {
+export function DecisionComparison() {
   return (
-    <section className={compact ? `${styles.comparisonScene} ${styles.compact}` : styles.comparisonScene} aria-labelledby="comparison-title">
+    <section className={styles.comparisonScene} aria-labelledby="comparison-title">
       <div className={styles.contentSection}>
         <div className={styles.sectionHeader}>
           <h2 id="comparison-title">Make product decisions with evidence.</h2>

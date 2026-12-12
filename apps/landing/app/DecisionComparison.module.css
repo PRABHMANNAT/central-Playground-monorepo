@@ -34,17 +34,18 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-block-size: calc((100cqw - 26px) * 8 / 9);
-  padding-bottom: clamp(218px, 29vw, 344px);
+  min-block-size: 0;
+  padding-bottom: clamp(54px, 7vw, 88px);
 }
 .featuredComparison::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
   z-index: -1;
-  background: url("/research/startup-graveyard/engineer.jpg") center 58% / cover no-repeat;
-  height: 50%;
-  mask-image: linear-gradient(transparent, rgb(0 0 0 / 12%) 27%, rgb(0 0 0 / 68%) 55%, #000 83%);
+  height: 55%;
+  background:
+    linear-gradient(180deg, #101114, rgb(16 17 20 / 81%) 51%, rgb(16 17 20 / 70%) 65%, rgb(16 17 20 / 16%)),
+    url("/research/startup-graveyard/engineer.jpg") center 47% / cover no-repeat;
 }
 .comparisonCard h3 {
   font: min(7cqi, 2.3rem)/1.15 var(--serif);
@@ -54,9 +55,9 @@
 }
 .comparisonPoints {
   display: grid;
-  gap: 14px;
+  gap: 11px;
   padding: 0;
-  margin: 26px 0 0;
+  margin: 22px 0 0;
   list-style: none;
   font-size: clamp(.9rem, 1.35vw, 1.04rem);
   line-height: 1.4;
@@ -85,23 +86,9 @@
 .comparisonAction:hover { background: #e9eee6; }
 .comparisonAction:focus-visible { outline-color: #bde2c0; }
 
-.compact .comparisonPoints { gap: 11px; margin-top: 22px; }
-.compact .featuredComparison {
-  min-block-size: 0;
-  padding-bottom: clamp(54px, 7vw, 88px);
-}
-.compact .featuredComparison::after {
-  height: 55%;
-  background:
-    linear-gradient(180deg, #101114, rgb(16 17 20 / 81%) 51%, rgb(16 17 20 / 70%) 65%, rgb(16 17 20 / 16%)),
-    url("/research/startup-graveyard/engineer.jpg") center 47% / cover no-repeat;
-  mask-image: none;
-}
-
 @media (max-width: 760px) {
   .contentSection { width: calc(100% - 36px); }
   .comparisonCards { grid-template-columns: minmax(0, 1fr); }
-  .featuredComparison { min-block-size: min(640px, calc(100cqw * 16 / 9)); }
 }
 
 @media (min-width: 761px) {
