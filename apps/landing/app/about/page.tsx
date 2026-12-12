@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import { SketchIcon } from "../SketchIcon";
+import toolIcon from "../tool-icon.module.css";
 import home from "../validation.module.css";
 import { Globe } from "./Globe";
 import { TiltCard } from "./TiltCard";
@@ -21,10 +22,10 @@ const founders = [
 ];
 
 const tools = [
-  ["compass", "Atlas", "Keep track of what you’ve learned and what to test next."],
-  ["audience", "Sherlock", "Find a pilot customer, tester or expert to talk to."],
-  ["interview", "Meet", "Pick a time and talk face to face in Playground Meet."],
-  ["market", "Socrates", "Our market research agent compares competitors."],
+  ["compass", "green", "Atlas", "Keep track of what you’ve learned and what to test next."],
+  ["audience", "blue", "Sherlock", "Find a pilot customer, tester or expert to talk to."],
+  ["interview", "gold", "Meet", "Pick a time and talk face to face in Playground Meet."],
+  ["market", "rose", "Socrates", "Our market research agent compares competitors."],
 ] as const;
 
 const moments = [
@@ -65,8 +66,8 @@ export default function Page() {
     <section className={styles.toolSection} aria-labelledby="tools-title">
       <h2 id="tools-title">Inside Playground</h2>
       <ul className={styles.tools} aria-labelledby="tools-title">
-        {tools.map(([kind, title, description]) => <li key={kind}>
-          <span><SketchIcon kind={kind} /></span>
+        {tools.map(([kind, tone, title, description]) => <li key={kind}>
+          <span className={toolIcon.badge + " " + toolIcon[tone]}><SketchIcon kind={kind} /></span>
           <h3>{title}</h3>
           <p>{description}</p>
         </li>)}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { SketchIcon } from "../SketchIcon";
+import toolIcon from "../tool-icon.module.css";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import { WorkspacePreview } from "@/components/demo/WorkspacePreview";
 import { SherlockDemo } from "../SherlockDemo";
@@ -12,10 +13,10 @@ import styles from "./product.module.css";
 export const metadata = pageMetadata("The Playground workspace", "Research the market, find your customers and test your product in one Playground workspace.", "/product");
 
 const tools = [
-  { name: "Find a tester", icon: "audience", href: "#sherlock" },
-  { name: "Plan the call", icon: "interview", href: "/product?view=people#walkthrough" },
-  { name: "Review evidence", icon: "compass", href: "#atlas" },
-  { name: "Test signup", icon: "test", href: "#walkthrough" },
+  { name: "Find a tester", icon: "audience", tone: "blue", href: "#sherlock" },
+  { name: "Plan the call", icon: "interview", tone: "gold", href: "/product?view=people#walkthrough" },
+  { name: "Review evidence", icon: "compass", tone: "green", href: "#atlas" },
+  { name: "Test signup", icon: "test", tone: "rose", href: "#walkthrough" },
 ] as const;
 
 export default async function Page({ searchParams }: {
@@ -39,9 +40,9 @@ export default async function Page({ searchParams }: {
       <section className={styles.tools} aria-labelledby="tools-title">
         <h2 id="tools-title">One signup, four steps.</h2>
         <nav className={styles.toolGrid} aria-label="Explore Playground tools">
-          {tools.map(({ name, icon, href }) => (
+          {tools.map(({ name, icon, tone, href }) => (
             <Link key={name} href={href}>
-              <span className={styles.toolIcon}><SketchIcon kind={icon} /></span>
+              <span className={styles.toolIcon + " " + toolIcon.badge + " " + toolIcon[tone]}><SketchIcon kind={icon} /></span>
               <span>{name}</span>
             </Link>
           ))}

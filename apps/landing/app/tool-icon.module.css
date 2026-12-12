@@ -1,0 +1,28 @@
+.badge {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  width: 70px;
+  height: 64px;
+}
+
+.badge::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6px 0 0 6px;
+  border-radius: 55% 45% 49% 51%;
+  background: var(--icon-paper) url("/research/connection-grain.svg");
+  transform: rotate(var(--icon-angle, -16deg));
+}
+
+.badge svg {
+  display: block;
+  width: var(--tool-sketch-size, 52px);
+}
+
+.green { --icon-paper: #d6ead9; }
+.blue { --icon-paper: #d2e6f8; --icon-angle: 35deg; }
+.gold { --icon-paper: #f8dfad; }
+.rose { --icon-paper: #f3d5c9; --icon-angle: 22deg; }

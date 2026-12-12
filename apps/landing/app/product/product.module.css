@@ -26,15 +26,35 @@
 .workspace :is(h2,h3) { font-family: var(--font-sans), sans-serif; font-weight: 650; }
 .workspace h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); }
 .workspace h3 { font-size: 1rem; }
-.tools { max-width: 1320px; margin: auto; padding: clamp(70px,8vw,115px) 28px clamp(85px,10vw,150px); text-align: center; }
+.tools { max-width: 1180px; margin: auto; padding: clamp(55px,7vw,96px) 28px; text-align: center; }
 .tools h2 { font-size: clamp(2.2rem,4vw,3.8rem); }
-.toolGrid { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 20px; margin-top: 65px; }
-.tools .toolGrid a { display: flex; flex-direction: column; align-items: center; gap: 25px; min-height: 120px; padding: 8px 2px; color: #171a18; text-decoration: none; font-size: .95rem; font-weight: 600; line-height: 1.4; }
-.toolIcon { display: block; width: 60px; height: 60px; transition: transform .2s; }
-.toolIcon svg { display: block; width: 100%; height: 100%; }
-.toolGrid a:nth-child(2n) .toolIcon { transform: rotate(-3deg); }
-.tools .toolGrid a:is(:hover,:focus-visible) .toolIcon { transform: translateY(-5px) rotate(4deg); }
-.tools .toolGrid a:focus-visible { outline: 2px solid #35654c; outline-offset: 7px; border-radius: 4px; }
+.toolGrid {
+  --tool-sketch-size: 60px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 36px;
+}
+.tools .toolGrid a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 120px;
+  padding: 15px 6px;
+  color: #171a18;
+  text-decoration: none;
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 12px;
+}
+.tools .toolGrid a:focus-visible { outline: 2px solid #35654c; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .toolIcon { transition: transform .2s; }
+  .tools .toolGrid a:is(:hover,:focus-visible) .toolIcon { transform: translateY(-5px) rotate(4deg); }
+}
 .people, .testing {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -80,7 +100,6 @@
 .close::before { content: ""; position: absolute; inset: 40px 0; z-index: -1; background: url("/research/faq/cloud.png") center / contain no-repeat; opacity: .35; pointer-events: none; }
 .close p { margin: 20px 0 25px; color: #4f6055; font-size: 1.08rem; }
 @media (max-width: 1000px) {
-  .toolGrid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 42px 20px; }
   .people, .testing { width: calc(100% - 40px); gap: 24px; padding-inline: 0; }
 }
 @media (max-width: 760px) {
@@ -92,19 +111,12 @@
   .sectionCopy { padding-inline: 10px; }
   .testVisual { grid-row: 2; }
   .tools { padding-inline: 20px; }
-  .toolGrid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 35px 20px; margin-top: 42px; }
-  .tools .toolGrid a { gap: 17px; font-size: .9rem; }
-  .toolIcon { width: 55px; height: 55px; }
+  .toolGrid { --tool-sketch-size: 55px; }
+  .tools .toolGrid a { font-size: .9rem; }
 }
-@media (prefers-reduced-motion: reduce) { .toolIcon, .sectionCopy .textLink { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sectionCopy .textLink { transition: none; } }
 
 .hero { padding-bottom: clamp(58px,7vw,112px); }
-.tools { max-width: 1180px; padding-block: clamp(55px,7vw,96px); }
-.toolGrid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin-top: 36px; }
-.tools .toolGrid a { justify-content: center; gap: 12px; padding: 22px 10px; border: 1px solid #172c2710; border-radius: 22px; background: #dfeddf url('/research/connection-grain.svg'); box-shadow: 0 10px 20px -14px #24372b3b; }
-.toolGrid a:nth-child(2) { background-color: #f7e3cf; }
-.toolGrid a:nth-child(3) { background-color: #deecf9; }
-.toolGrid a:nth-child(4) { background-color: #f5edce; }
 .atlas { width: min(1320px,calc(100% - 36px)); padding: clamp(32px,5vw,72px) clamp(12px,5vw,72px); margin: 0 auto clamp(65px,8vw,120px); border-radius: 28px; background: #dcebdc url('/research/connection-grain.svg'); }
 .atlas .sectionCopy { text-align: center; }
 .atlas .sectionCopy > p:not(.eyebrow), .close p { max-width: 62ch; margin-inline: auto; line-height: 1.65; }
