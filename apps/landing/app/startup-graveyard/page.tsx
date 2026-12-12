@@ -113,7 +113,7 @@ export default function Archive() {
 
       <ResearchPreview />
 
-      <DecisionComparison />
+      <DecisionComparison compact />
     </main>
   );
 }

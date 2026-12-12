@@ -85,6 +85,19 @@
 .comparisonAction:hover { background: #e9eee6; }
 .comparisonAction:focus-visible { outline-color: #bde2c0; }
 
+.compact .comparisonPoints { gap: 11px; margin-top: 22px; }
+.compact .featuredComparison {
+  min-block-size: 0;
+  padding-bottom: clamp(54px, 7vw, 88px);
+}
+.compact .featuredComparison::after {
+  height: 55%;
+  background:
+    linear-gradient(180deg, #101114, rgb(16 17 20 / 81%) 51%, rgb(16 17 20 / 70%) 65%, rgb(16 17 20 / 16%)),
+    url("/research/startup-graveyard/engineer.jpg") center 47% / cover no-repeat;
+  mask-image: none;
+}
+
 @media (max-width: 760px) {
   .contentSection { width: calc(100% - 36px); }
   .comparisonCards { grid-template-columns: minmax(0, 1fr); }
