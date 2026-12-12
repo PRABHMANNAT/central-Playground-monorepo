@@ -87,13 +87,14 @@ test("a discovery call request reaches the contact inbox with the local time and
   await form.getByLabel("Your reply email").fill(brief.email);
   const calendar = form.getByRole("group", { name: "Choose a date" });
   const now = new Date();
-  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 2, 14, 30);
+  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 2, 15);
   const selectedDay = new Intl.DateTimeFormat("en-AU", { dateStyle: "full" }).format(nextMonth);
   await expect(calendar.getByRole("button", { name: "Previous month" })).toBeDisabled();
   await calendar.getByRole("button", { name: "Next month" }).click();
   await calendar.getByRole("button", { name: selectedDay }).click();
   await expect(calendar.getByRole("button", { name: selectedDay })).toHaveAttribute("aria-pressed", "true");
-  await form.getByLabel("Preferred time (your local time)").fill("14:30");
+  await form.getByRole("group", { name: "Quick time choices" }).getByRole("button", { name: "15:00" }).click();
+  await expect(form.getByLabel("Preferred time (your local time)")).toHaveValue("15:00");
   await form.getByLabel("Project notes (optional)").fill("We’d like to simplify online bookings.");
   await form.getByRole("button", { name: "Request a call" }).click();
   await expect(form.getByRole("status")).toContainText("We’ll reply by email to confirm a time.");

@@ -43,6 +43,7 @@ export function ContactForm({ initialTopic, initialMessage, projectStyle = false
         throw new Error("Please use no more than 1,200 words.");
       }
       if (callRequest) {
+        if (!input.date) throw new Error("Choose a preferred date on the calendar.");
         const local = new Date(`${input.date}T${input.time}`);
         if (!Number.isFinite(local.valueOf()) ||
             local.getHours() !== Number(String(input.time).slice(0, 2)) ||
@@ -101,7 +102,7 @@ export function ContactForm({ initialTopic, initialMessage, projectStyle = false
               <label>Your name<input name="name" autoComplete="name" minLength={2} maxLength={100} placeholder="Full name" required /></label>
               {emailField}
             </div>
-            {ready && <BookingCalendar onDateChange={resetDelivery} />}
+            {ready && <BookingCalendar onSelectionChange={resetDelivery} />}
             <label>Project notes (optional)<textarea name="notes" rows={3} maxLength={1000} placeholder="A sentence on what you’d like to build" /></label>
           </>
         ) : (
@@ -140,9 +141,11 @@ export function ContactForm({ initialTopic, initialMessage, projectStyle = false
             {state === "sending" ? "Sending…" : callRequest ? "Request a call" : "Send message"}
             {!projectStyle && <ArrowUpRight size={18} aria-hidden="true" />}
           </button>
-          <p className={styles.helper}>
-            {callRequest ? "You’ll get an email once we confirm your time." : topic === "project" ? "Up to 1,200 words or 12,000 characters." : "We’ll reply to the email you entered."}
-          </p>
+          {!callRequest && (
+            <p className={styles.helper}>
+              {topic === "project" ? "Up to 1,200 words or 12,000 characters." : "We’ll reply to the email you entered."}
+            </p>
+          )}
         </div>
       </fieldset>
       <noscript>To send your details, email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.</noscript>

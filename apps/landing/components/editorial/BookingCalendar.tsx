@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import styles from "@/app/contact/contact.module.css";
+import { ChevronLeft, ChevronRight, Clock, Globe } from "lucide-react";
+import styles from "@/app/schedule-project/schedule.module.css";
 import { callRequestWindowMs } from "@/lib/contact-inquiry";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const monthLabel = new Intl.DateTimeFormat("en-AU", { month: "long", year: "numeric" });
 const dayLabel = new Intl.DateTimeFormat("en-AU", { dateStyle: "full" });
+const shortDayLabel = new Intl.DateTimeFormat("en-AU", { weekday: "short", month: "short", day: "numeric" });
+const quickTimes = ["09:00", "12:00", "15:00"];
 
 function dateValue(date: Date) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
@@ -15,10 +17,11 @@ function monthStart(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
 }
 
-export function BookingCalendar({ onDateChange }: { onDateChange: () => void }) {
+export function BookingCalendar({ onSelectionChange }: { onSelectionChange: () => void }) {
   const [start] = useState(() => new Date());
   const [month, setMonth] = useState(() => monthStart(start));
   const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
   const end = new Date(start.getTime() + callRequestWindowMs);
   const firstDate = dateValue(start);
   const lastDate = dateValue(end);
@@ -32,7 +35,10 @@ export function BookingCalendar({ onDateChange }: { onDateChange: () => void }) 
     <div className={styles.booking}>
       <div className={styles.calendar} role="group" aria-label="Choose a date">
         <div className={styles.calendarHeader}>
-          <p aria-live="polite">{monthLabel.format(month)}</p>
+          <div>
+            <p className={styles.calendarLabel}>Preferred date</p>
+            <p className={styles.month} aria-live="polite">{monthLabel.format(month)}</p>
+          </div>
           <div className={styles.calendarNav}>
             <button type="button" aria-label="Previous month" disabled={month <= monthStart(start)}
               onClick={() => setMonth(new Date(year, monthIndex - 1, 1))}>
@@ -55,7 +61,7 @@ export function BookingCalendar({ onDateChange }: { onDateChange: () => void }) 
                 aria-label={dayLabel.format(current)} aria-current={value === firstDate ? "date" : undefined}
                 aria-pressed={value === date} disabled={value < firstDate || value > lastDate}
                 onClick={() => {
-                  if (value !== date) onDateChange();
+                  if (value !== date) onSelectionChange();
                   setDate(value);
                 }}>
                 {day}
@@ -64,21 +70,34 @@ export function BookingCalendar({ onDateChange }: { onDateChange: () => void }) 
           })}
         </div>
       </div>
-      <div className={styles.fieldRow}>
-        <label>
-          Preferred date
-          <input name="date" type="date" value={date} min={firstDate} max={lastDate} onChange={(event) => {
-            const value = event.currentTarget.value;
-            setDate(value);
-            if (value && value >= firstDate && value <= lastDate) setMonth(monthStart(new Date(value + "T12:00")));
-          }} required />
-        </label>
-        <label>
-          Preferred time (your local time)
-          <input name="time" type="time" aria-describedby="booking-time-zone" required />
-        </label>
+      <input name="date" type="hidden" value={date} />
+      <div className={styles.timeBlock}>
+        <div className={styles.timeHeading}>
+          <label htmlFor="booking-time">Preferred time <span className={styles.srOnly}>(your local time)</span></label>
+          <span className={styles.selectedDate} aria-live="polite">
+            {date && shortDayLabel.format(new Date(`${date}T12:00`))}
+          </span>
+        </div>
+        <div className={styles.timeFields}>
+          <div className={styles.timeControl}>
+            <Clock size={17} aria-hidden="true" />
+            <input id="booking-time" name="time" type="text" value={time} placeholder="HH:MM" maxLength={5}
+              onChange={(event) => setTime(event.currentTarget.value)} required
+              pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" aria-describedby="booking-time-zone" />
+          </div>
+          <div className={styles.quickTimes} role="group" aria-label="Quick time choices">
+            {quickTimes.map((choice) => (
+              <button key={choice} type="button" aria-pressed={time === choice} onClick={() => {
+                if (time !== choice) onSelectionChange();
+                setTime(choice);
+              }}>{choice}</button>
+            ))}
+          </div>
+        </div>
+        <p id="booking-time-zone" className={styles.timeZone}>
+          <Globe size={14} aria-hidden="true" /> {timeZone.replaceAll("_", " ")} · 24-hour time
+        </p>
       </div>
-      <p id="booking-time-zone" className={styles.timeZone}>Time zone <strong>{timeZone.replaceAll("_", " ")}</strong></p>
     </div>
   );
 }

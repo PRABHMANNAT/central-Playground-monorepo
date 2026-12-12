@@ -77,7 +77,7 @@ for (const path of ['/tech-solutions', '/contact']) {
     await trigger.click();
     await dialog.getByRole('link', { name: /Book a discovery call/ }).click();
     await expect(page).toHaveURL(/\/schedule-project$/);
-    await expect(page.getByLabel('Preferred date')).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Choose a date' })).toBeVisible();
   });
 }
 
@@ -100,9 +100,21 @@ test('the call form sends a local date and time and waits for confirmed delivery
   await page.goto('/schedule-project');
   await page.getByLabel('Your name').fill('Example Visitor');
   await page.getByLabel('Your reply email').fill('visitor@example.com');
-  await page.getByLabel('Preferred date').fill(new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10));
   await page.getByLabel('Preferred time (your local time)').fill('14:30');
   const requestCall = page.getByRole('button', { name: 'Request a call' });
+  await requestCall.click();
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Choose a preferred date on the calendar.');
+  const { dateLabel, nextMonth } = await page.evaluate(() => {
+    const today = new Date();
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2);
+    return {
+      dateLabel: new Intl.DateTimeFormat('en-AU', { dateStyle: 'full' }).format(date),
+      nextMonth: date.getMonth() !== today.getMonth(),
+    };
+  });
+  const calendar = page.getByRole('group', { name: 'Choose a date' });
+  if (nextMonth) await calendar.getByRole('button', { name: 'Next month' }).click();
+  await calendar.getByRole('button', { name: dateLabel }).click();
   await requestCall.click();
   await expect(page.getByRole('main').getByRole('alert')).toContainText('Please try again.');
   await expect(page.getByLabel('Preferred time (your local time)')).toHaveValue('14:30');
