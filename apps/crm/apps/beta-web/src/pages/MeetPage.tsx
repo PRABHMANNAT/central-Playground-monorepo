@@ -44,7 +44,7 @@ export function MeetPage() {
     </li>;
   }
   return <div className="orch-page"><div className="hq-meet pg-meet">
-    <header className="pg-meet-header"><div><p className="hq-eyebrow">Playground Meet</p><h1>Meet<span>.</span></h1><p>Make time for the team.</p></div><a className="hq-button pg-meet-website" href="https://playground-meet.vercel.app" target="_blank" rel="noopener noreferrer"><Video size={17} />Go to Playground Meet<ArrowUpRight size={16} /></a></header>
+    <header className="pg-meet-header"><div><p className="hq-eyebrow">Playground Meet</p><h1>Meet<span>.</span></h1><p>Make time for the team.</p></div><a className="hq-button pg-meet-website" href={import.meta.env.VITE_MEET_URL || "https://playground-meet.vercel.app"} target="_blank" rel="noopener noreferrer"><Video size={17} />Go to Playground Meet<ArrowUpRight size={16} /></a></header>
     <MeetScheduleForm onScheduled={(pinned) => { setTab('upcoming'); setSaved(pinned ? 'Priority meeting scheduled.' : 'Meeting scheduled. It’s now on the shared calendar.'); refresh(); }} />
     {saved && <p className="pg-meet-saved" role="status">{saved}<button type="button" aria-label="Dismiss confirmation" onClick={() => setSaved('')}>×</button></p>}
     <section className="pg-meet-records" aria-label="Meetings and records"><div className="pg-meet-records-heading"><div className="pg-meet-tabs" role="group" aria-label="Meeting records">{TABS.map((item) => <button type="button" aria-pressed={tab === item.id} key={item.id} onClick={() => setTab(item.id)}>{item.name}<span>{counts[item.id]}</span></button>)}</div><button className="hq-icon-button" type="button" aria-label="Refresh meeting records" disabled={loading} onClick={refresh}><RefreshCw size={15} /></button></div>

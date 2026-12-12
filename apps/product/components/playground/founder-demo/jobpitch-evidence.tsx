@@ -1,4 +1,5 @@
 "use client"
+import { meetUrl } from "@/lib/playground/meet-url";
 
 import { useState } from "react"
 import studio from "./jobpitch-research.module.css"
@@ -25,7 +26,7 @@ export function CreativeSheet({variant,select}:{variant:number;select:(n:number)
 export function MeetSheet({tester,step,setStep}:{tester:string;step:number;setStep:(n:number)=>void}){
   const person=people.find(p=>p.id===tester)
   return <div className={css.sheet}><div className={css.sheetIntro}><small>Playground Meet · Local preview</small><h2>15-minute pilot interview</h2><p>15 minutes with {person?.name ?? "a prospective tester"} · Hosted by Krish Mootoosamy</p></div>
-    <a className={studio.meetCapture} href="https://playground-meet.vercel.app/" target="_blank" rel="noreferrer">
+    <a className={studio.meetCapture} href={meetUrl} target="_blank" rel="noreferrer">
       <img src="/playground/jobpitch/meet-home.webp" width={1200} height={760} alt="Playground Meet landing page with options to start, schedule or join a meeting"/>
       <span>playground-meet.vercel.app <ArrowUpRight size={16}/></span></a>
     <div className={css.meetStage}><div><strong>KM</strong><span>Krish · Host</span></div><div>{person?<PersonAvatar avatar={person.avatar} size={48}/>:<strong>?</strong>}<span>{person?.name ?? "Tester seat"} · Preview</span></div><MicOff size={15} aria-label="Microphones off"/></div>
