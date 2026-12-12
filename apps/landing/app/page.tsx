@@ -9,6 +9,8 @@ import { SherlockSection } from "./SherlockSection";
 import { FounderQuote } from "./FounderQuote";
 import { AtlasQuote } from "./AtlasQuote";
 import { WorkflowQuote } from "./WorkflowQuote";
+import { DecisionComparison } from "./DecisionComparison";
+import { HomeHeroHeadline } from "./HomeHeroHeadline";
 import { ConnectedResearch } from "./ConnectedResearch";
 import { TesterMarquee } from "@/components/home/TesterMarquee";
 import styles from "./validation.module.css";
@@ -28,9 +30,10 @@ export default function Home() {
         <div className={styles.heroCloudLeft} aria-hidden="true" />
         <div className={styles.heroCloudRight} aria-hidden="true" />
         <div className={styles.heroInner}>
-          <h1 id="home-title">Test your product with people and AI.</h1>
-          <p className={styles.lead}>Product testing for the things you’re about to launch.<br className={styles.desktopBreak} /> Find your customers, test your ideas and know what to build next.</p>
-          <div className={styles.actions}><Link href="/join" className={styles.primary}>Join workspace</Link><Link href="/product#walkthrough" className={styles.secondary}>Explore the demo</Link></div>
+          <HomeHeroHeadline>
+            <p className={styles.lead}>Find pilot customers, speak with experts in your field and use AI research to decide what to build next.</p>
+            <div className={styles.actions}><Link href="/join" className={styles.primary}>Join workspace</Link><Link href="/product#walkthrough" className={styles.secondary}>Explore the demo</Link></div>
+          </HomeHeroHeadline>
         </div>
         <p className={styles.heroNote}>Human insight and AI research, working on the same question.</p>
       </section>
@@ -87,6 +90,7 @@ export default function Home() {
         <p>Bring your question. Find a better way forward.</p>
         <div className={styles.actions}><Link href="/join" className={styles.primary}>Join workspace</Link><Link href="/run-a-test" className={styles.secondary}>Request a study</Link></div>
       </section>
+      <DecisionComparison />
     </main>
   );
 }

@@ -434,89 +434,9 @@
   max-width: 30ch;
 }
 
-.comparisonScene { position: relative; isolation: isolate; }
-.comparisonScene::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("/research/startup-graveyard/garden.webp") center / cover;
-  opacity: .42;
-  mask-image: linear-gradient(transparent, black 34%, black 80%, transparent);
-}
-.archivePage .comparisonScene .contentSection { border: 0; padding-bottom: 90px; }
-.comparisonScene .sectionHeader { text-align: center; margin: auto; }
-.comparisonScene .sectionLead { margin-inline: auto; }
-.comparisonCards {
-  display: grid;
-  position: relative;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px;
-}
-.comparisonCard {
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  padding: clamp(20px, 3vw, 42px);
-  background: #fffefbf7;
-  border-radius: 26px;
-  box-shadow: 0 15px 40px #14272020, inset 0 0 0 1px #23312914;
-}
-.featuredComparison {
-  background: #101114;
-  color: white;
-}
-.featuredComparison::after {
-  content: "";
-  aspect-ratio: 735 / 490;
-  order: 1;
-  margin-top: 20px;
-  border-radius: 14px;
-  background: url("/research/startup-graveyard/engineer.jpg") center / contain no-repeat;
-}
-.archivePage .comparisonCard h3 {
-  font: min(7cqi, 2.3rem)/1.15 var(--serif);
-  letter-spacing: -.035em;
-  white-space: nowrap;
-  color: inherit;
-}
-.comparisonPoints {
-  display: grid;
-  gap: 14px;
-  padding: 0;
-  margin: 26px 0 0;
-  list-style: none;
-  font-size: clamp(.9rem, 1.35vw, 1.04rem);
-  line-height: 1.4;
-}
-.comparisonPoints li { display: flex; gap: 10px; }
-.comparisonPoints svg { flex: none; color: #306949; margin-top: 3px; }
-.comparisonPoints svg.limit { color: #a44030; }
-.featuredComparison .comparisonPoints svg { color: #bde2c0; }
-
-.comparisonAction {
-  align-items: center;
-  align-self: flex-start;
-  background: #fff;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  color: #101114;
-  display: inline-flex;
-  font-size: .92rem;
-  font-weight: 800;
-  gap: 12px;
-  margin-top: 24px;
-  min-height: 48px;
-  padding: 10px 19px;
-}
-
-.comparisonAction:hover { background: #e9eee6; }
-.archivePage .comparisonAction:focus-visible { outline-color: #bde2c0; }
-
 @media (max-width: 760px) {
   .archivePage .atlasQuote { width: calc(100% - 36px); }
   .archivePage .caseQuestions { padding-bottom: 32px; }
-  .comparisonCards { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 560px) {
@@ -526,22 +446,4 @@
   .questionPath svg { grid-row: span 2; height: 48px; width: 50px; padding: 7px; }
   .archivePage .questionPath h3 { margin: 0 0 4px; }
   .questionPath p { margin: 0; max-width: none; }
-}
-
-
-@media (min-width: 761px) {
-  .comparisonCards::after {
-    content: "vs";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    padding: 12px;
-    border-radius: 50%;
-    background: #f8e6bc;
-    color: #292719;
-    box-shadow: 0 4px 15px #15191222;
-    font: italic 1.35rem/1 var(--serif);
-  }
-
 }

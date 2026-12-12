@@ -8,7 +8,6 @@ import { Mark } from "@/components/ui/Primitives";
 import { ProjectConversation } from "@/components/editorial/ProjectConversation";
 
 const pages = [
-  ["/product", "Product"],
   ["/startup-graveyard", "Startup Graveyard"],
   ["/tech-solutions", "Software Solutions"],
   ["/about", "About"],

@@ -14,7 +14,7 @@ for (const width of widths) {
     page.on("pageerror", err => errors.push(err.message));
     expect((await page.goto("/"))?.status()).toBe(200);
     const main = page.getByRole("main");
-    const heading = main.getByRole("heading", { name: "Test your product with people and AI.", level: 1 });
+    const heading = main.getByRole("heading", { name: "Test your idea with real people.", level: 1 });
     await expect(heading).toBeVisible();
     const join = main.getByRole("link", { name: "Join workspace", exact: true }).first();
     const demo = main.getByRole("link", { name: "Explore the demo", exact: true }).first();
@@ -119,11 +119,9 @@ test("mobile navigation works with keyboard and escape", async ({ page }) => {
   ).toHaveCount(0);
   await expect(menu).toBeFocused();
   await menu.click();
-  await page
-    .getByRole("navigation", { name: "Mobile navigation" })
-    .getByRole("link", { name: "Product", exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/product$/);
+  await expect(navigation.locator('a[href="/product"]')).toHaveCount(0);
+  await navigation.getByRole("link", { name: "Startup Graveyard" }).click();
+  await expect(page).toHaveURL(/\/startup-graveyard$/);
   await expect(
     page.getByRole("navigation", { name: "Mobile navigation" }),
   ).toHaveCount(0);
@@ -261,7 +259,7 @@ test("home and the demo report remain readable without JavaScript", async ({ bro
     const page = await context.newPage();
     await page.goto("/");
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { name: "Test your product with people and AI.", level: 1 })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Test your idea with real people.", level: 1 })).toBeVisible();
     await expect(main.getByRole("link", { name: "Join workspace", exact: true }).first()).toHaveAttribute("href", "/join");
     await main.getByRole("link", { name: "Explore the demo", exact: true }).first().click();
     await expect(page).toHaveURL(/\/product#walkthrough$/);
@@ -335,7 +333,7 @@ test("reduced motion keeps the full story visible and disables scroll progress",
       return style.opacity !== "1" || style.visibility === "hidden";
     }).length,
   )).toBe(0);
-  await expect(page.getByRole("heading", { name: "Test your product with people and AI.", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Test your idea with real people.", level: 1 })).toBeVisible();
   await expect(page.locator("#how-it-works")).toBeVisible();
 });
 

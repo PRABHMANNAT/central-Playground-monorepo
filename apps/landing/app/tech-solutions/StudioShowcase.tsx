@@ -57,7 +57,7 @@ export function WebsiteShowcase() {
   const { root, resting } = useAutoplay(portfolioTiming);
   return (
     <section id="website-showcase" className={styles.portfolio} aria-labelledby="websites-title">
-      <h2 id="websites-title">Websites we’ve delivered.</h2>
+      <h2 id="websites-title">Software we’ve delivered.</h2>
       <p>We’ve built websites for <strong>250+ businesses worldwide</strong>, helping clients save thousands in hiring costs.</p>
       <div ref={root} className={styles.rails} data-resting={resting}>
         <div className={styles.rail} role="region" aria-label="Delivered websites" tabIndex={0}>

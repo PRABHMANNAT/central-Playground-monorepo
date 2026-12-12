@@ -46,7 +46,7 @@ test("mobile readers can compare tools and follow research links without JavaScr
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto("/startup-graveyard");
-  const comparison = page.getByRole("region", { name: "How will you know what to build?" });
+  const comparison = page.getByRole("region", { name: "Make product decisions with evidence." });
   const cards = comparison.getByRole("article");
   await expect(cards).toHaveCount(2);
   for (const card of await cards.all()) {

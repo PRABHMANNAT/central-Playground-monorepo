@@ -1,0 +1,37 @@
+.title {
+  display: grid;
+  align-items: center;
+}
+
+.title span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity .22s ease;
+  pointer-events: none;
+}
+
+.title span[data-active="true"] { opacity: 1; }
+
+.control {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 8px auto 0;
+  padding: 0;
+  border: 1px solid #435b5560;
+  border-radius: 50%;
+  background: #ffffffbd;
+  color: #172b29;
+  cursor: pointer;
+}
+
+.control:hover { background: #fff; }
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .control { display: grid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title span { transition: none; }
+}
