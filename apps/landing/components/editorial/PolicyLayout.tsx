@@ -71,8 +71,7 @@ export function PolicyLayout({ page, title, intro, note, sections }: {
         </Link>
       </div>
       <div className={styles.contactArt} aria-hidden="true">
-        <Image src={`/policies/${policy.artwork}-support.webp`} alt="" width={640} height={640}
-          sizes="(max-width: 540px) 178px, (max-width: 1000px) 26vw, 278px" />
+        <Image src={`/policies/${policy.artwork}-support.webp`} alt="" width={640} height={640} unoptimized />
       </div>
     </section> : <section className={styles.contact} aria-labelledby="policy-contact-title"><div><p className={styles.eyebrow}>A conversation starts here</p><h2 id="policy-contact-title">Something on your mind?</h2><p>Ask a question, share a concern or tell us what could be clearer.</p></div><Link href={contact}>Talk to Playground <ArrowUpRight size={18} aria-hidden="true" /></Link></section>}
   </main>;
