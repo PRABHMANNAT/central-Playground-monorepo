@@ -156,3 +156,13 @@
 @media(prefers-reduced-motion: reduce) {
   .frame *, .frame *::before, .frame *::after {animation: none !important; transition: none !important;}
 }
+
+.frame .rail button, .frame .prompts button, .controls :is(a, button), .picker select { min-height: 44px; }
+@media (max-width: 550px) {
+  .frame .rail { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .frame .rail button { grid-column: span 2; font-size: .77rem; white-space: normal; }
+  .frame .rail button:nth-last-child(-n+2) { grid-column: span 3; }
+  .frame .prompts { grid-template-columns: minmax(0,1fr); }
+  .frame .prompts button, .frame .atlas p, .frame .controls { font-size: .9rem; }
+  .frame .controls { flex-wrap: wrap; justify-content: center; }
+}

@@ -23,7 +23,7 @@ export function ConnectedResearch() {
       <p className={styles.eyebrow}>CONNECTED RESEARCH</p>
       <h2 id="connected-title">Imagine what you could build<br className={styles.wideBreak} /> with the whole picture.</h2>
       <p>Bring your questions, customer insights and next decisions together in Playground.</p>
-      <Link className={styles.button} href="/demo">Explore the workspace</Link>
+      <Link className={styles.button} href="/product#walkthrough">Explore the workspace</Link>
     </div>
 
     <div className={styles.connections}>

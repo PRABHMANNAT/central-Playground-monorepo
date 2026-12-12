@@ -64,7 +64,7 @@ export function DemoConsole({ compact = false, initialView = "theatre", initialF
   }, [compact]);
 
   function updateURL(value: string) {
-    if (!compact && window.location.search !== value) window.history.pushState(null, "", "/demo" + value);
+    if (!compact && window.location.search !== value) window.history.pushState(null, "", "/product" + value + "#walkthrough");
   }
 
   function navigate(target: DemoView) {
@@ -133,9 +133,9 @@ export function DemoConsole({ compact = false, initialView = "theatre", initialF
           </div>
           <div className={styles.panes} data-mobile={mobilePane}>
             <div className={styles.chat}>
-              <div className={styles.chatHead}><span className={styles.agentMark} aria-hidden="true"><AudioLines size={16}/></span><strong>{view === "people" ? "Sherlock" : "Socrates"}</strong></div>
+              <div className={styles.chatHead}><span className={styles.agentMark} aria-hidden="true"><AudioLines size={16}/></span><strong>{view === "people" ? "Sherlock" : "Atlas"}</strong></div>
               <div className={styles.userMessage}>{description.question}</div>
-              <div className={styles.reply}><span className={styles.byline}><span className={styles.agentMini} aria-hidden="true"/>{view === "people" ? "Sherlock" : "Socrates"}</span><p>{description.answer}</p></div>
+              <div className={styles.reply}><span className={styles.byline}><span className={styles.agentMini} aria-hidden="true"/>{view === "people" ? "Sherlock" : "Atlas"}</span><p>{description.answer}</p></div>
               {view === "theatre" && <div className={styles.findings}>
                 {findings.map((id) => <button type="button" key={id} aria-label={evidence[id].aria} aria-pressed={finding === id} onClick={() => selectFinding(id)}>
                   <Focus size={14}/><span>{evidence[id].short}</span><small>{timestamp(evidence[id].at)}</small>
@@ -148,12 +148,12 @@ export function DemoConsole({ compact = false, initialView = "theatre", initialF
               {view === "theatre" && <Theatre finding={finding} second={second} playing={playing} onSeek={seek} onPlayback={play} inspected={inspected}/>}
               {view === "market" && <MarketEvidence/>}
               {view === "people" && <PeopleEvidence/>}
-              {view === "decisions" && (compact ? <div className={styles.dataPanel}><div className={styles.rowTitle}><FlaskConical size={22}/><div><small>Example retest</small><h3>Keep signup labels visible</h3></div></div><p>Compare the original finding with the revised form, then decide whether to run a human test.</p><Link className={styles.panelButton} href="/demo?view=decisions">Open decision board <ArrowUpRight size={14}/></Link></div> : <DecisionEvidence onFinish={finish} finished={completed}/>)}
+              {view === "decisions" && (compact ? <div className={styles.dataPanel}><div className={styles.rowTitle}><FlaskConical size={22}/><div><small>Example retest</small><h3>Keep signup labels visible</h3></div></div><p>Compare the original finding with the revised form, then decide whether to run a human test.</p><Link className={styles.panelButton} href="/product?view=decisions#walkthrough">Open decision board <ArrowUpRight size={14}/></Link></div> : <DecisionEvidence onFinish={finish} finished={completed}/>)}
             </div>
           </div>
           <div className={styles.statusbar}>
             {compact ? <span><span className={styles.statusDot}/>JobPitch Studio study</span> : <a href={serviceLinks[view].href}>{serviceLinks[view].name} <ArrowUpRight size={13}/></a>}
-            {compact ? <Link href="/demo">Explore demo <ArrowUpRight size={13}/></Link> : <a href="#session-report"><BookOpen size={13}/> Read text report</a>}
+            {compact ? <Link href="/product#walkthrough">Explore demo <ArrowUpRight size={13}/></Link> : <a href="#session-report"><BookOpen size={13}/> Read text report</a>}
           </div>
         </div>
       </div>

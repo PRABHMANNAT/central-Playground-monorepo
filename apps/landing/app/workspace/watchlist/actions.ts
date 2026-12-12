@@ -1,14 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { accountForSession } from "@/lib/workspace/auth";
+import { requireBoardFounder } from "@/lib/workspace/auth";
 import { marketSources, checkSource } from "@/lib/workspace/market-watch";
 import { workspaceDatabase } from "@/lib/workspace/store";
 
 export async function updateWatchlist(form: FormData) {
-  const account = await accountForSession();
-  if (!account) redirect("/sign-in");
+  const account = await requireBoardFounder();
   const source = marketSources.find(
     (source) => source.key === form.get("source"),
   );

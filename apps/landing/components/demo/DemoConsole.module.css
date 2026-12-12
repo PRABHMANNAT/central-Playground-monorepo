@@ -145,12 +145,12 @@
   color: #36516b;
   font: 600 .75rem/1.45 var(--font-mono), monospace;
 }
-.pageIntro h1 {
+.pageIntro h2 {
   margin: 14px 0;
   font: 400 clamp(2.9rem, 6.8vw, 6.8rem)/1.02 var(--serif);
   letter-spacing: -.065em;
 }
-.pageIntro h1 em { color: #2d5674; }
+.pageIntro h2 em { color: #2d5674; }
 .pageIntro > p:not(.studyLabel), .workspaceIntro p {
   max-width: 53ch;
   margin: 0 auto 22px;
@@ -285,3 +285,27 @@
 }
 
 
+
+.demoPage { padding: 0; scroll-margin-top: 96px; }
+.study { padding-top: clamp(40px,6vw,80px); }
+.stage .frame :is(button, a, input[type=range]) { min-height: 44px; }
+.stage .statusbar { flex-wrap: wrap; height: auto; gap: 4px 12px; }
+.stage .statusbar a { font-size: .84rem; }
+@container demo (max-width: 750px) {
+  .stage .frame .rail button { font-size: .84rem; }
+  .stage .frame .findingNote, .stage .frame .dataPanel { font-size: 1rem; }
+  .stage .findingNote strong { font-size: .95rem; }
+  .stage .mobileTabs button { font-size: .85rem; }
+}
+@media(max-width: 420px) {
+  .stage .rail button { flex-direction: column; gap: 5px; }
+  .stage .mobileTabs { justify-content: space-evenly; padding-inline: 2px; gap: 0; }
+  .stage .mobileTabs button { padding: 0 4px; }
+}
+
+.stage .player button { width: 44px; }
+@media (max-width:480px) {
+  .stage .breadcrumb :is(span,svg) { display: none; }
+  .stage .topbar { padding: 8px; gap: 4px; }
+  .stage .demoTag { font-size: .68rem; }
+}

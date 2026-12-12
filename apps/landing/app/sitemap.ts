@@ -3,7 +3,6 @@ import { siteOrigin } from "@/lib/site";
 const paths = [
   "",
   "/product",
-  "/demo",
   "/market-research",
   "/simulation-theatre",
   "/human-research",

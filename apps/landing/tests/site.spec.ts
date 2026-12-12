@@ -19,7 +19,7 @@ for (const width of widths) {
     const join = main.getByRole("link", { name: "Join workspace", exact: true }).first();
     const demo = main.getByRole("link", { name: "Explore the demo", exact: true }).first();
     await expect(join).toHaveAttribute("href", "/join");
-    await expect(demo).toHaveAttribute("href", "/demo");
+    await expect(demo).toHaveAttribute("href", "/product#walkthrough");
     for (const item of [heading, join, demo]) {
       const rect = await item.boundingBox();
       expect(rect).not.toBeNull();
@@ -110,7 +110,7 @@ test("mobile navigation works with keyboard and escape", async ({ page }) => {
     page.getByRole("navigation", { name: "Mobile navigation" }),
   ).toBeVisible();
   const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
-  await expect(navigation.getByRole("link", { name: "Sign in", exact: true })).toHaveCount(0);
+  await expect(navigation.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Join workspace", exact: true })).toHaveCount(0);
   await expect(page.getByRole("banner").getByRole("link", { name: "Join workspace", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -264,7 +264,7 @@ test("home and the demo report remain readable without JavaScript", async ({ bro
     await expect(main.getByRole("heading", { name: "Test your product with people and AI.", level: 1 })).toBeVisible();
     await expect(main.getByRole("link", { name: "Join workspace", exact: true }).first()).toHaveAttribute("href", "/join");
     await main.getByRole("link", { name: "Explore the demo", exact: true }).first().click();
-    await expect(page).toHaveURL(/\/demo$/);
+    await expect(page).toHaveURL(/\/product#walkthrough$/);
     await expect(page.locator("#session-report")).toContainText(/signup/i);
   } finally {
     await context.close();
@@ -346,7 +346,7 @@ test("discovery files advertise the public site and exclude private workspace ro
   for (const response of [robots, sitemap, guide]) expect(response.status()).toBe(200);
   expect(await robots.text()).toMatch(/Sitemap:\s*https?:\/\/\S+\/sitemap\.xml/);
   const xml = await sitemap.text();
-  expect(xml).toMatch(/<loc>https?:\/\/[^<]+\/demo<\/loc>/);
+  expect(xml).toMatch(/<loc>https?:\/\/[^<]+\/product<\/loc>/);
   expect(xml).not.toMatch(/<loc>[^<]+\/(?:join|sign-in|workspace|api)(?:[</])/);
   expect(guide.headers()["content-type"]).toContain("text/plain");
   expect(await guide.text()).toMatch(/startup.graveyard/i);

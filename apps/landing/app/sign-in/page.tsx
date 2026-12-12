@@ -7,12 +7,11 @@ export const metadata: Metadata = {
 export default async function SignIn({
   searchParams,
 }: {
-  searchParams: Promise<{ question?: string }>;
+  searchParams: Promise<{ question?: string; role?: string; next?: string; ref?: string }>;
 }) {
-  return (
-    <EntryPage
-      join={false}
-      fromDemo={(await searchParams).question === "signup"}
-    />
-  );
+  const params = await searchParams;
+  return <EntryPage join={false} fromDemo={params.question === "signup"}
+    role={params.role === "tester" || params.role === "founder" ? params.role : undefined}
+    referral={typeof params.ref === "string" && /^[0-9a-f-]{36}$/.test(params.ref) ? params.ref : ""}
+    next={typeof params.next === "string" ? params.next : ""} />;
 }

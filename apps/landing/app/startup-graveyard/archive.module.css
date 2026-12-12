@@ -366,3 +366,37 @@
 .archivePage .benefitsSection { padding-block: 25px; }.benefitsSection > .sectionHeader { display: block; }.archivePage .benefitsSection .eyebrow { margin-bottom: 10px; }
 .benefitPath { grid-template-columns: 1fr; gap: 14px; margin-top: 20px; }.benefitPath li + li { border-left: 0; padding-left: 0; }.benefitIcon { flex-basis: 44px; height: 44px; }.benefitPath li { gap: 14px; }
 }
+
+.archivePage .hero::after { background: linear-gradient(90deg,#f8f7e9f5 5%,#f8f7e9df 36%,transparent 85%); }
+.archivePage .hero h1 { white-space: normal; line-height: 1.04; }
+.archivePage .intro .lead { max-width: 38ch; }
+.archivePage .databaseSection .glassButton { color: #182c25; background: #fff; border-color: #fff; }
+.archivePage .databaseSection .glassButton:hover { background: #f2faef; }
+.archivePage .benefitIcon { flex-basis: 60px; height: 60px; border-radius: 20px; box-shadow: inset 0 2px 2px #ffffffb0,0 6px 12px -8px #29413450; }
+.archivePage .benefitIcon svg { width: 32px; height: 32px; }
+.archivePage .stepGallery > li { grid-template-columns: minmax(180px,42%) 1fr; gap: 20px; }
+.archivePage .stepPreview { min-height: 240px; background: #ddeada url('/research/connection-grain.svg'); padding: 20px 14px 30px; }
+.stepGallery > li:nth-child(2) .stepPreview { background-color: #f5dfcd; }
+.stepGallery > li:nth-child(3) .stepPreview { background-color: #dceafa; }
+.stepGallery > li:nth-child(4) .stepPreview { background-color: #f6ebc6; }
+.stepGallery .previewSheet { width: min(100%, 205px); padding: 18px 12px; }
+.stepGallery .previewSheet > span, .stepGallery .previewRows b, .stepGallery .previewChips i, .stepGallery .previewSticker { font-size: .68rem; color: #304634; }
+.stepGallery .previewSticker { bottom: 6px; }
+.archivePage .stepCopy p, .archivePage .toolColumns li, .archivePage .benefitPath p { font-size: .94rem; color: #3d5148; line-height: 1.6; }
+.archivePage .toolColumns li strong { font-size: .82rem; }
+.archivePage .toolColumns h3 { min-height: 0; }
+.archivePage :is(button, a):focus-visible { outline: 3px solid #27507b; outline-offset: 3px; }
+.archivePage .questionChoices button, .archivePage .demoWindow button { min-height: 44px; }
+@media(max-width:1050px) {
+  .archivePage .stepGallery > li { grid-template-columns: minmax(0,1fr); align-content: start; gap: 4px; }
+  .archivePage .hero::after { background: linear-gradient(100deg,#fbf9ebf7 2%,#faf8ebde 48%,#fcf8ec40); }
+  .archivePage .benefitPath li { gap: 10px; padding-left: 0; border: none; }
+}
+@media(max-width:850px) {
+  .archivePage .toolColumns, .archivePage .researchDemo { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .archivePage .benefitPath { grid-template-columns: 1fr; gap: 16px; }
+  .archivePage .hero::after { background: linear-gradient(180deg,#faf8eced 25%,#faf8ece0 60%,#faf8ec29); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .archivePage *, .archivePage *::before, .archivePage *::after { animation: none !important; transition: none !important; }
+}

@@ -30,7 +30,7 @@ export default function Home() {
         <div className={styles.heroInner}>
           <h1 id="home-title">Test your product with people and AI.</h1>
           <p className={styles.lead}>Product testing for the things you’re about to launch.<br className={styles.desktopBreak} /> Find your customers, test your ideas and know what to build next.</p>
-          <div className={styles.actions}><Link href="/join" className={styles.primary}>Join workspace</Link><Link href="/demo" className={styles.secondary}>Explore the demo</Link></div>
+          <div className={styles.actions}><Link href="/join" className={styles.primary}>Join workspace</Link><Link href="/product#walkthrough" className={styles.secondary}>Explore the demo</Link></div>
         </div>
         <p className={styles.heroNote}>Human insight and AI research, working on the same question.</p>
       </section>
@@ -42,7 +42,7 @@ export default function Home() {
           <Link href="/market-research"><SketchIcon kind="market" /><span>Market research</span></Link>
           <Link href="/simulation-theatre" className={styles.featuredWay}><SketchIcon kind="test" /><span>Product testing</span></Link>
           <Link href="/run-a-test"><SketchIcon kind="pilot" /><span>Pilot studies</span></Link>
-          <Link href="/demo?view=decisions"><SketchIcon kind="next" /><span>Next steps</span></Link>
+          <Link href="/product?view=decisions#walkthrough"><SketchIcon kind="next" /><span>Next steps</span></Link>
         </nav>
       </section>
 
@@ -75,7 +75,7 @@ export default function Home() {
             <details><summary>Do I need a working product?</summary><p>No. Start with an idea and a question about the market, or bring a prototype or live page to test a specific task.</p></details>
             <details><summary>Are agent tests the same as human feedback?</summary><p>No. Agent tests help identify possible friction. Interviews and pilot tests with people help you understand whether those findings matter to your customers.</p></details>
             <details><summary>What does the 48-hour target cover?</summary><p>Our aim is to surface the first weak assumptions or product problems within 48 hours. A full study takes longer depending on the scope and participant recruitment.</p></details>
-            <details><summary>Can I try it before requesting a study?</summary><p>Yes. Explore the <Link href="/demo">public demo</Link> to follow an example project from research to its decision board. No account is required.</p></details>
+            <details><summary>Can I try it before requesting a study?</summary><p>Yes. Explore the <Link href="/product#walkthrough">public demo</Link> to follow an example project from research to its decision board. No account is required.</p></details>
           </div>
         </div>
       </section>

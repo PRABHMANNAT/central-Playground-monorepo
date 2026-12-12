@@ -14,8 +14,8 @@ export function SherlockSection() {
       <nav className={styles.features} aria-label="Sherlock features">
         <Link href="/human-research"><PencilIcon kind="audience" /><span>Find pilot testers</span></Link>
         <Link href="/run-a-test"><PencilIcon kind="market" /><span>Reach industry experts</span></Link>
-        <Link href="/demo?view=people"><PencilIcon kind="decisions" /><span>Understand each match</span></Link>
-        <Link href="/demo?view=people"><PencilIcon kind="evidence" /><span>Prepare your interviews</span></Link>
+        <Link href="/product?view=people#walkthrough"><PencilIcon kind="decisions" /><span>Understand each match</span></Link>
+        <Link href="/product?view=people#walkthrough"><PencilIcon kind="evidence" /><span>Prepare your interviews</span></Link>
       </nav>
     </div>
   </section>;

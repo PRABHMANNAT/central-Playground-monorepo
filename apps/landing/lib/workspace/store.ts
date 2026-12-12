@@ -17,6 +17,20 @@ const schema = `
 CREATE TABLE IF NOT EXISTS pg_workspace_accounts (
   id uuid PRIMARY KEY, email text UNIQUE NOT NULL, product text NOT NULL, password_hash text NOT NULL
 );
+ALTER TABLE pg_workspace_accounts ADD COLUMN IF NOT EXISTS role text NOT NULL DEFAULT 'founder' CHECK (role IN ('founder','tester'));
+ALTER TABLE pg_workspace_accounts ADD COLUMN IF NOT EXISTS referral_code uuid NOT NULL DEFAULT gen_random_uuid();
+CREATE UNIQUE INDEX IF NOT EXISTS pg_workspace_referral_code ON pg_workspace_accounts(referral_code);
+CREATE TABLE IF NOT EXISTS pg_workspace_referrals (
+  referee uuid PRIMARY KEY REFERENCES pg_workspace_accounts ON DELETE CASCADE,
+  referrer uuid NOT NULL REFERENCES pg_workspace_accounts ON DELETE CASCADE,
+  signed_up_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (referee <> referrer)
+);
+CREATE INDEX IF NOT EXISTS pg_workspace_referrer ON pg_workspace_referrals(referrer);
+CREATE TABLE IF NOT EXISTS pg_workspace_tester_details (
+  account_id uuid PRIMARY KEY REFERENCES pg_workspace_accounts(id) ON DELETE CASCADE,
+  data jsonb NOT NULL
+);
 CREATE TABLE IF NOT EXISTS pg_workspace_sessions (
   token_hash text PRIMARY KEY, account_id uuid NOT NULL REFERENCES pg_workspace_accounts(id) ON DELETE CASCADE,
   expires_at timestamptz NOT NULL

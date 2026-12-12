@@ -9,9 +9,9 @@ import { ProjectConversation } from "@/components/editorial/ProjectConversation"
 
 const pages = [
   ["/product", "Product"],
-  ["/demo", "Demo"],
   ["/startup-graveyard", "Startup Graveyard"],
   ["/tech-solutions", "Software Solutions"],
+  ["/about", "About"],
 ];
 
 export function SiteHeader() {
@@ -106,6 +106,8 @@ export function SiteHeader() {
         className="pg-mobile"
       >
         {links}
+        <Link href="/sign-in" prefetch={false} onClick={closeMenus}>Sign in</Link>
+        {projectsPage && <Link href="/join" prefetch={false} onClick={closeMenus}>Join workspace</Link>}
       </nav>
     </header>
   );

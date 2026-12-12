@@ -8,8 +8,8 @@ test("the graveyard introduces research and leads to the decision workflow", asy
   await expect(main.getByRole("link", { name: "Test your idea", exact: true }).first()).toHaveAttribute("href", "/join");
   await main.getByRole("link", { name: "See how it works", exact: false }).click();
   await expect(page).toHaveURL(/#how-it-works$/);
-  await expect(main.getByRole("heading", { name: "Go from “I think” to “I checked.”" })).toBeInViewport();
-  await expect(main.getByRole("link", { name: "See the decision board", exact: false })).toHaveAttribute("href", "/demo?view=decisions");
+  await expect(main.getByRole("heading", { name: "Would your customers switch?" })).toBeInViewport();
+  await expect(main.getByRole("link", { name: "See the decision board", exact: false })).toHaveAttribute("href", "/product?view=decisions#walkthrough");
   await expect(main.getByRole("searchbox")).toHaveCount(0);
 });
 
@@ -34,7 +34,7 @@ test("mobile readers can compare tools and follow research links without JavaScr
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto("/startup-graveyard");
-  await expect(page.getByText("Decision-matrix software", { exact: true })).toBeVisible();
+  await expect(page.getByText("Decision matrix", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.getByRole("link", { name: "Test your idea", exact: true }).first()).toHaveAttribute("href", "/join");
   await context.close();

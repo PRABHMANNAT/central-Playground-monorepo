@@ -12,7 +12,7 @@ const entries = [
   {
     title: "Inspect the finding",
     text: "In the JobPitch walkthrough, the field label disappears on entry. Inspect the annotated screen, then open the report to see the suggested change.",
-    action: { label: "Inspect the walkthrough", href: "/demo" },
+    action: { label: "Inspect the walkthrough", href: "/product#walkthrough" },
   },
   {
     title: "Check it with people",
@@ -27,7 +27,7 @@ export default function Page() {
       section="Simulation Theatre"
       title="Watch a product test unfold."
       intro="Give a simulated customer a task, follow the attempt and inspect the moment they need help. The public Theatre uses scripted scenarios you can explore without an account."
-      actions={[{ href: "/demo", label: "Play the JobPitch demo" }]}
+      actions={[{ href: "/product#walkthrough", label: "Play the JobPitch demo" }]}
       aside={<MarginNote label="A question to try"><p>Can a first-time visitor tell what belongs in the signup field after they start typing?</p></MarginNote>}
     >
       <EntryList entries={entries} />
