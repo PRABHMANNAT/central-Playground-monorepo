@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Bookmark, Check, FileText, MessageCircle, Minus, Plus, Search } from "lucide-react";
+import { ArrowUpRight, Check, Minus, Plus } from "lucide-react";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import { PencilIcon } from "../FeaturePreviews";
 import quote from "../FounderQuote.module.css";
@@ -17,24 +17,31 @@ const caseQuestions = [
   { icon: "test", title: "How can you tell?", text: "Pick one risk and watch a customer try the task it could affect." },
 ] as const;
 const steps = [
-  { label: "01", title: "Pick a case.", text: "Pocket shut down. What happened to the articles people had saved?" },
-  { label: "02", title: "Check the source.", text: "Read the export instructions. Which parts of a library could people take with them?" },
-  { label: "03", title: "Ask a reader.", text: "Have them show you the last time they moved a reading list. Where did they get stuck?" },
-  { label: "04", title: "Test the switch.", text: "Try importing a real list. If readers lose their tags, fix that before adding more features." },
+  {
+    image: "reading-case",
+    title: "Find what’s at risk",
+    text: "Read the Pocket case and pick one thing a reader might lose when they move their saved library.",
+  },
+  {
+    image: "export-source",
+    title: "Check what transfers",
+    text: "Read Pocket’s export guide. Write down what readers could take with them and what stayed behind.",
+  },
+  {
+    image: "reader-interview",
+    title: "Talk to a reader",
+    text: "Ask someone to show you how they last moved a reading list. Look for anything they had to rebuild by hand.",
+  },
+  {
+    image: "import-test",
+    title: "Test the import",
+    text: "Give a reader a real list to import. If their tags disappear, fix that before you add more features.",
+  },
 ];
 const comparisonTools = [
   { name: "AI chat", strength: "Quickly generates interview questions and possible reasons readers stay.", limit: "You still have to check which reasons apply to your readers." },
   { name: "Decision matrix", strength: "Makes trade-offs between an importer and a better reader explicit.", limit: "The ranking depends on the evidence behind your scores." },
 ];
-
-function StepPreview({ step }: { step: string }) {
-  return <div className={`${styles.stepPreview} ${styles[`preview${step}`]}`} aria-hidden="true">
-    {step === "01" && <><div className={styles.previewSheet}><span>YOUR NEXT QUESTION</span><strong>What could readers lose?</strong><div className={styles.previewChips}><i>Pocket</i><i>Reading lists</i></div></div><div className={styles.previewSticker}>Start with one doubt.</div></>}
-    {step === "02" && <><div className={styles.previewSheet}><span>MARKET NOTES</span><strong>Can I keep my tags?</strong><div className={styles.previewRows}><b><Search size={14} /> Existing tools</b><b><FileText size={14} /> Source notes</b><b><Bookmark size={14} /> Saved alternatives</b></div></div><div className={styles.previewSticker}>Follow the evidence ↗</div></>}
-    {step === "03" && <><div className={styles.previewSheet}><span>INTERVIEW BRIEF</span><strong>Tell me about<br />the last time.</strong><div className={styles.previewRows}><b><MessageCircle size={14} /> What did you try?</b><b><MessageCircle size={14} /> What was difficult?</b></div></div><div className={styles.previewSticker}>Listen before you build.</div></>}
-    {step === "04" && <><div className={styles.previewSheet}><span>DECISION NOTE</span><strong>Test the import<br />flow first.</strong><div className={styles.previewRows}><b><Check size={14} /> Evidence attached</b><b><Check size={14} /> Next test agreed</b></div></div><div className={styles.previewSticker}>Keep the reason.</div></>}
-  </div>;
-}
 
 export default function Archive() {
   return (
@@ -88,14 +95,27 @@ export default function Archive() {
         <div className={styles.sectionHeader}>
           <p className={styles.eyebrow}>How it works</p>
           <h2 id="workflow-title">Would your customers switch?</h2>
-          <p className={styles.sectionLead}>Imagine you’re building a reading app. Start with the <Link href="/startup-graveyard/pocket">Pocket case file</Link>.</p>
+          <p className={styles.sectionLead}>Start with the <Link href="/startup-graveyard/pocket">Pocket case file</Link> and turn a shutdown into a test for your own reading app.</p>
         </div>
-        <ol className={styles.stepGallery}>{steps.map(step => (
-          <li key={step.label}>
-            <StepPreview step={step.label} />
-            <div className={styles.stepCopy}><span className={styles.stepLabel}>Step {step.label}</span><h3>{step.title}</h3><p>{step.text}</p></div>
-          </li>
-        ))}</ol>
+        <ol className={styles.stepGallery} role="list">
+          {steps.map(({ image, title, text }, index) => (
+            <li key={image}>
+              <div className={styles.stepCopy}>
+                <span className={styles.stepLabel}>Step 0{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+              <Image
+                className={styles.stepArt}
+                src={`/research/startup-graveyard/workflow/${image}.webp`}
+                alt=""
+                width={448}
+                height={448}
+                unoptimized
+              />
+            </li>
+          ))}
+        </ol>
       </section>
       <ResearchPreview />
 

@@ -8,7 +8,15 @@ test("the graveyard introduces research and leads to the decision workflow", asy
   await expect(main.getByRole("link", { name: "Test your idea", exact: true }).first()).toHaveAttribute("href", "/join");
   await main.getByRole("link", { name: "See how it works", exact: false }).click();
   await expect(page).toHaveURL(/#how-it-works$/);
-  await expect(main.getByRole("heading", { name: "Would your customers switch?" })).toBeInViewport();
+  const workflow = main.getByRole("region", { name: "Would your customers switch?" });
+  await expect(workflow.getByRole("heading", { level: 2 })).toBeInViewport();
+  await expect(workflow.getByRole("heading", { level: 3 })).toHaveText([
+    "Find what’s at risk",
+    "Check what transfers",
+    "Talk to a reader",
+    "Test the import",
+  ]);
+  await expect(workflow.getByRole("link", { name: "Pocket case file" })).toHaveAttribute("href", "/startup-graveyard/pocket");
   await expect(main.getByRole("link", { name: "See the decision board", exact: false })).toHaveAttribute("href", "/demo?view=decisions");
   await expect(main.getByRole("searchbox")).toHaveCount(0);
 });
