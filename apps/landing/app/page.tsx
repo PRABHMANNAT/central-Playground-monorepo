@@ -10,7 +10,6 @@ import { FounderQuote } from "./FounderQuote";
 import { AtlasQuote } from "./AtlasQuote";
 import { WorkflowQuote } from "./WorkflowQuote";
 import { DecisionComparison } from "./DecisionComparison";
-import { HomeHeroHeadline } from "./HomeHeroHeadline";
 import { ConnectedResearch } from "./ConnectedResearch";
 import { TesterMarquee } from "@/components/home/TesterMarquee";
 import styles from "./validation.module.css";
@@ -30,12 +29,10 @@ export default function Home() {
         <div className={styles.heroCloudLeft} aria-hidden="true" />
         <div className={styles.heroCloudRight} aria-hidden="true" />
         <div className={styles.heroInner}>
-          <HomeHeroHeadline>
-            <p className={styles.lead}>Find pilot customers, speak with experts in your field and use AI research to decide what to build next.</p>
-            <div className={styles.actions}><Link href="/join" className={styles.primary}>Join workspace</Link><Link href="/product#walkthrough" className={styles.secondary}>Explore the demo</Link></div>
-          </HomeHeroHeadline>
+          <h1 id="home-title">Test your idea with real people.</h1>
+          <p className={styles.lead}>Find pilot customers, speak with experts in your field and use AI research to decide what to build next.</p>
+          <div className={styles.actions}><Link href="/join" className={styles.primary}>Join workspace</Link><Link href="/product#walkthrough" className={styles.secondary}>Explore the demo</Link></div>
         </div>
-        <p className={styles.heroNote}>Human insight and AI research, working on the same question.</p>
       </section>
 
       <section className={styles.possibilities} id="explore-playground" aria-labelledby="possibilities-title">
@@ -70,27 +67,34 @@ export default function Home() {
 
       <WorkflowQuote />
 
+      <DecisionComparison backgroundArtwork />
+
       <section className={styles.faqScene} aria-labelledby="faq-title">
         <div className={styles.faqCloud} aria-hidden="true" />
         <div className={styles.faq}>
-          <h2 id="faq-title">A few things you<br />might be wondering.</h2>
+          <div className={styles.faqIntro}>
+            <h2 id="faq-title">Playground FAQ</h2>
+            <Image className={styles.faqArt} src="/tech-solutions/faq-laptop-figure.webp" alt="" width={796} height={1100} sizes="(max-width: 760px) 140px, 220px" />
+          </div>
           <div className={styles.answers}>
-            <details><summary>Do I need a working product?</summary><p>No. Start with an idea and a question about the market, or bring a prototype or live page to test a specific task.</p></details>
-            <details><summary>Are agent tests the same as human feedback?</summary><p>No. Agent tests help identify possible friction. Interviews and pilot tests with people help you understand whether those findings matter to your customers.</p></details>
-            <details><summary>What does the 48-hour target cover?</summary><p>Our aim is to surface the first weak assumptions or product problems within 48 hours. A full study takes longer depending on the scope and participant recruitment.</p></details>
-            <details><summary>Can I try it before requesting a study?</summary><p>Yes. Explore the <Link href="/product#walkthrough">public demo</Link> to follow an example project from research to its decision board. No account is required.</p></details>
+            <details><summary>Do I need a working product?</summary><p>No. Start with an idea and a question you need answered. If you already have a prototype or live page, pick one task you want people to try.</p></details>
+            <details><summary>Who can I talk to through Playground?</summary><p>Use Sherlock to find potential customers, pilot testers or people with expertise in your field. Tell it who you need and what you want to learn. You can then invite relevant people to a call on Playground Meet.</p></details>
+            <details><summary>When should I use agent testing?</summary><p>Use agents to check a flow like signup before launch and flag steps worth reviewing. Use interviews and pilot tests to see which issues matter to real customers and hear why.</p></details>
+            <details><summary>What can I learn in the first 48 hours?</summary><p>We aim to flag the first assumptions or product issues worth checking within 48 hours. A full study takes longer when it involves recruiting and interviewing participants.</p></details>
+            <details><summary>What should I include in a study request?</summary><p>Tell us who you want to reach, the question or task you want to test, and when you need to decide. A prototype link is helpful if you have one.</p></details>
+            <details><summary>What does Atlas give me?</summary><p>Bring a question about your market or customers. Atlas helps you compare alternatives, review the sources and identify what you still need to test.</p></details>
+            <details><summary>Can I try it before requesting a study?</summary><p>Yes. Explore the <Link href="/product#walkthrough">public demo</Link> to see how an example team turns research and pilot feedback into a decision. The demo is open to everyone.</p></details>
           </div>
         </div>
       </section>
 
-      <section className={styles.close}>
+      <section className={styles.close} aria-labelledby="home-close-title">
         <div className={styles.cloudDecoration} aria-hidden="true" />
         <PencilIcon kind="decisions" />
-        <h2>Your next idea<br />deserves a good test.</h2>
-        <p>Bring your question. Find a better way forward.</p>
+        <h2 id="home-close-title">Find out what’s worth building.</h2>
+        <p>Bring an idea or prototype. Get feedback before you commit.</p>
         <div className={styles.actions}><Link href="/join" className={styles.primary}>Join workspace</Link><Link href="/run-a-test" className={styles.secondary}>Request a study</Link></div>
       </section>
-      <DecisionComparison />
     </main>
   );
 }

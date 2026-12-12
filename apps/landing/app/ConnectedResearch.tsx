@@ -21,8 +21,8 @@ export function ConnectedResearch() {
   return <section id="connected-research" className={styles.section} aria-labelledby="connected-title">
     <div className={styles.intro}>
       <p className={styles.eyebrow}>CONNECTED RESEARCH</p>
-      <h2 id="connected-title">Imagine what you could build<br className={styles.wideBreak} /> with the whole picture.</h2>
-      <p>Bring your questions, customer insights and next decisions together in Playground.</p>
+      <h2 id="connected-title">The all-in-one startup toolkit for founders and visionaries.</h2>
+      <p>Research your market, talk to customers and test what you’re building in one workspace.</p>
       <Link className={styles.button} href="/product#walkthrough">Explore the workspace</Link>
     </div>
 
@@ -58,6 +58,5 @@ export function ConnectedResearch() {
       <span className={styles.archiveFiles} aria-hidden="true"><i>01</i><i>02</i><i>03</i><i>04</i></span>
       <span className={styles.archiveCopy}><strong>A 300k-startup database, in the making.</strong><span>Explore the published case files</span></span>
     </Link>
-    <p className={styles.note}>Connection examples show the direction we’re building toward. Product names and logos belong to their respective owners.</p>
   </section>;
 }

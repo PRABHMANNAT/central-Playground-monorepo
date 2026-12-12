@@ -43,7 +43,6 @@
 .primary:active, .secondary:active { transform: translateY(1px); }
 .textLink { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; font-size: .95rem; text-decoration: underline; text-underline-offset: 5px; }
 .textLink:hover { color: #275c85; }
-.heroNote { color: #304c64; text-align: center; font-size: .79rem; padding-inline: 20px; margin: 21px auto 0; }
 .hero [data-stage] h3 { font-family: var(--font-sans), sans-serif; font-weight: 550; letter-spacing: -.035em; }
 .possibilities { max-width: 1200px; margin: auto; text-align: center; padding: 110px 28px 100px; scroll-margin-top: 110px; }
 .possibilities h2 { font-size: clamp(2.3rem, 3.8vw, 3.7rem); }
@@ -143,6 +142,20 @@
 .faq::before, .greenPaper::before { background: url('/research/faq/green-strokes.png') right center / cover no-repeat; opacity: .8; }
 .faq::after, .greenPaper::after { background: url('/research/faq/paper-texture.webp') left top / 298px 211px repeat; mix-blend-mode: overlay; opacity: .3; }
 .faq h2 { font-size: clamp(2.4rem, 3.6vw, 3.6rem); }
+.faqIntro { display: grid; gap: clamp(16px, 4vw, 48px); align-content: start; }
+.faqArt {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  justify-self: center;
+  filter: drop-shadow(0 16px 16px #1b3a2d35);
+  animation: faqFloat 4.5s ease-in-out;
+}
+@keyframes faqFloat { 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .faqArt { animation: none; } }
+@media (max-width: 760px) {
+  .faqIntro { grid-template-columns: minmax(0, 1fr) minmax(65px, 30%); gap: 12px; align-items: center; }
+}
 .answers { min-width: 0; border-top: 1px solid #244d3540; }
 .answers details { border-bottom: 1px solid #244d3540; }
 .answers summary { cursor: pointer; padding: 23px 25px 23px 0; font-size: .97rem; font-weight: 600; list-style: none; position: relative; }
@@ -204,7 +217,6 @@
   .hero h1 { font-size: clamp(2.8rem, 9vw, 4.2rem); }.heroInner { width: calc(100% - 32px); }
   .lead { font-size: 1rem; margin-top: 22px; }.desktopBreak { display: none; }
   .primary, .secondary { padding: 12px 18px; font-size: .88rem; }
-  .heroNote { font-size: .69rem; line-height: 1.6; max-width: 300px; }
   .possibilities { padding: 95px 24px; }.possibilities h2 br { display: none; }
   .sketchLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 12px; margin-top: 45px; }
   .sketchLinks a { width: calc(33.333% - 10px); font-size: .77rem; gap: 14px; line-height: 1.5; }
@@ -303,7 +315,6 @@
 .hero h1 { font-size: clamp(3rem, 6.1vw, 6rem); line-height: 1.02; max-width: 16ch; margin-inline: auto; color: #172b29; }
 .hero .lead { max-width: 55ch; color: #3c5550; margin: 27px auto 30px; }
 .hero .actions { gap: 12px; }
-.heroNote { position: relative; color: #4b655d; margin-top: 28px; }
 @media (max-width: 760px) {
   .hero { min-height: 580px; padding: 140px 0 52px; }
   .hero h1 { font-size: clamp(2.8rem, 10vw, 4.5rem); }

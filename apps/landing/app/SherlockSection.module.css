@@ -4,7 +4,7 @@
 .copy { padding: 70px clamp(28px, 5vw, 75px) 50px 50px; align-self: center; color: #19273c; }
 .copy .label { font-size: .7rem; font-weight: 650; letter-spacing: .06em; color: #415677; margin: 0 0 22px; }
 .copy h2 { font-size: clamp(2.6rem, 4.1vw, 4.1rem); letter-spacing: -.045em; line-height: 1.05; }
-.copy > p:not(.label) { font-size: 1.02rem; line-height: 1.65; margin: 24px 0 27px; color: #364764; max-width: 42ch; }
+.copy > p:not(.label) { font-size: 1.02rem; line-height: 1.65; margin: 24px 0 27px; color: #364764; max-width: 42ch; text-align: justify; hyphens: auto; }
 .cta { display: inline-flex; align-items: center; justify-content: center; background: #ffffff8f; box-shadow: 0 7px 15px #354c8021, inset 0 1px 0 #fff9; border: 1px solid #ffffff70; border-radius: 28px; min-height: 48px; padding: 12px 23px; font-size: .87rem; font-weight: 700; color: #233650; transition: transform .18s, background .18s; }
 .cta:hover { transform: translateY(-2px); background: #fff; }
 .features { display: grid; grid-template-columns: 1fr 1fr; gap: 25px 22px; margin-top: 44px; }
@@ -12,5 +12,5 @@
 .features svg { width: 35px; height: 35px; flex-shrink: 0; }
 .features a:hover span { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 1100px) { .copy { padding: 45px 30px 45px 24px; }.copy > p:not(.label) { font-size: .94rem; }.features { gap: 22px 12px; }.features a { font-size: .73rem; gap: 8px; }.features svg { width: 31px; height: 31px; } }
-@media (max-width: 760px) { .section { grid-template-columns: 1fr; width: calc(100% - 30px); margin: 15px auto 65px; border-radius: 24px; }.copy { grid-row: 1; padding: 40px 28px 15px; }.copy h2 { font-size: 2.7rem; }.copy > p:not(.label) { font-size: .98rem; max-width: none; }.copy .label { margin-bottom: 18px; }.features { margin-top: 30px; gap: 20px 15px; }.features a { font-size: .79rem; }.visual { padding: 0 13px 5px; }.features svg { width: 32px; height: 32px; } }
+@media (max-width: 760px) { .section { grid-template-columns: 1fr; width: calc(100% - 30px); margin: 15px auto 65px; border-radius: 24px; }.copy { grid-row: 1; padding: 40px 28px 15px; }.copy h2 { font-size: 2.7rem; }.copy > p:not(.label) { font-size: .98rem; max-width: none; text-align: start; }.copy .label { margin-bottom: 18px; }.features { margin-top: 30px; gap: 20px 15px; }.features a { font-size: .79rem; }.visual { padding: 0 13px 5px; }.features svg { width: 32px; height: 32px; } }
 @media (prefers-reduced-motion: reduce) { .cta { transition: none; } }

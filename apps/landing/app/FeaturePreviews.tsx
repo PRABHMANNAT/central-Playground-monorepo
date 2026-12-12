@@ -9,7 +9,7 @@ export function FeaturePreviews() {
     <article className={`${styles.feature} ${styles.sherlock}`} id="sherlock">
       <div className={styles.featureCopy}>
         <h3>Sherlock</h3>
-        <p>Find the people your product is for.{" "}<br />Invite them to put it to the test.</p>
+        <p>Find experts in your field, pilot customers and testers around the world.</p>
         <Link href="/human-research">Find your pilot testers</Link>
       </div>
       <div className={styles.peoplePreview} aria-label="Example participant matching preview">
@@ -25,7 +25,7 @@ export function FeaturePreviews() {
     <article className={`${styles.feature} ${styles.agents}`} id="agent-testing">
       <div className={styles.featureCopy}>
         <h3>Agent testing</h3>
-        <p>Automated checks before production.{" "}<br />Catch friction before your customers do.</p>
+        <p>Have AI agents try key tasks before launch and show you where the experience breaks down.</p>
         <Link href="/simulation-theatre">Explore product testing</Link>
       </div>
       <div className={styles.agentPreview} aria-label="Example simulated signup test">
@@ -42,7 +42,7 @@ export function FeaturePreviews() {
     <article className={`${styles.feature} ${styles.atlas}`} id="atlas">
       <div className={styles.featureCopy}>
         <h3>Atlas</h3>
-        <p>Your all-in-one research agent.{" "}<br />From market questions to your next move.</p>
+        <p>Ask Atlas to research your market, compare alternatives and find evidence for your next decision.</p>
         <Link href="/market-research">Meet your research agent</Link>
       </div>
       <div className={styles.databasePreview} aria-label="Example research database">
