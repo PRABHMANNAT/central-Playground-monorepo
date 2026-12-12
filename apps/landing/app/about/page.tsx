@@ -11,7 +11,7 @@ import styles from "./about.module.css";
 
 export const metadata = pageMetadata(
   "About Playground",
-  "Meet the founders behind Playground and see how we bring teams and testers together to decide what’s worth building.",
+  "Meet the founders behind Playground and learn how to connect with industry experts, pilot customers and testers.",
   "/about",
 );
 
@@ -40,7 +40,7 @@ const paths = [
     image: "/about/research-garden.webp",
     label: "Product research",
     title: "Find out what to build.",
-    body: "Try your idea with real people. See where they get stuck and what they’d come back for.",
+    body: <><strong>Try your idea with real people.</strong> See where they get stuck and what they’d come back for.</>,
     action: "Explore Playground",
     href: "/product",
   },
@@ -48,7 +48,7 @@ const paths = [
     image: "/about/studio-computer.webp",
     label: "Software Solutions",
     title: "Build it with us.",
-    body: "Bring us your brief and target date. We’ll agree on what to ship, what it costs and how we’ll check it together.",
+    body: <>Bring us your brief and target date. We’ll agree on <strong>what to ship and what it costs</strong>, then decide how we’ll test it together.</>,
     action: "Plan a build",
     href: "/tech-solutions",
   },
@@ -78,10 +78,10 @@ export default function Page() {
       <div className={styles.editorialRow}>
         <div className={styles.prose}>
           <span className={styles.kicker}>Our story</span>
-          <h2 id="story-title">We built the tool we wanted as founders.</h2>
-          <p>Playground is a research workspace for early-stage startups. Find potential customers, talk to them, and put a prototype in their hands before you commit months to building it.</p>
-          <p>It started with a question we couldn’t answer from a pitch deck. Would someone change what they do today to use what we were building? To find out, we needed people who lived with the problem to show us how they already solved it.</p>
-          <p>We built Playground to make that work easier. Start with the assumption you’re least sure about, find someone who can challenge it, and keep what you learn beside the decision it changes.</p>
+          <h2 id="story-title">It started with a question.</h2>
+          <p>Playground is for anyone who wants to talk to an expert in their field or find pilot customers to try a new product.</p>
+          <p>As founders, we kept asking ourselves, “Would anyone switch to what we’re building?” Our pitch deck couldn’t tell us. We needed to watch people solve the problem in their own way and ask what they’d change.</p>
+          <p>We built Playground to make those conversations easier. You can ask a specialist to challenge an assumption or sit down with a pilot customer and see how your prototype fits into their day.</p>
         </div>
         <div className={styles.operaArtwork}>
           <Image src="/about/sydney-opera.webp" alt="Watercolour illustration of the Sydney Opera House" fill sizes="(max-width: 760px) 88vw, 48vw" />

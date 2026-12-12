@@ -14,13 +14,18 @@ for (const width of [320, 390, 768, 1440]) {
       sections.map(section => document.getElementById(section.getAttribute("aria-labelledby") ?? "")?.textContent));
     expect(sectionNames).toEqual([
       "Inside Playground",
-      "We built the tool we wanted as founders.",
+      "It started with a question.",
       "Meet the founders.",
       "Shape what startups build next.",
       "What are you working on?",
     ]);
     await main.getByRole("link", { name: "Our story" }).click();
     await expect(page.locator("#story-title")).toBeInViewport();
+    await expect(page.locator("#story")).toContainText("an expert in their field or find pilot customers");
+    await expect(main.locator("article a p strong")).toHaveText([
+      "Try your idea with real people.",
+      "what to ship and what it costs",
+    ]);
     await expect(page.locator("#founders article")).toHaveCount(3);
     for (const img of await main.locator("img").all()) {
       await img.scrollIntoViewIfNeeded();
