@@ -463,19 +463,16 @@
   box-shadow: 0 15px 40px #14272020, inset 0 0 0 1px #23312914;
 }
 .featuredComparison {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   background: #101114;
   color: white;
 }
-.featuredComparison::before {
+.featuredComparison::after {
   content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 118px;
-  z-index: -1;
-  background: linear-gradient(#101114, #101114aa 42%, #10111429), url("/research/startup-graveyard/engineer.jpg") center 45% / cover;
+  aspect-ratio: 735 / 490;
+  order: 1;
+  margin-top: 20px;
+  border-radius: 14px;
+  background: url("/research/startup-graveyard/engineer.jpg") center / contain no-repeat;
 }
 .archivePage .comparisonCard h3 {
   font: min(7cqi, 2.3rem)/1.15 var(--serif);
@@ -495,7 +492,6 @@
 .comparisonPoints li { display: flex; gap: 10px; }
 .comparisonPoints svg { flex: none; color: #306949; margin-top: 3px; }
 .comparisonPoints svg.limit { color: #a44030; }
-.featuredComparison .comparisonPoints { margin-bottom: 54px; }
 .featuredComparison .comparisonPoints svg { color: #bde2c0; }
 
 .comparisonAction {
@@ -509,7 +505,7 @@
   font-size: .92rem;
   font-weight: 800;
   gap: 12px;
-  margin-top: auto;
+  margin-top: 24px;
   min-height: 48px;
   padding: 10px 19px;
 }
