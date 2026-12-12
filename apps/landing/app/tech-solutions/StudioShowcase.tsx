@@ -58,10 +58,10 @@ export function WebsiteShowcase() {
   return (
     <section id="website-showcase" className={styles.portfolio} aria-labelledby="websites-title">
       <h2 id="websites-title">Software we’ve delivered.</h2>
-      <p>We’ve built websites for <strong>250+ businesses worldwide</strong>, helping clients save thousands in hiring costs.</p>
+      <p>We’ve built websites and custom software for <strong>250+ businesses worldwide</strong>, helping clients save thousands in hiring costs.</p>
       <div ref={root} className={styles.rails} data-resting={resting}>
-        <div className={styles.rail} role="region" aria-label="Delivered websites" tabIndex={0}>
-          <div className={styles.projectTrack}>
+        <div className={styles.rail} role="region" aria-label="Delivered projects" tabIndex={0}>
+          <div className={styles.projectTrack} style={{ animationDuration: `${projects.length * 10}s` }}>
             {[false, true].map(duplicate => (
               <div key={String(duplicate)} className={styles.projectGroup} aria-hidden={duplicate || undefined}>
                 {projects.map(({ id, title, description, asset }) => (

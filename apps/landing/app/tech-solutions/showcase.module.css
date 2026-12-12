@@ -73,7 +73,7 @@
 .rail { --project-gap: clamp(16px, 4vw, 52px); overflow-x: auto; padding: 28px 24px; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
 .rail { scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
-.projectTrack { display: flex; width: max-content; animation: portfolio-loop 460s linear infinite; }
+.projectTrack { display: flex; width: max-content; animation: portfolio-loop linear infinite; }
 .projectGroup { display: flex; gap: var(--project-gap); padding-right: var(--project-gap); }
 .project { flex: none; width: clamp(340px, 40vw, 540px); }
 .rails[data-resting="true"] .projectTrack, .portfolio:focus-within .projectTrack { animation-play-state: paused; }

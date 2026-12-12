@@ -54,18 +54,6 @@
     "description": "Lunar landscapes and quiet typography set the mood for a feature on culture after dark."
   },
   {
-    "id": "above",
-    "title": "Above · Property showcase",
-    "asset": "project-above.webp",
-    "description": "Large architectural renders give the property room to explain itself."
-  },
-  {
-    "id": "aeronis",
-    "title": "Aeronis · Wind energy",
-    "asset": "project-aeronis.webp",
-    "description": "A close-up turbine and a concise overview introduce a renewable energy company."
-  },
-  {
     "id": "safario",
     "title": "Safario · Safari holidays",
     "asset": "project-safario.webp",
@@ -78,24 +66,6 @@
     "description": "Fresh pastries, warm colours and a menu link welcome the morning crowd."
   },
   {
-    "id": "twofive",
-    "title": "Twofive · Café landing page",
-    "asset": "project-twofive.webp",
-    "description": "The coffee, pastry and opening hours are all visible in the first view."
-  },
-  {
-    "id": "common-grounds",
-    "title": "Common Grounds · Coffee shop",
-    "asset": "project-common-grounds.webp",
-    "description": "Deep green type and illustrated beans introduce the shop’s coffee in one image."
-  },
-  {
-    "id": "harbor-favorites",
-    "title": "Harbor Favorites · Drinks menu",
-    "asset": "project-harbor-favorites.webp",
-    "description": "A drinks catalogue with photos and prices, shown on phones and desktops."
-  },
-  {
     "id": "deux",
     "title": "Deux · Pastry shop",
     "asset": "project-deux.webp",
@@ -106,42 +76,6 @@
     "title": "Latte Haven · Coffee tasting",
     "asset": "project-latte-haven.webp",
     "description": "Three close-up photos give the coffee shop a simple visual introduction."
-  },
-  {
-    "id": "latte-haven-journal",
-    "title": "Latte Haven Journal · Coffee journal",
-    "asset": "project-latte-haven-journal.webp",
-    "description": "Editorial layouts give brewing advice and stories about coffee origins room to breathe."
-  },
-  {
-    "id": "mewar",
-    "title": "Mewar · Restaurant",
-    "asset": "project-mewar.webp",
-    "description": "A warmly lit table and restrained copy set expectations for dinner."
-  },
-  {
-    "id": "velox",
-    "title": "Velox · Port logistics",
-    "asset": "project-velox.webp",
-    "description": "An aerial port photograph puts the scale of the operation in view."
-  },
-  {
-    "id": "altruist-mission",
-    "title": "Altruist Mission · Nonprofit roadmap",
-    "asset": "project-altruist-mission.webp",
-    "description": "A timeline and programme cards set out the organisation’s upcoming work."
-  },
-  {
-    "id": "altruist-impact",
-    "title": "Altruist · Community fundraising",
-    "asset": "project-altruist-impact.webp",
-    "description": "A clear mission and prominent contribution link give visitors a way to help."
-  },
-  {
-    "id": "matter",
-    "title": "Matter · Design studio",
-    "asset": "project-matter.webp",
-    "description": "Colourful three-dimensional artwork shows the kind of work the studio makes."
   },
   {
     "id": "agriculture-consulting",
@@ -168,76 +102,10 @@
     "description": "Map, schedule and phone previews show how a plan reads across screens."
   },
   {
-    "id": "nexura",
-    "title": "Nexura · AI assistant",
-    "asset": "project-nexura.webp",
-    "description": "A simple prompt box gives visitors a place to try the product."
-  },
-  {
-    "id": "montana",
-    "title": "Montana · Creative studio",
-    "asset": "project-montana.webp",
-    "description": "Bold portraits and short project stories establish the studio’s style."
-  },
-  {
-    "id": "rumaya",
-    "title": "Rumaya · Boutique stay",
-    "asset": "project-rumaya.webp",
-    "description": "Room photography and a print-inspired layout introduce the property."
-  },
-  {
-    "id": "elian-valen",
-    "title": "Elian Valen · Fashion collection",
-    "asset": "project-elian-valen.webp",
-    "description": "A pared-back runway image keeps attention on the new collection."
-  },
-  {
-    "id": "fathom",
-    "title": "Fathom · Brand consultancy",
-    "asset": "project-fathom.webp",
-    "description": "An editorial portrait and concise introduction explain the consultancy’s approach."
-  },
-  {
-    "id": "vinea-journal",
-    "title": "Vinea Journal · Culture journal",
-    "asset": "project-vinea-journal.webp",
-    "description": "Illustrated story cards make a feature-led journal easy to browse."
-  },
-  {
-    "id": "kriste",
-    "title": "Kristé · Skincare shop",
-    "asset": "project-kriste.webp",
-    "description": "Product photography and a routine guide help shoppers build a skincare order."
-  },
-  {
-    "id": "echelon",
-    "title": "Echelon · Digital agency",
-    "asset": "project-echelon.webp",
-    "description": "A dramatic headset portrait introduces the agency’s technology work."
-  },
-  {
     "id": "ora",
     "title": "Ora · Accessories shop",
     "asset": "project-ora.webp",
     "description": "Tight product crops make the materials and forms easy to compare."
-  },
-  {
-    "id": "flow",
-    "title": "Flow · Fitness coaching",
-    "asset": "project-flow.webp",
-    "description": "A lead image and a clear coaching invitation help visitors get started."
-  },
-  {
-    "id": "velour",
-    "title": "Velour · Outerwear collection",
-    "asset": "project-velour.webp",
-    "description": "A lookbook grid lets shoppers compare jackets at a glance."
-  },
-  {
-    "id": "zenova",
-    "title": "Zenova · Wellness app",
-    "asset": "project-zenova.webp",
-    "description": "Two phone screens show the experience at the size customers would use it."
   },
   {
     "id": "velora",

@@ -112,8 +112,11 @@ test('the saved service animation is not displayed on the page', async ({ page }
 
 test('the website marquee loops and supports manual browsing with reduced motion', async ({ page }) => {
   await page.goto('/tech-solutions');
-  const portfolio = page.getByRole('region', { name: 'Delivered websites' });
+  const portfolio = page.getByRole('region', { name: 'Delivered projects' });
+  await expect(page.locator('#website-showcase > p')).toContainText('websites and custom software');
   await expect(portfolio.getByRole('heading', { name: 'Noctra · Night-sky editorial' })).toHaveCount(1);
+  await expect(portfolio.getByRole('heading', { name: 'Latte Haven · Coffee tasting' })).toHaveCount(1);
+  await expect(portfolio.getByRole('heading', { name: /Above · Property showcase|Latte Haven Journal/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Pause website animation/ })).toHaveCount(0);
   await expect(page.locator('#services a')).toHaveCount(0);
   const track = portfolio.locator(':scope > div');
