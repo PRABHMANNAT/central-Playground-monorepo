@@ -63,6 +63,10 @@ With Groq alone, company sources are searched by keyword. Vector search requires
 
 External sync uses separate credentials. Google Calendar needs its own OAuth app, Slack needs Slack OAuth, and Fireflies and GitHub need their own integration credentials when enabled.
 
+## Referral intake
+
+[Set up and verify referral intake locally](CRM_REFERRAL_INTAKE.md).
+
 ## Verification
 
 ```powershell

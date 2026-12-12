@@ -1,0 +1,55 @@
+.pg-referrals {
+  color: var(--text-default);
+  display: grid;
+  gap: 16px;
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: clamp(16px, 3vw, 32px);
+  min-width: 0;
+}
+
+.pg-referrals h1 { font-size: 28px; font-weight: 700; }
+.pg-referrals > p, .pg-referral-table td small { color: var(--text-muted); }
+
+.pg-referral-filters, .pg-referral-pages {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pg-referral-filters > div { display: grid; gap: 6px; }
+.pg-referral-filters label { font-weight: 600; }
+.pg-referral-filters select {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  color: var(--text-default);
+  font: inherit;
+  min-height: 40px;
+  min-width: 132px;
+  padding: 6px 9px;
+}
+
+.pg-referral-table, .pg-referral-message {
+  background: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.pg-referral-table { overflow-x: auto; }
+.pg-referral-table table {
+  border-collapse: collapse;
+  min-width: 620px;
+  text-align: left;
+  width: 100%;
+}
+
+.pg-referral-table :is(th, td) { overflow-wrap: anywhere; padding: 11px 14px; vertical-align: top; }
+.pg-referral-table th { font-weight: 650; }
+.pg-referral-table td { border-top: 1px solid var(--border-soft); max-width: 260px; }
+.pg-referral-table td small { display: block; margin-top: 2px; }
+.pg-referral-message { padding: 16px; }
+.pg-referral-message .hq-button { margin-top: 8px; }
+.pg-referral-pages { align-items: center; }

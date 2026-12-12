@@ -7,6 +7,7 @@ import { LocalLoginPage } from "./pages/LocalLoginPage";
 import { useAuth } from "./context/AuthContext";
 
 const LiveDocViewerPage = lazy(() => import("./pages/LiveDocViewerPage").then((page) => ({ default: page.LiveDocViewerPage })));
+const ReferralsPage = lazy(() => import("./pages/ReferralsPage").then((page) => ({ default: page.ReferralsPage })));
 const CalendarPage = lazy(() => import("./pages/CalendarPage").then((page) => ({ default: page.CalendarPage })));
 const MeetPage = lazy(() => import("./pages/MeetPage").then((page) => ({ default: page.MeetPage })));
 const RecordsPage = lazy(() => import("./pages/RecordsPage").then((page) => ({ default: page.RecordsPage })));
@@ -91,6 +92,7 @@ export default function App() {
           <Route path="/dashboard/:founderId" element={<FounderDashboardPage />} />
           <Route path="/connections" element={<Suspense fallback={<div role="status">Opening connections…</div>}><ConnectionsPage /></Suspense>} />
           <Route path="/pipeline" element={<RecordsPage key="pipeline" kind="relationship" />} />
+          <Route path="/referrals" element={<ReferralsPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/tasks" element={<RecordsPage key="tasks" kind="task" />} />
           <Route path="/conflicts" element={<Suspense fallback={<div role="status">Opening discussions…</div>}><DiscussionsPage /></Suspense>} />

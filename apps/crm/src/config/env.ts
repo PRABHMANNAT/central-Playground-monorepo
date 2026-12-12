@@ -108,6 +108,7 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
   ORCHESTRA_PROFILE: z.enum(["full", "mvp", "mvp_beta"]).default("full"),
   AUTH_MODE: z.enum(["required", "workspace"]).default("required"),
+  PLAYGROUND_REFERRAL_EVENTS_SECRET: optionalBlankString(z.string().max(512).regex(/^\S+$/)),
   WORKSPACE_NAME: z.string().trim().min(1).default("Playground CRM"),
   WORKSPACE_SLUG: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).default("playground-hq"),
   APP_BASE_URL: z.string().url(),
