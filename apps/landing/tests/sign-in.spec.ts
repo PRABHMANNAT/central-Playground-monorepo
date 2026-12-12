@@ -23,6 +23,7 @@ test("entry navigation retains demo context and restores marketing chrome", asyn
   await page.goto("/sign-in?question=signup");
   await page.getByRole("link", { name: "Create an account" }).click();
   await expect(page).toHaveURL(/\/join\?question=signup$/);
+  if (await page.getByRole("link", { name: /^Founder/ }).count()) await page.getByRole("link", { name: /^Founder/ }).click();
   await expect(page.locator('[name="question"]')).toHaveValue("Can a first-time visitor get through signup?");
   await page.getByRole("link", { name: "Playground home" }).click();
   await expect(page.locator(".pg-header")).toBeVisible();

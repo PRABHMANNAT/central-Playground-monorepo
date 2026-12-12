@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import {
   ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Check, ChevronDown, ChevronRight,
@@ -168,7 +167,7 @@ function Atlas({ project, step, prompt, onPrompt }: {
   </div>;
 }
 
-export function WorkspacePreview({ walkthroughHref = "/demo", initialView = "dashboard" }: { walkthroughHref?: string; initialView?: View }) {
+export function WorkspacePreview({ walkthroughHref = "/product#walkthrough", initialView = "dashboard" }: { walkthroughHref?: string; initialView?: View }) {
   const [projectId, setProjectId] = useState<ProjectId>("ingen-student");
   const [view, setView] = useState<View>(initialView);
   const [step, setStep] = useState(0);
@@ -250,7 +249,7 @@ export function WorkspacePreview({ walkthroughHref = "/demo", initialView = "das
           <ActionIcon size={15} aria-hidden="true"/>{action}
         </button>
         <span className={styles.status} role="status">{step === 3 && <Check size={14} aria-hidden="true"/>}{status}</span>
-        <Link href={walkthroughHref}>Full walkthrough <ArrowUpRight size={14} aria-hidden="true"/></Link>
+        <a href={walkthroughHref}>Full walkthrough <ArrowUpRight size={14} aria-hidden="true"/></a>
       </footer>
     </div>
   </section>;

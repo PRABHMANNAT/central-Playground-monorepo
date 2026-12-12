@@ -4,6 +4,7 @@ import { SketchIcon } from "../SketchIcon";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import { WorkspacePreview } from "@/components/demo/WorkspacePreview";
 import { SherlockDemo } from "../SherlockDemo";
+import { Walkthrough } from "./Walkthrough";
 import { SignupPreview } from "./SignupPreview";
 import home from "../validation.module.css";
 import styles from "./product.module.css";
@@ -11,35 +12,32 @@ import styles from "./product.module.css";
 export const metadata = pageMetadata("The Playground workspace", "Research the market, find your customers and test your product in one Playground workspace.", "/product");
 
 const tools = [
-  { name: "Atlas", icon: "compass", href: "#atlas" },
-  { name: "Sherlock", icon: "audience", href: "#sherlock" },
-  { name: "Product testing", icon: "test", href: "#product-testing" },
-  { name: "Pilot studies", icon: "pilot", href: "/run-a-test" },
-  { name: "Interviews", icon: "interview", href: "/human-research" },
-  { name: "Decisions", icon: "next", href: "#decisions" },
-  { name: "Startup stories", icon: "archive", href: "/startup-graveyard" },
-  { name: "Your workspace", icon: "workspace", href: "/join" },
+  { name: "Find a tester", icon: "audience", href: "#sherlock" },
+  { name: "Plan the call", icon: "interview", href: "/product?view=people#walkthrough" },
+  { name: "Review evidence", icon: "compass", href: "#atlas" },
+  { name: "Test signup", icon: "test", href: "#walkthrough" },
 ] as const;
 
-export default function Page() {
+export default async function Page({ searchParams }: {
+  searchParams: Promise<{ view?: string; finding?: string }>;
+}) {
+  const query = await searchParams;
   return (
     <main id="main" className={home.page}>
       <section className={styles.hero} aria-labelledby="product-title">
         <div className={styles.heroCopy}>
-          <h1 id="product-title">Your next move,<br /><em>backed by research.</em></h1>
-          <p>Explore the market, find the right customers and test what you’re building. Keep the evidence together in Playground.</p>
+          <h1 id="product-title">Who gets stuck<br /><em>before signup?</em></h1>
+          <p>Find someone who needs your product, book a call and watch them try it. Use what you learn to decide what to fix before launch.</p>
           <div className={home.actions}>
-            <Link className={home.primary} href="/join">Start your workspace <ArrowUpRight size={17} aria-hidden="true" /></Link>
-            <Link className={home.secondary} href="/demo">Explore the demo</Link>
+            <Link className={home.primary} href="/join">Join workspace <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <a className={home.secondary} href="#walkthrough">Try the walkthrough</a>
           </div>
         </div>
-        <div className={styles.workspace} id="atlas">
-          <WorkspacePreview initialView="atlas" />
-        </div>
+
       </section>
 
       <section className={styles.tools} aria-labelledby="tools-title">
-        <h2 id="tools-title">Room for every question.</h2>
+        <h2 id="tools-title">One signup, four steps.</h2>
         <nav className={styles.toolGrid} aria-label="Explore Playground tools">
           {tools.map(({ name, icon, href }) => (
             <Link key={name} href={href}>
@@ -54,42 +52,39 @@ export default function Page() {
         <div className={styles.sectionCopy}>
           <p className={styles.eyebrow}>Sherlock · Customer discovery</p>
           <h2 id="people-title">Find people who<br /><em>know the problem.</em></h2>
-          <p>A useful conversation starts with someone who has been there. Describe who you need, review why they fit and turn your question into an interview brief.</p>
-          <Link className={styles.textLink} href="/human-research">Find pilot customers <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <p>Ask Sherlock for pilot customers, testers or experts. For a hiring tool, you might want a recruiter who screened applications this week.</p>
+          <p>Check the experience behind each match. In the booking preview, choose a time in Playground Meet. A call is only booked once confirmed.</p>
+          <Link className={styles.textLink} href="/human-research">Plan an interview <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
         <div className={styles.peoplePreview}><SherlockDemo /></div>
       </section>
 
+      <section id="atlas" className={styles.atlas} aria-labelledby="atlas-title">
+        <div className={styles.sectionCopy}>
+          <p className={styles.eyebrow}>Atlas · Workspace preview</p>
+          <h2 id="atlas-title">An AI teammate that<br /><em>knows your business.</em></h2>
+          <p>Atlas follows your business over time. Review decisions and progress on your dashboard, compare competitor changes with market research and choose which idea to validate next.</p>
+        </div>
+        <div className={styles.workspace}>
+          <WorkspacePreview initialView="atlas" walkthroughHref="#walkthrough" />
+        </div>
+      </section>
       <section className={styles.testing} id="product-testing" aria-labelledby="testing-title">
         <div className={styles.testVisual}><SignupPreview /></div>
         <div className={styles.sectionCopy}>
-          <p className={styles.eyebrow}>Product testing</p>
+          <p className={styles.eyebrow}>Atlas · Pre-launch UI Review · Preview</p>
           <h2 id="testing-title">See the moment<br /><em>someone gets stuck.</em></h2>
-          <p>A signup field can lose its meaning as soon as someone types. Explore this example, then follow the finding through a replay, an interview brief and a retest.</p>
-          <Link className={styles.textLink} href="/demo?finding=signup-label">Explore the signup study <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <p>Atlas flags missing labels, confusing next steps and buttons cut off on mobile. Try typing in the example. Would you remember what the field asked for?</p>
+          <p>Check the finding with <Link href="/run-a-test">real testers</Link>. Watch where they pause, change the label and run the same task again.</p>
+          <Link className={styles.textLink} href="/product?finding=signup-label#walkthrough">Explore the signup study <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
       </section>
 
-      <section className={styles.decisions} id="decisions" aria-labelledby="decisions-title">
-        <div className={styles.decisionHeading}>
-          <h2 id="decisions-title">Keep the reason<br /><em>beside the decision.</em></h2>
-          <p>Give your next test a starting point. Save the question, the finding and what you’ll change, so you can return to the evidence.</p>
-        </div>
-        <div className={styles.notebook}>
-          <div className={styles.notebookTop}><span>JobPitch Studio</span><span>Example research record</span></div>
-          <div className={styles.record}>
-            <div><span>Question</span><p>Can a first-time visitor get through signup?</p></div>
-            <div><span>Finding</span><p>The field label disappears after typing.</p></div>
-            <div><span>Next test</span><p>Keep the label visible. Watch someone try again.</p></div>
-          </div>
-          <Link className={styles.textLink} href="/demo?view=decisions">Open the decision board <ArrowUpRight size={16} aria-hidden="true" /></Link>
-        </div>
-      </section>
-
+      <Walkthrough query={query} />
       <section className={styles.close} aria-labelledby="start-title">
-        <h2 id="start-title">What should you test next?</h2>
-        <p>Bring the question you’re deciding this week.</p>
-        <Link className={home.primary} href="/join">Join workspace <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <h2 id="start-title">Give us a scope and a ship date.</h2>
+        <p>Playground can be your external product engineering team for a defined build. We agree on scope, price, delivery date and acceptance checks before work starts.</p>
+        <Link className={home.primary} href="/tech-solutions">Explore Software Solutions <ArrowUpRight size={17} aria-hidden="true" /></Link>
       </section>
     </main>
   );

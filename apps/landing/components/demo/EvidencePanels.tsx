@@ -33,7 +33,7 @@ export function Theatre({ finding, second, playing, onSeek, onPlayback, inspecte
           <Image unoptimized loading="eager" src="/demo/jobpitch-signup.webp" alt="" width={1200} height={780} />
           {filled && <span className={styles.typedName}>Alex Morgan</span>}
           {annotated && <span className={styles.annotation} data-target={atField ? "field" : "offer"}><i/><i/><i/><i/><span>{atField ? "01" : "02"}</span></span>}
-          {annotated && <span className={styles.cursor} data-target={atField ? "field" : "offer"}><MousePointer2 size={21} fill="currentColor"/><b>Socrates</b></span>}
+          {annotated && <span className={styles.cursor} data-target={atField ? "field" : "offer"}><MousePointer2 size={21} fill="currentColor"/><b>Atlas</b></span>}
         </div>
       </div>
       <div className={styles.player}>

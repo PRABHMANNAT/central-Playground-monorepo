@@ -16,7 +16,7 @@ export default function PlaygroundConcept() {
         <p className={styles.small}>Playground for product teams</p>
         <h1>Good ideas get better with evidence.</h1>
         <p>Bring market research, product tests and conversations together. Make the next decision with a clearer picture of the people you’re building for.</p>
-        <div className={styles.actions}><Link href="/join" className={styles.button}>Start a workspace</Link><Link href="/demo" className={styles.link}>Explore an example</Link></div>
+        <div className={styles.actions}><Link href="/join" className={styles.button}>Start a workspace</Link><Link href="/product#walkthrough" className={styles.link}>Explore an example</Link></div>
       </div>
       <div className={styles.image}><Image src="/research/research-studio.webp" alt="" fill sizes="100vw" priority /></div>
     </section>
@@ -30,7 +30,7 @@ export default function PlaygroundConcept() {
         </div>
       </div>
     </section>
-    <section className={styles.preview}><div className={styles.wrap}><div className={styles.heading}><h2>See the work take shape.</h2><p>Explore an example project. Review a simulated visit, find potential pilot users and look at the next decision.</p></div><WorkspacePreview /><Link className={styles.link} href="/demo">Open the full walkthrough</Link></div></section>
+    <section className={styles.preview}><div className={styles.wrap}><div className={styles.heading}><h2>See the work take shape.</h2><p>Explore an example project. Review a simulated visit, find potential pilot users and look at the next decision.</p></div><WorkspacePreview /><Link className={styles.link} href="/product#walkthrough">Open the full walkthrough</Link></div></section>
     <section className={styles.questions}><div className={styles.wrap}><div><h2>What would you like to learn?</h2><p>Playground supports founders and established teams through the questions that come before a launch.</p></div><ul><li>Who is this for?</li><li>Where does the experience break?</li><li>What should we test before investing more?</li></ul></div></section>
     <section className={styles.archive}><div className={styles.wrap}><div><h2>Learn from what came before.</h2><p>Explore sourced accounts of products that closed and the decisions their teams described.</p><Link className={styles.button} href="/startup-graveyard">Explore the Startup Graveyard</Link></div><div className={styles.names}><Link href="/startup-graveyard/pocket">Pocket <span>2025</span></Link><Link href="/startup-graveyard/stack-overflow-developer-story">Developer Story <span>2022</span></Link><Link href="/startup-graveyard/rethinkdb">RethinkDB <span>2016</span></Link></div></div></section>
     <section className={styles.end}><div className={styles.wrap}><h2>Make the next move with purpose.</h2><p>Start with the question that matters most to your team.</p><Link className={styles.button} href="/run-a-test">Request a study</Link></div></section>

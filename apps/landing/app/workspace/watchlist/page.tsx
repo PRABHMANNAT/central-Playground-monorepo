@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ExternalLink, Plus } from "lucide-react";
-import { accountForSession } from "@/lib/workspace/auth";
+import { requireBoardFounder } from "@/lib/workspace/auth";
 import { marketSources } from "@/lib/workspace/market-watch";
 import { workspaceDatabase } from "@/lib/workspace/store";
 import { updateWatchlist } from "./actions";
@@ -26,8 +25,7 @@ const date = (value: Date | string) =>
     timeZone: "UTC",
   });
 export default async function Watchlist() {
-  const account = await accountForSession();
-  if (!account) redirect("/sign-in");
+  const account = await requireBoardFounder();
   const db = await workspaceDatabase();
   const { rows } = await db.query<Watch>(
     `SELECT w.source_key,c.last_success,c.failure,

@@ -10,10 +10,10 @@ import styles from "./HeroShowcase.module.css";
 
 const delays = [5500, 6500, 6500, 6500] as const;
 const views = [
-  { label: "Market research", icon: Compass, title: "Start with the alternatives.", note: "Before you build", insight: "Compare the tools people already use. What helps them get to their first practice session?", action: "Explore the comparison", href: "/demo?view=market#study-console" },
-  { label: "Product test", icon: ScanLine, title: "See where signup gets confusing.", note: "One thing to fix", insight: "Keep a visible email label, including after typing and autofill.", action: "Inspect the finding", href: "/demo?finding=signup-label#study-console" },
-  { label: "Find your people", icon: UsersRound, title: "Talk to someone who knows the problem.", note: "Your next conversation", insight: "Ask someone who recently tried a career tool to show you how they prepare.", action: "Open the interview brief", href: "/demo?view=people#study-console" },
-  { label: "Next decision", icon: ClipboardCheck, title: "Turn the finding into a plan.", note: "Keep the question open", insight: "A finding is a starting point. Watch someone try the revised signup before calling it solved.", action: "See the decision board", href: "/demo?view=decisions#study-console" },
+  { label: "Market research", icon: Compass, title: "Start with the alternatives.", note: "Before you build", insight: "Compare the tools people already use. What helps them get to their first practice session?", action: "Explore the comparison", href: "/product?view=market#walkthrough" },
+  { label: "Product test", icon: ScanLine, title: "See where signup gets confusing.", note: "One thing to fix", insight: "Keep a visible email label, including after typing and autofill.", action: "Inspect the finding", href: "/product?finding=signup-label#walkthrough" },
+  { label: "Find your people", icon: UsersRound, title: "Talk to someone who knows the problem.", note: "Your next conversation", insight: "Ask someone who recently tried a career tool to show you how they prepare.", action: "Open the interview brief", href: "/product?view=people#walkthrough" },
+  { label: "Next decision", icon: ClipboardCheck, title: "Turn the finding into a plan.", note: "Keep the question open", insight: "A finding is a starting point. Watch someone try the revised signup before calling it solved.", action: "See the decision board", href: "/product?view=decisions#walkthrough" },
 ] as const;
 const people = [
   { name: "Alex Rivera", detail: "Preparing for an interview", avatar: "vibrent_1" },
@@ -36,7 +36,7 @@ export function HeroShowcase() {
   return <div ref={root} className={styles.showcase} data-stage={stage} data-resting={resting} aria-label="Interactive example product study">
     <header className={styles.toolbar}>
       <div className={styles.brand}><Mark /><strong>Playground</strong><span className={styles.slash}>/</span><span className={styles.projectName}>JobPitch</span></div>
-      <Link href="/demo#study-console" prefetch={false} className={styles.openDemo}>Open demo <ArrowUpRight size={15} aria-hidden="true" /></Link>
+      <Link href="/product#walkthrough" prefetch={false} className={styles.openDemo}>Open demo <ArrowUpRight size={15} aria-hidden="true" /></Link>
     </header>
     <div className={styles.body}>
       <aside className={styles.sidebar}>

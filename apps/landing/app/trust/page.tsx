@@ -13,7 +13,7 @@ const entries = [
   {
     title: "Demonstrations",
     text: "The public JobPitch walkthrough is scripted. Its scenes and participant examples illustrate the workflow. Actual research reports depend on the scope and evidence of the study.",
-    action: { label: "Explore the demo", href: "/demo" },
+    action: { label: "Explore the demo", href: "/product#walkthrough" },
   },
   {
     title: "Meet sessions",

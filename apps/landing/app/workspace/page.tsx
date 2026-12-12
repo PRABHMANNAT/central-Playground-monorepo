@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ScanLine, Telescope, Video } from "lucide-react";
-import { accountForSession } from "@/lib/workspace/auth";
+import { requireBoardFounder } from "@/lib/workspace/auth";
 import { workspaceDatabase } from "@/lib/workspace/store";
 import { signupQuestion, stages, type Question } from "@/lib/workspace/types";
 import { signOut } from "./actions";
@@ -21,8 +20,7 @@ export default async function Workspace({
 }: {
   searchParams: Promise<{ question?: string; joined?: string }>;
 }) {
-  const account = await accountForSession();
-  if (!account) redirect("/sign-in");
+  const account = await requireBoardFounder();
   const { question, joined } = await searchParams;
   const initial = question === "signup" ? signupQuestion : "";
   const db = await workspaceDatabase();
@@ -47,7 +45,7 @@ export default async function Workspace({
         <Link href="/workspace/watchlist">
           <Telescope /> Track competitors
         </Link>
-        <Link href="/demo">
+        <Link href="/product#walkthrough">
           <ScanLine /> Explore a simulation
         </Link>
         <Link href="/run-a-test">

@@ -5,7 +5,7 @@
 ## Product and methods
 
 - [Workspace](https://tryplayground.net/product): Socrates, Sherlock, research questions and decisions.
-- [Interactive demo](https://tryplayground.net/demo): an illustrative JobPitch case with a scripted simulation and a readable report.
+- [Interactive demo](https://tryplayground.net/product#walkthrough): an illustrative JobPitch case with a scripted simulation and a readable report.
 - [Market research](https://tryplayground.net/market-research): competitors, prices and historical evidence.
 - [Simulation Theatre](https://tryplayground.net/simulation-theatre): simulated customer scenarios and product findings.
 - [Human research](https://tryplayground.net/human-research): screening, pilot studies and Playground Meet.
