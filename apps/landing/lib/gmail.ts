@@ -1,7 +1,7 @@
 import { isValidWaitlistEmail, validateWaitlist, type WaitlistSignup } from "@/lib/waitlist";
 import { validateLead, type Lead } from "@/lib/lead";
 import { validateTester, type TesterSignup } from "@/lib/tester";
-import { validateInquiry, type ContactInquiry } from "@/lib/contact-inquiry";
+import { contactEmail, validateInquiry, type ContactInquiry } from "@/lib/contact-inquiry";
 import type { TLSSocket } from "node:tls";
 
 export type TestRequestSignup = Lead & {
@@ -400,7 +400,10 @@ export async function sendContactInquiry(input: ContactInquiry, requestId: strin
   const validated = validateInquiry(input);
   if ("error" in validated) throw new GmailNotificationError();
   const { email, topic, message } = validated.signup;
-  const deliveryOptions = topic === "project" ? { ...options, env: { ...(options.env ?? process.env), WAITLIST_NOTIFY_EMAIL: "contact@tryplayground.net" } } : options;
+  const deliveryOptions = {
+    ...options,
+    env: { ...(options.env ?? process.env), WAITLIST_NOTIFY_EMAIL: contactEmail },
+  };
   return deliverMime(requestId, deliveryOptions, (sender, recipient) => {
     const body = Buffer.from(message, "utf8").toString("base64").match(/.{1,76}/g)!.join("\r\n");
     return [

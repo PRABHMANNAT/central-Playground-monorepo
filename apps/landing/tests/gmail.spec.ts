@@ -38,7 +38,7 @@ test("archive corrections use the team inbox without registering the sender", as
   const [headers, body] = mime.split("\r\n\r\n");
   expect(headers).toContain("Subject: Playground contact - correction");
   expect(headers).toContain("Reply-To: editor@example.com");
-  expect(headers).toContain("To: notify@example.com");
+  expect(headers).toContain("To: contact@tryplayground.net");
   expect(Buffer.from(body, "base64").toString("utf8")).toBe(message);
 });
 

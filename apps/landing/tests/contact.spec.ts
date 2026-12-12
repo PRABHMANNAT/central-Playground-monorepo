@@ -60,6 +60,22 @@ async function fillTester(page: Page) {
   await page.getByLabel("Company (optional)", { exact: true }).fill(tester.company);
 }
 
+test("the contact page delivers a general enquiry to the Playground contact alias", async ({ page }) => {
+  let delivered: Awaited<ReturnType<typeof mockedDelivery>> | undefined;
+  await page.route("**/api/contact", async (route) => {
+    delivered = await mockedDelivery(route, sendContact);
+  });
+  await page.goto("/contact");
+  const form = page.getByRole("form", { name: "Contact Playground" });
+  await form.getByLabel("Your reply email").fill(brief.email);
+  await form.getByLabel("Message", { exact: true }).fill("Where can I learn more about the workspace?");
+  await form.getByRole("button", { name: "Send message" }).click();
+  await expect(page.getByRole("main").getByRole("status")).toContainText("Your message was delivered");
+  expect(delivered?.headers).toContain("To: contact@tryplayground.net");
+  expect(delivered?.headers).toContain(`Reply-To: ${brief.email}`);
+  expect(delivered?.body).toBe("Where can I learn more about the workspace?");
+});
+
 test("a discovery call request reaches the contact inbox with the local time and reply address", async ({ page }) => {
   let delivered: Awaited<ReturnType<typeof mockedDelivery>> | undefined;
   await page.route("**/api/contact", async route => {
@@ -69,16 +85,25 @@ test("a discovery call request reaches the contact inbox with the local time and
   const form = page.getByRole("main");
   await form.getByLabel("Your name").fill("Test Founder");
   await form.getByLabel("Your reply email").fill(brief.email);
-  const date = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
-  await form.getByLabel("Preferred date").fill(date);
+  const calendar = form.getByRole("group", { name: "Choose a date" });
+  const now = new Date();
+  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 2, 14, 30);
+  const selectedDay = new Intl.DateTimeFormat("en-AU", { dateStyle: "full" }).format(nextMonth);
+  await expect(calendar.getByRole("button", { name: "Previous month" })).toBeDisabled();
+  await calendar.getByRole("button", { name: "Next month" }).click();
+  await calendar.getByRole("button", { name: selectedDay }).click();
+  await expect(calendar.getByRole("button", { name: selectedDay })).toHaveAttribute("aria-pressed", "true");
   await form.getByLabel("Preferred time (your local time)").fill("14:30");
+  await form.getByLabel("Project notes (optional)").fill("We’d like to simplify online bookings.");
   await form.getByRole("button", { name: "Request a call" }).click();
   await expect(form.getByRole("status")).toContainText("We’ll reply by email to confirm a time.");
   expect(delivered?.headers).toContain(`Reply-To: ${brief.email}`);
   expect(delivered?.body).toContain("30-minute discovery call request");
   expect(delivered?.body).toContain("Name: Test Founder");
   expect(delivered?.body).toContain("Preferred time:");
-  expect(delivered?.body).toContain("UTC:");
+  expect(delivered?.headers).toContain("To: contact@tryplayground.net");
+  expect(delivered?.body).toContain(`UTC: ${nextMonth.toISOString()}`);
+  expect(delivered?.body).toContain("We’d like to simplify online bookings.");
 });
 
 for (const { path, api, handler, isTester } of [

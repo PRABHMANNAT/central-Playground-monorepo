@@ -74,11 +74,11 @@ export function ProjectConversation({ messageHref, eyes = false, compact = false
               <span><strong>Chat with us on WhatsApp</strong><small>Send a quick message to the team.</small></span>
               <ArrowUpRight aria-hidden="true" size={19} />
             </a>
-            <a href={messageHref} onClick={() => dialog.current?.close()}>
+            <Link href={messageHref} onClick={() => dialog.current?.close()}>
               <span className={styles.optionIcon}><Mail aria-hidden="true" size={22} /></span>
               <span><strong>Send us the details</strong><small>Share your brief and we’ll reply by email.</small></span>
               <ArrowUpRight aria-hidden="true" size={19} />
-            </a>
+            </Link>
             <Link href="/schedule-project" onClick={() => dialog.current?.close()}>
               <span className={styles.optionIcon}><PhoneCall aria-hidden="true" size={22} /></span>
               <span><strong>Book a discovery call</strong><small>Request a time for a 30-minute conversation.</small></span>

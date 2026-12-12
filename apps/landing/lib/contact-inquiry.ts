@@ -1,5 +1,8 @@
 import { isValidWaitlistEmail } from "@/lib/email";
 
+export const contactEmail = "contact@tryplayground.net";
+export const callRequestWindowMs = 60 * 86400000;
+
 export const inquiryTopics = {
   project: "Website or software project",
   general: "General question",
@@ -35,9 +38,11 @@ function validateCallRequest(input: Record<string, unknown>, email: string): Ret
   const requested = new Date(preferredAt);
   const now = Date.now();
   if (!Number.isFinite(requested.valueOf()) || requested.toISOString() !== preferredAt ||
-      requested.valueOf() <= now || requested.valueOf() > now + 60 * 86400000) {
+      requested.valueOf() <= now || requested.valueOf() > now + callRequestWindowMs) {
     return { error: "Choose a future time within the next 60 days." };
   }
+  const notes = typeof input.notes === "string" ? input.notes.trim() : "";
+  if (notes.length > 1000) return { error: "Keep project notes within 1,000 characters." };
   const timeZone = typeof input.timeZone === "string" ? input.timeZone : "";
   if (!/^[A-Za-z0-9_+/-]{1,80}$/.test(timeZone)) return { error: "Choose a valid time zone." };
   let preferred: string;
@@ -46,9 +51,10 @@ function validateCallRequest(input: Record<string, unknown>, email: string): Ret
   } catch {
     return { error: "Choose a valid time zone." };
   }
+  const details = notes ? `\n\nProject notes:\n${notes}` : "";
   return { signup: {
     email,
     topic: "project",
-    message: `30-minute discovery call request\nName: ${name}\nPreferred time: ${preferred} (${timeZone})\nUTC: ${preferredAt}\nPlease reply to confirm a time.`,
+    message: `30-minute discovery call request\nName: ${name}\nPreferred time: ${preferred} (${timeZone})\nUTC: ${preferredAt}\nPlease reply to confirm a time.${details}`,
   } };
 }
