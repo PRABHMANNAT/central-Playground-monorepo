@@ -151,7 +151,7 @@ export default function Page() {
           </Link>
         </TiltCard>)}
       </div>
-      <div className={styles.contact}>
+      <div className={styles.contact + " " + home.greenPaper}>
         <div>
           <h3>Get in touch.</h3>
           <p>Tell us what you’d like to study, build or test.</p>
