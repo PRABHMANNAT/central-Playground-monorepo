@@ -3,9 +3,11 @@ import AxeBuilder from '@axe-core/playwright';
 
 test('tech solutions helps visitors choose a starting point and reach the enquiry form', async ({ page }) => {
   await page.goto('/tech-solutions');
-  await expect(page.getByRole('heading', { name: 'What counts as done?' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Set the scope together' })).toBeVisible();
-  await page.getByRole('link', { name: 'Tell us about your project' }).click();
+  await expect(page.getByRole('heading', { name: 'The right engineers for your next launch.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Get found locally' })).toBeVisible();
+  await expect(page.locator('#services article li')).toHaveCount(12);
+  await expect(page.locator('main').getByRole('link', { name: 'Book a discovery call', exact: true })).toHaveAttribute('href', '/schedule-project');
+  await page.getByRole('link', { name: 'Tell us what you need' }).click();
   await expect(page).toHaveURL(/#project$/);
   await expect(page.getByLabel('Your reply email')).toBeVisible();
   await page.getByText('Do I need a technical brief?', { exact: true }).click();
@@ -104,7 +106,7 @@ test('the saved service animation is not displayed on the page', async ({ page }
 
 test('the website marquee loops and supports manual browsing with reduced motion', async ({ page }) => {
   await page.goto('/tech-solutions');
-  const portfolio = page.getByRole('region', { name: 'Website concepts' });
+  const portfolio = page.getByRole('region', { name: 'Delivered websites' });
   await expect(portfolio.getByRole('heading', { name: 'Noctra · Night-sky editorial' })).toHaveCount(1);
   await expect(page.getByRole('button', { name: /Pause website animation/ })).toHaveCount(0);
   await expect(page.locator('#services a')).toHaveCount(0);
@@ -113,7 +115,7 @@ test('the website marquee loops and supports manual browsing with reduced motion
   await portfolio.evaluate(rail => rail.scrollLeft = 300);
   await expect.poll(() => portfolio.evaluate(rail => rail.scrollLeft)).toBeGreaterThan(0);
   const quote = page.locator('main blockquote');
-  await expect(quote).toContainText('one price for the work');
+  await expect(quote).toContainText('saved us over A$80,000');
   await quote.scrollIntoViewIfNeeded();
   await expect(quote.locator('[data-revealed] span').first()).toHaveCSS('animation-name', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -134,8 +136,13 @@ test('capabilities use a chalkboard hover and respect reduced motion', async ({ 
   await expect(tile).toHaveCSS('transform', 'none');
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await tile.hover({ position: { x: 20, y: 15 } });
-  await expect.poll(() => tile.evaluate(el => !new DOMMatrix(getComputedStyle(el).transform).isIdentity)).toBe(true);
+  // Keep moving the pointer while the page hydrates and the media query changes.
+  let x = 20;
+  await expect.poll(async () => {
+    x = x === 20 ? 30 : 20;
+    await tile.hover({ position: { x, y: 15 } });
+    return tile.evaluate(el => !new DOMMatrix(getComputedStyle(el).transform).isIdentity);
+  }).toBe(true);
   await page.mouse.move(4, 4);
   await expect(tile).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });

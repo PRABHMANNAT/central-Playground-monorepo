@@ -70,7 +70,14 @@
 .green { background-color: #d9e9d8; }
 .yellow { background-color: #f0eac7; }
 .page .service h3 { font-size: clamp(1.55rem, 2.6vw, 2.25rem); line-height: 1.06; text-wrap: balance; }
-.service p { color: #36434b; font-size: .92rem; line-height: 1.6; margin: 10px 0; }
+.service ul { display: grid; gap: 7px; margin: 15px 0 0; padding-left: 1.15em; list-style: disc; color: #283d44; font-size: .92rem; line-height: 1.5; }
+.service li { padding-left: .18em; }
+.service li::marker { color: #345849; }
+@media (max-width: 480px) {
+  .service { position: relative; display: block; }
+  .page .service h3 { padding-right: 70px; min-height: 60px; display: flex; align-items: center; }
+  .service .serviceArt { position: absolute; right: 14px; top: 14px; width: 60px; }
+}
 .serviceArt { width: 100%; height: auto; filter: drop-shadow(0 8px 7px #34434732); }
 .page .projectQuote { margin: 0 auto; padding-block: clamp(28px, 4vw, 54px); }
 .page .projectQuote blockquote { font-size: clamp(1.35rem, 2.25vw, 2.15rem); }
@@ -131,5 +138,5 @@
 .buildCopy h2 { font-size: clamp(2.7rem, 4.5vw, 4.5rem); line-height: 1.03; }
 .buildCopy > p:not(.eyebrow) { margin: 20px 0; max-width: 50ch; }
 .buildCopy .darkButton { margin-top: 8px; }
-@media (max-width:700px) { .buildApproach { width: calc(100% - 20px); grid-template-columns: 1fr; padding: 30px 22px; gap: 30px; } .buildCards { gap: 10px; } .buildCard { padding: 20px; min-height: 0; } .buildCopy h2 { font-size: clamp(2.4rem, 10vw, 3.4rem); } }
+@media (max-width:960px) { .buildApproach { width: calc(100% - 20px); grid-template-columns: 1fr; padding: 30px 22px; gap: 30px; } .buildCards { gap: 10px; } .buildCard { padding: 20px; min-height: 0; } .buildCopy h2 { font-size: clamp(2.4rem, 10vw, 3.4rem); } }
 @media (max-width:420px) { .buildCards { grid-template-columns: 1fr; } .buildCard:last-child { grid-column: auto; } }

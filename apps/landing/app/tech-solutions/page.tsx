@@ -13,23 +13,39 @@ export const metadata = pageMetadata("Software Solutions", "Websites, AI assista
 const services = [
   {
     id: "new-product", tone: "blue", art: "launch",
-    title: "Launch a first version",
-    text: "Start with the one task your website or app needs to do well. We’ll build it, put it in people’s hands, and help you launch.",
+    title: "Launch your first website or app",
+    points: [
+      "Plan the first version around a customer need.",
+      "Build it from scratch and test it with potential customers.",
+      "Invite your first users and learn from their feedback.",
+    ],
   },
   {
     id: "software-design", tone: "peach", art: "design",
-    title: "Design a simpler experience",
-    text: "Turn a confusing signup, checkout or dashboard into a prototype your customers can try before you pay to build it.",
+    title: "Turn visits into customers",
+    points: [
+      "Improve your ranking in local search results.",
+      "Reach likely buyers with targeted outreach.",
+      "Fix the steps where visitors abandon signup or checkout.",
+    ],
   },
   {
     id: "existing-software", tone: "green", art: "takeover",
-    title: "Take over existing software",
-    text: "We’ll review your code and hosting, flag urgent repairs, and explain which parts are worth keeping.",
+    title: "Finish a stalled project",
+    points: [
+      "Review unfinished or AI-generated code.",
+      "Fix bugs and complete missing features.",
+      "Test security and performance before release.",
+    ],
   },
   {
     id: "data-ai", tone: "yellow", art: "automation",
-    title: "Connect data and automate work",
-    text: "Bring data from the tools you use into one dashboard. Automate tasks such as copying orders or routing incoming requests.",
+    title: "Upgrade your software",
+    points: [
+      "Redesign screens that slow your team down.",
+      "Move your data to a new platform and verify it.",
+      "Add AI to sort requests or draft replies for review.",
+    ],
   },
 ];
 
@@ -37,28 +53,28 @@ export default function TechSolutions() {
   return <main id="main" className={`${home.page} ${styles.page}`}>
     <section className={styles.hero} aria-labelledby="tech-title">
       <div className={styles.heroArt} aria-hidden="true" />
-      <div className={styles.heroCopy}><p className={styles.eyebrow}>PLAYGROUND / SOFTWARE SOLUTIONS</p><h1 id="tech-title">Give us a scope<br />and a ship date.</h1><p className={styles.lead}>An external engineering team for your website, app or internal tools. We agree on the price, delivery date and acceptance checks with you before we start.</p><div className={styles.actions}><a className={home.primary} href="#project">Tell us what you need <ArrowUpRight size={18} /></a><a className={home.secondary} href="#services">Explore what we build</a></div></div>
+      <div className={styles.heroCopy}><p className={styles.eyebrow}>PLAYGROUND / SOFTWARE SOLUTIONS</p><h1 id="tech-title">Launch on time with<br /> security built in.</h1><p className={styles.lead}>Tell us what your startup needs and when you need it. We’ll match you with engineers, agree on a price and test your software before it goes live.</p><div className={styles.actions}><a className={home.primary} href="#project">Tell us what you need <ArrowUpRight size={18} /></a><a className={home.secondary} href="#services">Explore what we build</a></div></div>
     </section>
     <CapabilityGrid />
     <WebsiteShowcase />
     <figure className={quote.quote + " " + styles.projectQuote}>
-      <blockquote><QuoteReveal text="“Can you take us from prototype to launch and give us one price for the work?”" /></blockquote>
+      <blockquote><QuoteReveal text="“By our second funding round, hiring engineers was eating into our budget. We gave Playground a brief and a deadline. They shipped on time, stayed on for maintenance and saved us over A$80,000.”" /></blockquote>
       <figcaption>
         <span className={quote.rule} aria-hidden="true" />
-        <div><strong>Example project brief</strong><span>Fixed scope and pricing</span></div>
-        <Image className={quote.avatar} src="/tech-solutions/service-design.webp" alt="" width={45} height={45} />
+        <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
+        <Image className={quote.avatar} src="/research/startup-graveyard/gagan.png" alt="" width={45} height={45} />
       </figcaption>
     </figure>
     <section className={styles.services} id="services" aria-labelledby="services-title">
       <div className={styles.sectionIntro}>
-        <h2 id="services-title">Build new. Improve what’s there.</h2>
+        <h2 id="services-title">How can we help your business?</h2>
       </div>
       <div className={styles.serviceGrid}>
-        {services.map(({ id, title, tone, art, text }) => (
+        {services.map(({ id, title, tone, art, points }) => (
           <article key={id} id={id} className={styles.service + " " + styles[tone]}>
             <div>
               <h3>{title}</h3>
-              <p>{text}</p>
+              <ul>{points.map(point => <li key={point}>{point}</li>)}</ul>
             </div>
             <Image className={styles.serviceArt} src={"/tech-solutions/service-" + art + ".webp"} alt="" width={280} height={280} sizes="(max-width: 600px) 64px, (max-width: 950px) 78px, 120px" />
           </article>
@@ -73,11 +89,11 @@ export default function TechSolutions() {
       ["How much will it cost, and how long will it take?", "That depends on the scope and the systems involved. We’ll discuss a price and timeline after understanding the work, including any ongoing service costs."],
       ["Can you take over an existing project?", "We can review your existing application, discuss what is and isn’t working, and agree on a practical next step before taking on further work."],
       ["Who owns the code?", "Ownership and access are set out in your project agreement. We’ll discuss the code, third-party services and any licences with you before work begins."],
-      ["How is security handled?", "We consider access, data handling and the services your project uses as part of the build. The specific security measures and any ongoing reviews are agreed for your project."],
+      ["How is security handled?", "We start with what your software must protect. For example, can one customer see another customer’s orders? Before launch, we test permissions, review how your app stores sensitive data and check the services it connects to. We walk you through what we found, what we fixed and who will handle security updates after launch."],
       ["Are there ongoing hosting or software costs?", "There may be costs for hosting, domains or third-party services. We’ll discuss the expected costs and who manages them when we scope your project."],
       ["What happens after launch?", "We’ll show you how to use what we’ve built and discuss maintenance and support. Any ongoing work is agreed with you as part of the project."],
     ].map(([q,a],i)=><details key={q}><summary><span className={styles.faqNumber}>0{i+1}</span><span>{q}</span></summary><p>{a}</p></details>)}</div></section>
-    <section className={styles.contact} id="project" aria-labelledby="project-title"><div className={styles.contactCopy}><p className={styles.eyebrow}>LET’S WORK TOGETHER</p><h2 id="project-title">Tell us about<br />{" "}your project.</h2><p>Tell us who will use it, what they need to do and when you’d like to launch. We’ll follow up to discuss scope and cost.</p><span className={styles.contactNote}>A rough brief is fine.</span></div><div className={styles.formCard}><div className={styles.formIntro}><span className="brand-mark" aria-hidden="true" /><h3>Start a conversation.</h3></div><ContactForm initialTopic="project" initialMessage="" projectStyle /></div></section>
+    <section className={styles.contact} id="project" aria-labelledby="project-title"><div className={styles.contactCopy}><p className={styles.eyebrow}>LET’S WORK TOGETHER</p><h2 id="project-title">When do you need to launch?</h2><p>Tell us who will use your software, what they need to do and your deadline. We’ll match you with engineers and outline what we can deliver, what it will cost and which security checks we’ll run before launch.</p><span className={styles.contactNote}>A rough brief is fine.</span></div><div className={styles.formCard}><div className={styles.formIntro}><span className="brand-mark" aria-hidden="true" /><h3>Start a conversation.</h3></div><ContactForm initialTopic="project" initialMessage="" projectStyle /></div></section>
   </main>;
 }
 

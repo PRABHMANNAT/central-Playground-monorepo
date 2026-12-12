@@ -1,10 +1,10 @@
-import { ArrowUpRight, ListChecks, ClipboardCheck, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, MapPin, Layers, ShieldCheck } from "lucide-react";
 import styles from "./studio.module.css";
 
 const principles = [
-  { icon: ListChecks, title: "Set the scope together", text: "We agree on what we’ll deliver, the project price and what can wait for a later release." },
-  { icon: ShieldCheck, title: "Try the build early", text: "Try the main workflow on a real device. Tell us what’s awkward while there’s still time to fix it." },
-  { icon: ClipboardCheck, title: "Test it and hand it over", text: "We run the agreed checks with you, then hand over access and walk your team through the software." },
+  { icon: MapPin, title: "Get found locally", text: "We improve your local listings and app store page, then track which searches lead to calls or downloads." },
+  { icon: Layers, title: "Ship a complex build", text: "We bring in engineers to connect your systems and coordinate releases across teams." },
+  { icon: ShieldCheck, title: "Secure your AI prototype", text: "We review AI-generated code, fix access gaps and check what data your AI tools can read or share." },
 ];
 
 export function SolutionFinder() {
@@ -20,11 +20,11 @@ export function SolutionFinder() {
         ))}
       </div>
       <div className={styles.buildCopy}>
-        <p className={styles.eyebrow}>HOW WE BUILD</p>
-        <h2 id="finder-title">What counts as done?</h2>
-        <p>For an online store, we might agree that a sale updates stock, emails a receipt and lets staff issue a refund from the same tool.</p>
-        <p>We write those checks into the brief before we agree on a delivery date. You’ll know what to try before you sign off.</p>
-        <a className={styles.darkButton} href="#project">Tell us about your project <ArrowUpRight size={18} /></a>
+        <p className={styles.eyebrow}>FOR SMALL BUSINESSES AND GROWING STARTUPS</p>
+        <h2 id="finder-title">The right engineers for your next launch.</h2>
+        <p>We handpick engineers for the work you need and agree on a price and delivery date up front. You can bring in a specialist for one release without taking on a full-time salary.</p>
+        <p>Once customers trust you with their data, a missed permission check can expose private records. We test who can see and change that data before you go live.</p>
+        <a className={styles.darkButton} href="/schedule-project">Book a discovery call <ArrowUpRight size={18} /></a>
       </div>
     </section>
   );

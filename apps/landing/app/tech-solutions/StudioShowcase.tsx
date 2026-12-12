@@ -22,7 +22,7 @@ const capabilities: { label: string; mark: CapabilityMarkName; target: string }[
   { label: "Dashboards & portals", mark: "dashboard", target: "project" },
   { label: "Integrations", mark: "integration", target: "project" },
   { label: "Portfolios", mark: "portfolio", target: "website-showcase" },
-  { label: "SEO & growth", mark: "growth", target: "project" },
+  { label: "SEO & growth", mark: "growth", target: "software-design" },
   { label: "Mobile apps", mark: "mobile", target: "project" },
   { label: "Branding & UI/UX", mark: "design", target: "project" },
 ];
@@ -57,10 +57,10 @@ export function WebsiteShowcase() {
   const { root, resting } = useAutoplay(portfolioTiming);
   return (
     <section id="website-showcase" className={styles.portfolio} aria-labelledby="websites-title">
-      <h2 id="websites-title">Websites with a point of view.</h2>
-      <p>Explore website concepts from Webstell Studio.</p>
+      <h2 id="websites-title">Websites we’ve delivered.</h2>
+      <p>We’ve built websites for <strong>250+ businesses worldwide</strong>, helping clients save thousands in hiring costs.</p>
       <div ref={root} className={styles.rails} data-resting={resting}>
-        <div className={styles.rail} role="region" aria-label="Website concepts" tabIndex={0}>
+        <div className={styles.rail} role="region" aria-label="Delivered websites" tabIndex={0}>
           <div className={styles.projectTrack}>
             {[false, true].map(duplicate => (
               <div key={String(duplicate)} className={styles.projectGroup} aria-hidden={duplicate || undefined}>
