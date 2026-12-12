@@ -1,33 +1,128 @@
-.capabilities { width: min(1240px, calc(100% - 48px)); margin: clamp(56px, 9vw, 110px) auto; }
-.capabilityHeading { text-align: center; margin-bottom: 64px; }
+.capabilities {
+  width: min(1240px, calc(100% - 48px));
+  margin: clamp(36px, 5vw, 64px) auto;
+}
+.capabilityHeading { text-align: center; margin-bottom: 28px; }
 .capabilities .capabilityHeading h2 { font-size: clamp(2rem, 4vw, 3.3rem); }
-.capabilityGrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 42px 20px; padding: 0; margin: 0; list-style: none; }
-.capabilityGrid a { display: flex; flex-direction: column; align-items: center; gap: 21px; min-height: 110px; padding: 8px 4px; border-radius: 8px; text-align: center; font-weight: 650; font-size: .95rem; line-height: 1.5; color: #111318; text-decoration: none; }
-.capabilityGrid a:hover { color: #254c3a; text-decoration: none; }
-.capabilityGrid a:hover svg { transform: translateY(-3px); }
+.capabilityGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 13px 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.capabilityGrid li { display: grid; perspective: 780px; min-width: 0; }
+.capabilityGrid a {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 92px;
+  padding: 10px 6px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  text-align: center;
+  font-size: .88rem;
+  font-weight: 720;
+  line-height: 1.35;
+  color: #253b32;
+  text-decoration: none;
+}
 .capabilityGrid a:focus-visible { outline: 2px solid #344b68; outline-offset: 4px; }
-.capabilityGrid svg { width: 62px; height: 60px; overflow: visible; transition: transform .2s; }
+.capabilityGrid a:focus-visible, .capabilityGrid li[data-tilting] a {
+  color: #fffdf4;
+  background: #1b2823 url("/research/connection-grain.svg");
+  border-color: #506759;
+  box-shadow: 0 13px 22px -17px #111c16c2;
+}
+.capabilityGrid svg { width: 48px; height: 45px; overflow: visible; }
+@media (hover: hover) and (pointer: fine) {
+  .capabilityGrid a:hover {
+    color: #fffdf4;
+    background: #1b2823 url("/research/connection-grain.svg");
+    border-color: #506759;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .capabilityGrid a {
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 210ms ease-out, color 180ms, box-shadow 210ms;
+  }
+  .capabilityGrid li[data-tilting] a {
+    transform: translateZ(12px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    transition-duration: 130ms, 180ms, 130ms;
+  }
+  .capabilityGrid li[data-tilting] a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at var(--light-x, 50%) var(--light-y, 50%), #eef6e541, transparent 68%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    content: "";
+  }
+}
 
-.portfolio { padding: 0 0 clamp(24px, 7vw, 75px); text-align: center; }
-.portfolio > :is(h2, p), .gallery > :is(h2, p) { padding-inline: 22px; }
-.portfolio > p { margin: 14px 0 0; color: #4a5850; }
-.rail { --project-gap: clamp(16px, 4vw, 52px); overflow-x: auto; padding: 28px 24px; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
-.rail { scrollbar-width: none; }
-.rail::-webkit-scrollbar { display: none; }
-.projectTrack { display: flex; width: max-content; animation: portfolio-loop 460s linear infinite; }
-.projectGroup { display: flex; gap: var(--project-gap); padding-right: var(--project-gap); }
-.project { flex: none; width: clamp(340px, 40vw, 540px); }
-.rails[data-resting="true"] .projectTrack, .portfolio:focus-within .projectTrack { animation-play-state: paused; }
-@media (hover: hover) { .portfolio:hover .projectTrack { animation-play-state: paused; } }
+.portfolio { padding-bottom: clamp(24px, 4vw, 50px); }
+.portfolioHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(1240px, calc(100% - 48px));
+  margin: auto;
+  padding-top: clamp(28px, 4vw, 54px);
+  border-top: 1px solid #d4dfd5;
+}
+.portfolioHeading p { margin: 12px 0 0; color: #4a5850; }
+.galleryNav { display: flex; gap: 8px; }
+.galleryNav button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 1px solid #acbfb0;
+  color: #254435;
+  background: #f3f7ed;
+}
+.galleryNav button:disabled { opacity: .5; cursor: default; }
+.galleryNav button:enabled:hover { color: #fff; background: #234636; }
+.rail {
+  --project-gap: clamp(16px, 3vw, 44px);
+  --rail-inset: max(24px, calc((100% - 1240px) / 2));
+  overflow-x: auto;
+  padding: 25px var(--rail-inset) 14px;
+  scroll-padding-inline: var(--rail-inset);
+  scroll-snap-type: x proximity;
+  scrollbar-color: #8fa89b #e8eee6;
+  scrollbar-width: thin;
+}
+.rail:focus-visible { outline: 2px solid #344b68; outline-offset: -3px; }
+.projectGroup { display: flex; width: max-content; gap: var(--project-gap); }
+.project {
+  flex: none;
+  width: clamp(355px, 43vw, 560px);
+  scroll-snap-align: start;
+  text-align: left;
+}
+.projectImage { position: relative; aspect-ratio: 3 / 2; border-radius: 18px; overflow: hidden; background: #dce7e2; box-shadow: 0 12px 24px -12px #24382e55; }
+.projectImage img { object-fit: cover; }
+.portfolio .project h3 { font-size: clamp(1.4rem, 2.4vw, 2.05rem); margin: 16px 0 6px; }
+.project p { max-width: 47ch; font-size: .91rem; line-height: 1.55; color: #465a50; }
+@media (prefers-reduced-motion: no-preference) {
+  .projectImage img { transition: transform .35s ease; }
+  .projectImage:hover img { transform: scale(1.03); }
+}
 .keyboardControls { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .keyboardControls:focus-within { position: relative; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; gap: 8px; justify-content: center; padding: 12px; }
 .keyboardControls button { min-height: 44px; padding: 8px 16px; border-radius: 24px; background: #f7faf4; color: #243d31; border: 1px solid #b5c7ba; cursor: pointer; }
-@keyframes portfolio-loop { to { transform: translateX(-50%); } }
-.projectImage { position: relative; aspect-ratio: 3 / 2; border-radius: 18px; overflow: hidden; background: #dce7e2; box-shadow: 0 12px 24px -12px #24382e55; }
-.projectImage img { object-fit: cover; }
-.portfolio .project h3 { font-size: clamp(1.4rem, 2.4vw, 2.1rem); margin: 17px 0 2px; }
-.project p { font-size: .83rem; color: #465a50; margin: 0; }
-
+.gallery > :is(h2, p) { padding-inline: 22px; }
 .gallery {
   position: relative;
   isolation: isolate;
@@ -79,31 +174,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .serviceCard { animation: none !important; }
-  .projectTrack { animation: none; }
-  .projectGroup[aria-hidden="true"] { display: none; }
-  .capabilityGrid svg, .peek { transition: none; }
-  .capabilityGrid a:hover svg { transform: none; }
+  .peek { transition: none; }
 }
-
-.rails { scrollbar-width: none; }
-
-/* A consistent ink-and-paper treatment for the capability sketches. */
-.capabilityGrid a { padding: 16px 6px; border: 1px solid transparent; transition: background .2s, border-color .2s, color .2s; }
-.capabilityGrid a:hover, .capabilityGrid a:focus-visible { background: #eef4ea; border-color: #d8e4d4; }
-.capabilityGrid svg { width: 66px; height: 62px; color: #254b3a; stroke-width: 1.9; }
-
-/* Compact capability overview without shrinking the touch targets. */
-.capabilities { margin-block: clamp(36px, 5vw, 64px); }
-.capabilityHeading { margin-bottom: 30px; }
-.capabilityGrid { gap: 18px 12px; }
-.capabilityGrid a { min-height: 88px; gap: 10px; padding: 8px 4px; font-size: .88rem; }
-.capabilityGrid svg { width: 48px; height: 46px; }
-@media (max-width: 600px) {
-  .capabilities { margin-block: 36px; }
-  .capabilityHeading { margin-bottom: 22px; }
-  .capabilityGrid { gap: 12px 8px; }
-  .capabilityGrid a { min-height: 82px; gap: 8px; font-size: .75rem; }
-  .capabilityGrid svg { width: 42px; height: 40px; }
+@media (max-width: 480px) {
+  .capabilityGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-
-.portfolio::before { content: ""; display: block; width: min(800px, calc(100% - 64px)); height: 1px; margin: 0 auto clamp(38px, 5vw, 64px); background: linear-gradient(90deg, transparent, #b8c9bc 18%, #b8c9bc 82%, transparent); }

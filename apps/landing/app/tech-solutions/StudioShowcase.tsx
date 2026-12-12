@@ -1,15 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { resetTilt, tilt } from "@/components/pointerTilt";
 import { useAutoplay } from "../useAutoplay";
 import ServiceSketch, { type CapabilityMarkName } from "./ServiceSketch";
 import projects from "./webstell-projects.json";
 import styles from "./showcase.module.css";
 
 const media = "/tech-solutions/webstell/";
-const portfolioTiming = [6000] as const;
 const serviceTiming = [6500, 6500, 6500, 6500, 6500, 6500] as const;
 const capabilities: { label: string; mark: CapabilityMarkName; target: string }[] = [
   { label: "Websites", mark: "website", target: "project" },
@@ -43,7 +43,9 @@ export function CapabilityGrid() {
       </header>
       <ul className={styles.capabilityGrid}>
         {capabilities.map(({ label, mark, target }) => (
-          <li key={mark}><a href={`#${target}`}><ServiceSketch name={mark} /><span>{label}</span></a></li>
+          <li key={mark} onPointerMove={tilt} onPointerLeave={resetTilt} onPointerCancel={resetTilt}>
+            <a href={"#" + target}><ServiceSketch name={mark} /><span>{label}</span></a>
+          </li>
         ))}
       </ul>
     </section>
@@ -51,32 +53,52 @@ export function CapabilityGrid() {
 }
 
 export function WebsiteShowcase() {
-  const { root, resting, reducedMotion, toggle, paused } = useAutoplay(portfolioTiming);
+  const rail = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+
+  function updateEdges() {
+    const region = rail.current;
+    if (!region) return;
+    const start = region.scrollLeft < 2;
+    const end = region.scrollLeft + region.clientWidth > region.scrollWidth - 2;
+    setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end });
+  }
+
+  function move(direction: number) {
+    const region = rail.current;
+    const group = region?.firstElementChild;
+    const card = group?.firstElementChild;
+    if (!region || !card || !group) return;
+    const gap = parseFloat(getComputedStyle(group).columnGap) || 0;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    region.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap), behavior: reduced ? "instant" : "smooth" });
+  }
+
   return (
     <section id="website-showcase" className={styles.portfolio} aria-labelledby="websites-title">
-      <h2 id="websites-title">Websites with a point of view.</h2>
-      <p>Explore website concepts from Webstell Studio.</p>
-      <div ref={root} className={styles.rails} role="region" aria-label="Website concepts" tabIndex={0} data-resting={resting}>
-        <div className={styles.rail} role="region" aria-label="Website concept images" tabIndex={0}>
-          <div className={styles.projectTrack}>
-            {[false, true].map(duplicate => (
-              <div key={String(duplicate)} className={styles.projectGroup} aria-hidden={duplicate || undefined}>
-                {projects.map(({ id, title, category, asset }) => (
-                  <article key={id} className={styles.project}>
-                    <div className={styles.projectImage}>
-                      <Image src={media + asset} alt={duplicate ? "" : `${title} website concept`} fill sizes="(max-width: 600px) 86vw, (max-width: 1350px) 40vw, 540px" />
-                    </div>
-                    <h3>{title}</h3><p>{category}</p>
-                  </article>
-                ))}
-              </div>
-            ))}
-          </div>
+      <div className={styles.portfolioHeading}>
+        <div>
+          <h2 id="websites-title">Websites with a point of view.</h2>
+          <p>Explore website concepts from Webstell Studio.</p>
+        </div>
+        <div className={styles.galleryNav}>
+          <button type="button" onClick={() => move(-1)} disabled={edges.start} aria-label="Previous website concept" aria-controls="website-concepts"><ArrowLeft size={19} aria-hidden /></button>
+          <button type="button" onClick={() => move(1)} disabled={edges.end} aria-label="Next website concept" aria-controls="website-concepts"><ArrowRight size={19} aria-hidden /></button>
         </div>
       </div>
-      {!reducedMotion && <div className={styles.keyboardControls}>
-        <button type="button" onClick={toggle}>{paused ? "Play website animation" : "Pause website animation"}</button>
-      </div>}
+      <div ref={rail} id="website-concepts" onScroll={updateEdges} className={styles.rail} role="region" aria-label="Website concepts" tabIndex={0}>
+        <div className={styles.projectGroup}>
+          {projects.map(({ id, title, description, asset }) => (
+            <article key={id} className={styles.project}>
+              <div className={styles.projectImage}>
+                <Image src={media + asset} alt="" fill sizes="(max-width: 600px) 86vw, (max-width: 1350px) 43vw, 560px" />
+              </div>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

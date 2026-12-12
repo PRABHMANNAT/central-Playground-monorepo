@@ -1,10 +1,10 @@
-import { ArrowUpRight, Bot, ClipboardCheck, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, ListChecks, ClipboardCheck, ShieldCheck } from "lucide-react";
 import styles from "./studio.module.css";
 
 const principles = [
-  { icon: Bot, title: "AI assists the work", text: "AI tools can help with routine coding, testing and investigation, guided by a clear plan." },
-  { icon: ShieldCheck, title: "People review the details", text: "Engineers review changes and check that the software works for the people who need it." },
-  { icon: ClipboardCheck, title: "Progress you can see", text: "Work in manageable steps, with opportunities to review progress and shape what comes next." },
+  { icon: ListChecks, title: "Set the scope together", text: "We agree on what we’ll deliver, the project price and what can wait for a later release." },
+  { icon: ShieldCheck, title: "Try the build early", text: "Try the main workflow on a real device. Tell us what’s awkward while there’s still time to fix it." },
+  { icon: ClipboardCheck, title: "Test it and hand it over", text: "We run the agreed checks with you, then hand over access and walk your team through the software." },
 ];
 
 export function SolutionFinder() {
@@ -21,9 +21,9 @@ export function SolutionFinder() {
       </div>
       <div className={styles.buildCopy}>
         <p className={styles.eyebrow}>HOW WE BUILD</p>
-        <h2 id="finder-title">Thoughtful software, built with better tools.</h2>
-        <p>AI is changing how software is made. Used well, it can take care of repetitive work and give people more time to focus on decisions, quality and the problem at hand.</p>
-        <p>We bring the tools and the human judgement together to build around your business.</p>
+        <h2 id="finder-title">What counts as done?</h2>
+        <p>For an online store, we might agree that a sale updates stock, emails a receipt and lets staff issue a refund from the same tool.</p>
+        <p>We write those checks into the brief before we agree on a delivery date. You’ll know what to try before you sign off.</p>
         <a className={styles.darkButton} href="#project">Tell us about your project <ArrowUpRight size={18} /></a>
       </div>
     </section>

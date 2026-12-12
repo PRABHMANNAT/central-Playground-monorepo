@@ -3,8 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 
 test('tech solutions helps visitors choose a starting point and reach the enquiry form', async ({ page }) => {
   await page.goto('/tech-solutions');
-  await expect(page.getByRole('heading', { name: 'Thoughtful software, built with better tools.' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'AI assists the work' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What counts as done?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Set the scope together' })).toBeVisible();
   await page.getByRole('link', { name: 'Tell us about your project' }).click();
   await expect(page).toHaveURL(/#project$/);
   await expect(page.getByLabel('Your reply email')).toBeVisible();
@@ -102,16 +102,33 @@ test('the saved service animation is not displayed on the page', async ({ page }
   await expect(page.getByRole('heading', { name: 'See what we can build.' })).toHaveCount(0);
 });
 
-test('the website loop plays while visible and rests offscreen', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.clock.install();
+test('the website gallery is still until visitors browse it', async ({ page }) => {
   await page.goto('/tech-solutions');
   const portfolio = page.getByRole('region', { name: 'Website concepts' });
-  await portfolio.scrollIntoViewIfNeeded();
-  await expect(portfolio).toHaveAttribute('data-resting', 'false');
-  await expect(portfolio).toHaveCSS('scrollbar-width', 'none');
-  await expect(page.getByRole('button', { name: 'Next website concepts' })).toHaveCount(0);
+  await expect(portfolio.getByRole('heading', { name: 'Noctra · Night-sky editorial' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /Pause website animation/ })).toHaveCount(0);
+  const offset = () => portfolio.evaluate(rail => rail.scrollLeft);
+  const originalOffset = await offset();
+  await page.getByRole('button', { name: 'Next website concept' }).click();
+  await expect.poll(offset).toBeGreaterThan(originalOffset);
+  await page.getByRole('button', { name: 'Previous website concept' }).click();
+  await expect.poll(offset).toBe(originalOffset);
+  const quote = page.locator('main blockquote');
+  await expect(quote).toContainText('one price for the work');
+  await quote.scrollIntoViewIfNeeded();
+  await expect(quote.locator('[data-revealed] span').first()).toHaveCSS('animation-name', 'none');
+});
 
-  await page.locator('h1').scrollIntoViewIfNeeded();
-  await expect(portfolio).toHaveAttribute('data-resting', 'true');
+test('capabilities use a chalkboard hover and respect reduced motion', async ({ page }) => {
+  await page.goto('/tech-solutions');
+  const tile = page.getByRole('link', { name: 'Websites', exact: true });
+  await tile.hover();
+  await expect(tile).toHaveCSS('color', 'rgb(255, 253, 244)');
+  await expect(tile).toHaveCSS('transform', 'none');
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await tile.hover({ position: { x: 20, y: 15 } });
+  await expect.poll(() => tile.evaluate(el => !new DOMMatrix(getComputedStyle(el).transform).isIdentity)).toBe(true);
+  await page.mouse.move(4, 4);
+  await expect(tile).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });

@@ -1,278 +1,278 @@
 [
   {
     "id": "nomia",
-    "title": "Nomia",
-    "category": "Travel & Lifestyle",
-    "asset": "project-nomia.webp"
+    "title": "Nomia · Trip planner",
+    "asset": "project-nomia.webp",
+    "description": "A travel landing page built around a single prompt for planning a trip."
   },
   {
     "id": "the-stay",
-    "title": "The Stay",
-    "category": "Travel & Stays",
-    "asset": "project-the-stay.webp"
+    "title": "The Stay · Coastal stays",
+    "asset": "project-the-stay.webp",
+    "description": "Wide seascapes and a clear booking link set the scene for a coastal escape."
   },
   {
     "id": "the-course",
-    "title": "The Course",
-    "category": "Leisure & Hospitality",
-    "asset": "project-the-course.webp"
+    "title": "The Course · Golf course guide",
+    "asset": "project-the-course.webp",
+    "description": "An illustrated course map helps visitors get their bearings before a round."
   },
   {
     "id": "ferea",
-    "title": "Ferea",
-    "category": "Food & Drink",
-    "asset": "project-ferea.webp"
+    "title": "Ferea · Coffee brand",
+    "asset": "project-ferea.webp",
+    "description": "Big type and a close-up of the cup give a new coffee brand a memorable opening."
   },
   {
     "id": "vantage",
-    "title": "Vantage",
-    "category": "Health & Fitness",
-    "asset": "project-vantage.webp"
+    "title": "Vantage · Tennis club",
+    "asset": "project-vantage.webp",
+    "description": "An action shot and a clear lesson enquiry give new players somewhere to start."
   },
   {
     "id": "gen-z",
-    "title": "GEN-Z Dash",
-    "category": "Fashion & Accessories",
-    "asset": "project-gen-z.webp"
+    "title": "GEN-Z Dash · Fashion lookbook",
+    "asset": "project-gen-z.webp",
+    "description": "A full-bleed portrait puts the collection at the centre of the page."
   },
   {
     "id": "wedding",
-    "title": "W&R",
-    "category": "Weddings & Events",
-    "asset": "project-wedding.webp"
+    "title": "W&R · Wedding invitation",
+    "asset": "project-wedding.webp",
+    "description": "A one-page invitation brings the couple’s story, date and RSVP together."
   },
   {
     "id": "fintechx",
-    "title": "FintechX",
-    "category": "Finance & Technology",
-    "asset": "project-fintechx.webp"
+    "title": "FintechX · Finance dashboard",
+    "asset": "project-fintechx.webp",
+    "description": "A preview of the dashboard makes the finance product concrete for prospective customers."
   },
   {
     "id": "noctra",
-    "title": "Noctra",
-    "category": "Culture & Hospitality",
-    "asset": "project-noctra.webp"
+    "title": "Noctra · Night-sky editorial",
+    "asset": "project-noctra.webp",
+    "description": "Lunar landscapes and quiet typography set the mood for a feature on culture after dark."
   },
   {
     "id": "above",
-    "title": "Above",
-    "category": "Property & Real Estate",
-    "asset": "project-above.webp"
+    "title": "Above · Property showcase",
+    "asset": "project-above.webp",
+    "description": "Large architectural renders give the property room to explain itself."
   },
   {
     "id": "aeronis",
-    "title": "Aeronis",
-    "category": "Clean Energy",
-    "asset": "project-aeronis.webp"
+    "title": "Aeronis · Wind energy",
+    "asset": "project-aeronis.webp",
+    "description": "A close-up turbine and a concise overview introduce a renewable energy company."
   },
   {
     "id": "safario",
-    "title": "Safario",
-    "category": "Travel & Lifestyle",
-    "asset": "project-safario.webp"
+    "title": "Safario · Safari holidays",
+    "asset": "project-safario.webp",
+    "description": "Wildlife photography and trip previews help travellers choose where to go."
   },
   {
     "id": "bakery-co",
-    "title": "Bakery Co.",
-    "category": "Food & Drink",
-    "asset": "project-bakery-co.webp"
+    "title": "Bakery Co. · Neighbourhood bakery",
+    "asset": "project-bakery-co.webp",
+    "description": "Fresh pastries, warm colours and a menu link welcome the morning crowd."
   },
   {
     "id": "twofive",
-    "title": "Twofive",
-    "category": "Food & Drink",
-    "asset": "project-twofive.webp"
+    "title": "Twofive · Café landing page",
+    "asset": "project-twofive.webp",
+    "description": "The coffee, pastry and opening hours are all visible in the first view."
   },
   {
     "id": "common-grounds",
-    "title": "Common Grounds",
-    "category": "Food & Drink",
-    "asset": "project-common-grounds.webp"
+    "title": "Common Grounds · Coffee shop",
+    "asset": "project-common-grounds.webp",
+    "description": "Deep green type and illustrated beans introduce the shop’s coffee in one image."
   },
   {
     "id": "harbor-favorites",
-    "title": "Harbor Favorites",
-    "category": "Food & Drink",
-    "asset": "project-harbor-favorites.webp"
+    "title": "Harbor Favorites · Drinks menu",
+    "asset": "project-harbor-favorites.webp",
+    "description": "A drinks catalogue with photos and prices, shown on phones and desktops."
   },
   {
     "id": "deux",
-    "title": "Deux",
-    "category": "Food & Drink",
-    "asset": "project-deux.webp"
+    "title": "Deux · Pastry shop",
+    "asset": "project-deux.webp",
+    "description": "Hand-drawn borders and warm pastry photos make the daily bake the focus."
   },
   {
     "id": "latte-haven",
-    "title": "Latte Haven",
-    "category": "Food & Drink",
-    "asset": "project-latte-haven.webp"
+    "title": "Latte Haven · Coffee tasting",
+    "asset": "project-latte-haven.webp",
+    "description": "Three close-up photos give the coffee shop a simple visual introduction."
   },
   {
     "id": "latte-haven-journal",
-    "title": "Latte Haven Journal",
-    "category": "Food & Drink",
-    "asset": "project-latte-haven-journal.webp"
+    "title": "Latte Haven Journal · Coffee journal",
+    "asset": "project-latte-haven-journal.webp",
+    "description": "Editorial layouts give brewing advice and stories about coffee origins room to breathe."
   },
   {
     "id": "mewar",
-    "title": "Mewar",
-    "category": "Culture & Hospitality",
-    "asset": "project-mewar.webp"
+    "title": "Mewar · Restaurant",
+    "asset": "project-mewar.webp",
+    "description": "A warmly lit table and restrained copy set expectations for dinner."
   },
   {
     "id": "velox",
-    "title": "Velox",
-    "category": "Logistics & Technology",
-    "asset": "project-velox.webp"
+    "title": "Velox · Port logistics",
+    "asset": "project-velox.webp",
+    "description": "An aerial port photograph puts the scale of the operation in view."
   },
   {
     "id": "altruist-mission",
-    "title": "Altruist Mission",
-    "category": "Nonprofit & Community",
-    "asset": "project-altruist-mission.webp"
+    "title": "Altruist Mission · Nonprofit roadmap",
+    "asset": "project-altruist-mission.webp",
+    "description": "A timeline and programme cards set out the organisation’s upcoming work."
   },
   {
     "id": "altruist-impact",
-    "title": "Altruist",
-    "category": "Nonprofit & Community",
-    "asset": "project-altruist-impact.webp"
+    "title": "Altruist · Community fundraising",
+    "asset": "project-altruist-impact.webp",
+    "description": "A clear mission and prominent contribution link give visitors a way to help."
   },
   {
     "id": "matter",
-    "title": "Matter",
-    "category": "Creative Agency",
-    "asset": "project-matter.webp"
+    "title": "Matter · Design studio",
+    "asset": "project-matter.webp",
+    "description": "Colourful three-dimensional artwork shows the kind of work the studio makes."
   },
   {
     "id": "agriculture-consulting",
-    "title": "Agriculture Consulting",
-    "category": "Agriculture & Sustainability",
-    "asset": "project-agriculture-consulting.webp"
+    "title": "Agriculture Consulting · Farm advisory",
+    "asset": "project-agriculture-consulting.webp",
+    "description": "Field photography and a short service introduction speak directly to growers."
   },
   {
     "id": "farmio",
-    "title": "Farmio",
-    "category": "Agriculture & Technology",
-    "asset": "project-farmio.webp"
+    "title": "Farmio · Agricultural technology",
+    "asset": "project-farmio.webp",
+    "description": "Aerial crop rows frame the story of a new farming tool."
   },
   {
     "id": "alpine-planner",
-    "title": "Alpine Planner",
-    "category": "Travel & Lifestyle",
-    "asset": "project-alpine-planner.webp"
+    "title": "Alpine Planner · Mountain trip planner",
+    "asset": "project-alpine-planner.webp",
+    "description": "A compact trip form sits over the landscape visitors are planning to explore."
   },
   {
     "id": "nomia-plans",
-    "title": "Nomia Plans",
-    "category": "Travel & Lifestyle",
-    "asset": "project-nomia-plans.webp"
+    "title": "Nomia Plans · Trip itinerary",
+    "asset": "project-nomia-plans.webp",
+    "description": "Map, schedule and phone previews show how a plan reads across screens."
   },
   {
     "id": "nexura",
-    "title": "Nexura",
-    "category": "Technology & AI",
-    "asset": "project-nexura.webp"
+    "title": "Nexura · AI assistant",
+    "asset": "project-nexura.webp",
+    "description": "A simple prompt box gives visitors a place to try the product."
   },
   {
     "id": "montana",
-    "title": "Montana",
-    "category": "Creative Agency",
-    "asset": "project-montana.webp"
+    "title": "Montana · Creative studio",
+    "asset": "project-montana.webp",
+    "description": "Bold portraits and short project stories establish the studio’s style."
   },
   {
     "id": "rumaya",
-    "title": "Rumaya",
-    "category": "Travel & Stays",
-    "asset": "project-rumaya.webp"
+    "title": "Rumaya · Boutique stay",
+    "asset": "project-rumaya.webp",
+    "description": "Room photography and a print-inspired layout introduce the property."
   },
   {
     "id": "elian-valen",
-    "title": "Elian Valen",
-    "category": "Fashion & Accessories",
-    "asset": "project-elian-valen.webp"
+    "title": "Elian Valen · Fashion collection",
+    "asset": "project-elian-valen.webp",
+    "description": "A pared-back runway image keeps attention on the new collection."
   },
   {
     "id": "fathom",
-    "title": "Fathom",
-    "category": "Creative Agency",
-    "asset": "project-fathom.webp"
+    "title": "Fathom · Brand consultancy",
+    "asset": "project-fathom.webp",
+    "description": "An editorial portrait and concise introduction explain the consultancy’s approach."
   },
   {
     "id": "vinea-journal",
-    "title": "Vinea Journal",
-    "category": "Food, Drink & Culture",
-    "asset": "project-vinea-journal.webp"
+    "title": "Vinea Journal · Culture journal",
+    "asset": "project-vinea-journal.webp",
+    "description": "Illustrated story cards make a feature-led journal easy to browse."
   },
   {
     "id": "kriste",
-    "title": "Kristé",
-    "category": "Beauty & Wellness",
-    "asset": "project-kriste.webp"
+    "title": "Kristé · Skincare shop",
+    "asset": "project-kriste.webp",
+    "description": "Product photography and a routine guide help shoppers build a skincare order."
   },
   {
     "id": "echelon",
-    "title": "Echelon",
-    "category": "Creative Agency",
-    "asset": "project-echelon.webp"
+    "title": "Echelon · Digital agency",
+    "asset": "project-echelon.webp",
+    "description": "A dramatic headset portrait introduces the agency’s technology work."
   },
   {
     "id": "ora",
-    "title": "Ora",
-    "category": "Fashion & Accessories",
-    "asset": "project-ora.webp"
+    "title": "Ora · Accessories shop",
+    "asset": "project-ora.webp",
+    "description": "Tight product crops make the materials and forms easy to compare."
   },
   {
     "id": "flow",
-    "title": "Flow",
-    "category": "Health & Fitness",
-    "asset": "project-flow.webp"
+    "title": "Flow · Fitness coaching",
+    "asset": "project-flow.webp",
+    "description": "A lead image and a clear coaching invitation help visitors get started."
   },
   {
     "id": "velour",
-    "title": "Velour",
-    "category": "Fashion & Accessories",
-    "asset": "project-velour.webp"
+    "title": "Velour · Outerwear collection",
+    "asset": "project-velour.webp",
+    "description": "A lookbook grid lets shoppers compare jackets at a glance."
   },
   {
     "id": "zenova",
-    "title": "Zenova",
-    "category": "Health & Wellness",
-    "asset": "project-zenova.webp"
+    "title": "Zenova · Wellness app",
+    "asset": "project-zenova.webp",
+    "description": "Two phone screens show the experience at the size customers would use it."
   },
   {
     "id": "velora",
-    "title": "Velora",
-    "category": "Home & Interiors",
-    "asset": "project-velora.webp"
+    "title": "Velora · Lighting collection",
+    "asset": "project-velora.webp",
+    "description": "A single lamp against a dusk landscape gives the product silhouette room to stand out."
   },
   {
     "id": "averon",
-    "title": "Averon",
-    "category": "Fintech & Technology",
-    "asset": "project-averon.webp"
+    "title": "Averon · Payments platform",
+    "asset": "project-averon.webp",
+    "description": "A sharp headline and bold illustration lead into a payments offer."
   },
   {
     "id": "revolut-racing",
-    "title": "Revolut Racing",
-    "category": "Automotive & Technology",
-    "asset": "project-revolut-racing.webp"
+    "title": "Revolut Racing · Motorsport campaign",
+    "asset": "project-revolut-racing.webp",
+    "description": "A race car in a red-lit scene anchors the team’s campaign page."
   },
   {
     "id": "abnormal",
-    "title": "Abnormal",
-    "category": "Fashion & Accessories",
-    "asset": "project-abnormal.webp"
+    "title": "Abnormal · Fashion editorial",
+    "asset": "project-abnormal.webp",
+    "description": "Oversized typography and a single model set the tone for the collection."
   },
   {
     "id": "perf",
-    "title": "Perf.",
-    "category": "Beauty & Fragrance",
-    "asset": "project-perf.webp"
+    "title": "Perf. · Fragrance shop",
+    "asset": "project-perf.webp",
+    "description": "A product lineup and campaign imagery introduce the fragrance range."
   },
   {
     "id": "chalet",
-    "title": "Chalet",
-    "category": "Travel & Stays",
-    "asset": "project-chalet.webp"
+    "title": "Chalet · Mountain chalet",
+    "asset": "project-chalet.webp",
+    "description": "The stay photography and booking calendar appear together on the first screen."
   }
 ]
