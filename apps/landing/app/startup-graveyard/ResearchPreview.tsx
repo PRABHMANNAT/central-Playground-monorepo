@@ -17,9 +17,9 @@ export default function ResearchPreview() {
   const item = examples[selected];
   return <section className={styles.researchDemo} aria-labelledby="research-demo-title">
     <div className={styles.demoIntro}>
-      <p className={styles.eyebrow}>A question worth following</p>
-      <h2 id="research-demo-title">Find the clue.<br />Choose the test.</h2>
-      <p>Turn a question into a research note and a practical next step. Try an example.</p>
+      <p className={styles.eyebrow}>Interactive examples</p>
+      <h2 id="research-demo-title">What would you ask a customer?</h2>
+      <p>Pick a topic to see a source, a question and a task you can try in your next interview.</p>
       <div className={styles.questionChoices} aria-label="Example research questions">
         {examples.map((example, index) => <button key={example.label} type="button" aria-pressed={index === selected} onClick={() => { setSelected(index); setSaved(false); }}>{example.label}<ArrowUpRight size={15} /></button>)}
       </div>
@@ -35,7 +35,7 @@ export default function ResearchPreview() {
           <Link className={styles.sourceCard} href={item.href}><FileText size={18} /><span><strong>{item.source}</strong><small>Open the source or guide</small></span><ArrowUpRight size={16} /></Link>
           <div className={styles.testCard}><span>NEXT TEST</span><h3>{item.next}</h3><p>{item.detail}</p></div>
         </div>
-        <footer><span>{saved ? "Added to this example board" : "Keep the reason with the decision"}</span><button type="button" onClick={() => setSaved(!saved)} aria-pressed={saved}>{saved ? <Check size={15} /> : <Bookmark size={15} />}{saved ? "Saved" : "Save example"}</button></footer>
+        <footer><span>{saved ? "Saved in this preview only" : "Preview only"}</span><button type="button" onClick={() => setSaved(!saved)} aria-pressed={saved}>{saved ? <Check size={15} /> : <Bookmark size={15} />}{saved ? "Saved" : "Save example"}</button></footer>
       </div>
     </div>
   </section>;

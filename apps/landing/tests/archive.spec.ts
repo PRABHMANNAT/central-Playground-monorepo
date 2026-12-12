@@ -8,7 +8,7 @@ test("the graveyard introduces research and leads to the decision workflow", asy
   await expect(main.getByRole("link", { name: "Test your idea", exact: true }).first()).toHaveAttribute("href", "/join");
   await main.getByRole("link", { name: "See how it works", exact: false }).click();
   await expect(page).toHaveURL(/#how-it-works$/);
-  await expect(main.getByRole("heading", { name: "Go from “I think” to “I checked.”" })).toBeInViewport();
+  await expect(main.getByRole("heading", { name: "Would your customers switch?" })).toBeInViewport();
   await expect(main.getByRole("link", { name: "See the decision board", exact: false })).toHaveAttribute("href", "/demo?view=decisions");
   await expect(main.getByRole("searchbox")).toHaveCount(0);
 });
@@ -34,7 +34,16 @@ test("mobile readers can compare tools and follow research links without JavaScr
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto("/startup-graveyard");
-  await expect(page.getByText("Decision-matrix software", { exact: true })).toBeVisible();
+  const comparison = page.getByRole("region", { name: "Which feature should you build first?" });
+  const cards = comparison.getByRole("article");
+  await expect(cards).toHaveCount(2);
+  for (const card of await cards.all()) {
+    const bounds = await card.boundingBox();
+    expect(bounds?.x).toBeGreaterThanOrEqual(0);
+    expect(bounds ? bounds.x + bounds.width : Infinity).toBeLessThanOrEqual(390);
+  }
+  await expect(comparison.getByText("Decision matrix", { exact: true })).toBeVisible();
+  await expect(comparison.getByRole("link", { name: "Test your idea" })).toHaveAttribute("href", "/join");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.getByRole("link", { name: "Test your idea", exact: true }).first()).toHaveAttribute("href", "/join");
   await context.close();
