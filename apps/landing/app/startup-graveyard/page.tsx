@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check, X } from "lucide-react";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
-import { PencilIcon } from "../FeaturePreviews";
 import quote from "../FounderQuote.module.css";
 import { SketchIcon } from "../SketchIcon";
 import home from "../validation.module.css";
@@ -156,17 +155,6 @@ export default function Archive() {
               </Link>
             </article>
           </div>
-        </div>
-      </section>
-
-      <section className={`${home.close} ${styles.archiveClose}`} aria-labelledby="closing-title">
-        <div className={home.cloudDecoration} aria-hidden="true" />
-        <PencilIcon kind="decisions" />
-        <h2 id="closing-title">What would you<br />test first?</h2>
-        <p>Bring one risk from a case file into your own research.</p>
-        <div className={home.actions}>
-          <Link href="/join" className={home.primary}>Test your idea</Link>
-          <Link href="/demo" className={home.secondary}>Explore the demo</Link>
         </div>
       </section>
     </main>
