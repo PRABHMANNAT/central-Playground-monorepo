@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { Mark } from "@/components/ui/Primitives";
 import { connected, localStart, type JoinRole, productLogin, productGoogleLogin } from "@/lib/workspace/founder-product";
 import { accountForSession } from "@/lib/workspace/auth";
+import { providerEnabled } from "@/lib/workspace/providers";
 import { AccountForm } from "./AccountForm";
 import signInStyles from "./SignIn.module.css";
 
@@ -27,7 +28,7 @@ function GoogleMark() {
   );
 }
 
-export async function EntryPage({ join, fromDemo, role, next, referral }: { join: boolean; fromDemo: boolean; role?: JoinRole; next: string; referral: string }) {
+export async function EntryPage({ join, fromDemo, role, next, referral, providerError }: { providerError?: string; join: boolean; fromDemo: boolean; role?: JoinRole; next: string; referral: string }) {
   const styles = signInStyles;
   const choosing = connected && join && !role;
   const params = new URLSearchParams();
@@ -35,7 +36,10 @@ export async function EntryPage({ join, fromDemo, role, next, referral }: { join
   if (referral) params.set("ref", referral);
   if (next) params.set("next", next);
   const login = productLogin(join, fromDemo, role, next, referral);
-  const google = choosing ? null : productGoogleLogin(fromDemo, join, role, next, referral);
+  const query = new URLSearchParams([...params, ["mode", join ? "join" : "sign-in"]]);
+  const google = productGoogleLogin(fromDemo, join, role, next, referral)
+    ?? (providerEnabled("google") ? "/auth/google?" + query : null);
+  const googleLabel = join ? "Continue with Google" : "Sign in with Google";
   // A local workspace cookie must never override the hosted product's session.
   if (!login && await accountForSession())
     redirect(localStart(fromDemo, next) ?? (fromDemo ? "/workspace?question=signup" : "/workspace"));
@@ -56,6 +60,19 @@ export async function EntryPage({ join, fromDemo, role, next, referral }: { join
           <h1 id="entry-title">{choosing ? "Join Playground" : join ? "Create an account" : "Welcome back"}</h1>
           <p>{choosing ? "How will you use your workspace?" : join ? "Start your " + (role ? role + " " : "") + "workspace." : "Sign in to your workspace."}</p>
         </div>
+        {!choosing && <>
+          {google ? <a href={google} className={styles.google}><GoogleMark />{googleLabel}</a> : <>
+            <button type="button" className={styles.google} disabled aria-describedby="google-status"><GoogleMark />{googleLabel}</button>
+            <p id="google-status" className={styles.googleNotice}>Google sign-in is currently unavailable.</p>
+          </>}
+          {providerEnabled("openai") && <a data-oai-siwc-button="" href={"/auth/openai?" + query} className={styles.chatgpt}>
+            {join ? "Continue with ChatGPT" : "Sign in with ChatGPT"}
+          </a>}
+          {providerError && <p role="alert" className={styles.googleNotice}>
+            {providerError === "account" ? "Use your original sign-in method or create an account." : "Sign-in didn’t finish. Please try again."}
+          </p>}
+          <div className={styles.divider}><span>or</span></div>
+        </>}
         {choosing ? <div className={styles.roles}>
           {(["founder", "tester"] as const).map(option => (
             <Link key={option} href={"/join?" + new URLSearchParams([...params, ["role", option]])}>
@@ -68,8 +85,6 @@ export async function EntryPage({ join, fromDemo, role, next, referral }: { join
             <a className={styles.primary} href={login}>Continue with email</a>
           </div>
         ) : <AccountForm referral={referral} role={connected ? role : undefined} next={next} join={join} fromDemo={fromDemo} />}
-        {google && <div className={styles.divider}><span>or</span></div>}
-        {google && <a href={google} className={styles.google}><GoogleMark />{join ? "Continue with Google" : "Sign in with Google"}</a>}
         <p className={styles.switch}>
           {join ? "Already have a workspace?" : "New to Playground?"}{" "}
           <Link href={(join ? "/sign-in" : "/join") + (params.size ? "?" + params : "")}>

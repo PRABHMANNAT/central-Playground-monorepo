@@ -17,6 +17,8 @@ const schema = `
 CREATE TABLE IF NOT EXISTS pg_workspace_accounts (
   id uuid PRIMARY KEY, email text UNIQUE NOT NULL, product text NOT NULL, password_hash text NOT NULL
 );
+ALTER TABLE pg_workspace_accounts ADD COLUMN IF NOT EXISTS provider_subject text;
+CREATE UNIQUE INDEX IF NOT EXISTS pg_workspace_provider_subject ON pg_workspace_accounts(provider_subject);
 ALTER TABLE pg_workspace_accounts ADD COLUMN IF NOT EXISTS role text NOT NULL DEFAULT 'founder' CHECK (role IN ('founder','tester'));
 ALTER TABLE pg_workspace_accounts ADD COLUMN IF NOT EXISTS referral_code uuid NOT NULL DEFAULT gen_random_uuid();
 CREATE UNIQUE INDEX IF NOT EXISTS pg_workspace_referral_code ON pg_workspace_accounts(referral_code);
