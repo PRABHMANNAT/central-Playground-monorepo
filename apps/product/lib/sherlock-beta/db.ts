@@ -1,5 +1,6 @@
 import "server-only"
 import { createClient } from "@supabase/supabase-js"
+import { getPlaygroundAccount } from "@/lib/playground/database"
 import { getSessionUser } from "@/lib/auth"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import type { StartupContext } from "./contracts"
@@ -20,6 +21,7 @@ export async function founder() {
   if (!dbConfigured()) throw new ApiError(503,"Sherlock’s database has not been configured.")
   const user = await getSessionUser()
   if (!user) throw new ApiError(401,"Sign in to use Sherlock.")
+  if ((await getPlaygroundAccount())?.role !== "founder") throw new ApiError(403, "A founder account is required.")
   return user
 }
 export async function operator() {

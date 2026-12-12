@@ -1,3 +1,4 @@
+import { member } from "@/lib/playground/member"
 import Link from "next/link"
 import { ChevronRight, LogOut } from "lucide-react"
 import { personalSettingsPath } from "@/lib/playground/personal-settings"
@@ -7,6 +8,7 @@ import { AppearanceSettings } from "./appearance-settings"
 
 export async function WorkspaceSettings({ personalSettings = false }: { personalSettings?: boolean }) {
   const session = await getWorkspaceSession()
+  const current = await member()
 
   return (
     <div className="pg-settings">
@@ -14,12 +16,15 @@ export async function WorkspaceSettings({ personalSettings = false }: { personal
         <h1>Settings</h1>
         <p>Choose how Playground looks on this device.</p>
       </header>
-      {personalSettings && <section className="pg-settings-panel" id={session ? undefined : "account"} aria-labelledby="personal-settings-title">
+      {current && <section className="pg-settings-panel">
+        <h2>Workspace profile</h2><Link className="pg-button pg-button-secondary" href="/profile">Edit profile</Link>
+      </section>}
+      {personalSettings && !current?.local && <section className="pg-settings-panel" id={session ? undefined : "account"} aria-labelledby="personal-settings-title">
         <div><h2 id="personal-settings-title">Personal settings</h2><p>Profile details, preferences and password.</p></div>
         <Link className="pg-button pg-button-secondary" href={personalSettingsPath}>Open personal settings <ChevronRight size={16} aria-hidden="true" /></Link>
       </section>}
-      {session && <section className="pg-settings-panel" id="account" aria-labelledby="account-title">
-        <div><h2 id="account-title">Account</h2><p>{session.email}</p></div>
+      {current && <section className="pg-settings-panel" id="account" aria-labelledby="account-title">
+        <div><h2 id="account-title">Account</h2><p>{session?.email}</p></div>
         <form action={signOutOfPlayground}>
           <button className="pg-button pg-button-secondary" type="submit">Sign out <LogOut size={16} aria-hidden="true" /></button>
         </form>

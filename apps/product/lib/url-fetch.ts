@@ -1,7 +1,7 @@
 // Safe URL Fetch with SSRF Hardening
 // ============================================
 
-export type FetchResult = { ok: true; text: string; title?: string } | { ok: false; error: string }
+export type FetchResult = { ok: true; text: string; title?: string; description?: string } | { ok: false; error: string }
 
 const TIMEOUT_MS = 3000
 const MAX_CONTENT_LENGTH = 200_000
@@ -104,7 +104,7 @@ function isAllowedContentType(contentType: string | null): boolean {
   return ALLOWED_CONTENT_TYPES.some((allowed) => lowerType === allowed || lowerType.startsWith(allowed))
 }
 
-export async function fetchUrlText(url: string): Promise<FetchResult> {
+export async function fetchUrlText(url: string, allow?: (target: string) => Promise<boolean>): Promise<FetchResult> {
   const validation = validateUrl(url)
   if (!validation.valid) {
     return { ok: false, error: validation.error }
@@ -118,6 +118,7 @@ export async function fetchUrlText(url: string): Promise<FetchResult> {
     let current = validation.parsed.toString()
     let response: Response | undefined
     for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
+      if (allow && !(await allow(current))) return { ok: false, error: "Site unavailable" }
       response = await fetch(current, {
         signal: controller.signal,
         headers: {
@@ -159,7 +160,9 @@ export async function fetchUrlText(url: string): Promise<FetchResult> {
     }
     html += decoder.decode()
     const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i)
-    return { ok: true, text: htmlToText(html), title: titleMatch?.[1].trim() }
+    const meta = html.match(/<meta\b[^>]{1,3000}>/gi)?.find(tag => /(?:name|property)\s*=\s*["'](?:og:)?description["']/i.test(tag))
+    const description = meta?.match(/\bcontent\s*=\s*(["'])(.*?)\1/i)?.[2]
+    return { ok: true, text: htmlToText(html), title: titleMatch?.[1].trim(), ...(description && { description: htmlToText(description) }) }
   } catch (error) {
     if (controller.signal.aborted) return { ok: false, error: "Request timeout" }
     return { ok: false, error: error instanceof Error ? error.message : "Unknown fetch error" }

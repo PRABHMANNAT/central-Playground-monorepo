@@ -10,7 +10,11 @@ export default async function ConnectedAccountLogin({ searchParams }: {
   const params = await searchParams
   const next = safeReturnPath(firstParam(params.next))
   const workspace = firstParam(params.workspace) === "tester" ? "tester" : workspaceForPath(next)
-  if (localLanding && workspace === "founder") redirect(localLanding + (params.mode === "signup" ? "/join" : "/sign-in"))
+  if (localLanding) {
+    const url = new URL(params.mode === "signup" ? "/join" : "/sign-in", localLanding)
+    if (next) url.searchParams.set("next", next)
+    redirect(url.href)
+  }
   if (!isSupabaseConfigured()) redirect(workspaceHome[workspace])
   return <PlaygroundLogin initialWorkspace={workspace} returnPath={next} callbackFailed={Boolean(params.error)} signup={params.mode === "signup"} />
 }

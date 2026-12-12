@@ -1,3 +1,4 @@
+import { member } from "@/lib/playground/member"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
@@ -11,7 +12,18 @@ import { demoTesters } from "@/lib/playground/testers"
 
 export const metadata: Metadata = { title: "Tester workspace" }
 
-export default async function TesterHomePage() {
+export default async function TesterHomePage({ searchParams }: { searchParams: Promise<{ listing?: string }> }) {
+  const current = await member()
+  if (current?.tester && (current.local || (await searchParams).listing !== "edit")) return <>
+    <header className="pg-page-heading"><h1>Tester workspace</h1><p>Welcome, {current.tester.name}.</p></header>
+    <section className="pg-profile-main">
+      <h2>Your tester profile</h2>
+      <p>{current.tester.country} · {current.tester.timezone}</p>
+      <p>{current.tester.interests}</p>
+      {!current.local && <Link className="pg-text-link" href="/tester?listing=edit">Manage public tester listing</Link>}
+      <Link className="pg-button pg-primary" href="/profile">Edit profile</Link>
+    </section>
+  </>
   const [session, account] = await Promise.all([getWorkspaceSession(), getPlaygroundAccount()])
   const profile = account?.role === "tester" ? await getOwnedTesterProfile(account.id) : null
   const legacy = !account && session?.kind === "supabase" && getRole(session.user) === "student"
@@ -22,6 +34,7 @@ export default async function TesterHomePage() {
     <>
       <header className="pg-page-heading">
         <h1>Your tester profile</h1>
+        {current && <Link className="pg-text-link" href="/profile">Edit profile</Link>}
         <p>Tell founders which flows you test, what devices you use, and how you report what you find.</p>
       </header>
       <div className="pg-profile-grid">

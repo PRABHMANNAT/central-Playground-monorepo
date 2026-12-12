@@ -1,6 +1,5 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
-import { getRole, homePathForRole } from "@/lib/auth"
 import { founderDemoRoutes, isPlaygroundWorkspacePath, safeReturnPath, signInHref, workspaceForPath } from "@/lib/playground/routes"
 import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/config"
 
@@ -43,19 +42,21 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const role = getRole(user)
+  const account = user && (isStudentArea || isRecruiterArea || isLoginPage)
+    ? (await supabase.from("playground_accounts").select("role").eq("id", user.id).maybeSingle()).data : null
+  const role = account?.role
   if (!user && !isLoginPage && !isWorkspace) return redirectWithCookies(destination)
 
-  if (user && isStudentArea && role === "recruiter") {
-    return redirectWithCookies(homePathForRole(role))
+  if (user && isStudentArea && role !== "tester") {
+    return redirectWithCookies("/setup")
   }
 
-  if (user && isRecruiterArea && role !== "recruiter") {
-    return redirectWithCookies(homePathForRole(role))
+  if (user && isRecruiterArea && role !== "founder") {
+    return redirectWithCookies("/setup")
   }
 
   if (user && isLoginPage) {
-    return redirectWithCookies(safeReturnPath(request.nextUrl.searchParams.get("next")) ?? homePathForRole(role))
+    return redirectWithCookies(safeReturnPath(request.nextUrl.searchParams.get("next")) ?? "/setup")
   }
 
   return response
