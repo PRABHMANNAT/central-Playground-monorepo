@@ -76,19 +76,9 @@ export default function Archive() {
         </ol>
       </section>
 
-      <figure className={`${quote.quote} ${styles.atlasQuote}`}>
-        <blockquote>“Playground showed us where similar startups got stuck. We changed our plan before spending $80,000.”</blockquote>
-        <figcaption>
-          <span className={quote.rule} aria-hidden="true" />
-          <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
-          <Image className={quote.avatar} src="/research/startup-graveyard/gagan.png" alt="" width={45} height={45} />
-        </figcaption>
-      </figure>
-
       <section className={`${styles.contentSection} ${styles.workflowSection}`} id="how-it-works" aria-labelledby="workflow-title">
         <div className={styles.sectionHeader}>
-          <p className={styles.eyebrow}>How it works</p>
-          <h2 id="workflow-title">Is your idea ready to launch?</h2>
+          <h2 id="workflow-title">How it works</h2>
           <p className={styles.sectionLead}>Use startup history, expert advice and customer feedback to decide what to build, change or leave out.</p>
         </div>
         <ol className={styles.stepGallery} role="list">
@@ -111,9 +101,19 @@ export default function Archive() {
           ))}
         </ol>
       </section>
+
+      <figure className={`${quote.quote} ${styles.atlasQuote}`}>
+        <blockquote>“Playground showed us where similar startups got stuck. We changed our plan before spending $80,000.”</blockquote>
+        <figcaption>
+          <span className={quote.rule} aria-hidden="true" />
+          <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
+          <Image className={quote.avatar} src="/research/startup-graveyard/gagan.png" alt="" width={45} height={45} />
+        </figcaption>
+      </figure>
+
       <ResearchPreview />
 
-      <DecisionComparison />
+      <DecisionComparison artwork="portrait" />
     </main>
   );
 }

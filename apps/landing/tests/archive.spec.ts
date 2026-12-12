@@ -8,7 +8,7 @@ test("the graveyard introduces research and leads to the decision workflow", asy
   await expect(main.getByRole("link", { name: "Test your idea", exact: true }).first()).toHaveAttribute("href", "/join");
   await main.getByRole("link", { name: "See how it works", exact: false }).click();
   await expect(page).toHaveURL(/#how-it-works$/);
-  const workflow = main.getByRole("region", { name: "Is your idea ready to launch?" });
+  const workflow = main.getByRole("region", { name: "How it works", exact: true });
   await expect(workflow.getByRole("heading", { level: 2 })).toBeInViewport();
   await expect(workflow.getByRole("heading", { level: 3 })).toHaveText([
     "Describe your idea",
@@ -17,7 +17,9 @@ test("the graveyard introduces research and leads to the decision workflow", asy
     "Check before launch",
   ]);
   await expect(main.locator("#database-title")).toHaveText("300,000 failed startups");
-  await expect(main.locator("figure figcaption").filter({ hasText: "Gagan" })).toContainText("Marketing at FieldsAI");
+  const quote = main.locator("#how-it-works + figure");
+  await expect(quote.locator("figcaption")).toContainText("Marketing at FieldsAI");
+  await expect(quote).toHaveCSS("border-top-width", "0px");
   await expect(workflow).not.toContainText("Pocket");
   await expect(workflow).toContainText("Playground Meet");
   await expect(main.getByRole("link", { name: "Try Playground", exact: true })).toHaveAttribute("href", "/join");
@@ -60,15 +62,26 @@ test("mobile readers can compare tools and follow research links without JavaScr
   await expect(comparison.getByRole("link", { name: "Test your idea" })).toHaveAttribute("href", "/join");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.getByRole("link", { name: "Test your idea", exact: true }).first()).toHaveAttribute("href", "/join");
+  await page.setViewportSize({ width: 320, height: 844 });
+  const featuredCard = comparison.getByRole("article", { name: "Playground Market Intelligence" });
+  expect(await featuredCard.evaluate(card => {
+    const artwork = getComputedStyle(card, "::after");
+    const button = card.querySelector("a");
+    return artwork.backgroundImage.includes("engineer.jpg")
+      && button !== null
+      && button.getBoundingClientRect().bottom < card.getBoundingClientRect().bottom;
+  })).toBe(true);
   await context.close();
 });
 
 
-test("the archive explains matching and shows a static research brief", async ({ page }) => {
+test("the archive explains matching and shows how market evidence guides a test", async ({ page }) => {
   await page.goto("/startup-graveyard");
   await expect(page.locator("#method + section h2")).toHaveText("How Playground uses the Startup Graveyard for you");
   const brief = page.getByRole("region", { name: "Playground Market Intelligence" });
-  await expect(brief.getByText("Next interview", { exact: true })).toBeVisible();
+  await expect(brief.getByRole("figure")).toContainText("Market research flow");
+  await expect(brief.getByText("What to test", { exact: true })).toBeVisible();
+  await expect(brief).not.toContainText(/interview/i);
   await expect(brief.getByRole("button")).toHaveCount(0);
   await expect(page.getByRole("main")).not.toContainText("Pocket");
 });

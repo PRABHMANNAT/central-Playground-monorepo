@@ -1,41 +1,49 @@
 import Link from "next/link";
-import { ArrowUpRight, Files, Layers, MessagesSquare, ScanSearch } from "lucide-react";
+import { ArrowUpRight, Compass, Files, Layers, ScanSearch } from "lucide-react";
 import styles from "./archive.module.css";
-
-const brief = [
-  { Icon: Layers, label: "Your market", detail: "Who buys your product and what they use today" },
-  { Icon: ScanSearch, label: "Similar startups", detail: "Teams that served the same audience or solved the same problem" },
-  { Icon: Files, label: "Evidence to review", detail: "Founders’ shutdown notes on pricing, demand and retention" },
-];
 
 export default function ResearchPreview() {
   return (
     <section className={styles.researchDemo} aria-labelledby="research-title">
       <div className={styles.demoIntro}>
-        <h2 id="research-title">Playground Market Intelligence</h2>
+        <h2 id="research-title"><span className={styles.researchBrand}>Playground</span>{" "}Market Intelligence</h2>
         <p className={styles.subtitle}>What can past startups teach you?</p>
         <ul className={styles.capabilities}>
-          <li><strong>Find a match.</strong> Search the Startup Graveyard for teams that faced the same buying decision.</li>
-          <li><strong>Check the evidence.</strong> Read why they closed and see which risks apply to your market.</li>
-          <li><strong>Plan your next interview.</strong> Ask customers about their last purchase to test your assumptions.</li>
+          <li><strong>Define your market.</strong> Identify who buys, what they use today and where their needs go unmet.</li>
+          <li><strong>Find patterns.</strong> Compare competitors and check what past startups learned about pricing, demand and retention.</li>
+          <li><strong>Decide what to test.</strong> Use the evidence to choose which assumption to check before you build.</li>
         </ul>
         <Link className={styles.glassButton} href="/demo?view=decisions">See the decision board <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
       <div className={styles.demoFrame}>
         <div className={styles.demoWindow}>
-          <header>Research brief <span>300,000 startups</span></header>
-          <ol className={styles.trail}>
-            {brief.map(({ Icon, label, detail }) => (
-              <li key={label}>
-                <span><Icon size={20} aria-hidden="true" /></span>
-                <div><strong>{label}</strong><p>{detail}</p></div>
-              </li>
-            ))}
-          </ol>
-          <div className={styles.prompt}>
-            <strong><MessagesSquare size={17} aria-hidden="true" /> Next interview</strong>
-            <p>“What made you choose the product you use today?”</p>
-          </div>
+          <figure className={styles.researchFigure}>
+            <figcaption>Market research flow <span>300,000 startups</span></figcaption>
+            <div className={styles.researchFlow}>
+              <div className={`${styles.flowNode} ${styles.marketNode}`}>
+                <Layers size={19} aria-hidden="true" />
+                <strong>Your market</strong>
+                <p>Audience and what they use today</p>
+              </div>
+              <div className={styles.evidenceBranches}>
+                <div className={`${styles.flowNode} ${styles.caseNode}`}>
+                  <Files size={19} aria-hidden="true" />
+                  <strong>Startup outcomes</strong>
+                  <p>What worked and where teams got stuck</p>
+                </div>
+                <div className={`${styles.flowNode} ${styles.signalNode}`}>
+                  <ScanSearch size={19} aria-hidden="true" />
+                  <strong>Market signals</strong>
+                  <p>Competitors, pricing and demand</p>
+                </div>
+              </div>
+              <div className={`${styles.flowNode} ${styles.decisionNode}`}>
+                <Compass size={19} aria-hidden="true" />
+                <strong>What to test</strong>
+                <p>The assumption that could change your plan</p>
+              </div>
+            </div>
+          </figure>
         </div>
       </div>
     </section>

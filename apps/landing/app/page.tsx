@@ -67,7 +67,7 @@ export default function Home() {
 
       <WorkflowQuote />
 
-      <DecisionComparison backgroundArtwork />
+      <DecisionComparison artwork="compact" />
 
       <section className={styles.faqScene} aria-labelledby="faq-title">
         <div className={styles.faqCloud} aria-hidden="true" />
