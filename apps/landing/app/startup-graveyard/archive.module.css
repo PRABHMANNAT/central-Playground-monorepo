@@ -442,9 +442,11 @@
   .archivePage *, .archivePage *::before, .archivePage *::after { animation: none !important; transition: none !important; }
 }
 
-.archivePage .atlasQuote figcaption { padding-top: 0; }
+.archivePage .atlasQuote figcaption { justify-content: flex-start; padding-top: 0; }
 .archivePage .atlasQuote {
   align-items: center;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: clamp(30px, 5vw, 65px);
   margin: 0 auto;
   padding-block: clamp(40px, 5.6vw, 78px);
   max-width: 1180px;
@@ -489,7 +491,7 @@
 }
 
 @media (max-width: 760px) {
-  .archivePage .atlasQuote { width: calc(100% - 36px); }
+  .archivePage .atlasQuote { grid-template-columns: minmax(0, 1fr); gap: 20px; width: calc(100% - 36px); }
   .archivePage .caseQuestions { padding-bottom: 32px; }
 }
 

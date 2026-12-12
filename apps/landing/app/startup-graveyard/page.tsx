@@ -103,12 +103,12 @@ export default function Archive() {
       </section>
 
       <figure className={`${quote.quote} ${styles.atlasQuote}`}>
-        <blockquote>“Playground showed us where similar startups got stuck. We changed our plan before spending $80,000.”</blockquote>
         <figcaption>
-          <span className={quote.rule} aria-hidden="true" />
-          <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
           <Image className={quote.avatar} src="/research/startup-graveyard/gagan.png" alt="" width={45} height={45} />
+          <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
+          <span className={quote.rule} aria-hidden="true" />
         </figcaption>
+        <blockquote>“Playground showed us where similar startups got stuck. We changed our plan before spending $80,000.”</blockquote>
       </figure>
 
       <ResearchPreview />
