@@ -13,7 +13,10 @@ export function SolutionFinder() {
       <div className={styles.buildCards}>
         {principles.map(({ icon: Icon, title, text }) => (
           <article className={styles.buildCard} key={title}>
-            <h3><Icon size={23} strokeWidth={1.6} aria-hidden="true" />{title}</h3>
+            <h3>
+              <span className={styles.buildIcon}><Icon size={21} strokeWidth={1.6} aria-hidden="true" /></span>
+              {title}
+            </h3>
             <p>{text}</p>
           </article>
         ))}

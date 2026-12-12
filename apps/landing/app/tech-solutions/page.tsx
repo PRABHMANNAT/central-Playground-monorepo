@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Boxes } from "lucide-react";
 import { ContactForm } from "@/components/editorial/ContactForm";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import quote from "../FounderQuote.module.css";
@@ -57,10 +57,32 @@ export default function TechSolutions() {
     </section>
     <CapabilityGrid />
     <WebsiteShowcase />
+    <figure className={quote.quote + " " + styles.projectQuote}>
+      <blockquote><QuoteReveal text="“By our second funding round, hiring engineers was eating into our budget. We gave Playground a brief and a deadline. They shipped on time, stayed on for maintenance and saved us over A$80,000.”" /></blockquote>
+      <figcaption>
+        <span className={quote.rule} aria-hidden="true" />
+        <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
+        <Image className={quote.avatar} src="/research/startup-graveyard/gagan.png" alt="" width={45} height={45} />
+      </figcaption>
+    </figure>
     <section className={styles.services} id="services" aria-labelledby="services-title">
       <div className={styles.sectionIntro}>
         <h2 id="services-title">How can we help your business?</h2>
       </div>
+      <article className={styles.retail} id="retail-systems" aria-labelledby="retail-title">
+        <div className={styles.retailIntro}>
+          <span className={styles.retailIcon}><Boxes size={23} strokeWidth={1.6} aria-hidden="true" /></span>
+          <div>
+            <h3 id="retail-title">Retail POS &amp; inventory management</h3>
+            <p>Connect your point of sale, inventory and online store. We can work with your existing Cin7 setup and build back-office tools around the way your stores operate.</p>
+          </div>
+        </div>
+        <ul className={styles.retailWorkflows}>
+          <li><strong>Stock across stores</strong><span>See what’s on hand and manage stocktakes and transfers.</span></li>
+          <li><strong>Products and pricing</strong><span>Keep SKUs, pack sizes and prices consistent across channels.</span></li>
+          <li><strong>Sales reconciliation</strong><span>Match daily register sales to payments and spot discrepancies.</span></li>
+        </ul>
+      </article>
       <div className={styles.serviceGrid}>
         {services.map(({ id, title, tone, art, points }) => (
           <article key={id} id={id} className={styles.service + " " + styles[tone]}>
@@ -73,14 +95,6 @@ export default function TechSolutions() {
         ))}
       </div>
     </section>
-    <figure className={quote.quote + " " + styles.projectQuote}>
-      <blockquote><QuoteReveal text="“By our second funding round, hiring engineers was eating into our budget. We gave Playground a brief and a deadline. They shipped on time, stayed on for maintenance and saved us over A$80,000.”" /></blockquote>
-      <figcaption>
-        <span className={quote.rule} aria-hidden="true" />
-        <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
-        <Image className={quote.avatar} src="/research/startup-graveyard/gagan.png" alt="" width={45} height={45} />
-      </figcaption>
-    </figure>
     <SolutionFinder />
     <section className={styles.faq} aria-labelledby="questions-title"><div className={styles.faqHeading}><p className={styles.eyebrow}>COMMON QUESTIONS</p><h2 id="questions-title">Before we start.</h2><Image className={styles.faqFigure} src="/tech-solutions/faq-laptop-figure.webp" alt="" width={796} height={1100} sizes="(max-width: 700px) 190px, 300px" /></div><div className={styles.answers}>{[
       ["Do I need a technical brief?", "No. A description of the problem is enough to start. We’ll ask about your customers, your current tools and what a better outcome would look like."],

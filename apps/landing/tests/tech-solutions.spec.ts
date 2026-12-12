@@ -5,10 +5,13 @@ test('tech solutions helps visitors choose a starting point and reach the enquir
   await page.goto('/tech-solutions');
   await expect(page.getByRole('heading', { name: 'The right engineers for your next launch.' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Get found locally' })).toBeVisible();
-  await expect(page.locator('#services + figure')).toContainText('Gagan');
+  await expect(page.locator('#website-showcase + figure')).toContainText('Gagan');
   await expect(page.locator('[aria-labelledby="finder-title"] article p strong')).toHaveCount(3);
   await expect(page.locator('#project-title')).toHaveText('Let’s plan your launch.');
-  await expect(page.locator('#services article li')).toHaveCount(12);
+  const retail = page.getByRole('article', { name: 'Retail POS & inventory management' });
+  await expect(retail).toContainText('Cin7');
+  await expect(retail.getByRole('listitem')).toHaveCount(3);
+  await expect(page.locator('#services article li')).toHaveCount(15);
   await expect(page.locator('main').getByRole('link', { name: 'Book a discovery call', exact: true })).toHaveAttribute('href', '/schedule-project');
   await page.getByRole('link', { name: 'Tell us what you need' }).click();
   await expect(page).toHaveURL(/#project$/);
