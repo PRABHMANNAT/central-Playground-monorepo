@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
-  accountForSession,
+  requireBoardFounder,
   allowAttempt,
   digest,
   hashPassword,
@@ -14,7 +14,7 @@ import {
   setSession,
   verifyPassword,
 } from "@/lib/workspace/auth";
-import { founderStart, localFounderMode } from "@/lib/workspace/founder-product";
+import { localStart, localFounderMode } from "@/lib/workspace/founder-product";
 import { workspaceDatabase } from "@/lib/workspace/store";
 import { outcomes, stages, type FormReply } from "@/lib/workspace/types";
 
@@ -31,7 +31,8 @@ export async function authenticate(
 ): Promise<FormReply> {
   const email = field(form, "email").toLowerCase(),
     password = String(form.get("password") || "");
-  const product = field(form, "product"),
+  const role = localFounderMode && field(form, "role") === "tester" ? "tester" : "founder";
+  const product = localFounderMode ? "" : field(form, "product"),
     question = field(form, "question");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
     return { error: "Enter a valid email address." };
@@ -44,7 +45,7 @@ export async function authenticate(
     };
   if (
     mode === "join" &&
-    (!product || product.length > 100 || question.length > 300)
+    ((!localFounderMode && !product) || product.length > 100 || question.length > 300)
   )
     return {
       error:
@@ -67,13 +68,17 @@ export async function authenticate(
         encoded = await hashPassword(password);
       const result = await db.query(
         `WITH account AS (
-        INSERT INTO pg_workspace_accounts(id,email,product,password_hash) VALUES($1,$2,$3,$4)
+        INSERT INTO pg_workspace_accounts(id,email,product,password_hash,role) VALUES($1,$2,$3,$4,$8)
         ON CONFLICT(email) DO NOTHING RETURNING id
+      ), referral AS (
+        INSERT INTO pg_workspace_referrals(referee,referrer)
+        SELECT a.id,r.id FROM account a JOIN pg_workspace_accounts r ON r.referral_code::text=$9
+        WHERE r.id<>a.id ON CONFLICT(referee) DO NOTHING
       ), starter AS (
         INSERT INTO pg_workspace_questions(id,account_id,title) SELECT $5,id,$6 FROM account WHERE $6 <> ''
       ) INSERT INTO pg_workspace_sessions(token_hash,account_id,expires_at)
         SELECT $7,id,now()+interval '14 days' FROM account RETURNING account_id`,
-        [id, email, product, encoded, randomUUID(), question, digest(token)],
+        [id, email, product, encoded, randomUUID(), question, digest(token), role, localFounderMode ? field(form, "ref") : ""],
       );
       if (!result.rows.length)
         return {
@@ -98,7 +103,8 @@ export async function authenticate(
   } catch {
     return unavailable;
   }
-  if (localFounderMode && founderStart) redirect(founderStart);
+  const start = localStart(form.get("fromDemo") === "yes", field(form, "next"));
+  if (start) redirect(start);
   if (mode === "join")
     redirect(
       question ? "/workspace?joined=with-question" : "/workspace?joined=new",
@@ -119,8 +125,7 @@ export async function addQuestion(
   previous: FormReply,
   form: FormData,
 ): Promise<FormReply> {
-  const account = await accountForSession();
-  if (!account) redirect("/sign-in");
+  const account = await requireBoardFounder();
   const title = field(form, "title");
   if (!title || title.length > 300)
     return { error: "Write a question of up to 300 characters." };
@@ -139,8 +144,7 @@ export async function editQuestion(
   previous: FormReply,
   form: FormData,
 ): Promise<FormReply> {
-  const account = await accountForSession();
-  if (!account) redirect("/sign-in");
+  const account = await requireBoardFounder();
   const stage = field(form, "stage"),
     evidence = field(form, "evidence"),
     review = field(form, "review"),

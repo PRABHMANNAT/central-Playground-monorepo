@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("the workspace preview lives on the demo page and returns to the signup study", async ({ page }) => {
+test("the workspace preview shares the product page and returns to the signup study", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Interactive Playground preview", exact: true })).toHaveCount(0);
   await page.goto("/demo");
@@ -9,7 +9,7 @@ test("the workspace preview lives on the demo page and returns to the signup stu
   await preview.getByRole("button", { name: "Validate an idea", exact: true }).click();
   await expect(preview).toContainText("Test whether a student can explain their own contribution", { timeout: 10_000 });
   await preview.getByRole("link", { name: "Full walkthrough" }).click();
-  await expect(page).toHaveURL(/\/demo#signup-study$/);
+  await expect(page).toHaveURL(/\/product#walkthrough$/);
   await expect(page.getByRole("heading", { name: "Inside a signup study." })).toBeInViewport();
 });
 
@@ -60,7 +60,7 @@ test("each evidence view can be opened without signing in", async ({ page }) => 
   ];
   for (const { view, title } of views) {
     await page.goto(`/demo?view=${view}`);
-    await expect(page).toHaveURL(new RegExp(`/demo\\?view=${view}$`));
+    await expect(page).toHaveURL(new RegExp(`/product\\?view=${view}#walkthrough$`));
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
   }
 });

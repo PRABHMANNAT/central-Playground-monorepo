@@ -17,7 +17,7 @@ const entries = [
   {
     title: "How Sherlock fits",
     text: "The guided demo shows the proposed shortlist and scheduling handoff. Automated qualification, outreach approval and cross-product booking are planned. An invitation always depends on the participant’s interest and availability.",
-    action: { label: "Explore the demo", href: "/demo" },
+    action: { label: "Explore the demo", href: "/product#walkthrough" },
   },
   {
     title: "Take part in studies",

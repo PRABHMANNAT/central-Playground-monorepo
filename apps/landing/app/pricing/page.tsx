@@ -26,7 +26,7 @@ export default function Page() {
       section="Pricing"
       title="Workspace access and study costs."
       intro="Start with the public demo or send a brief for a human study. Study pricing depends on the audience, the work and the participant incentives. We confirm the scope and price before work starts."
-      actions={[{ href: "/demo", label: "Explore the demo" }]}
+      actions={[{ href: "/product#walkthrough", label: "Explore the demo" }]}
       aside={<MarginNote label="Public demo"><p>Try the full JobPitch walkthrough without signing in or entering payment details.</p></MarginNote>}
     >
       <EntryList entries={entries} />

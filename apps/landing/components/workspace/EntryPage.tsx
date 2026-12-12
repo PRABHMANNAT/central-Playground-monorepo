@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Mark } from "@/components/ui/Primitives";
-import { founderStart, localFounderMode, productLogin, productGoogleLogin } from "@/lib/workspace/founder-product";
+import { connected, localStart, type JoinRole, productLogin, productGoogleLogin } from "@/lib/workspace/founder-product";
 import { accountForSession } from "@/lib/workspace/auth";
 import { AccountForm } from "./AccountForm";
 import signInStyles from "./SignIn.module.css";
@@ -27,13 +27,18 @@ function GoogleMark() {
   );
 }
 
-export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: boolean }) {
+export async function EntryPage({ join, fromDemo, role, next, referral }: { join: boolean; fromDemo: boolean; role?: JoinRole; next: string; referral: string }) {
   const styles = signInStyles;
-  const login = productLogin(join, fromDemo);
-  const google = productGoogleLogin(fromDemo);
+  const choosing = connected && join && !role;
+  const params = new URLSearchParams();
+  if (fromDemo) params.set("question", "signup");
+  if (referral) params.set("ref", referral);
+  if (next) params.set("next", next);
+  const login = productLogin(join, fromDemo, role, next, referral);
+  const google = choosing ? null : productGoogleLogin(fromDemo, join, role, next, referral);
   // A local workspace cookie must never override the hosted product's session.
   if (!login && await accountForSession())
-    redirect(localFounderMode && founderStart ? founderStart : fromDemo ? "/workspace?question=signup" : "/workspace");
+    redirect(localStart(fromDemo, next) ?? (fromDemo ? "/workspace?question=signup" : "/workspace"));
 
   return (
     <main id="main" className={`${styles.page} ${editorial.variable}`} data-entry={join ? "join" : "sign-in"}>
@@ -48,23 +53,30 @@ export async function EntryPage({ join, fromDemo }: { join: boolean; fromDemo: b
       <section className={styles.card} aria-labelledby="entry-title">
         <Link href="/" className={styles.brand} aria-label="Playground home"><Mark />playground</Link>
         <div className={styles.intro}>
-          <h1 id="entry-title">{join ? "Create an account" : "Welcome back"}</h1>
-          <p>{join ? "Start your workspace." : "Sign in to your workspace."}</p>
+          <h1 id="entry-title">{choosing ? "Join Playground" : join ? "Create an account" : "Welcome back"}</h1>
+          <p>{choosing ? "How will you use your workspace?" : join ? "Start your " + (role ? role + " " : "") + "workspace." : "Sign in to your workspace."}</p>
         </div>
-        {login ? (
+        {choosing ? <div className={styles.roles}>
+          {(["founder", "tester"] as const).map(option => (
+            <Link key={option} href={"/join?" + new URLSearchParams([...params, ["role", option]])}>
+              <strong>{option === "founder" ? "Founder" : "Tester"}</strong>
+              <span>{option === "founder" ? "Research a market and test your product." : "Try products and share feedback."}</span>
+            </Link>
+          ))}
+        </div> : login ? (
           <div className={styles.hosted}>
             <a className={styles.primary} href={login}>Continue with email</a>
           </div>
-        ) : <AccountForm join={join} fromDemo={fromDemo} />}
+        ) : <AccountForm referral={referral} role={connected ? role : undefined} next={next} join={join} fromDemo={fromDemo} />}
         {google && <div className={styles.divider}><span>or</span></div>}
         {google && <a href={google} className={styles.google}><GoogleMark />{join ? "Continue with Google" : "Sign in with Google"}</a>}
         <p className={styles.switch}>
           {join ? "Already have a workspace?" : "New to Playground?"}{" "}
-          <Link href={(join ? "/sign-in" : "/join") + (fromDemo ? "?question=signup" : "")}>
+          <Link href={(join ? "/sign-in" : "/join") + (params.size ? "?" + params : "")}>
             {join ? "Sign in" : "Create an account"}
           </Link>
         </p>
-        {join && <p className={styles.policies}>By creating an account, you agree to our <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>}
+        {join && !choosing && <p className={styles.policies}>By creating an account, you agree to our <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>}
       </section>
       </div>
       <footer className={styles.footer}><div><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div></footer>

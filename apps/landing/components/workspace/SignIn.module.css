@@ -118,3 +118,9 @@
 
 .page[data-entry="join"] .card :global(.ws-form button[type="submit"]) { background: #152d25; border-color: #152d25; box-shadow: 0 5px 14px #163b2a30; }
 .page[data-entry="join"] .card :global(.ws-form button[type="submit"]):hover { background: #284c39; }
+
+.roles { display: grid; gap: 12px; }
+.roles a { display: grid; gap: 6px; padding: 18px; border: 1px solid #d4e1d8; border-radius: 14px; background: #eff6f0; color: #203b2e; text-decoration: none; }
+.roles a + a { background: #eef4fa; border-color: #d8e1eb; color: #223f57; }
+.roles a:is(:hover, :focus-visible) { border-color: currentColor; box-shadow: 0 5px 12px #203a2512; }
+.roles span { font-size: .9rem; line-height: 1.5; }

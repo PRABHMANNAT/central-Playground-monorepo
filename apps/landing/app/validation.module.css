@@ -321,3 +321,11 @@
   :global(body):has(.page) :global(.pg-navjoin) { display: flex; padding: 11px 13px; }
   :global(body):has(.page) :global(.pg-navbar) { padding-inline: 12px 8px; gap: 8px; flex-wrap: wrap; }
 }
+
+@media (max-width: 1000px) {
+  .featureGrid { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; }
+  .feature:has(.databasePreview) { height: auto; padding-bottom: 16px; }
+  .databasePreview { position: relative; inset: auto; width: calc(100% - 28px); margin: 22px auto 0; }
+  .databasePreview :is(td,th) { padding: 10px 8px; white-space: normal; }
+  .databaseFoot, .databaseTabs { gap: 10px; flex-wrap: wrap; }
+}

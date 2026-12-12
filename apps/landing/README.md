@@ -25,7 +25,7 @@ On a self-hosted HTTPS deployment, set `WORKSPACE_SECURE_COOKIES=true`. Vercel u
 ## Public experience
 
 - `/`, `/product`, `/pricing` explain the workspace and study model.
-- `/demo` is an ungated JobPitch walkthrough. Link directly to `/demo?finding=signup-label` or `/demo?view=decisions`.
+- `/product#walkthrough` contains the ungated JobPitch walkthrough. Legacy `/demo` links redirect there with their query parameters. Link directly to `/product?finding=signup-label#walkthrough` or `/product?view=decisions#walkthrough`.
 - `/market-research`, `/simulation-theatre`, `/human-research` explain the three research methods and link to the existing product experiences.
 - `/startup-graveyard` contains searchable sourced case files. The methodology identifies the 300,000-story archive target.
 - `/join`, `/sign-in`, `/workspace` and `/workspace/watchlist` provide accounts, saved questions, decisions and price observations. Private pages require a valid server-side session. Passwords use salted scrypt. Only a digest of the random session token is stored.
@@ -62,7 +62,7 @@ Run `tests/sherlock-home.spec.ts` for playback, pause and reduced-motion coverag
 
 ## Policy pages
 
-`/trust`, `/privacy`, `/terms` and `/cookies` share compact illustrated heroes, a policy selector, a single paper document panel. Titles and introductions remain live text. About keeps its existing layout.
+`/trust`, `/privacy`, `/terms` and `/cookies` share compact illustrated heroes, a policy selector, a single paper document panel. Titles and introductions remain live text. About lists the founders and links to the product and engineering services.
 
 The reading area follows the Craft About page's layered white paper layout: a 672px sheet, 48px desktop padding, near-black text, 42px document titles and 30px section headings. The document sits directly beneath the policy selector, without a second introduction or contents dropdown. The font stacks name Untitled Serif and Untitled Sans, but their licensed webfont files are not bundled. The included OFL Newsreader font and system Arial provide the current rendering; exact Craft typography requires separately licensed font files.
 

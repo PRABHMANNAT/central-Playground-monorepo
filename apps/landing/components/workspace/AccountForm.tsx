@@ -8,10 +8,10 @@ import { signupQuestion } from "@/lib/workspace/types";
 
 export function AccountForm({
   join,
-  fromDemo,
+  fromDemo, role, next, referral,
 }: {
   join: boolean;
-  fromDemo: boolean;
+  fromDemo: boolean; role?: "founder" | "tester"; next: string; referral: string;
 }) {
   const [state, action, pending] = useActionState(
     authenticate.bind(null, join ? "join" : "sign-in"),
@@ -24,7 +24,10 @@ export function AccountForm({
         <p role="status">Enable JavaScript to sign in or create a workspace with email.</p>
       </noscript>
       <input type="hidden" name="fromDemo" value={fromDemo ? "yes" : "no"} />
-      {join && (
+      {join && <input type="hidden" name="ref" value={referral} />}
+      <input type="hidden" name="next" value={next} />
+      {join && role && <input type="hidden" name="role" value={role} />}
+      {join && !role && (
         <label>
           Product or startup name
           <input

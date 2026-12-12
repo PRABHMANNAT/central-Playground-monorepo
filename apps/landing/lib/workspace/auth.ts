@@ -1,6 +1,8 @@
 import "server-only";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { localStart } from "./founder-product";
 import { workspaceDatabase } from "./store";
 
 export const sessionCookie = "pg_session";
@@ -54,12 +56,18 @@ export async function accountForSession() {
   const token = (await cookies()).get(sessionCookie)?.value;
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
   const db = await workspaceDatabase();
-  const result = await db.query<{ id: string; product: string }>(
-    `SELECT a.id, a.product FROM pg_workspace_sessions s
+  const result = await db.query<{ id: string; product: string; role: "founder" | "tester" }>(
+    `SELECT a.id, a.product, a.role FROM pg_workspace_sessions s
     JOIN pg_workspace_accounts a ON a.id=s.account_id WHERE s.token_hash=$1 AND s.expires_at>now()`,
     [digest(token)],
   );
   return result.rows[0] ?? null;
+}
+export async function requireBoardFounder() {
+  const account = await accountForSession();
+  if (!account) redirect("/sign-in");
+  if (account.role !== "founder") redirect(localStart(false) ?? "/sign-in");
+  return account;
 }
 export async function allowAttempt(key: string, limit: number) {
   const db = await workspaceDatabase();

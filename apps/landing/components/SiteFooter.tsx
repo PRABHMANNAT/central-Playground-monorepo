@@ -2,43 +2,22 @@ import Link from "next/link";
 import { Mark } from "@/components/ui/Primitives";
 
 const groups = [
-  {
-    title: "Product",
-    links: [
-      ["Workspace", "/product"],
-      ["Explore the demo", "/demo"],
-      ["Startup Graveyard", "/startup-graveyard"],
-      ["Pricing", "/pricing"],
-    ],
-  },
-  {
-    title: "Research",
-    links: [
-      ["Market research", "/market-research"],
-      ["Simulation Theatre", "/simulation-theatre"],
-      ["Human research", "/human-research"],
-      ["Request a study", "/run-a-test"],
-    ],
-  },
-  {
-    title: "Support",
-    links: [
-      ["Contact us", "/contact"],
-      ["Trust & safety", "/trust"],
-      ["Privacy policy", "/privacy"],
-      ["Terms of service", "/terms"],
-    ],
-  },
-  {
-    title: "Playground",
-    links: [
-      ["About", "/about"],
-      ["Software solutions", "/tech-solutions"],
-      ["Contact", "/contact"],
-      ["Become a tester", "/become-a-tester"],
-      ["Pilot waitlist", "/waitlist"],
-    ],
-  },
+  { title: "Product", links: [
+    ["Overview", "/product"], ["Try the walkthrough", "/product#walkthrough"],
+    ["Pricing", "/pricing"], ["Join workspace", "/join"],
+  ] },
+  { title: "Resources", links: [
+    ["Startup Graveyard", "/startup-graveyard"], ["Market research", "/market-research"],
+    ["Product simulation", "/simulation-theatre"], ["Customer interviews", "/human-research"],
+  ] },
+  { title: "Company", links: [
+    ["About us", "/about"], ["Software Solutions", "/tech-solutions"],
+    ["Become a tester", "/become-a-tester"], ["Pilot waitlist", "/waitlist"],
+  ] },
+  { title: "Support", links: [
+    ["Contact us", "/contact"], ["Request a study", "/run-a-test"],
+    ["Book a discovery call", "/schedule-project"], ["Sign in", "/sign-in"],
+  ] },
 ];
 
 export function SiteFooter() {
@@ -51,11 +30,7 @@ export function SiteFooter() {
               <Mark />
               playground
             </Link>
-            <p>
-              Product and market research
-              <br />
-              for founders and their teams.
-            </p>
+            <p>Find testers, run interviews and decide what to build.</p>
           </div>
           {groups.map((group) => (
             <div key={group.title}>

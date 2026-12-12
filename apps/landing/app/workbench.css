@@ -656,3 +656,10 @@ body {
 .pg-mobile .pg-mobile-arrow { display: block; flex-shrink: 0; opacity: .5; }
 .pg-mobile a:focus-visible { outline: 2px solid #376b94; outline-offset: -2px; }
 @media(max-width:400px) { .pg-navjoin { display: flex; }.pg-join-suffix { display: none; } }
+
+.pg-mobile:not([hidden]) { max-height: calc(100dvh - 110px); overflow-y: auto; overscroll-behavior: contain; }
+.pg-mobile > a, .pg-menu, .pg-navjoin, .pg-footbase a { min-height: 44px; }
+.pg-footbase a { display: inline-flex; align-items: center; }
+.pg-footgrid > div { min-width: 0; }
+.pg-footgrid a { overflow-wrap: anywhere; }
+:where(a, button, summary, input, select, textarea, [tabindex]) { scroll-margin-top: 112px; }
