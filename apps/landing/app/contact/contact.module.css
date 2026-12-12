@@ -164,6 +164,7 @@
 .submit:disabled { opacity: .65; cursor: wait; }
 .helper, .error { font-size: .86rem; line-height: 1.5; margin: 0; }
 .error { color: #8a251e; font-weight: 750; }
+.error a { text-decoration: underline; text-underline-offset: 3px; }
 .success {
   align-items: flex-start;
   background: #e8f2e9;

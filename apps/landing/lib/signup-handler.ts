@@ -9,6 +9,7 @@ type SignupHandlerOptions<T> = {
   unavailableMessage: string;
   failureMessage: string;
   maxBodyBytes?: number;
+  isMailConfigured?: () => boolean;
 };
 
 export function createSignupHandler<T>(options: SignupHandlerOptions<T>) {
@@ -138,7 +139,7 @@ export function createSignupHandler<T>(options: SignupHandlerOptions<T>) {
           },
         );
       attempts.set(ipHash, { count: bucket.count + 1, expires: bucket.expires });
-      if (!hasGmailConfiguration())
+      if (!(options.isMailConfigured ?? hasGmailConfiguration)())
         return error(
           options.unavailableMessage,
           503,

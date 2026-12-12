@@ -10,13 +10,16 @@ export type TestRequestSignup = Lead & {
 };
 type NotificationSignup = WaitlistSignup | TestRequestSignup | TesterSignup;
 
+type SMTPHost = "smtp.gmail.com" | "smtpout.secureserver.net";
+type SMTPAccount = { host: SMTPHost; sender: string; password: string };
+
 export type GmailSMTPOptions = {
-  host: "smtp.gmail.com";
+  host: SMTPHost;
   port: 465;
   secure: true;
   pool: false;
   auth: { user: string; pass: string };
-  tls: { servername: "smtp.gmail.com"; rejectUnauthorized: true };
+  tls: { servername: SMTPHost; rejectUnauthorized: true };
   connectionTimeout: number;
   greetingTimeout: number;
   socketTimeout: number;
@@ -92,6 +95,21 @@ export function hasGmailConfiguration(
     env.GOOGLE_CLIENT_SECRET?.trim() &&
     env.GOOGLE_REFRESH_TOKEN?.trim(),
   );
+}
+
+function titanAccount(env: Partial<NodeJS.ProcessEnv>): SMTPAccount | undefined {
+  const sender = env.TITAN_SMTP_USER?.trim();
+  const password = env.TITAN_SMTP_APP_PASSWORD?.trim();
+  if (!sender || !isValidWaitlistEmail(sender) || !password) return undefined;
+  return { host: "smtpout.secureserver.net", sender, password };
+}
+
+function contactEnvironment(env: Partial<NodeJS.ProcessEnv>) {
+  return { ...env, WAITLIST_NOTIFY_EMAIL: contactEmail };
+}
+
+export function hasContactMailConfiguration(env: Partial<NodeJS.ProcessEnv> = process.env) {
+  return Boolean(titanAccount(env)) || hasGmailConfiguration(contactEnvironment(env));
 }
 
 function notificationMime(
@@ -227,8 +245,8 @@ const createSMTPTransport: GmailSMTPTransportFactory = async (options) => {
 
 async function sendSMTPNotification(
   mime: string,
-  env: Partial<NodeJS.ProcessEnv>,
-  password: string,
+  { host, sender, password }: SMTPAccount,
+  recipient: string,
   options: GmailOptions,
 ): Promise<{ messageId: string }> {
   const requestedTimeout = options.smtpTimeoutMs ?? NOTIFICATION_TIMEOUT_MS;
@@ -257,12 +275,12 @@ async function sendSMTPNotification(
   });
   const delivery = async () => {
     transport = await (options.transportFactory ?? createSMTPTransport)({
-      host: "smtp.gmail.com",
+      host,
       port: 465,
       secure: true,
       pool: false,
-      auth: { user: env.GMAIL_SENDER_EMAIL!, pass: password },
-      tls: { servername: "smtp.gmail.com", rejectUnauthorized: true },
+      auth: { user: sender, pass: password },
+      tls: { servername: host, rejectUnauthorized: true },
       connectionTimeout: timeoutMs,
       greetingTimeout: timeoutMs,
       socketTimeout: timeoutMs,
@@ -280,8 +298,8 @@ async function sendSMTPNotification(
     return transport.sendMail({
       raw: Buffer.from(mime, "utf8"),
       envelope: {
-        from: env.GMAIL_SENDER_EMAIL!,
-        to: [env.WAITLIST_NOTIFY_EMAIL!],
+        from: sender,
+        to: [recipient],
       },
       disableFileAccess: true,
       disableUrlAccess: true,
@@ -297,7 +315,7 @@ async function sendSMTPNotification(
       !/^250(?:[ \t]|$)[^\r\n]*$/.test(result.response) ||
       !Array.isArray(result.accepted) ||
       result.accepted.length !== 1 ||
-      result.accepted[0] !== env.WAITLIST_NOTIFY_EMAIL ||
+      result.accepted[0] !== recipient ||
       !Array.isArray(result.rejected) ||
       result.rejected.length !== 0
     )
@@ -324,18 +342,23 @@ async function deliverMime(
   requestId: string,
   options: GmailOptions,
   prepare: (sender: string, recipient: string) => string,
+  smtp?: SMTPAccount,
 ): Promise<{ messageId: string }> {
   const env = options.env ?? process.env;
   if (
-    !hasGmailConfiguration(env) ||
+    (!smtp && !hasGmailConfiguration(env)) ||
+    !env.WAITLIST_NOTIFY_EMAIL ||
     !/^[a-zA-Z0-9-]{16,80}$/.test(requestId)
   )
     throw new GmailNotificationError();
   try {
-    const mime = prepare(env.GMAIL_SENDER_EMAIL!, env.WAITLIST_NOTIFY_EMAIL!);
+    const recipient = env.WAITLIST_NOTIFY_EMAIL;
+    const sender = smtp?.sender ?? env.GMAIL_SENDER_EMAIL!;
+    const mime = prepare(sender, recipient);
+    if (smtp) return await sendSMTPNotification(mime, smtp, recipient, options);
     const password = appPassword(env);
     if (password)
-      return await sendSMTPNotification(mime, env, password, options);
+      return await sendSMTPNotification(mime, { host: "smtp.gmail.com", sender, password }, recipient, options);
     const request = options.fetch ?? globalThis.fetch;
     const signal = AbortSignal.timeout(NOTIFICATION_TIMEOUT_MS);
     const tokenResponse = await request("https://oauth2.googleapis.com/token", {
@@ -400,10 +423,8 @@ export async function sendContactInquiry(input: ContactInquiry, requestId: strin
   const validated = validateInquiry(input);
   if ("error" in validated) throw new GmailNotificationError();
   const { email, topic, message } = validated.signup;
-  const deliveryOptions = {
-    ...options,
-    env: { ...(options.env ?? process.env), WAITLIST_NOTIFY_EMAIL: contactEmail },
-  };
+  const env = contactEnvironment(options.env ?? process.env);
+  const deliveryOptions = { ...options, env };
   return deliverMime(requestId, deliveryOptions, (sender, recipient) => {
     const body = Buffer.from(message, "utf8").toString("base64").match(/.{1,76}/g)!.join("\r\n");
     return [
@@ -420,7 +441,7 @@ export async function sendContactInquiry(input: ContactInquiry, requestId: strin
       body,
       "",
     ].join("\r\n");
-  });
+  }, titanAccount(env));
 }
 
 export async function sendWaitlistNotification(

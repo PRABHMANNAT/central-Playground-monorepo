@@ -129,7 +129,12 @@ export function ContactForm({ initialTopic, initialMessage, projectStyle = false
           </>
         )}
         <label className={projectStyle ? legacy.honey : styles.honey} aria-hidden="true">Website<input name="website" autoComplete="off" tabIndex={-1} /></label>
-        {state === "error" && <p className={styles.error} role="alert">{error}</p>}
+        {state === "error" && (
+          <p className={styles.error} role="alert">
+            {error}{" "}
+            <a href={`mailto:${contactEmail}`}>Email the team directly</a>
+          </p>
+        )}
         <div className={projectStyle ? styles.legacyActions : styles.actions}>
           <button className={projectStyle ? undefined : styles.submit} type="submit">
             {state === "sending" ? "Sending…" : callRequest ? "Request a call" : "Send message"}

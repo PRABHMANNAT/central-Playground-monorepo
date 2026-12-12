@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import {
   GmailNotificationError,
+  hasContactMailConfiguration,
   hasGmailConfiguration,
   sendContactInquiry,
   sendWaitlistNotification,
@@ -66,6 +67,36 @@ test("project SMTP delivery uses the project contact envelope", async () => {
   });
   expect(recipient).toBe("contact@tryplayground.net");
   expect(mime).toContain("To: contact@tryplayground.net");
+});
+
+test("Titan delivers contact messages over TLS without Gmail configuration", async () => {
+  const titan = {
+    TITAN_SMTP_USER: "sender@example.com",
+    TITAN_SMTP_APP_PASSWORD: "mock-titan-app-password",
+  };
+  expect(hasContactMailConfiguration(titan)).toBe(true);
+  expect(hasContactMailConfiguration({ TITAN_SMTP_USER: titan.TITAN_SMTP_USER })).toBe(false);
+  const result = await sendContactInquiry({
+    topic: "general", email: "visitor@example.com", message: "Please tell me about Playground.",
+  }, requestId, {
+    env: titan,
+    transportFactory: (config) => {
+      expect(config).toMatchObject({
+        host: "smtpout.secureserver.net", port: 465, secure: true,
+        auth: { user: titan.TITAN_SMTP_USER, pass: titan.TITAN_SMTP_APP_PASSWORD },
+        tls: { servername: "smtpout.secureserver.net", rejectUnauthorized: true },
+      });
+      return {
+        async sendMail(message) {
+          expect(message.envelope).toEqual({ from: titan.TITAN_SMTP_USER, to: ["contact@tryplayground.net"] });
+          expect(message.raw.toString("utf8")).toContain("Reply-To: visitor@example.com");
+          return { messageId: "accepted", response: "250 OK", accepted: message.envelope.to, rejected: [] };
+        },
+        close() {},
+      };
+    },
+  });
+  expect(result).toEqual({ messageId: "accepted" });
 });
 
 type HTTPCall = {

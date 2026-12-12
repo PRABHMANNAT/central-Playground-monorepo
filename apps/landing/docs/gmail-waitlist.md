@@ -4,6 +4,15 @@ The `/waitlist` form posts to `/api/waitlist`; `/run-a-test` posts its full brie
 
 Test requests require explicit consent to join the waitlist and receive early-access and launch updates. The server requires `consent: true` and emails the name, email address, product URL, target user, and test goal with source `run-a-test`, consent, time, and reference in one notification. The form confirms both brief delivery and waitlist registration only after Gmail acceptance. This creates an enquiry, not a test booking or promised date. Saving a brief locally sends nothing and creates no waitlist entry. There is no separate request webhook to configure.
 
+## Contact and discovery calls
+
+`/contact`, the Software Solutions enquiry form, and `/schedule-project` notify `contact@tryplayground.net`. The visitor’s email goes in `Reply-To`. The discovery call notification includes the visitor’s preferred time in their time zone and UTC. The team confirms the time by email.
+
+For GoDaddy Titan delivery, set `TITAN_SMTP_USER` to the sender’s primary mailbox address and `TITAN_SMTP_APP_PASSWORD` to a dedicated Titan application password. Store the password as a Sensitive variable in the landing project's Vercel Production environment. Redeploy to load the credentials. The contact routes prefer Titan when both variables are present. Gmail is also supported using the sender credentials below. Titan does not change the separate waitlist and tester flows.
+
+- [GoDaddy Titan SMTP settings](https://www.godaddy.com/help/set-up-third-party-plugins-or-websites-using-smtp-settings-42788)
+- [Titan application passwords](https://support.titan.email/hc/en-us/articles/59899461438233-Application-Password-in-Titan-for-Third-Party-Clients)
+
 ## Simpler setup: Gmail SMTP with an App Password
 
 For this setup, use the Gmail sender already configured in `GMAIL_SENDER_EMAIL`:
