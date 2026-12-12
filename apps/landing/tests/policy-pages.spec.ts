@@ -27,7 +27,11 @@ for (const policy of policies) for (const width of [390, 1058]) {
     await expect(page.locator('#page-content article')).toHaveCount(1);
     await expect(page.locator('#page-content article').getByRole("heading", { level: 2, name: policy.title, exact: true })).toBeVisible();
     await expect(page.locator('#page-content article > section')).toHaveCount(policy.sections);
-    await expect(page.getByRole("link", { name: "Contact Playground Write to our team" })).toHaveAttribute("href", policy.path === "/privacy" || policy.path === "/cookies" ? "/contact?topic=privacy" : "/contact");
+    const support = page.getByRole("region", { name: /^Questions about/ });
+    await expect(support.getByRole("link", { name: "Contact Playground", exact: true })).toHaveAttribute("href", policy.path === "/privacy" || policy.path === "/cookies" ? "/contact?topic=privacy" : "/contact");
+    const artwork = support.locator(`img[src*="${policy.image}-support"]`);
+    await artwork.scrollIntoViewIfNeeded();
+    await expect.poll(() => artwork.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
     const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(audit.violations.map(item => ({ id: item.id, targets: item.nodes.map(node => node.target) }))).toEqual([]);
     await page.locator('main > header a[href="#page-content"]').click();

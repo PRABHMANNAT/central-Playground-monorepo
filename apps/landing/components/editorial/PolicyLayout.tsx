@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowUpRight, BookOpen, Cookie, FileText, Fingerprint, Mail, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowUpRight, BookOpen, Cookie, FileText, Fingerprint, ShieldCheck } from "lucide-react";
 import home from "@/app/validation.module.css";
 import legacyStyles from "./policy.module.css";
 import illustratedStyles from "./policy-pages.module.css";
@@ -15,10 +15,10 @@ const documentSerif = localFont({
 });
 
 const pages = [
-  { href: "/trust", name: "Trust", icon: ShieldCheck, eyebrow: "Research & responsibility", action: "Read our practices" },
-  { href: "/privacy", name: "Privacy", icon: Fingerprint, eyebrow: "Your information", action: "Read the privacy notice" },
-  { href: "/terms", name: "Terms", icon: FileText, eyebrow: "Our working agreement", action: "Read the terms" },
-  { href: "/cookies", name: "Cookies", icon: Cookie, eyebrow: "Your browser, your choice", action: "Explore your controls" },
+  { href: "/trust", artwork: "trust", name: "Trust", icon: ShieldCheck, eyebrow: "Research & responsibility", action: "Read our practices", contactTitle: "Questions about our research?", contactCopy: "Ask about a source, a finding or how we run a study." },
+  { href: "/privacy", artwork: "privacy", name: "Privacy", icon: Fingerprint, eyebrow: "Your information", action: "Read the privacy notice", contactTitle: "Questions about your privacy?", contactCopy: "Ask how we handle your information or send us a data request." },
+  { href: "/terms", artwork: "terms", name: "Terms", icon: FileText, eyebrow: "Our working agreement", action: "Read the terms", contactTitle: "Questions about these terms?", contactCopy: "Ask us about using Playground or taking part in a study." },
+  { href: "/cookies", artwork: "cookies", name: "Cookies", icon: Cookie, eyebrow: "Your browser, your choice", action: "Explore your controls", contactTitle: "Questions about cookies?", contactCopy: "Ask how Playground uses cookies and browser storage." },
 ];
 
 type Section = { title: string; content: ReactNode };
@@ -31,11 +31,10 @@ export function PolicyLayout({ page, title, intro, note, sections }: {
   const SectionHeading = policy ? "h3" : "h2";
   const Icon = policy?.icon ?? BookOpen;
   const contact = page === "/privacy" || page === "/cookies" ? "/contact?topic=privacy" : "/contact";
-  const contactTitle = page === "/trust" ? "Questions about our research?" : page === "/terms" ? "Questions about these terms?" : page === "/cookies" ? "Questions about cookies?" : "Questions about your privacy?";
   const contents = <ol>{sections.map((section,index) => <li key={section.title}><a href={`#section-${index+1}`}><span>{String(index+1).padStart(2,"0")}</span>{section.title}</a></li>)}</ol>;
   return <main id="main" className={`${home.page} ${styles.page} ${policy ? documentSerif.variable : ""}`} data-page={page}>
     <header className={styles.hero}>
-      {policy && <div className={styles.heroArt} aria-hidden="true"><Image src={`/policies/${policy.name.toLowerCase()}-hero.webp`} alt="" fill sizes="(max-width: 650px) 650px, 100vw" preload /></div>}
+      {policy && <div className={styles.heroArt} aria-hidden="true"><Image src={`/policies/${policy.artwork}-hero.webp`} alt="" fill sizes="(max-width: 650px) 650px, 100vw" preload /></div>}
       <div className={styles.heroCopy}>
         <p className={styles.eyebrow}>{policy?.eyebrow ?? "The way we work"}</p>
         <h1>{title}</h1>
@@ -63,8 +62,18 @@ export function PolicyLayout({ page, title, intro, note, sections }: {
       </article></div>
     </div>
     {policy ? <section className={styles.contact} aria-labelledby="policy-contact-title">
-      <div className={styles.contactCopy}><p className={styles.eyebrow}>Playground support</p><h2 id="policy-contact-title">{contactTitle}</h2><p>Send your question to the Playground team.</p></div>
-      <Link href={contact} className={styles.contactLink}><Mail size={24} strokeWidth={1.4} aria-hidden="true" /><span><strong>Contact Playground</strong><small>Write to our team</small></span><span className={styles.contactArrow}><ArrowUpRight size={20} aria-hidden="true" /></span></Link>
+      <div className={styles.contactCopy}>
+        <p className={styles.eyebrow}>Playground support</p>
+        <h2 id="policy-contact-title">{policy.contactTitle}</h2>
+        <p className={styles.contactDescription}>{policy.contactCopy}</p>
+        <Link href={contact} className={styles.contactLink}>
+          Contact Playground <ArrowUpRight size={17} strokeWidth={1.6} aria-hidden="true" />
+        </Link>
+      </div>
+      <div className={styles.contactArt} aria-hidden="true">
+        <Image src={`/policies/${policy.artwork}-support.webp`} alt="" width={640} height={640}
+          sizes="(max-width: 540px) 178px, (max-width: 1000px) 26vw, 278px" />
+      </div>
     </section> : <section className={styles.contact} aria-labelledby="policy-contact-title"><div><p className={styles.eyebrow}>A conversation starts here</p><h2 id="policy-contact-title">Something on your mind?</h2><p>Ask a question, share a concern or tell us what could be clearer.</p></div><Link href={contact}>Talk to Playground <ArrowUpRight size={18} aria-hidden="true" /></Link></section>}
   </main>;
 }

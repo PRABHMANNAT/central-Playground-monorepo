@@ -33,23 +33,84 @@
 .document section > div > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; font-size: 15px; text-decoration: none; font-weight: 500; }
 .document section > div > a:hover { color: #173d25; }
 .page .backTop { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 36px 0 0; color: #565653; font-size: 13px; font-weight: 400; text-decoration: none; }
-.contact { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0,1fr) 310px; align-items: center; gap: 55px; width: min(1164px,calc(100% - 56px)); margin: 12px auto 72px; padding: 48px clamp(28px,4vw,56px); border: 1px solid #dce3d8; border-radius: 24px; background: #f3f6ef; overflow: hidden; color: var(--ink); }
-.contact::before { content: ""; position: absolute; z-index: -1; width: 440px; height: 300px; right: -80px; bottom: -165px; background: url('/research/cloud-paper.svg') center / contain no-repeat; opacity: .5; pointer-events: none; }
-.page .contact h2 { max-width: 18ch; font-size: clamp(32px,3.4vw,46px); line-height: 1.12; letter-spacing: -.04em; }
-.contact .eyebrow { color: #5b6e58; margin-bottom: 14px; font-size: 12px; }
-.contactCopy > p:last-child { margin: 15px 0 0; color: #5b6a5c; font-size: 14px; line-height: 1.7; }
-.page .contactLink { display: flex; align-items: center; gap: 15px; min-height: 102px; padding: 23px 21px; border: 1px solid #d3decc; border-radius: 16px; background: #fffffff2; color: #284730; text-decoration: none; box-shadow: 0 5px 12px -8px #28473030; transition: transform .2s, border-color .2s, box-shadow .2s; }
-.contactLink > svg { flex-shrink: 0; color: #53764d; }
-.contactLink strong { display: block; font-size: 14px; font-weight: 700; }
-.contactLink small { display: block; margin-top: 6px; color: #677361; font-size: 12px; }
-.contactArrow { display: grid; place-items: center; width: 36px; height: 36px; margin-left: auto; border-radius: 50%; background: #edf2e7; color: #315a39; flex-shrink: 0; transition: background .2s, transform .2s; }
-.page .contactLink:hover { border-color: #91ae83; transform: translateY(-2px); box-shadow: 0 9px 18px -10px #28473040; }
-.contactLink:hover .contactArrow { background: #dfeacf; transform: translate(1px,-1px); }
+.contact {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, .65fr);
+  align-items: center;
+  gap: clamp(20px, 5vw, 72px);
+  width: min(1164px, calc(100% - 56px));
+  margin: 12px auto 72px;
+  padding: clamp(26px, 4vw, 52px) clamp(28px, 5vw, 68px);
+  overflow: hidden;
+  border: 1px solid #dcc674;
+  border-radius: 26px;
+  color: #302a19;
+  background: linear-gradient(109deg, #fff2c2 5%, #fbe58d 75%, #f6d979);
+  box-shadow: 0 20px 38px -30px #70561766;
+}
+.contact::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 26px, #916f3433 26px 27px);
+  mask-image: linear-gradient(100deg, transparent 14%, #0004 44%, #000 95%);
+  pointer-events: none;
+}
+.page .contact h2 { max-width: 18ch; font-size: clamp(34px, 4.1vw, 53px); line-height: 1.05; letter-spacing: -.04em; }
+.contact .eyebrow { color: #694817; margin-bottom: 11px; font-size: 12px; }
+.contactDescription { max-width: 44ch; margin: 12px 0 20px; color: #58451f; font-size: 15px; line-height: 1.65; }
+.page .contactLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  min-height: 44px;
+  padding: 9px 15px;
+  border: 1px solid #8c6d37;
+  border-radius: 28px;
+  background: #fff8ddc7;
+  color: #302a19;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .2s, transform .2s;
+}
+.contactLink svg { flex: none; }
+.page .contactLink:hover { background: #fffaf0; transform: translateY(-2px); }
+.page .contactLink:active { transform: translateY(1px); }
+.contactArt {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  pointer-events: none;
+}
+.contactArt::after {
+  content: "";
+  position: absolute;
+  inset: auto 18% 0;
+  height: 13px;
+  border-radius: 50%;
+  background: #664a2d48;
+  filter: blur(10px);
+  z-index: -1;
+}
+.contactArt img {
+  display: block;
+  width: min(100%, 278px);
+  height: auto;
+  animation: policy-art-float 4.5s ease-in-out;
+}
+@keyframes policy-art-float {
+  50% { transform: translateY(-8px) rotate(-1.25deg); }
+}
 .page a:active { transform: translateY(1px); }
 @media(max-width:1000px) {
   .hero { padding-inline: 44px; }
   .heroCopy { width: 59%; }
-  .contact { gap: 30px; grid-template-columns: minmax(0,1fr) 280px; }
 }
 @media(max-width:650px) {
   .hero { width: calc(100% - 24px); padding: 110px 25px 166px; border-radius: 24px; }
@@ -72,9 +133,13 @@
   .page .document h3 { font-size: 27px; line-height: 1.25; }
   .document p { font-size: 16px; line-height: 1.5; }
   .document > section + section { margin-top: 30px; }
-  .contact { grid-template-columns: minmax(0,1fr); width: calc(100% - 32px); padding: 30px 24px; gap: 26px; margin-bottom: 40px; border-radius: 22px; }
-  .page .contactLink { width: 100%; min-height: 88px; padding: 20px 16px; }
-  .page .contact h2 { font-size: 35px; }
+  .contact { width: calc(100% - 32px); padding: 28px 22px; gap: 16px; margin-bottom: 40px; border-radius: 22px; }
+  .page .contact h2 { font-size: 36px; }
 }
-@media(prefers-reduced-motion:reduce) { .page *, .page *::before, .page *::after { transition: none; scroll-behavior: auto; } }
+@media (max-width: 540px) {
+  .contact { grid-template-columns: minmax(0, 1fr); padding-bottom: 22px; }
+  .contactArt { justify-self: end; width: min(58%, 178px); }
+  .contact::before { mask-image: linear-gradient(140deg, transparent 10%, #0004 50%, #000 94%); }
+}
+@media(prefers-reduced-motion:reduce) { .page *, .page *::before, .page *::after { transition: none; animation: none; scroll-behavior: auto; } }
 @media print { .hero { padding: 20px; background: #fff; border: 0; } .heroArt,.hero::after,.pageNav,.contact,.backTop,.jump,.documentHeader { display: none; } .heroCopy { width: 100%; } .reading { display: block; width: 100%; padding: 0; } .document { border: 0; box-shadow: none; } .documentFrame { width: 100%; } .documentFrame::before,.documentFrame::after { display: none; } .document > section { break-inside: avoid; } }
