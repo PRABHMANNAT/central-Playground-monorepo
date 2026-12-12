@@ -10,10 +10,11 @@ test('tech solutions helps visitors choose a starting point and reach the enquir
   await expect(page.locator('#project-title')).toHaveText('Let’s plan your launch.');
   const retail = page.getByRole('article', { name: 'Retail POS & inventory management' });
   await expect(retail).toContainText('Cin7');
-  await expect(retail.getByRole('listitem')).toHaveCount(3);
+  await expect(retail.getByRole('listitem')).toHaveCount(4);
+  await expect(retail.getByRole('listitem').first()).toHaveText('Connect your point of sale, inventory and online store.');
   await expect(page.locator('#services article').last()).toHaveAttribute('id', 'retail-systems');
   await expect(page.locator('#data-ai + #retail-systems img')).toHaveAttribute('src', /service-retail/);
-  await expect(page.locator('#services article li')).toHaveCount(15);
+  await expect(page.locator('#services article li')).toHaveCount(16);
   await expect(page.locator('main').getByRole('link', { name: 'Book a discovery call', exact: true })).toHaveAttribute('href', '/schedule-project');
   await page.getByRole('link', { name: 'Tell us what you need' }).click();
   await expect(page).toHaveURL(/#project$/);
@@ -123,8 +124,7 @@ test('the website marquee loops and supports manual browsing with reduced motion
   await expect(portfolio.getByRole('heading', { name: 'Latte Haven · Coffee tasting' })).toHaveCount(1);
   await expect(portfolio.getByRole('heading', { name: /Above · Property showcase|Latte Haven Journal/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Pause website animation/ })).toHaveCount(0);
-  await expect(page.locator('#services a')).toHaveCount(1);
-  await expect(page.getByRole('link', { name: 'Try the inventory demo' })).toHaveAttribute('href', '/tech-solutions/retail');
+  await expect(page.locator('#services a')).toHaveCount(0);
   const track = portfolio.locator(':scope > div');
   await expect(track).toHaveCSS('animation-name', 'none');
   await portfolio.evaluate(rail => rail.scrollLeft = 300);
