@@ -2,7 +2,7 @@ import Image from "next/image";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, Compass, MessagesSquare } from "lucide-react";
 import { Mark } from "@/components/ui/Primitives";
 import { connected, localStart, type JoinRole, productLogin, productGoogleLogin } from "@/lib/workspace/founder-product";
 import { accountForSession } from "@/lib/workspace/auth";
@@ -39,6 +39,7 @@ export async function EntryPage({ join, fromDemo, role, next, referral, provider
   const query = new URLSearchParams([...params, ["mode", join ? "join" : "sign-in"]]);
   const google = productGoogleLogin(fromDemo, join, role, next, referral)
     ?? (providerEnabled("google") ? "/auth/google?" + query : null);
+  const chatgptLabel = join ? "Continue with ChatGPT" : "Sign in with ChatGPT";
   const googleLabel = join ? "Continue with Google" : "Sign in with Google";
   // A local workspace cookie must never override the hosted product's session.
   if (!login && await accountForSession())
@@ -58,26 +59,34 @@ export async function EntryPage({ join, fromDemo, role, next, referral, provider
         <Link href="/" className={styles.brand} aria-label="Playground home"><Mark />playground</Link>
         <div className={styles.intro}>
           <h1 id="entry-title">{choosing ? "Join Playground" : join ? "Create an account" : "Welcome back"}</h1>
-          <p>{choosing ? "How will you use your workspace?" : join ? "Start your " + (role ? role + " " : "") + "workspace." : "Sign in to your workspace."}</p>
+          {choosing && <p>How will you use Playground?</p>}
+          {join && role && <p>Set up your {role} workspace.</p>}
         </div>
         {!choosing && <>
-          {google ? <a href={google} className={styles.google}><GoogleMark />{googleLabel}</a> : <>
-            <button type="button" className={styles.google} disabled aria-describedby="google-status"><GoogleMark />{googleLabel}</button>
-            <p id="google-status" className={styles.googleNotice}>Google sign-in is currently unavailable.</p>
-          </>}
-          {providerEnabled("openai") && <a data-oai-siwc-button="" href={"/auth/openai?" + query} className={styles.chatgpt}>
-            {join ? "Continue with ChatGPT" : "Sign in with ChatGPT"}
-          </a>}
-          {providerError && <p role="alert" className={styles.googleNotice}>
+          <div className={styles.providers}>
+            {google ? (
+              <a href={google} aria-label={googleLabel}><GoogleMark />Google</a>
+            ) : (
+              <button disabled type="button" aria-label={googleLabel}>Google <small>Unavailable</small></button>
+            )}
+            {providerEnabled("openai") ? (
+              <a data-oai-siwc-button="" href={"/auth/openai?" + query} aria-label={chatgptLabel} className={styles.chatgpt}>ChatGPT</a>
+            ) : (
+              <button disabled type="button" aria-label={chatgptLabel}>ChatGPT <small>Unavailable</small></button>
+            )}
+          </div>
+          {providerError && <p role="alert" className={styles.providerError}>
             {providerError === "account" ? "Use your original sign-in method or create an account." : "Sign-in didn’t finish. Please try again."}
           </p>}
-          <div className={styles.divider}><span>or</span></div>
+          <div className={styles.divider}><span>{login ? "or" : "or use email"}</span></div>
         </>}
         {choosing ? <div className={styles.roles}>
           {(["founder", "tester"] as const).map(option => (
             <Link key={option} href={"/join?" + new URLSearchParams([...params, ["role", option]])}>
+              {option === "founder" ? <Compass aria-hidden="true" /> : <MessagesSquare aria-hidden="true" />}
               <strong>{option === "founder" ? "Founder" : "Tester"}</strong>
-              <span>{option === "founder" ? "Research a market and test your product." : "Try products and share feedback."}</span>
+              <span>{option === "founder" ? "Find customers and test ideas." : "Try products and share feedback."}</span>
+              <ArrowRight size={17} aria-hidden="true" />
             </Link>
           ))}
         </div> : login ? (

@@ -1,7 +1,6 @@
 .page {
   --auth-ink: #18382e;
   --auth-muted: #43534c;
-  --entry-paper: #d5e4f5;
   --auth-accent: #203e30;
   position: relative;
   isolation: isolate;
@@ -25,7 +24,7 @@
 .back, .help { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid #ffffffc2; border-radius: 24px; background: #ffffffe6; color: var(--auth-ink); font-size: 13px; font-weight: 600; text-decoration: none; transition: background .2s, transform .2s; }
 .back:hover, .help:hover { background: #fff; transform: translateY(-1px); }
 .stage { display: contents; }
-.card { width: min(100%, 428px); margin-block: auto; padding: 28px 34px 26px; border: 1px solid #fff; border-radius: 28px; background: var(--entry-paper) url("/research/connection-grain.svg"); box-shadow: 0 24px 64px -22px #254d4938, 0 3px 12px #254d490a; animation: arrive .65s cubic-bezier(.2,.7,.2,1) both; }
+.card { width: min(100%, 428px); margin-block: auto; padding: 28px 34px 26px; border: 1px solid #fff; border-radius: 28px; background: #fff; box-shadow: 0 24px 64px -22px #254d4938, 0 3px 12px #254d490a; animation: arrive .65s cubic-bezier(.2,.7,.2,1) both; }
 .brand { display: flex; align-items: center; justify-content: center; gap: 7px; width: fit-content; margin: 0 auto 23px; color: var(--auth-ink); font-size: 24px; line-height: 1.25; letter-spacing: -1.2px; font-weight: 750; text-decoration: none; }
 .brand :global(.brand-mark) { width: 27px; height: 27px; background-color: currentColor; }
 .intro { margin-bottom: 24px; text-align: center; }
@@ -49,11 +48,25 @@
 .card :global(.ws-form .ws-password-toggle):focus-visible { outline-offset: 0; }
 .divider { display: flex; align-items: center; gap: 14px; margin: 17px 0; color: var(--auth-muted); font-size: 12px; line-height: 1; }
 .divider::before, .divider::after { content: ""; height: 1px; background: #18382e40; flex: 1; }
-.google, .chatgpt { display: flex; align-items: center; justify-content: center; gap: 11px; width: 100%; min-height: 47px; border: 1px solid #ccd6ce; border-radius: 11px; background: #fff; color: var(--auth-ink); font-size: 14px; font-weight: 650; text-decoration: none; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
-.chatgpt { margin-top: 10px; color: white; background: #101010; border-color: #101010; }
-.google svg { width: 20px; height: 20px; flex-shrink: 0; }
-.google:hover:not(:disabled) { background: #f4f7f3; border-color: #8ba491; transform: translateY(-1px); }
-.google:disabled { cursor: not-allowed; color: #425149; background: #ffffffba; }
+.providers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.providers > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid #d6dfda;
+  border-radius: 12px;
+  color: var(--auth-ink);
+  background: white;
+  font: 650 14px/1.3 var(--font-sans), sans-serif;
+  text-decoration: none;
+  gap: 8px;
+}
+.providers a:hover { border-color: var(--auth-ink); box-shadow: 0 3px 10px #17332514; }
+.providers .chatgpt { background: #101010; color: white; border-color: #101010; }
+.providers button:disabled { flex-direction: column; gap: 1px; color: #536159; background: #f7f9f8; cursor: not-allowed; }
+.providers small { font-size: 11px; font-weight: 450; }
+.providerError { margin: 10px 0 0; text-align: center; font-size: 13px; color: #922637; }
 .switch { margin: 20px 0 0; color: var(--auth-muted); text-align: center; font-size: 12px; line-height: 1.8; }
 .switch a { display: inline-block; color: var(--auth-ink); font-weight: 650; text-decoration: none; }
 .switch a:hover { color: #3f704e; }
@@ -75,64 +88,42 @@
   .page *, .page *::before, .page *::after { animation: none; transition: none; }
 }
 
-.page[data-entry="join"] { padding-bottom: 80px; }
-.page[data-entry="join"] .card { margin-block: 0; }
-.page[data-entry="join"] .footer { position: relative; bottom: auto; inset-inline: auto; margin-top: 20px; }
 .card :global(.ws-field-heading) { display: flex; justify-content: space-between; gap: 12px; }
 .card :global(.ws-form) small { color: var(--auth-muted); font-size: 11px; font-weight: 400; }
 .policies { margin: 14px 0 0; text-align: center; color: var(--auth-muted); font-size: 11px; line-height: 1.6; }
 .policies a { color: var(--auth-ink); }
 .hosted p { color: var(--auth-muted); text-align: center; font-size: 13px; line-height: 1.6; }
 
-/* A wider join card keeps the full form comfortably in view. */
-.page[data-entry="join"] { --entry-paper: #f9dfcc; padding-top: 76px; padding-bottom: 24px; }
-.page[data-entry="join"] .card { width: min(100%, 600px); padding: 24px 34px; margin-block: auto; }
-.page[data-entry="join"] .brand { margin-bottom: 12px; font-size: 21px; }
-.page[data-entry="join"] .brand :global(.brand-mark) { width: 24px; height: 24px; }
-.page[data-entry="join"] .intro { margin-bottom: 15px; }
-.page[data-entry="join"] .intro h1 { font-size: clamp(34px, 3.2vw, 40px); }
-.page[data-entry="join"] .intro p { margin-top: 5px; }
-.page[data-entry="join"] .divider { margin: 12px 0; }
-.page[data-entry="join"] .switch { margin-top: 12px; }
-.page[data-entry="join"] .policies { margin-top: 7px; }
-.page[data-entry="join"] .footer { margin-top: 12px; }
-@media (min-width: 601px) {
-  .page[data-entry="join"] .card :global(.ws-form) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px 16px; }
-  .page[data-entry="join"] .card :global(.ws-form > button),
-  .page[data-entry="join"] .card :global(.ws-error),
-  .page[data-entry="join"] .card :global(.ws-form > noscript) { grid-column: 1 / -1; }
-}
-@media (max-width: 600px) {
-  .page[data-entry="join"] { padding: 74px 18px 24px; }
-  .page[data-entry="join"] .card { padding: 22px 24px; }
-  .page[data-entry="join"] .card :global(.ws-form) { gap: 12px; }
-}
-
-/* Keep the account form aligned with the sign-in experience. */
-.page[data-entry="join"] .card { width: min(100%, 428px); padding: 28px 34px 26px; }
-.page[data-entry="join"] .brand { margin-bottom: 23px; font-size: 24px; }
-.page[data-entry="join"] .intro { margin-bottom: 24px; }
-.page[data-entry="join"] .intro h1 { font-size: clamp(38px, 4vw, 44px); }
-.page[data-entry="join"] .card :global(.ws-form) { grid-template-columns: 1fr; gap: 14px; }
 .card :global(.ws-optional summary) { color: #486759; font-size: 12px; cursor: pointer; }
 .card :global(.ws-optional label) { margin-top: 12px; }
-@media(max-width:600px) { .page[data-entry="join"] .card { padding: 26px 24px; } }
-
-.page[data-entry="join"] .card :global(.ws-form button[type="submit"]) { background: #152d25; border-color: #152d25; box-shadow: 0 5px 14px #163b2a30; }
-.page[data-entry="join"] .card :global(.ws-form button[type="submit"]):hover { background: #284c39; }
 
 .roles { display: grid; gap: 12px; }
-.roles a { display: grid; gap: 6px; padding: 18px; border: 1px solid #d4e1d8; border-radius: 14px; background: #eff6f0; color: #203b2e; text-decoration: none; }
-.roles a + a { background: #eef4fa; border-color: #d8e1eb; color: #223f57; }
+.roles a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 17px 14px;
+  border: 1px solid #cedfd5;
+  border-radius: 16px;
+  background: #edf6ef;
+  color: #203b2e;
+  text-decoration: none;
+}
+.roles a + a { background: #eef4fc; border-color: #d4e1f1; color: #223f57; }
 .roles a:is(:hover, :focus-visible) { border-color: currentColor; box-shadow: 0 5px 12px #203a2512; }
-.roles span { font-size: .9rem; line-height: 1.5; }
-
-.googleNotice { margin: 6px 0 0; text-align: center; font-size: 12px; color: var(--auth-muted); }
-.page .divider { margin-block: 12px; }
-.page .brand { margin-bottom: 16px; }
-.page .intro { margin-bottom: 16px; }
-.page .switch { margin-top: 12px; }
-@media (min-width: 601px) and (max-height: 800px) {
-  .page .card { padding-block: 20px; }
+.roles svg { grid-row: 1 / 3; }
+.roles svg:last-child { grid-column: 3; }
+.roles span { font-size: 13px; line-height: 1.45; }
+.page .divider { margin-block: 14px; }
+.page .brand { margin-bottom: 18px; font-size: 21px; }
+.page .intro { margin-bottom: 20px; }
+.page .switch { margin-top: 14px; font-size: 13px; }
+@media (max-width: 380px) {
+  .card { padding-inline: 18px; }
+  .roles a { padding-inline: 10px; column-gap: 8px; }
+}
+@media (max-height: 800px) {
+  .page .card { padding-block: 22px; }
   .card :global(.ws-form) { gap: 12px; }
 }

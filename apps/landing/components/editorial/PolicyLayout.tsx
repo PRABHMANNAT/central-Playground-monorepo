@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowUpRight, BookOpen, Cookie, FileText, Fingerprint, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, BookOpen, Cookie, FileText, Fingerprint, ShieldCheck } from "lucide-react";
 import home from "@/app/validation.module.css";
 import legacyStyles from "./policy.module.css";
 import illustratedStyles from "./policy-pages.module.css";
@@ -58,7 +58,7 @@ export function PolicyLayout({ page, title, intro, note, sections }: {
       <div className={policy ? styles.documentFrame : undefined}><article className={styles.document}>
         {policy && <header className={styles.documentHeader}><h2 className={styles.documentTitle}>{title}</h2></header>}
         {sections.map((section,index) => <section key={section.title} id={`section-${index+1}`}>{!policy && <span className={styles.number} aria-hidden="true">{String(index+1).padStart(2,"0")}</span>}<SectionHeading>{section.title}</SectionHeading><div>{section.content}</div></section>)}
-        <a className={styles.backTop} href="#main">Back to top <ArrowUpRight size={15} aria-hidden="true" /></a>
+        <a className={styles.backTop} href="#main">Back to top <ArrowUp size={16} aria-hidden="true" /></a>
       </article></div>
     </div>
     {policy ? <section className={styles.contact} aria-labelledby="policy-contact-title">
@@ -66,10 +66,10 @@ export function PolicyLayout({ page, title, intro, note, sections }: {
         <p className={styles.eyebrow}>Playground support</p>
         <h2 id="policy-contact-title">{policy.contactTitle}</h2>
         <p className={styles.contactDescription}>{policy.contactCopy}</p>
-        <Link href={contact} className={styles.contactLink}>
-          Contact Playground <ArrowUpRight size={17} strokeWidth={1.6} aria-hidden="true" />
-        </Link>
       </div>
+      <Link href={contact} className={styles.contactLink}>
+        Contact Playground <ArrowUpRight size={17} strokeWidth={1.6} aria-hidden="true" />
+      </Link>
       <div className={styles.contactArt} aria-hidden="true">
         <Image src={`/policies/${policy.artwork}-support.webp`} alt="" width={640} height={640} unoptimized />
       </div>

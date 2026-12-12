@@ -32,17 +32,18 @@
 .document a:hover { color: #173d25; }
 .document section > div > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; font-size: 15px; text-decoration: none; font-weight: 500; }
 .document section > div > a:hover { color: #173d25; }
-.page .backTop { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 36px 0 0; color: #565653; font-size: 13px; font-weight: 400; text-decoration: none; }
+.page .backTop { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 28px 0 0; padding: 9px 17px; border: 1px solid #cfddd3; border-radius: 24px; background: #edf4ee; color: #214932; font-size: 14px; font-weight: 650; text-decoration: none; }
+.page .backTop:hover { background: #214932; color: white; }
 .contact {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(160px, .65fr);
+  grid-template-columns: clamp(90px, 12vw, 140px) minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(20px, 5vw, 72px);
+  gap: clamp(16px, 2vw, 32px);
   width: min(1164px, calc(100% - 56px));
   margin: 12px auto 72px;
-  padding: clamp(26px, 4vw, 52px) clamp(28px, 5vw, 68px);
+  padding: 18px clamp(22px, 3vw, 44px);
   overflow: hidden;
   border: 1px solid #dcc674;
   border-radius: 26px;
@@ -59,9 +60,9 @@
   mask-image: linear-gradient(100deg, transparent 14%, #0004 44%, #000 95%);
   pointer-events: none;
 }
-.page .contact h2 { max-width: 18ch; font-size: clamp(34px, 4.1vw, 53px); line-height: 1.05; letter-spacing: -.04em; }
-.contact .eyebrow { color: #694817; margin-bottom: 11px; font-size: 12px; }
-.contactDescription { max-width: 44ch; margin: 12px 0 20px; color: #58451f; font-size: 15px; line-height: 1.65; }
+.page .contact h2 { max-width: none; font-size: clamp(25px, 2.8vw, 36px); line-height: 1.05; letter-spacing: -.04em; }
+.contact .eyebrow { color: #694817; margin-bottom: 6px; font-size: 12px; }
+.contactDescription { margin: 7px 0 0; color: #58451f; font-size: 15px; line-height: 1.65; }
 .page .contactLink {
   display: inline-flex;
   align-items: center;
@@ -82,6 +83,8 @@
 .page .contactLink:hover { background: #fffaf0; transform: translateY(-2px); }
 .page .contactLink:active { transform: translateY(1px); }
 .contactArt {
+  grid-column: 1;
+  grid-row: 1;
   position: relative;
   display: grid;
   justify-items: center;
@@ -133,13 +136,21 @@
   .page .document h3 { font-size: 27px; line-height: 1.25; }
   .document p { font-size: 16px; line-height: 1.5; }
   .document > section + section { margin-top: 30px; }
-  .contact { width: calc(100% - 32px); padding: 28px 22px; gap: 16px; margin-bottom: 40px; border-radius: 22px; }
-  .page .contact h2 { font-size: 36px; }
 }
-@media (max-width: 540px) {
-  .contact { grid-template-columns: minmax(0, 1fr); padding-bottom: 22px; }
-  .contactArt { justify-self: end; width: min(58%, 178px); }
-  .contact::before { mask-image: linear-gradient(140deg, transparent 10%, #0004 50%, #000 94%); }
+@media (max-width: 760px) {
+  .contact {
+    width: calc(100% - 32px);
+    grid-template-columns: minmax(0, 1fr) clamp(64px, 20vw, 110px);
+    gap: 14px 8px;
+    padding: 20px;
+    margin-bottom: 40px;
+    border-radius: 20px;
+  }
+  .contactCopy { display: contents; }
+  .contact .eyebrow { display: none; }
+  .contactArt { grid-column: 2; grid-row: 1; }
+  .contactDescription { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.45; }
+  .contactLink { grid-column: 1 / -1; justify-self: start; }
 }
 @media(prefers-reduced-motion:reduce) { .page *, .page *::before, .page *::after { transition: none; animation: none; scroll-behavior: auto; } }
 @media print { .hero { padding: 20px; background: #fff; border: 0; } .heroArt,.hero::after,.pageNav,.contact,.backTop,.jump,.documentHeader { display: none; } .heroCopy { width: 100%; } .reading { display: block; width: 100%; padding: 0; } .document { border: 0; box-shadow: none; } .documentFrame { width: 100%; } .documentFrame::before,.documentFrame::after { display: none; } .document > section { break-inside: avoid; } }
