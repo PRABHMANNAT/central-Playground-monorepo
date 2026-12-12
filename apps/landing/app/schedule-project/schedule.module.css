@@ -24,16 +24,7 @@
 
 .page .backLink { margin: 0 0 10px; }
 
-.layout {
-  display: grid;
-  grid-template: "sidebar form" / minmax(200px, .76fr) minmax(0, 1.75fr);
-  gap: clamp(25px, 5vw, 72px);
-  align-items: start;
-}
-
 .page .panel {
-  grid-area: form;
-  min-width: 0;
   padding: clamp(24px, 4vw, 43px);
   border: 1px solid #d8e1dc;
   border-radius: 27px;
@@ -47,72 +38,8 @@
   line-height: 1;
 }
 
-.sidebar {
-  grid-area: sidebar;
-  display: grid;
-  justify-items: start;
-  gap: clamp(28px, 4vw, 54px);
-  padding-block: clamp(24px, 4vw, 42px) 20px;
-}
-
-.details { display: grid; justify-items: start; gap: 10px; }
-.page .details h2 {
-  max-width: 14ch;
-  font-size: clamp(1.85rem, 3.3vw, 2.75rem);
-  line-height: 1.04;
-  text-wrap: balance;
-}
-
-.duration {
-  grid-row: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 0 4px;
-  padding: 6px 11px;
-  border: 1px solid #52716b44;
-  border-radius: 999px;
-  color: #254d46;
-  background: #fbfcf5b3;
-  font-size: .81rem;
-  font-weight: 750;
-}
-
-.summary {
-  max-width: 25ch;
-  margin: 0;
-  color: var(--contact-muted);
-  font-size: .94rem;
-  line-height: 1.55;
-}
-
-.details a { margin-top: 0; }
-
-.lamp {
-  display: block;
-  justify-self: center;
-  width: min(90%, 220px);
-  height: auto;
-  filter: drop-shadow(0 16px 16px #23352e45);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .lamp { animation: lamp-float 5s ease-in-out 2; }
-}
-@keyframes lamp-float {
-  50% { transform: translateY(-7px); }
-}
-
 @media (max-width: 740px) {
-  .layout { grid-template: "form" "sidebar" / minmax(0, 1fr); }
   .page .panel { padding-inline: clamp(16px, 4vw, 29px); }
-  .sidebar {
-    grid-template-columns: minmax(0, 1fr) minmax(75px, 30%);
-    align-items: center;
-    gap: 12px;
-    padding: 6px clamp(6px, 4vw, 29px) 0;
-  }
-  .lamp { width: min(100%, 105px); }
 }
 
 .booking {
@@ -168,5 +95,17 @@
 .quickTimes button { min-height: 36px; padding-inline: 10px; font-variant-numeric: tabular-nums; }
 .timeZone { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--contact-muted); font-size: .77rem; }
 .timeZone svg { flex: none; }
+
+@media (min-width: 860px) {
+  .booking { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .timeBlock {
+    align-content: start;
+    gap: 14px;
+    border-block-start: 0;
+    border-inline-start: 1px solid #d7e0d9;
+  }
+  .timeFields { display: grid; gap: 12px; }
+  .timeControl { width: 100%; max-width: 235px; }
+}
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
