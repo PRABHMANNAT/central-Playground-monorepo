@@ -19,6 +19,9 @@
 ## Floating statue, December 2026
 `statue-cutout.webp`: owner-supplied marble statue reference, background removed using the built-in image generation tool, then resized and encoded as WebP with alpha. Prompt: Extract the supplied classical marble torso statue with leafy branch exactly as shown into a clean genuinely transparent PNG cutout. Remove checkerboard background, preserve sculpted face, band, torso, engraved lines and muted stone and sage colors. Entire statue centered with small padding.
 
-Benefit sketches reuse the original PencilIcon SVG system. Research preview is illustrative; saved state is local to the example, not an account.
+Benefit sketches reuse the original PencilIcon SVG system. The static research brief is illustrative.
 
 `research-desk.webp`: built-in image generation. Prompt: Wide editorial photograph of a quiet wooden desk by a leafy window, slim laptop on the right with a minimal abstract research document, ceramic cup, notebook, natural daylight and subtle grain. Dark empty foliage on the left for text. No logos or readable screen text. Illustrative artwork, not a product screenshot.
+
+## Comparison and workflow
+The owner provided `engineer.jpg` and the reference for `garden.webp`. The garden was regenerated as a landscape illustration. The four workflow images (idea, compare, expert and launch) are original generated watercolor cutouts encoded as WebP.

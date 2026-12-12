@@ -46,15 +46,17 @@ test("mobile readers can compare tools and follow research links without JavaScr
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto("/startup-graveyard");
-  const comparison = page.getByRole("region", { name: "Which feature should you build first?" });
+  const comparison = page.getByRole("region", { name: "How will you know what to build?" });
   const cards = comparison.getByRole("article");
   await expect(cards).toHaveCount(2);
   for (const card of await cards.all()) {
     const bounds = await card.boundingBox();
     expect(bounds?.x).toBeGreaterThanOrEqual(0);
     expect(bounds ? bounds.x + bounds.width : Infinity).toBeLessThanOrEqual(390);
+
+    await expect(card.getByRole("listitem")).toHaveCount(10);
+    expect(await card.locator("h3").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
-  await expect(comparison.getByText("Decision matrix", { exact: true })).toBeVisible();
   await expect(comparison.getByRole("link", { name: "Test your idea" })).toHaveAttribute("href", "/join");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.getByRole("link", { name: "Test your idea", exact: true }).first()).toHaveAttribute("href", "/join");
@@ -62,14 +64,11 @@ test("mobile readers can compare tools and follow research links without JavaScr
 });
 
 
-test("research examples update the evidence and save state", async ({ page }) => {
+test("the archive explains matching and shows a static research brief", async ({ page }) => {
   await page.goto("/startup-graveyard");
-  await page.getByRole("button", { name: "Pricing", exact: true }).click();
-  await expect(page.getByRole("link", { name: "RethinkDB" })).toHaveAttribute("href", "/startup-graveyard/rethinkdb");
-  await expect(page.getByText("What would people pay for?", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Pricing research guide/ })).toHaveAttribute("href", "/market-research");
-  await page.getByRole("button", { name: "Save example", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Saved", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "First release", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Save example", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#method + section h2")).toHaveText("How Playground uses the Startup Graveyard for you");
+  const brief = page.getByRole("region", { name: "Playground Market Intelligence" });
+  await expect(brief.getByText("Next interview", { exact: true })).toBeVisible();
+  await expect(brief.getByRole("button")).toHaveCount(0);
+  await expect(page.getByRole("main")).not.toContainText("Pocket");
 });

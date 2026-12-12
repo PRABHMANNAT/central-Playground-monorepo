@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Check, Minus, Plus } from "lucide-react";
+import { ArrowUpRight, Check, X } from "lucide-react";
 import { pageMetadata } from "@/components/editorial/FieldGuide";
 import { PencilIcon } from "../FeaturePreviews";
 import quote from "../FounderQuote.module.css";
@@ -12,35 +12,43 @@ import styles from "./archive.module.css";
 export const metadata = pageMetadata("Startup Graveyard: learn before you build", "Learn from startup shutdowns and test your idea with real people before you spend months building.", "/startup-graveyard");
 
 const caseQuestions = [
-  { icon: "market", title: "Find similar startups", text: "Tell Atlas, our AI assistant, what you sell and who buys it. It looks for startups that served similar customers." },
-  { icon: "audience", title: "Compare the risks", text: "Atlas points to the original shutdown notes so you can see where your business differs and which risks you share." },
-  { icon: "test", title: "Choose a test", text: "Atlas suggests a task for a customer to try. Watch where they get stuck before you spend time building a fix." },
+  { icon: "market", title: "Find similar startups", text: "Tell Playground what you sell and who buys it. It looks for startups that served similar customers." },
+  { icon: "audience", title: "Compare the risks", text: "Playground points to the original shutdown notes so you can see where your business differs and which risks you share." },
+  { icon: "test", title: "Choose a test", text: "Playground suggests a task for a customer to try. Watch where they get stuck before you spend time building a fix." },
 ] as const;
 const steps = [
   {
-    image: "reading-case",
+    image: "idea",
     title: "Describe your idea",
     text: "Tell Playground who you’re building for, what they do today and why they’d switch.",
   },
   {
-    image: "export-source",
+    image: "compare",
     title: "Compare similar startups",
     text: "See what worked for successful teams and where others went wrong. Playground suggests which risk to test first.",
   },
   {
-    image: "reader-interview",
+    image: "expert",
     title: "Meet an industry expert",
     text: "Find a specialist in your field and talk on Playground Meet. Ask what would stop a customer from buying.",
   },
   {
-    image: "import-test",
+    image: "launch",
     title: "Check before launch",
     text: "Have AI agents flag errors in your prototype. Test the fixes with customers and use their results to decide when to launch.",
   },
 ];
-const comparisonTools = [
-  { name: "AI chat", strength: "Suggests reasons readers might switch, like better search or offline access.", limit: "You still need to check which reasons matter to your readers." },
-  { name: "Decision matrix", strength: "Ranks features by effort, cost and expected demand.", limit: "If demand is a guess, your top pick could change after one interview." },
+const comparison = [
+  ["Brainstorm product ideas", "Explore ideas for your target customers"],
+  ["Summarise notes you provide", "Connect interview notes to your idea"],
+  ["Draft interview questions", "Tailor questions to specific risks"],
+  ["Rank options by your criteria", "Rank options using customer feedback"],
+  ["No built-in Startup Graveyard", "Search 300,000 failed startups"],
+  ["Find similar teams yourself", "Match startups by market and audience"],
+  ["Gather shutdown reports yourself", "Trace risks to original shutdown reports"],
+  ["Recruit testers separately", "Find testers who fit your audience"],
+  ["Arrange expert calls separately", "Talk to industry experts on Playground Meet"],
+  ["Track test results elsewhere", "Keep results beside your next decision"],
 ];
 
 export default function Archive() {
@@ -68,17 +76,8 @@ export default function Archive() {
         <Image className={styles.statue} src="/research/startup-graveyard/statue-cutout.webp" alt="" width={600} height={900} />
       </section>
 
-      <figure className={`${quote.quote} ${styles.atlasQuote}`}>
-        <blockquote>“Playground showed us where similar startups got stuck. We changed our plan before spending $80,000.”</blockquote>
-        <figcaption>
-          <span className={quote.rule} aria-hidden="true" />
-          <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
-          <Image className={quote.avatar} src="/research/startup-graveyard/gagan.png" alt="" width={45} height={45} />
-        </figcaption>
-      </figure>
-
       <section className={`${styles.contentSection} ${styles.caseQuestions}`} aria-labelledby="case-questions-title">
-        <h2 id="case-questions-title">How Atlas uses the Startup Graveyard for you</h2>
+        <h2 id="case-questions-title">How Playground uses the Startup Graveyard for you</h2>
         <ol className={styles.questionPath}>
           {caseQuestions.map(({ icon, title, text }) => (
             <li key={icon}>
@@ -89,6 +88,15 @@ export default function Archive() {
           ))}
         </ol>
       </section>
+
+      <figure className={`${quote.quote} ${styles.atlasQuote}`}>
+        <blockquote>“Playground showed us where similar startups got stuck. We changed our plan before spending $80,000.”</blockquote>
+        <figcaption>
+          <span className={quote.rule} aria-hidden="true" />
+          <div><strong>Gagan</strong><span>Marketing at FieldsAI</span></div>
+          <Image className={quote.avatar} src="/research/startup-graveyard/gagan.png" alt="" width={45} height={45} />
+        </figcaption>
+      </figure>
 
       <section className={`${styles.contentSection} ${styles.workflowSection}`} id="how-it-works" aria-labelledby="workflow-title">
         <div className={styles.sectionHeader}>
@@ -118,40 +126,36 @@ export default function Archive() {
       </section>
       <ResearchPreview />
 
-      <section className={styles.contentSection} aria-labelledby="comparison-title">
-        <div className={styles.sectionHeader}>
-          <h2 id="comparison-title">Which feature should you build first?</h2>
-          <p className={styles.sectionLead}>Imagine you’re building a reading app. Do you improve search or help readers bring their saved articles over?</p>
-        </div>
-        <div className={styles.comparisonCards}>
-          <article className={styles.comparisonCard} aria-labelledby="chat-matrix-title">
-            <h3 id="chat-matrix-title">AI chat &amp; decision tools</h3>
-            <dl className={styles.comparisonPoints}>
-              {comparisonTools.map(({ name, strength, limit }) => (
-                <div key={name}>
-                  <dt>{name}</dt>
-                  <dd><Plus size={16} aria-hidden="true" />{strength}</dd>
-                  <dd><Minus className={styles.limit} size={16} aria-hidden="true" />{limit}</dd>
-                </div>
-              ))}
-            </dl>
-          </article>
-          <article className={`${styles.comparisonCard} ${styles.featuredComparison}`} aria-labelledby="playground-comparison-title">
-            <h3 id="playground-comparison-title">Playground Market Intelligence</h3>
-            <dl className={styles.comparisonPoints}>
-              <div>
-                <dt>Start with the Pocket case</dt>
-                <dd><Check size={16} aria-hidden="true" />Atlas points you to Pocket’s export instructions. Could readers bring years of saved articles into your app?</dd>
-              </div>
-              <div>
-                <dt>Test the feature with a reader</dt>
-                <dd><Check size={16} aria-hidden="true" />Watch a reader import their library. If missing tags stop them from switching, fix the importer first.</dd>
-              </div>
-            </dl>
-            <Link href="/join" className={styles.comparisonAction}>
-              Test your idea <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </article>
+      <section className={styles.comparisonScene} aria-labelledby="comparison-title">
+        <div className={styles.contentSection}>
+          <div className={styles.sectionHeader}>
+            <h2 id="comparison-title">How will you know what to build?</h2>
+            <p className={styles.sectionLead}>Compare a standalone AI chat and decision matrix with Playground’s research tools.</p>
+          </div>
+          <div className={styles.comparisonCards}>
+            <article className={styles.comparisonCard} aria-labelledby="tools-title">
+              <h3 id="tools-title">AI chat &amp; decision tools</h3>
+              <ul className={styles.comparisonPoints}>
+                {comparison.map(([point], index) => (
+                  <li key={point}>
+                    {index < 4 ? <Check size={17} aria-hidden="true" /> : <X className={styles.limit} size={17} aria-hidden="true" />}
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </article>
+            <article className={`${styles.comparisonCard} ${styles.featuredComparison}`} aria-labelledby="playground-comparison-title">
+              <h3 id="playground-comparison-title">Playground Market Intelligence</h3>
+              <ul className={styles.comparisonPoints}>
+                {comparison.map(([, point]) => (
+                  <li key={point}><Check size={17} aria-hidden="true" />{point}</li>
+                ))}
+              </ul>
+              <Link href="/join" className={styles.comparisonAction}>
+                Test your idea <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </article>
+          </div>
         </div>
       </section>
 
