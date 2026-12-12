@@ -39,7 +39,6 @@ export async function EntryPage({ join, fromDemo, role, next, referral, provider
   const query = new URLSearchParams([...params, ["mode", join ? "join" : "sign-in"]]);
   const google = productGoogleLogin(fromDemo, join, role, next, referral)
     ?? (providerEnabled("google") ? "/auth/google?" + query : null);
-  const chatgptLabel = join ? "Continue with ChatGPT" : "Sign in with ChatGPT";
   const googleLabel = join ? "Continue with Google" : "Sign in with Google";
   // A local workspace cookie must never override the hosted product's session.
   if (!login && await accountForSession())
@@ -69,11 +68,11 @@ export async function EntryPage({ join, fromDemo, role, next, referral, provider
             ) : (
               <button disabled type="button" aria-label={googleLabel}>Google <small>Unavailable</small></button>
             )}
-            {providerEnabled("openai") ? (
-              <a data-oai-siwc-button="" href={"/auth/openai?" + query} aria-label={chatgptLabel} className={styles.chatgpt}>ChatGPT</a>
+            {!join && (providerEnabled("openai") ? (
+              <a data-oai-siwc-button="" href={"/auth/openai?" + query} aria-label="Sign in with ChatGPT" className={styles.chatgpt}>ChatGPT</a>
             ) : (
-              <button disabled type="button" aria-label={chatgptLabel}>ChatGPT <small>Unavailable</small></button>
-            )}
+              <button disabled type="button" aria-label="Sign in with ChatGPT">ChatGPT <small>Unavailable</small></button>
+            ))}
           </div>
           {providerError && <p role="alert" className={styles.providerError}>
             {providerError === "account" ? "Use your original sign-in method or create an account." : "Sign-in didn’t finish. Please try again."}
